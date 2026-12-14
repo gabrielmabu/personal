@@ -322,6 +322,25 @@
     "excedente": false
    },
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T14:45:27.472Z",
+   "tipo": "rodada",
+   "entrega": "dono",
+   "item": "Ver o app no celular: demonstração estática no Pages",
+   "uso": {
+    "input_tokens": 75919,
+    "output_tokens": 138266,
+    "cache_read_tokens": 17777868,
+    "cache_write_tokens": 492568
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -335,5 +354,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:42:19.784Z"
+ "atualizado": "2026-12-14T14:45:27.472Z"
 }
