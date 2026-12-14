@@ -549,6 +549,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 168899,
    "rodada": 13
+  },
+  {
+   "hora": "2026-12-14T23:44:27.541Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Quem sumiu, no Painel do personal",
+   "rodada": 14
   }
  ],
  "anteriores": [
@@ -569,5 +577,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:44:22.257Z"
+ "atualizado": "2026-12-14T23:44:27.541Z"
 }
