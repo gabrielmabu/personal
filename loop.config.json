@@ -186,6 +186,32 @@
         ]
       },
       {
+        "arquivo": "2d-plano-desfeito.jpg",
+        "nome": "Plano de treinos — depois de tocar em Não treinei hoje, desfazer",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/julia-demo"
+          },
+          {
+            "esperar": "#treinei"
+          },
+          {
+            "tocar": "#treinei"
+          },
+          {
+            "esperar": "#desfazer"
+          },
+          {
+            "tocar": "#desfazer"
+          },
+          {
+            "esperar": "#desfeita"
+          }
+        ]
+      },
+      {
         "arquivo": "2b-plano-vou-corrida.jpg",
         "nome": "Plano de treinos — depois de confirmar a corrida na praia",
         "aparelho": "celular",

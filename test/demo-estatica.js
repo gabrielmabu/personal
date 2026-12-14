@@ -62,6 +62,12 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#presenca.feito");
     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
     await regua(p, "demonstração estática: plano depois do check-in");
+    // marcou por engano: desfaz (sem servidor) e marca de novo
+    await p.tap("#desfazer");
+    await p.waitForSelector("#desfeita");
+    conferir("demonstração estática: \"Não treinei hoje, desfazer\" tira a presença de hoje", (await p.locator("#presenca.feito").count()) === 0 && (await p.locator("#treinei").count()) === 1);
+    await p.tap("#treinei");
+    await p.waitForSelector("#presenca.feito");
 
     // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)
     await p.getByRole("link", { name: "Ranking" }).tap();

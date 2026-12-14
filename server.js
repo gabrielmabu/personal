@@ -41,6 +41,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.get("/api/inicio", (req, res) => res.json({ demo: !!T.alunoPorChave(db, "demo") }));
   app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
   app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
+  app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
   app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
   app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
   app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));

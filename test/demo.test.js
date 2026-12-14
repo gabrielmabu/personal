@@ -60,6 +60,12 @@ const PEDIDOS = [
   ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
   ["GET", "/api/personal/atividades", null, true],
   ["GET", "/api/nada"],
+  // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
+  ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+  ["GET", "/api/aluno/demo/ranking"],
+  ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+  ["POST", "/api/aluno/link-errado/checkin/desfazer", "{}"],
+  ["POST", "/api/aluno/demo/checkin", "{}"],
 ];
 
 // a chave do aluno novo é sorteada: troca por um marcador pra comparar
@@ -103,6 +109,11 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por 
   assert.equal(servidor[14].status, 201);
   assert.equal(servidor[15].status, 413);
   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
+  const fim = servidor.length;
+  assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
+  assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
+  assert.equal(servidor[fim - 3].corpo.desfeita, false, "a segunda vez não tira nada");
+  assert.equal(servidor[fim - 2].status, 404);
 });
 
 test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {

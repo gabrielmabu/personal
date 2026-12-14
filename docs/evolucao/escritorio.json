@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T18:28:22.733Z",
+  "atualizado": "2026-12-14T18:35:26.845Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 10,
+      "rodadas": 11,
       "pastas": [
+        "2026-12-14-1535-dev",
         "2026-12-14-1528-dev",
         "2026-12-14-1520-dev",
         "2026-12-14-1155-dev",
@@ -33,9 +34,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso",
-        "data": "2026-12-14T18:28:05.380Z",
-        "pasta": "2026-12-14-1528-dev",
+        "titulo": "Desfazer a presença marcada por engano hoje",
+        "data": "2026-12-14T18:35:06.709Z",
+        "pasta": "2026-12-14-1535-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -130,15 +131,16 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-14-1535-dev",
         "2026-12-14-1137-dev",
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "A chave do personal num lugar só: painelDoPersonal() no comum.js",
-        "data": "2026-12-14T14:37:31.127Z",
-        "pasta": "2026-12-14-1137-dev",
+        "titulo": "Desfazer a presença marcada por engano hoje",
+        "data": "2026-12-14T18:35:06.709Z",
+        "pasta": "2026-12-14-1535-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

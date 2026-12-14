@@ -85,6 +85,46 @@ test("check-in: marca a presença de hoje uma vez só, com o treino feito", asyn
   await s.fechar();
 });
 
+test("desfazer a presença: tira só a de hoje, nunca a de ontem, e o ranking volta", async () => {
+  let agora = Date.parse("2026-12-14T15:00:00Z"); // meio-dia de 14/12 no Brasil
+  const s = await subir({ agora: () => agora });
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get("Marina Souza").id;
+  const contar = () => s.db.prepare("SELECT dia FROM checkins WHERE aluno_id = ? ORDER BY dia").all(marina).map((c) => c.dia);
+  const antes = (await s.pedir("/api/aluno/demo/ranking")).corpo.eu;
+  const diasAntes = contar();
+  assert.ok(diasAntes.includes("2026-12-13"), "a demonstração tem a presença de ontem");
+  await s.pedir("/api/aluno/demo/checkin", {});
+  assert.equal((await s.pedir("/api/aluno/demo/ranking")).corpo.eu.presencas, antes.presencas + 1);
+
+  const r = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo, { ok: true, dia: "2026-12-14", desfeita: true });
+  const depois = (await s.pedir("/api/aluno/demo/ranking")).corpo.eu;
+  assert.deepEqual({ posicao: depois.posicao, presencas: depois.presencas, frase: depois.frase }, { posicao: antes.posicao, presencas: antes.presencas, frase: antes.frase }, "o ranking volta ao que era");
+  assert.equal(depois.marcou_hoje, false);
+  assert.equal((await s.pedir("/api/aluno/demo")).corpo.checkin_hoje, null);
+  assert.deepEqual(contar(), diasAntes, "só a de hoje saiu: as de antes ficam");
+
+  // de novo, sem presença hoje: nada sai (a de ontem fica)
+  const r2 = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
+  assert.equal(r2.corpo.desfeita, false);
+  assert.deepEqual(contar(), diasAntes);
+
+  // marcou hoje e virou o dia: amanhã o desfazer não tira a de ontem
+  await s.pedir("/api/aluno/demo/checkin", {});
+  agora += 86400e3;
+  const r3 = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
+  assert.deepEqual(r3.corpo, { ok: true, dia: "2026-12-15", desfeita: false });
+  assert.ok(contar().includes("2026-12-14"), "a presença de ontem continua");
+
+  // só a do próprio aluno: desfazer o Carlos não mexe na Marina
+  await s.pedir("/api/aluno/demo/checkin", {});
+  await s.pedir("/api/aluno/carlos-demo/checkin/desfazer", {});
+  assert.ok(contar().includes("2026-12-15"), "a presença da Marina hoje continua");
+  assert.equal((await s.pedir("/api/aluno/nao-existe/checkin/desfazer", {})).status, 404);
+  await s.fechar();
+});
+
 test("check-in com treino de outro aluno é recusado com frase", async () => {
   const s = await subir();
   const dele = (await s.pedir("/api/aluno/pedro-demo")).corpo.treinos[0].id;

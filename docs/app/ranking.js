@@ -2,15 +2,17 @@
 // Ranking de assiduidade: quem mais marcou presença nos últimos 30 dias, a minha posição e o check-in de hoje.
 const chave = chaveDaPagina();
 const base = `/api/aluno/${encodeURIComponent(chave)}`;
-let r = null, erro = "", acabouDeMarcar = false;
+let r = null, erro = "", acabouDeMarcar = false, desfeita = false;
 
 const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
 
 function desenhar() {
   const eu = r.eu;
   const presenca = eu.marcou_hoje
-    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>`
-    : `<button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
+    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>
+      <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>`
+    : `${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : ""}
+      <button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
   const lista = r.lista.map((l) => `
     <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
       <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
@@ -37,10 +39,14 @@ function desenhar() {
 }
 
 document.addEventListener("click", async (ev) => {
-  const b = ev.target.closest("#checkin");
+  const b = ev.target.closest("#checkin, #desfazer");
   if (!b) return;
   b.disabled = true;
-  try { await api(`${base}/checkin`, {}); erro = ""; acabouDeMarcar = true; r = await api(`${base}/ranking`); }
+  const desfazer = b.id === "desfazer";
+  try {
+    await api(`${base}/checkin${desfazer ? "/desfazer" : ""}`, {});
+    erro = ""; acabouDeMarcar = !desfazer; desfeita = desfazer; r = await api(`${base}/ranking`);
+  }
   catch (e) { erro = e.message; }
   desenhar();
 });

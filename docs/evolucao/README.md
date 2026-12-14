@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 15:35 — Dev + Designer: Desfazer a presença marcada por engano hoje
+
+Commit `0f293da (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Quem toca em Treinei hoje sem querer não tinha volta: a presença ficava no ranking da turma
+- Designer: o desfazer é secundário (contorno neutro), pra não competir com a ação principal; a tela depois de desfazer diz o que aconteceu numa frase
+
+**Implementado**
+
+- Rota POST /api/aluno/:chave/checkin/desfazer: tira só a presença de hoje (nunca a de ontem), também na demonstração estática (demo/api.js)
+- "Não treinei hoje, desfazer" no plano e no ranking, com a frase "Presença de hoje desfeita: ela saiu do ranking."
+- Testes: servidor (só a de hoje, ranking volta, virada do dia, só o próprio aluno), demonstração igual ao servidor, e2e a 327px no plano e no ranking, e a demonstração estática
+- Print novo 2d-plano-desfeito (a Júlia marca e desfaz: não muda as telas seguintes)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → toque em Treinei hoje e depois em Não treinei hoje, desfazer; o Ranking volta a 7 presenças
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 2114 linhas · maior arquivo public/plano.js (232) · 49 testes do servidor · 118 conferências no navegador · 16 rotas (0 sem teste aparente)
+
+**Código:** +141 −10 em 11 arquivo(s) ([o que mudou](2026-12-14-1535-dev/mudancas.diff))
+
+<img src="2026-12-14-1535-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-1535-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-14-1535-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-1535-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
 ## 2026-12-14 15:28 — Dev + Teste: O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso
 
 Commit `871e663 (a rodada sobe no commit seguinte)`

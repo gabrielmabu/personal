@@ -95,6 +95,24 @@
    "apoio": "designer",
    "item": "Desfazer a presença marcada por engano hoje",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T18:29:51.583Z",
+   "tipo": "passo",
+   "texto": "Passo 1: rodar loop verificar na main pra conferir a sanidade",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T18:30:08.306Z",
+   "tipo": "passo",
+   "texto": "Passo 2: desfazer a presença de hoje (servidor, demonstração estática, tela da aluna e testes)",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T18:34:45.809Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar e registrar a rodada com os prints",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -115,5 +133,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:29:34.990Z"
+ "atualizado": "2026-12-14T18:34:45.809Z"
 }

@@ -104,6 +104,7 @@ const ROTAS = [
   ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
@@ -213,6 +214,14 @@ function marcarPresenca(db, aluno, treinoId, agora) {
   return { ok: true, dia, ja: r.changes === 0 };
 }
 
+// "Não treinei hoje, desfazer": tira só a presença de HOJE (a marcada por engano). A de ontem pra trás nunca sai
+// por aqui: o caminho não recebe dia, e o dia é sempre o de agora. Sem presença hoje, não muda nada (e diz isso).
+function desfazerPresenca(db, aluno, agora) {
+  const dia = hoje(agora);
+  const r = db.prepare("DELETE FROM checkins WHERE aluno_id = ? AND dia = ?").run(aluno.id, dia);
+  return { ok: true, dia, desfeita: r.changes > 0 };
+}
+
 // O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
 function ranking(db, aluno, agora) {
   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
@@ -260,7 +269,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   return { ok: true, vai, vao };
 }
 
-module.exports = { alunoPorChave, plano, marcarPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
 
 }],
 "lib/datas.js": [{}, function (module, exports, require) {

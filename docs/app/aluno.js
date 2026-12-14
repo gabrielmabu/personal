@@ -2,7 +2,7 @@
 // Tela do aluno: o plano de treinos (A, B, C…), a presença de hoje e as atividades extras do personal.
 const chave = chaveDaPagina();
 const base = `/api/aluno/${encodeURIComponent(chave)}`;
-let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {};
+let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
 
 function cartaoPresenca() {
   const t = dados.treinos.find((x) => x.letra === escolhido);
@@ -13,10 +13,12 @@ function cartaoPresenca() {
       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
       <p>Ela já conta no ranking da turma.</p>
       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
+      <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
+      ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
     </section>`;
   }
   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
-    <p>Você ainda não marcou presença hoje.</p>
+    ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
     <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
   </section>`;
@@ -100,7 +102,14 @@ document.addEventListener("click", async (ev) => {
   if (ev.target.closest("#treinei")) {
     const b = ev.target.closest("#treinei"); b.disabled = true;
     const t = dados.treinos.find((x) => x.letra === escolhido);
-    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; dados = await api(base); }
+    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; dados = await api(base); }
+    catch (e) { erroPresenca = e.message; }
+    desenhar(); return;
+  }
+  // marcou por engano: tira só a presença de hoje (o servidor nunca mexe na de ontem)
+  if (ev.target.closest("#desfazer")) {
+    ev.target.closest("#desfazer").disabled = true;
+    try { await api(`${base}/checkin/desfazer`, {}); erroPresenca = ""; desfeita = true; dados = await api(base); }
     catch (e) { erroPresenca = e.message; }
     desenhar(); return;
   }

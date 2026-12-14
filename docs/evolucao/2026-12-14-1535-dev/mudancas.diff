@@ -1,0 +1,315 @@
+diff --git a/demo/api.js b/demo/api.js
+index e8ef49d..c1f27bc 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -18,6 +18,7 @@ const ROTAS = [
+   ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
+   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 5a77e8a..baff934 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -19,7 +19,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-14, `8763c7f`) Plano, pedaço 3: "Copiar o plano de outro aluno" no editor, pra o personal não montar do zero a turma que treina igual. Serve: tarefas 1 e 4. Pronto quando: teste do servidor copia os treinos sem mexer no plano de origem; o e2e copia o plano da Marina pra um aluno novo e ele vê os treinos.
+ - [x] (2026-12-14, `f1c10bd`) O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
+ - [x] (2026-12-14, commit desta rodada; 5 testes novos do servidor, o e2e corrige a hora a 327px e a aluna vê "Mudou: agora é … às 8h30", desmarca e ela vê "Desmarcada pelo personal") Atividade extra, pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada, e quem tinha confirmado vê o aviso na tela dele ("Mudou: agora é domingo às 7h" / "Desmarcada pelo personal"). Serve: tarefa 3. Pronto quando: teste do servidor corrige e desmarca só com a chave do personal (recusa data passada também na correção) e a atividade desmarcada some da lista do aluno com o aviso; o e2e corrige a hora a 327px e a aluna vê a hora nova.
+-- [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
++- [x] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px. Feito em 14/12/2026, commit desta rodada: "Não treinei hoje, desfazer" no plano e no ranking, rota `POST /api/aluno/:chave/checkin/desfazer` (também na demonstração estática).
+ - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
+ - [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+ 
+diff --git a/lib/turma.js b/lib/turma.js
+index 8b9352d..eea5589 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -42,6 +42,14 @@ function marcarPresenca(db, aluno, treinoId, agora) {
+   return { ok: true, dia, ja: r.changes === 0 };
+ }
+ 
++// "Não treinei hoje, desfazer": tira só a presença de HOJE (a marcada por engano). A de ontem pra trás nunca sai
++// por aqui: o caminho não recebe dia, e o dia é sempre o de agora. Sem presença hoje, não muda nada (e diz isso).
++function desfazerPresenca(db, aluno, agora) {
++  const dia = hoje(agora);
++  const r = db.prepare("DELETE FROM checkins WHERE aluno_id = ? AND dia = ?").run(aluno.id, dia);
++  return { ok: true, dia, desfeita: r.changes > 0 };
++}
++
+ // O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
+ function ranking(db, aluno, agora) {
+   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
+@@ -89,4 +97,4 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
+   return { ok: true, vai, vao };
+ }
+ 
+-module.exports = { alunoPorChave, plano, marcarPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
++module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+diff --git a/loop.config.json b/loop.config.json
+index b9ce2f2..6935732 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -185,6 +185,32 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "2d-plano-desfeito.jpg",
++        "nome": "Plano de treinos — depois de tocar em Não treinei hoje, desfazer",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "passos": [
++          {
++            "ir": "/a/julia-demo"
++          },
++          {
++            "esperar": "#treinei"
++          },
++          {
++            "tocar": "#treinei"
++          },
++          {
++            "esperar": "#desfazer"
++          },
++          {
++            "tocar": "#desfazer"
++          },
++          {
++            "esperar": "#desfeita"
++          }
++        ]
++      },
+       {
+         "arquivo": "2b-plano-vou-corrida.jpg",
+         "nome": "Plano de treinos — depois de confirmar a corrida na praia",
+diff --git a/public/aluno.js b/public/aluno.js
+index feec4f1..a8e4237 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -2,7 +2,7 @@
+ // Tela do aluno: o plano de treinos (A, B, C…), a presença de hoje e as atividades extras do personal.
+ const chave = chaveDaPagina();
+ const base = `/api/aluno/${encodeURIComponent(chave)}`;
+-let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {};
++let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
+ 
+ function cartaoPresenca() {
+   const t = dados.treinos.find((x) => x.letra === escolhido);
+@@ -13,10 +13,12 @@ function cartaoPresenca() {
+       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
+       <p>Ela já conta no ranking da turma.</p>
+       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
++      <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
++      ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+     </section>`;
+   }
+   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
+-    <p>Você ainda não marcou presença hoje.</p>
++    ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
+     <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
+     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+   </section>`;
+@@ -100,7 +102,14 @@ document.addEventListener("click", async (ev) => {
+   if (ev.target.closest("#treinei")) {
+     const b = ev.target.closest("#treinei"); b.disabled = true;
+     const t = dados.treinos.find((x) => x.letra === escolhido);
+-    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; dados = await api(base); }
++    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; dados = await api(base); }
++    catch (e) { erroPresenca = e.message; }
++    desenhar(); return;
++  }
++  // marcou por engano: tira só a presença de hoje (o servidor nunca mexe na de ontem)
++  if (ev.target.closest("#desfazer")) {
++    ev.target.closest("#desfazer").disabled = true;
++    try { await api(`${base}/checkin/desfazer`, {}); erroPresenca = ""; desfeita = true; dados = await api(base); }
+     catch (e) { erroPresenca = e.message; }
+     desenhar(); return;
+   }
+diff --git a/public/ranking.js b/public/ranking.js
+index fa6ceba..5e78afd 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -2,15 +2,17 @@
+ // Ranking de assiduidade: quem mais marcou presença nos últimos 30 dias, a minha posição e o check-in de hoje.
+ const chave = chaveDaPagina();
+ const base = `/api/aluno/${encodeURIComponent(chave)}`;
+-let r = null, erro = "", acabouDeMarcar = false;
++let r = null, erro = "", acabouDeMarcar = false, desfeita = false;
+ 
+ const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+ 
+ function desenhar() {
+   const eu = r.eu;
+   const presenca = eu.marcou_hoje
+-    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>`
+-    : `<button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
++    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>
++      <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>`
++    : `${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : ""}
++      <button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
+   const lista = r.lista.map((l) => `
+     <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
+       <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
+@@ -37,10 +39,14 @@ function desenhar() {
+ }
+ 
+ document.addEventListener("click", async (ev) => {
+-  const b = ev.target.closest("#checkin");
++  const b = ev.target.closest("#checkin, #desfazer");
+   if (!b) return;
+   b.disabled = true;
+-  try { await api(`${base}/checkin`, {}); erro = ""; acabouDeMarcar = true; r = await api(`${base}/ranking`); }
++  const desfazer = b.id === "desfazer";
++  try {
++    await api(`${base}/checkin${desfazer ? "/desfazer" : ""}`, {});
++    erro = ""; acabouDeMarcar = !desfazer; desfeita = desfazer; r = await api(`${base}/ranking`);
++  }
+   catch (e) { erro = e.message; }
+   desenhar();
+ });
+diff --git a/server.js b/server.js
+index 400a61f..4797414 100644
+--- a/server.js
++++ b/server.js
+@@ -41,6 +41,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/api/inicio", (req, res) => res.json({ demo: !!T.alunoPorChave(db, "demo") }));
+   app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
+   app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
++  app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
+   app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
+   app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
+   app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index ca1abc2..e85b825 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -62,6 +62,12 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#presenca.feito");
+     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
+     await regua(p, "demonstração estática: plano depois do check-in");
++    // marcou por engano: desfaz (sem servidor) e marca de novo
++    await p.tap("#desfazer");
++    await p.waitForSelector("#desfeita");
++    conferir("demonstração estática: \"Não treinei hoje, desfazer\" tira a presença de hoje", (await p.locator("#presenca.feito").count()) === 0 && (await p.locator("#treinei").count()) === 1);
++    await p.tap("#treinei");
++    await p.waitForSelector("#presenca.feito");
+ 
+     // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)
+     await p.getByRole("link", { name: "Ranking" }).tap();
+diff --git a/test/demo.test.js b/test/demo.test.js
+index b2f51ca..0d2569b 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -60,6 +60,12 @@ const PEDIDOS = [
+   ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
+   ["GET", "/api/personal/atividades", null, true],
+   ["GET", "/api/nada"],
++  // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
++  ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
++  ["GET", "/api/aluno/demo/ranking"],
++  ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
++  ["POST", "/api/aluno/link-errado/checkin/desfazer", "{}"],
++  ["POST", "/api/aluno/demo/checkin", "{}"],
+ ];
+ 
+ // a chave do aluno novo é sorteada: troca por um marcador pra comparar
+@@ -103,6 +109,11 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   assert.equal(servidor[14].status, 201);
+   assert.equal(servidor[15].status, 413);
+   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
++  const fim = servidor.length;
++  assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
++  assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
++  assert.equal(servidor[fim - 3].corpo.desfeita, false, "a segunda vez não tira nada");
++  assert.equal(servidor[fim - 2].status, 404);
+ });
+ 
+ test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
+diff --git a/test/e2e.js b/test/e2e.js
+index f5a4c3c..fec7d2d 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -145,6 +145,29 @@ async function ilustracao(p, sel, tela) {
+     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
+     await regua(q, "ranking depois do check-in");
+ 
++    // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)
++    await q.goto(srv.base + "/a/julia-demo");
++    await q.waitForSelector("#treinei");
++    await q.tap("#treinei");
++    await q.waitForSelector("#presenca.feito");
++    conferir("desfazer: depois de marcar, o plano oferece \"Não treinei hoje, desfazer\"", (await texto(q, "#desfazer")) === "Não treinei hoje, desfazer");
++    await regua(q, "plano com a presença marcada e o desfazer");
++    await q.tap("#desfazer");
++    await q.waitForSelector("#desfeita");
++    conferir("desfazer: o plano diz que desfez e oferece marcar de novo", (await texto(q, "#desfeita")) === "Presença de hoje desfeita: ela saiu do ranking." && (await q.locator("#treinei").count()) === 1 && (await q.locator("#presenca.feito").count()) === 0);
++    await regua(q, "plano depois de desfazer");
++    await q.getByRole("link", { name: "Ranking" }).tap();
++    await q.waitForSelector("#conteudo:not([hidden])");
++    conferir("desfazer: o ranking da Júlia volta a 2º lugar com 9 presenças", (await texto(q, ".grande")) === "2º lugar" && (await texto(q, "#minha-posicao")).includes("9 presenças"));
++    await q.tap("#checkin");
++    await q.waitForSelector("#desfazer");
++    conferir("desfazer: marcando pelo ranking, a Júlia empata em 1º com 10", (await texto(q, ".grande")) === "1º lugar" && (await texto(q, "#minha-posicao")).includes("10 presenças"));
++    await regua(q, "ranking com a presença marcada e o desfazer");
++    await q.tap("#desfazer");
++    await q.waitForSelector("#desfeita");
++    conferir("desfazer: pelo ranking também, volta a 2º com 9 e diz que desfez", (await texto(q, ".grande")) === "2º lugar" && (await texto(q, "#minha-posicao")).includes("9 presenças") && (await texto(q, "#desfeita")).includes("saiu do ranking"));
++    await regua(q, "ranking depois de desfazer");
++
+     // 7. link errado: frase inteira, nunca código
+     await q.goto(srv.base + "/a/link-errado");
+     await q.waitForSelector("#conteudo:not([hidden])");
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 7b34036..55fa26a 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -85,6 +85,46 @@ test("check-in: marca a presença de hoje uma vez só, com o treino feito", asyn
+   await s.fechar();
+ });
+ 
++test("desfazer a presença: tira só a de hoje, nunca a de ontem, e o ranking volta", async () => {
++  let agora = Date.parse("2026-12-14T15:00:00Z"); // meio-dia de 14/12 no Brasil
++  const s = await subir({ agora: () => agora });
++  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get("Marina Souza").id;
++  const contar = () => s.db.prepare("SELECT dia FROM checkins WHERE aluno_id = ? ORDER BY dia").all(marina).map((c) => c.dia);
++  const antes = (await s.pedir("/api/aluno/demo/ranking")).corpo.eu;
++  const diasAntes = contar();
++  assert.ok(diasAntes.includes("2026-12-13"), "a demonstração tem a presença de ontem");
++  await s.pedir("/api/aluno/demo/checkin", {});
++  assert.equal((await s.pedir("/api/aluno/demo/ranking")).corpo.eu.presencas, antes.presencas + 1);
++
++  const r = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
++  assert.equal(r.status, 200);
++  assert.deepEqual(r.corpo, { ok: true, dia: "2026-12-14", desfeita: true });
++  const depois = (await s.pedir("/api/aluno/demo/ranking")).corpo.eu;
++  assert.deepEqual({ posicao: depois.posicao, presencas: depois.presencas, frase: depois.frase }, { posicao: antes.posicao, presencas: antes.presencas, frase: antes.frase }, "o ranking volta ao que era");
++  assert.equal(depois.marcou_hoje, false);
++  assert.equal((await s.pedir("/api/aluno/demo")).corpo.checkin_hoje, null);
++  assert.deepEqual(contar(), diasAntes, "só a de hoje saiu: as de antes ficam");
++
++  // de novo, sem presença hoje: nada sai (a de ontem fica)
++  const r2 = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
++  assert.equal(r2.corpo.desfeita, false);
++  assert.deepEqual(contar(), diasAntes);
++
++  // marcou hoje e virou o dia: amanhã o desfazer não tira a de ontem
++  await s.pedir("/api/aluno/demo/checkin", {});
++  agora += 86400e3;
++  const r3 = await s.pedir("/api/aluno/demo/checkin/desfazer", {});
++  assert.deepEqual(r3.corpo, { ok: true, dia: "2026-12-15", desfeita: false });
++  assert.ok(contar().includes("2026-12-14"), "a presença de ontem continua");
++
++  // só a do próprio aluno: desfazer o Carlos não mexe na Marina
++  await s.pedir("/api/aluno/demo/checkin", {});
++  await s.pedir("/api/aluno/carlos-demo/checkin/desfazer", {});
++  assert.ok(contar().includes("2026-12-15"), "a presença da Marina hoje continua");
++  assert.equal((await s.pedir("/api/aluno/nao-existe/checkin/desfazer", {})).status, 404);
++  await s.fechar();
++});
++
+ test("check-in com treino de outro aluno é recusado com frase", async () => {
+   const s = await subir();
+   const dele = (await s.pedir("/api/aluno/pedro-demo")).corpo.treinos[0].id;

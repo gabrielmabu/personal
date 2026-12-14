@@ -145,6 +145,29 @@ async function ilustracao(p, sel, tela) {
     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
     await regua(q, "ranking depois do check-in");
 
+    // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)
+    await q.goto(srv.base + "/a/julia-demo");
+    await q.waitForSelector("#treinei");
+    await q.tap("#treinei");
+    await q.waitForSelector("#presenca.feito");
+    conferir("desfazer: depois de marcar, o plano oferece \"Não treinei hoje, desfazer\"", (await texto(q, "#desfazer")) === "Não treinei hoje, desfazer");
+    await regua(q, "plano com a presença marcada e o desfazer");
+    await q.tap("#desfazer");
+    await q.waitForSelector("#desfeita");
+    conferir("desfazer: o plano diz que desfez e oferece marcar de novo", (await texto(q, "#desfeita")) === "Presença de hoje desfeita: ela saiu do ranking." && (await q.locator("#treinei").count()) === 1 && (await q.locator("#presenca.feito").count()) === 0);
+    await regua(q, "plano depois de desfazer");
+    await q.getByRole("link", { name: "Ranking" }).tap();
+    await q.waitForSelector("#conteudo:not([hidden])");
+    conferir("desfazer: o ranking da Júlia volta a 2º lugar com 9 presenças", (await texto(q, ".grande")) === "2º lugar" && (await texto(q, "#minha-posicao")).includes("9 presenças"));
+    await q.tap("#checkin");
+    await q.waitForSelector("#desfazer");
+    conferir("desfazer: marcando pelo ranking, a Júlia empata em 1º com 10", (await texto(q, ".grande")) === "1º lugar" && (await texto(q, "#minha-posicao")).includes("10 presenças"));
+    await regua(q, "ranking com a presença marcada e o desfazer");
+    await q.tap("#desfazer");
+    await q.waitForSelector("#desfeita");
+    conferir("desfazer: pelo ranking também, volta a 2º com 9 e diz que desfez", (await texto(q, ".grande")) === "2º lugar" && (await texto(q, "#minha-posicao")).includes("9 presenças") && (await texto(q, "#desfeita")).includes("saiu do ranking"));
+    await regua(q, "ranking depois de desfazer");
+
     // 7. link errado: frase inteira, nunca código
     await q.goto(srv.base + "/a/link-errado");
     await q.waitForSelector("#conteudo:not([hidden])");
