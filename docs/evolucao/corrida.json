@@ -113,6 +113,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar e registrar a rodada com os prints",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T18:40:03.225Z",
+   "tipo": "fim_rodada",
+   "texto": "Desfazer a presença de hoje + juiz cego: 18 não atendem (a cor acertou)",
+   "commit": "16ea0d0",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
+   "tokens": 480000,
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -133,5 +143,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:34:45.809Z"
+ "atualizado": "2026-12-14T18:40:03.225Z"
 }
