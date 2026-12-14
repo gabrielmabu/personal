@@ -389,6 +389,24 @@
    "apoio": "designer",
    "item": "Sequência no ranking",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-14T19:42:53.169Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando loop verificar antes de mexer",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-14T19:44:12.052Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a sequência no ranking (teste do servidor primeiro, depois lib, demonstração, tela e e2e)",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-14T19:49:08.125Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar verde, gerar a demonstração e registrar a rodada com os prints",
+   "rodada": 10
   }
  ],
  "anteriores": [
@@ -409,5 +427,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:42:35.182Z"
+ "atualizado": "2026-12-14T19:49:08.125Z"
 }
