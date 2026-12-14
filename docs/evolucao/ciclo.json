@@ -1,5 +1,5 @@
 {
-  "topo": "O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. P",
-  "rodadas": 6,
+  "topo": "(arquitetura) A chave do personal num lugar só: `painelDoPersonal()` em `public/comum.js` (a chave depois do `#`, o cabeçalho `X-Chave-Perso",
+  "rodadas": 7,
   "vezes": 1
 }
