@@ -104,6 +104,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.goto(app + "/personal/#k=personal-demo");
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o painel do personal lista os 6 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (6)");
+    conferir("demonstração estática: o Diego, que sumiu há 8 dias, vem no alto do painel dizendo isso", (await p.locator(".alunos li").first().innerText()).includes("Diego Ramos") && (await p.locator(".alunos li").first().locator(".sumiu").innerText()) === "há 8 dias sem treinar");
     await p.fill("#nome", "Rafaela Costa");
     await p.tap("#cadastrar");
     await p.waitForSelector("#novo");

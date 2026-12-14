@@ -1,0 +1,290 @@
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index 8cc2947..f3f52d2 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -824,13 +824,22 @@ function linkNovo(db, aluno) {
+   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
+ }
+ 
+-// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
+-// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
+-const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
+-  EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
+-  FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
++// quantos dias sem treinar contam como "sumiu" no painel ("há 8 dias sem treinar")
++const SUMIU_DIAS = 7;
++const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 86400e3);
++
++// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou), se marcou presença hoje
++// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje"), e há quantos dias não marca
++// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu
++function listarAlunos(db, agora) {
++  const dia = hoje(agora);
++  const alunos = db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
++    (SELECT MAX(c.dia) FROM checkins c WHERE c.aluno_id = a.id AND c.dia <= ?) AS ultima
++    FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
++  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null })) };
++}
+ 
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX };
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
+ 
+ }],
+ "lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index 5c2ece3..276f7fa 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -146,6 +146,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .linha-aluno .aluno-nome small { font-weight: 400; }
+ .linha-aluno > .icone:last-child, .abrir-atividade > .icone:last-child { color: var(--suave); width: 20px; height: 20px; }
+ .treinou { color: var(--ok); font-weight: 600; }
++/* quem sumiu do treino (7 dias ou mais, ou nunca marcou): o vermelho dos avisos, não o laranja das ações */
++.sumiu { color: #991b1b; font-weight: 600; }
+ .atividade-personal { padding: 4px; gap: 0; }
+ .atividade-personal h3 { margin: 0; }
+ .abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
+diff --git a/docs/app/personal.js b/docs/app/personal.js
+index ad258fd..3d2d7db 100644
+--- a/docs/app/personal.js
++++ b/docs/app/personal.js
+@@ -31,11 +31,27 @@ function resumo() {
+   return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
+ }
+ 
+-// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
++// quem sumiu: 7 dias ou mais sem marcar presença (o mesmo número de lib/personal.js) — ou que nunca marcou
++const SUMIU_DIAS = 7;
++const sumiu = (a) => a.dias_sem_treinar === null || a.dias_sem_treinar >= SUMIU_DIAS;
++function frequencia(a) {
++  if (a.treinou_hoje) return `<span class="treinou">treinou hoje</span>`;
++  if (a.dias_sem_treinar === null) return `<span class="sumiu">ainda não treinou</span>`;
++  if (a.dias_sem_treinar >= SUMIU_DIAS) return `<span class="sumiu">há ${a.dias_sem_treinar} dias sem treinar</span>`;
++  return "";
++}
++// quem sumiu vai no alto: há mais dias primeiro, depois quem ainda não treinou; o resto fica na ordem do nome
++const emOrdem = (lista) => [...lista.filter((a) => a.dias_sem_treinar !== null && sumiu(a)).sort((x, y) => y.dias_sem_treinar - x.dias_sem_treinar),
++  ...lista.filter((a) => a.dias_sem_treinar === null), ...lista.filter((a) => !sumiu(a))];
++
++// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e a frequência
+ function linhaAluno(a) {
+   const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
+-  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
+-      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
++  const freq = frequencia(a);
++  // quem sumiu e já tem plano: o aviso no lugar da contagem dos treinos, pra a linha caber numa só a 327px
++  const detalhe = sumiu(a) && a.treinos ? freq : `${plano}${freq ? ` · ${freq}` : ""}`;
++  return `<li${sumiu(a) ? " data-sumiu" : ""}><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
++      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${detalhe}</small></span>
+       ${icone("abrir")}</a></li>`;
+ }
+ 
+@@ -48,7 +64,7 @@ function desenhar() {
+     </div>
+     <section class="cartao" aria-labelledby="titulo-alunos">
+       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+-      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
++      ${alunos.length ? `<ul class="alunos">${emOrdem(alunos).map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+     </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+diff --git a/docs/backlog.md b/docs/backlog.md
+index fdf29ca..c4ab6c2 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -11,7 +11,7 @@ enquanto a visão do dono não vier.
+ 
+ - [x] (2026-12-14, `a41a429`; os 10 testes das atividades do personal em `test/atividades.test.js` e os ajudantes em `test/ajuda.js`, `test/servidor.test.js` 1010 → 768 linhas, testes do servidor 56 → 56, e as linhas dos três arquivos juntas são as de antes mais só os cabeçalhos — nenhuma asserção mexida) (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [x] (2026-12-14, `f8ae684`; o teste do servidor devolve só os dias da própria aluna no mês corrente, no fuso do Brasil (22h de 30/11 ainda é novembro), com a letra e o total, e falha sem a entrega; o e2e marca presença a 327px e vê hoje com o B e o total de 5 → 6; também na demonstração do Pages. O teste achou que tirar um treino do plano apagava a letra do histórico: a presença agora guarda a letra, com teste) "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
+-- [ ] Quem sumiu, no Painel do personal: "há 8 dias sem treinar" na linha do aluno que não marca presença há 7 dias ou mais (e "ainda não treinou" pro que nunca marcou), e esses no alto da lista. Serve: tarefas 2 e 4. Por quê: o sinal de "cliente esfriando" pela frequência é o alerta de retenção dos softwares de personal (Virtuagym, Wellyx; pedido de "ferramentas de retenção" no fórum de ideias do Trainerize, 2026), e aqui a presença já está no banco. Pronto quando: o teste do servidor devolve na lista do personal os dias desde a última presença (só com a chave do personal), conta no fuso do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego (último treino há 8 dias na demonstração) acima de quem treinou hoje.
++- [x] (2026-12-14, commit desta rodada; `test/personal.test.js` devolve `dias_sem_treinar` só com a chave, vira o dia à meia-noite do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego, no alto, acima de quem treinou hoje, numa linha da altura das outras, e "ainda não treinou" na aluna nova; a demonstração estática também) Quem sumiu, no Painel do personal: "há 8 dias sem treinar" na linha do aluno que não marca presença há 7 dias ou mais (e "ainda não treinou" pro que nunca marcou), e esses no alto da lista. Serve: tarefas 2 e 4. Por quê: o sinal de "cliente esfriando" pela frequência é o alerta de retenção dos softwares de personal (Virtuagym, Wellyx; pedido de "ferramentas de retenção" no fórum de ideias do Trainerize, 2026), e aqui a presença já está no banco. Pronto quando: o teste do servidor devolve na lista do personal os dias desde a última presença (só com a chave do personal), conta no fuso do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego (último treino há 8 dias na demonstração) acima de quem treinou hoje.
+ - [ ] (arquitetura) O teste do servidor em pedaços, passo 2: os testes do plano, da cópia do plano e da carga no editor (o bloco de `plano`, `ex`, `copiar` e `fotoDoPlano` em `test/servidor.test.js`) vão pra `test/plano.test.js`, usando o `test/ajuda.js`. Serve: todas as tarefas (toda rodada de dev escreve o teste do critério antes, neste arquivo). Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 768 para 520 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [ ] (arquitetura) O teste do servidor em pedaços, passo 3: os testes do painel do personal e do link novo vão pra `test/personal.test.js`; o `test/servidor.test.js` fica só com o aluno. Serve: todas as tarefas (idem). Pronto quando: `saude.testes_servidor` continua 56, nenhum arquivo de `test/` com `.test.js` passa de 600 linhas, `loop verificar` verde e nenhuma asserção muda (só de lugar) (mesma proposta).
+ - [x] (2026-12-14, `0215934`; o e2e confere a 327px × 640 nas duas telas que o botão aparece no rodapé sem rolar, com 48px e nada por cima, e que rolando até o último item e até o fim do formulário eles ficam acima da barra; a régua passou a medir também botão fixo; o 15 → 11 do juiz cego se confere na próxima rodada de designer) (design) A ação principal no alcance do polegar: no Painel e nas Atividades extras, um botão cheio e fixo no rodapé ("Cadastrar aluno", "Marcar atividade"), 48px de altura, que leva ao formulário; a lista e o resumo ficam no lugar. Serve: tarefas 3 e 4. Pronto quando: o e2e confere a 327px × 640 que o botão está visível sem rolar e não cobre o último item da lista, e o juiz cego cai de 15 para 11 (proposta `docs/decisoes/2026-12-14-2330-design-acao-principal-no-polegar.md`).
+diff --git a/lib/personal.js b/lib/personal.js
+index ff32e97..a4bb4f8 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -34,10 +34,19 @@ function linkNovo(db, aluno) {
+   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
+ }
+ 
+-// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
+-// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
+-const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
+-  EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
+-  FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
++// quantos dias sem treinar contam como "sumiu" no painel ("há 8 dias sem treinar")
++const SUMIU_DIAS = 7;
++const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 86400e3);
++
++// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou), se marcou presença hoje
++// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje"), e há quantos dias não marca
++// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu
++function listarAlunos(db, agora) {
++  const dia = hoje(agora);
++  const alunos = db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
++    (SELECT MAX(c.dia) FROM checkins c WHERE c.aluno_id = a.id AND c.dia <= ?) AS ultima
++    FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
++  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null })) };
++}
+ 
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX };
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
+diff --git a/public/estilo.css b/public/estilo.css
+index 5c2ece3..276f7fa 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -146,6 +146,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .linha-aluno .aluno-nome small { font-weight: 400; }
+ .linha-aluno > .icone:last-child, .abrir-atividade > .icone:last-child { color: var(--suave); width: 20px; height: 20px; }
+ .treinou { color: var(--ok); font-weight: 600; }
++/* quem sumiu do treino (7 dias ou mais, ou nunca marcou): o vermelho dos avisos, não o laranja das ações */
++.sumiu { color: #991b1b; font-weight: 600; }
+ .atividade-personal { padding: 4px; gap: 0; }
+ .atividade-personal h3 { margin: 0; }
+ .abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
+diff --git a/public/personal.js b/public/personal.js
+index ad258fd..3d2d7db 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -31,11 +31,27 @@ function resumo() {
+   return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
+ }
+ 
+-// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
++// quem sumiu: 7 dias ou mais sem marcar presença (o mesmo número de lib/personal.js) — ou que nunca marcou
++const SUMIU_DIAS = 7;
++const sumiu = (a) => a.dias_sem_treinar === null || a.dias_sem_treinar >= SUMIU_DIAS;
++function frequencia(a) {
++  if (a.treinou_hoje) return `<span class="treinou">treinou hoje</span>`;
++  if (a.dias_sem_treinar === null) return `<span class="sumiu">ainda não treinou</span>`;
++  if (a.dias_sem_treinar >= SUMIU_DIAS) return `<span class="sumiu">há ${a.dias_sem_treinar} dias sem treinar</span>`;
++  return "";
++}
++// quem sumiu vai no alto: há mais dias primeiro, depois quem ainda não treinou; o resto fica na ordem do nome
++const emOrdem = (lista) => [...lista.filter((a) => a.dias_sem_treinar !== null && sumiu(a)).sort((x, y) => y.dias_sem_treinar - x.dias_sem_treinar),
++  ...lista.filter((a) => a.dias_sem_treinar === null), ...lista.filter((a) => !sumiu(a))];
++
++// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e a frequência
+ function linhaAluno(a) {
+   const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
+-  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
+-      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
++  const freq = frequencia(a);
++  // quem sumiu e já tem plano: o aviso no lugar da contagem dos treinos, pra a linha caber numa só a 327px
++  const detalhe = sumiu(a) && a.treinos ? freq : `${plano}${freq ? ` · ${freq}` : ""}`;
++  return `<li${sumiu(a) ? " data-sumiu" : ""}><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
++      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${detalhe}</small></span>
+       ${icone("abrir")}</a></li>`;
+ }
+ 
+@@ -48,7 +64,7 @@ function desenhar() {
+     </div>
+     <section class="cartao" aria-labelledby="titulo-alunos">
+       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+-      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
++      ${alunos.length ? `<ul class="alunos">${emOrdem(alunos).map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+     </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index b98da0d..0d61f7b 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -104,6 +104,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.goto(app + "/personal/#k=personal-demo");
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o painel do personal lista os 6 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (6)");
++    conferir("demonstração estática: o Diego, que sumiu há 8 dias, vem no alto do painel dizendo isso", (await p.locator(".alunos li").first().innerText()).includes("Diego Ramos") && (await p.locator(".alunos li").first().locator(".sumiu").innerText()) === "há 8 dias sem treinar");
+     await p.fill("#nome", "Rafaela Costa");
+     await p.tap("#cadastrar");
+     await p.waitForSelector("#novo");
+diff --git a/test/e2e.js b/test/e2e.js
+index 3832199..f579568 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -330,6 +330,19 @@ async function ilustracao(p, sel, tela) {
+     const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
+     conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 6 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
+     conferir("painel: a linha de quem treinou hoje diz isso", (await r.locator(".alunos li", { hasText: "Marina Souza" }).innerText()).includes("treinou hoje"));
++    // quem sumiu: o Diego (último treino há 8 dias na demonstração) diz isso na linha dele, inteiro a 327px, e fica no
++    // alto da lista, acima de quem treinou hoje
++    const sumidos = await r.evaluate(() => {
++      const lis = [...document.querySelectorAll(".alunos li")];
++      const de = (nome) => lis.findIndex((li) => li.textContent.includes(nome));
++      const frase = lis[de("Diego Ramos")]?.querySelector(".sumiu");
++      const caixa = frase?.getBoundingClientRect();
++      return { diego: de("Diego Ramos"), marina: de("Marina Souza"), texto: frase?.textContent, inteira: !!frase && frase.scrollWidth <= frase.clientWidth + 1 && caixa.right <= innerWidth && caixa.left >= 0, marcados: lis.filter((li) => li.querySelector(".sumiu")).length, altoDiego: Math.round(lis[de("Diego Ramos")]?.getBoundingClientRect().height), altoMenor: Math.min(...lis.map((li) => Math.round(li.getBoundingClientRect().height))), larguraTela: document.documentElement.scrollWidth };
++    });
++    conferir(`painel: a linha do Diego diz "há 8 dias sem treinar", inteira a ${LARGURA}px`, sumidos.texto === "há 8 dias sem treinar" && sumidos.inteira && sumidos.larguraTela <= LARGURA);
++    conferir("painel: quem sumiu fica no alto da lista, acima de quem treinou hoje", sumidos.diego === 0 && sumidos.marina > sumidos.diego);
++    conferir("painel: a linha de quem sumiu tem a altura de uma linha comum (o aviso no lugar da contagem dos treinos)", sumidos.altoDiego > 0 && sumidos.altoDiego === sumidos.altoMenor);
++    conferir("painel: só quem está 7 dias ou mais sem treinar ganha o aviso (na demonstração, só o Diego)", sumidos.marcados === 1);
+     await regua(r, "painel do personal");
+     await r.tap("#cadastrar");
+     conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
+@@ -341,6 +354,9 @@ async function ilustracao(p, sel, tela) {
+     conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
+     await ilustracao(r, "#novo", "painel depois de cadastrar");
+     conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
++    const linhaRafaela = await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText();
++    const ordem = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => li.querySelector(".aluno-nome").firstChild.nextSibling?.textContent || ""));
++    conferir("painel: a aluna nova diz que ainda não treinou e sobe pro alto, logo depois de quem sumiu", linhaRafaela.includes("ainda não treinou") && ordem[0] === "Diego Ramos" && ordem[1] === "Rafaela Costa");
+     await r.tap("#copiar");
+     await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
+     conferir("painel: copiar põe o link na área de transferência", (await r.evaluate(() => navigator.clipboard.readText())) === link);
+diff --git a/test/personal.test.js b/test/personal.test.js
+new file
+--- /dev/null
++++ b/test/personal.test.js
+@@ -0,0 +1,49 @@
++"use strict";
++// O painel do personal no servidor de verdade (a lista de alunos). Os testes do cadastro e do link novo ainda moram em
++// test/servidor.test.js (o passo 3 da proposta de teste em pedaços traz eles pra cá).
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { subirComBase, comChave } = require("./ajuda");
++
++test("painel do personal: a lista diz há quantos dias cada aluno não treina (no fuso do Brasil), só com a chave do personal", async () => {
++  // 22h de 14/12 no Brasil (já é 15/12 em UTC). Na demonstração, o último treino do Diego foi há 8 dias (6/12), o da
++  // Marina ontem e o do Carlos anteontem; ninguém treinou hoje ainda
++  let agora = Date.parse("2026-12-15T01:00:00Z");
++  const s = await subirComBase({ agora: () => agora });
++  const p = comChave(s, "personal-demo");
++  const dias = async () => Object.fromEntries((await p.listar()).corpo.alunos.map((a) => [a.nome, a.dias_sem_treinar]));
++  assert.deepEqual(await dias(), { "Bianca Alves": 1, "Carlos Mendes": 2, "Diego Ramos": 8, "Júlia Rocha": 1, "Marina Souza": 1, "Pedro Lima": 1 });
++  // a presença marcada às 22h de 14/12 é de hoje: zero dias
++  const r = await fetch(s.base + "/api/aluno/demo/checkin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
++  assert.equal(r.status, 200);
++  assert.equal((await dias())["Marina Souza"], 0, "quem treinou hoje está com 0 dias");
++  // quem nunca marcou presença vem sem número (a tela diz "ainda não treinou"), não com 0 nem com um número inventado
++  const novo = await p.cadastrar({ nome: "Rafaela Costa" });
++  assert.equal(novo.status, 201);
++  assert.equal((await dias())["Rafaela Costa"], null);
++  // 23h59 de 14/12 no Brasil (02:59 de 15/12 em UTC): ainda é o mesmo dia, o Diego continua com 8
++  agora = Date.parse("2026-12-15T02:59:00Z");
++  assert.equal((await dias())["Diego Ramos"], 8, "o dia vira à meia-noite do Brasil, não à meia-noite de UTC");
++  // 0h01 de 15/12 no Brasil: virou o dia, o Diego passa a 9 e a Marina a 1
++  agora = Date.parse("2026-12-15T03:01:00Z");
++  const depois = await dias();
++  assert.equal(depois["Diego Ramos"], 9);
++  assert.equal(depois["Marina Souza"], 1);
++  // sem a chave (ou com a errada), nada: nem a lista, nem os dias de ninguém
++  for (const chave of [undefined, "chave-errada"]) {
++    const sem = await comChave(s, chave).listar();
++    assert.equal(sem.status, 403);
++    assert.ok(!("alunos" in sem.corpo) && !JSON.stringify(sem.corpo).includes("dias_sem_treinar"));
++  }
++  await s.fechar();
++});
++
++test("painel do personal: presença marcada pra depois de hoje não zera os dias de quem sumiu", async () => {
++  const agora = Date.parse("2026-12-15T01:00:00Z");
++  const s = await subirComBase({ agora: () => agora });
++  const diego = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Diego Ramos'").get().id;
++  s.db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (?, ?)").run(diego, "2026-12-20");
++  const lista = (await comChave(s, "personal-demo").listar()).corpo.alunos;
++  assert.equal(lista.find((a) => a.nome === "Diego Ramos").dias_sem_treinar, 8);
++  await s.fechar();
++});

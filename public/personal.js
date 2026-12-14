@@ -31,11 +31,27 @@ function resumo() {
   return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
 }
 
-// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
+// quem sumiu: 7 dias ou mais sem marcar presença (o mesmo número de lib/personal.js) — ou que nunca marcou
+const SUMIU_DIAS = 7;
+const sumiu = (a) => a.dias_sem_treinar === null || a.dias_sem_treinar >= SUMIU_DIAS;
+function frequencia(a) {
+  if (a.treinou_hoje) return `<span class="treinou">treinou hoje</span>`;
+  if (a.dias_sem_treinar === null) return `<span class="sumiu">ainda não treinou</span>`;
+  if (a.dias_sem_treinar >= SUMIU_DIAS) return `<span class="sumiu">há ${a.dias_sem_treinar} dias sem treinar</span>`;
+  return "";
+}
+// quem sumiu vai no alto: há mais dias primeiro, depois quem ainda não treinou; o resto fica na ordem do nome
+const emOrdem = (lista) => [...lista.filter((a) => a.dias_sem_treinar !== null && sumiu(a)).sort((x, y) => y.dias_sem_treinar - x.dias_sem_treinar),
+  ...lista.filter((a) => a.dias_sem_treinar === null), ...lista.filter((a) => !sumiu(a))];
+
+// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e a frequência
 function linhaAluno(a) {
   const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
-  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
-      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
+  const freq = frequencia(a);
+  // quem sumiu e já tem plano: o aviso no lugar da contagem dos treinos, pra a linha caber numa só a 327px
+  const detalhe = sumiu(a) && a.treinos ? freq : `${plano}${freq ? ` · ${freq}` : ""}`;
+  return `<li${sumiu(a) ? " data-sumiu" : ""}><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
+      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${detalhe}</small></span>
       ${icone("abrir")}</a></li>`;
 }
 
@@ -48,7 +64,7 @@ function desenhar() {
     </div>
     <section class="cartao" aria-labelledby="titulo-alunos">
       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
-      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+      ${alunos.length ? `<ul class="alunos">${emOrdem(alunos).map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
     </section>
     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
     <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->

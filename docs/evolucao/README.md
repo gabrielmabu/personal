@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 20:51 — Dev + Designer: Quem sumiu, no Painel do personal
+
+Commit `81e0089 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O Painel não dizia quem parou de treinar: o personal só via quem treinou hoje, e o aluno que esfriava ficava no meio da lista em ordem alfabética
+- Designer: a linha de quem sumiu não pode crescer nem ganhar botão (lista compacta, ação principal no rodapé): o aviso entra no lugar da contagem dos treinos, no vermelho dos avisos, não no laranja das ações
+
+**Implementado**
+
+- A lista do personal (GET /api/personal/alunos) devolve dias_sem_treinar (0 = hoje, null = nunca marcou), contado no fuso do Brasil e ignorando presença com data futura
+- No Painel, a linha de quem está há 7 dias ou mais sem marcar presença diz 'há 8 dias sem treinar' e a de quem nunca marcou diz 'ainda não treinou', e esses sobem pro alto da lista (mais dias primeiro); a linha continua uma só e abre o plano
+- Testes: test/personal.test.js (2 testes, falham sem a entrega), 6 conferências novas no e2e a 327px e 1 na demonstração estática
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → a primeira linha é o Diego, 'há 8 dias sem treinar'; toque nela pra abrir o plano dele
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2522 linhas · maior arquivo public/plano.js (283) · 60 testes do servidor · 197 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +141 −21 em 10 arquivo(s) ([o que mudou](2026-12-14-2051-dev/mudancas.diff))
+
+<img src="2026-12-14-2051-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-2051-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2051-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 20:42 — Dev + Teste: Meus treinos do mês na tela da aluna
 
 Commit `aa76d5f (a rodada sobe no commit seguinte)`

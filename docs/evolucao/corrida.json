@@ -557,6 +557,36 @@
    "apoio": "designer",
    "item": "Quem sumiu, no Painel do personal",
    "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:44:47.742Z",
+   "tipo": "passo",
+   "texto": "Leio a rotina, o backlog e o código do Painel pra começar o item Quem sumiu",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:45:44.699Z",
+   "tipo": "passo",
+   "texto": "Escrevi o teste do servidor (test/personal.test.js) e confiro que falha sem a entrega",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:46:26.068Z",
+   "tipo": "passo",
+   "texto": "Entrega feita (servidor, painel, e2e e demonstração estática): rodo o loop verificar",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:51:07.492Z",
+   "tipo": "passo",
+   "texto": "Verde: marco o item no backlog, rodo npm run demo e registro a rodada com os prints",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:52:01.168Z",
+   "tipo": "passo",
+   "texto": "Rodada registrada (2026-12-14-2051-dev): devolvo ao orquestrador pro juiz, portão, diário e commit",
+   "rodada": 14
   }
  ],
  "anteriores": [
@@ -577,5 +607,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:44:27.541Z"
+ "atualizado": "2026-12-14T23:52:01.168Z"
 }

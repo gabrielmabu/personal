@@ -330,6 +330,19 @@ async function ilustracao(p, sel, tela) {
     const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
     conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 6 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
     conferir("painel: a linha de quem treinou hoje diz isso", (await r.locator(".alunos li", { hasText: "Marina Souza" }).innerText()).includes("treinou hoje"));
+    // quem sumiu: o Diego (último treino há 8 dias na demonstração) diz isso na linha dele, inteiro a 327px, e fica no
+    // alto da lista, acima de quem treinou hoje
+    const sumidos = await r.evaluate(() => {
+      const lis = [...document.querySelectorAll(".alunos li")];
+      const de = (nome) => lis.findIndex((li) => li.textContent.includes(nome));
+      const frase = lis[de("Diego Ramos")]?.querySelector(".sumiu");
+      const caixa = frase?.getBoundingClientRect();
+      return { diego: de("Diego Ramos"), marina: de("Marina Souza"), texto: frase?.textContent, inteira: !!frase && frase.scrollWidth <= frase.clientWidth + 1 && caixa.right <= innerWidth && caixa.left >= 0, marcados: lis.filter((li) => li.querySelector(".sumiu")).length, altoDiego: Math.round(lis[de("Diego Ramos")]?.getBoundingClientRect().height), altoMenor: Math.min(...lis.map((li) => Math.round(li.getBoundingClientRect().height))), larguraTela: document.documentElement.scrollWidth };
+    });
+    conferir(`painel: a linha do Diego diz "há 8 dias sem treinar", inteira a ${LARGURA}px`, sumidos.texto === "há 8 dias sem treinar" && sumidos.inteira && sumidos.larguraTela <= LARGURA);
+    conferir("painel: quem sumiu fica no alto da lista, acima de quem treinou hoje", sumidos.diego === 0 && sumidos.marina > sumidos.diego);
+    conferir("painel: a linha de quem sumiu tem a altura de uma linha comum (o aviso no lugar da contagem dos treinos)", sumidos.altoDiego > 0 && sumidos.altoDiego === sumidos.altoMenor);
+    conferir("painel: só quem está 7 dias ou mais sem treinar ganha o aviso (na demonstração, só o Diego)", sumidos.marcados === 1);
     await regua(r, "painel do personal");
     await r.tap("#cadastrar");
     conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
@@ -341,6 +354,9 @@ async function ilustracao(p, sel, tela) {
     conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
     await ilustracao(r, "#novo", "painel depois de cadastrar");
     conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
+    const linhaRafaela = await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText();
+    const ordem = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => li.querySelector(".aluno-nome").firstChild.nextSibling?.textContent || ""));
+    conferir("painel: a aluna nova diz que ainda não treinou e sobe pro alto, logo depois de quem sumiu", linhaRafaela.includes("ainda não treinou") && ordem[0] === "Diego Ramos" && ordem[1] === "Rafaela Costa");
     await r.tap("#copiar");
     await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
     conferir("painel: copiar põe o link na área de transferência", (await r.evaluate(() => navigator.clipboard.readText())) === link);

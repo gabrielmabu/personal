@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T23:43:14.147Z",
+  "atualizado": "2026-12-14T23:51:35.362Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 22,
+      "rodadas": 23,
       "pastas": [
+        "2026-12-14-2051-dev",
         "2026-12-14-2042-dev",
         "2026-12-14-2034-dev",
         "2026-12-14-2029-dev",
@@ -45,9 +46,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Meus treinos do mês na tela da aluna",
-        "data": "2026-12-14T23:42:53.655Z",
-        "pasta": "2026-12-14-2042-dev",
+        "titulo": "Quem sumiu, no Painel do personal",
+        "data": "2026-12-14T23:51:13.351Z",
+        "pasta": "2026-12-14-2051-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -169,8 +170,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 5,
+      "rodadas": 6,
       "pastas": [
+        "2026-12-14-2051-dev",
         "2026-12-14-1649-dev",
         "2026-12-14-1615-dev",
         "2026-12-14-1535-dev",
@@ -178,9 +180,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "Sequência no ranking: dias seguidos e o recorde da turma",
-        "data": "2026-12-14T19:49:42.486Z",
-        "pasta": "2026-12-14-1649-dev",
+        "titulo": "Quem sumiu, no Painel do personal",
+        "data": "2026-12-14T23:51:13.351Z",
+        "pasta": "2026-12-14-2051-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

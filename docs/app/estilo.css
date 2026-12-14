@@ -146,6 +146,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
 .linha-aluno .aluno-nome small { font-weight: 400; }
 .linha-aluno > .icone:last-child, .abrir-atividade > .icone:last-child { color: var(--suave); width: 20px; height: 20px; }
 .treinou { color: var(--ok); font-weight: 600; }
+/* quem sumiu do treino (7 dias ou mais, ou nunca marcou): o vermelho dos avisos, não o laranja das ações */
+.sumiu { color: #991b1b; font-weight: 600; }
 .atividade-personal { padding: 4px; gap: 0; }
 .atividade-personal h3 { margin: 0; }
 .abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
