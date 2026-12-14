@@ -2,6 +2,19 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 15:45 — Desfazer a presença de hoje + terceira medida do juiz cego
+
+- **O que entrou:** "Não treinei hoje, desfazer" no plano e no ranking, que tira só a presença de hoje
+  (`POST /api/aluno/:chave/checkin/desfazer`, no servidor e na demonstração do Pages). O ranking volta à posição de antes.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → "Treinei hoje" → "Não treinei hoje, desfazer" → o
+  ranking volta a 7 presenças.
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 5 divergências) contou **18 não atendem**,
+  contra 24. A proposta do laranja só nas ações principais **acertou**, porque prometia 21. Proposta nova: um
+  arredondamento só, de 18 para 15 (`docs/decisoes/2026-12-14-1545-design-um-arredondamento.md`). Observação que não
+  virou promessa: o "desfazer" com largura total pesa mais que a confirmação no cartão verde.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (49 testes do servidor, 118 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-1528-dev`. Commit da entrega: `16ea0d0`.
+
 ## 2026-12-14 15:30 — Atividade extra, pedaço 2: o personal corrige ou desmarca, e quem confirmou vê o aviso
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta.
