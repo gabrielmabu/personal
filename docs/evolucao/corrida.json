@@ -587,6 +587,16 @@
    "tipo": "passo",
    "texto": "Rodada registrada (2026-12-14-2051-dev): devolvo ao orquestrador pro juiz, portão, diário e commit",
    "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:56:18.458Z",
+   "tipo": "fim_rodada",
+   "texto": "Quem sumiu no Painel + juiz cego: 11 não atendem (a ação no polegar acertou)",
+   "commit": "8902d9d",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 461341,
+   "rodada": 14
   }
  ],
  "anteriores": [
@@ -607,5 +617,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:52:01.168Z"
+ "atualizado": "2026-12-14T23:56:18.458Z"
 }
