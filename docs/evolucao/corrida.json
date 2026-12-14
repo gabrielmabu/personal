@@ -381,6 +381,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/3/#k=personal-demo",
    "tokens": 184138,
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:42:35.182Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Sequência no ranking",
+   "rodada": 10
   }
  ],
  "anteriores": [
@@ -401,5 +409,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:41:59.971Z"
+ "atualizado": "2026-12-14T19:42:35.182Z"
 }
