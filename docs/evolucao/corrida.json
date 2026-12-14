@@ -218,6 +218,12 @@
     "excedente": false
    },
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T14:25:02.914Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando o verificar na main",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -231,5 +237,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:24:47.529Z"
+ "atualizado": "2026-12-14T14:25:02.914Z"
 }
