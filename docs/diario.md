@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 10:50 — O personal monta o plano do aluno (pedaço 1: treinos e exercícios)
+
+- **O que entrou:** o editor do plano em `/personal/aluno/<número do aluno>#k=<chave do personal>`. O personal cria os
+  treinos (A a G), dá nome e foco, põe exercícios com séries (1 a 20), repetições, carga, descanso e dica, tira um
+  exercício ou um treino inteiro (pede confirmação se tem exercícios) e toca em "Salvar o plano": o aluno vê na hora.
+  API `GET/POST /api/personal/alunos/:id/plano`, só com a chave do personal; teto de 7 treinos × 20 exercícios e de
+  cada texto, corpo até 64kb (o resto da API segue em 10kb; passou disso, 413 com frase). Salvar troca o plano
+  inteiro numa transação; o treino que fica com a mesma letra guarda o id, e o que sai solta as presenças (o ranking
+  não muda). No painel, cada aluno ganhou "Plano" com quantos treinos tem, e o cartão do aluno recém-cadastrado
+  ganhou "Montar o plano de …". Item dividido no backlog: pedaço 2 (corrigir e reordenar exercício) e pedaço 3
+  (copiar o plano de outro aluno).
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/personal#k=personal-demo` → "Plano" ao lado de Diego Ramos
+  → "+" (Treino D) → nome do treino e um exercício → "Pôr no Treino D" → "Salvar o plano" → abra `/a/diego-demo` e
+  toque em "D". (Sem `projeto.publicado.endereco` ainda.)
+- **Apoio (teste):** sem persona configurada (`personas_de_teste: []`), usei o personal da demonstração a 327px.
+  Achou defeito: nome de exercício comprido sem espaço empurrava a tela de lado (585px) no editor **e na tela da
+  aluna** (a mesma lista `.exercicios`) e travava o toque em "Salvar". O e2e ganhou o nome comprido (falhava antes:
+  `FALHOU — o caminho rodou até o fim (page.tap: Timeout 30000ms exceeded.)`), consertado no CSS (`minmax(0, 1fr)` e
+  `overflow-wrap`). Também: a lista do painel quebrava "Mende s" no meio da palavra — o botão encurtou pra "Plano".
+  Consertado na rodada, sem issue aberta.
+- **Medida:** 27 testes do servidor (5 novos: guarda e devolve, presenças preservadas, séries fora de 1 a 20, teto de
+  tamanho, sem chave), e2e com 60 conferências (o personal monta o Treino A a 327px e a aluna nova vê). Telas novas
+  nos prints: "Montar o plano do aluno" e o momento "depois de salvar" (no fim da lista, com o Diego: escreve no
+  banco, armadilha 1). Portão: **PASSA** (nada piorou em relação à rodada do painel).
+- **Atritos do loop:** 2 linhas novas em `docs/decisoes/atritos-do-loop.md`.
+- **Prova:** `node loop/cli.js verificar` →
+      ok — aluna nova com plano: todo botão tem 48px ou mais
+      ok — painel sem a chave: diz o que fazer
+      tudo certo
+    tudo verde
+  commit `b1798f4`.
+
 ## 2026-12-14 10:36 — Painel do personal: cadastra o aluno pelo nome e recebe o link dele
 
 - **O que entrou:** o painel do personal em `/personal#k=<chave do personal>` (a chave fica depois do `#`, fora dos
