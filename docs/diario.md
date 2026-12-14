@@ -30,7 +30,7 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
   17 rotas, 0 sem teste.
 - **Prova:** `node loop/cli.js verificar` → `tudo verde` (50 testes do servidor; o novo falha sem a entrega, conferido
   com `--test-name-pattern`; o e2e termina em `tudo certo`). Portão: `PASSA — 2026-12-14-1556-dev: nada piorou em
-  relação a 2026-12-14-1543-dev` (testes 49 → 50, conferências no navegador 121 → 132). Commit: o desta entrada (a
+  relação a 2026-12-14-1543-dev` (testes 49 → 50, conferências no navegador 121 → 132). Commit da entrega: `6adfc97` (a
   primeira parte, verde, subiu antes em `23b70b5`).
 - **Atritos novos do loop:** 2.
 
