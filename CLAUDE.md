@@ -25,3 +25,5 @@ Este projeto é desenvolvido por um **time de agentes em loop** (a pasta `loop/`
 ## Armadilhas que já custaram caro
 
 (cada erro deixa rastro aqui, numerado)
+
+1. **Os prints de `config.app.telas` rodam todos num servidor só, em ordem**: um momento que escreve no banco (check-in, "Vou") muda as telas seguintes. Momento que escreve usa um aluno próprio da demonstração (`carlos-demo`, `bianca-demo`…), nunca a `demo` das telas principais.

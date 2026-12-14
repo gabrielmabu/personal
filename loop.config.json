@@ -1,8 +1,8 @@
 {
   "produto": {
-    "nome": null,
+    "nome": "Treino em Dia",
     "nicho": "personal trainer",
-    "quem_usa": null,
+    "quem_usa": "o aluno de personal trainer (no celular dele, pelo link que o personal manda: antes e depois do treino) — e, depois, o personal que monta os planos e marca as atividades extras",
     "decidido_pelo_dono": {
       "tarefas": [
         "Plano de treinos do aluno",
@@ -18,7 +18,11 @@
     "ramo": "claude/youthful-gauss-26ky3j",
     "publicado": {
       "endereco": null,
-      "ver": [],
+      "ver": [
+        "/",
+        "/a/demo",
+        "/a/demo/ranking"
+      ],
       "evolucao": "/evolucao",
       "painel": "/corrida"
     },
@@ -67,12 +71,165 @@
     },
     "no_lugar_do_apoio": {}
   },
-  "verificar": [],
-  "app": {},
+  "verificar": [
+    {
+      "comando": "npm test",
+      "verde": "^# fail 0$"
+    },
+    {
+      "comando": "npm run e2e",
+      "verde": "tudo certo"
+    }
+  ],
+  "app": {
+    "iniciar": {
+      "comando": "node --disable-warning=ExperimentalWarning server.js",
+      "ambiente": {
+        "PORT": "{porta}",
+        "DB_PATH": ":memory:",
+        "DEMO": "1"
+      },
+      "pronto": "/"
+    },
+    "variaveis": {
+      "chave": "demo"
+    },
+    "aparelhos": {
+      "celular": {
+        "viewport": {
+          "width": 360,
+          "height": 740
+        },
+        "deviceScaleFactor": 2,
+        "isMobile": true,
+        "hasTouch": true
+      }
+    },
+    "telas": [
+      {
+        "arquivo": "1-inicio.jpg",
+        "nome": "Início",
+        "aparelho": "celular",
+        "passos": [
+          {
+            "ir": "/"
+          },
+          {
+            "esperar": "#ver-demo"
+          }
+        ]
+      },
+      {
+        "arquivo": "2-plano.jpg",
+        "nome": "Plano de treinos",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/a/{chave}"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "2a-plano-treinei.jpg",
+        "nome": "Plano de treinos — depois de tocar em Treinei hoje",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/carlos-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "#treinei"
+          },
+          {
+            "esperar": "#presenca.feito"
+          }
+        ]
+      },
+      {
+        "arquivo": "2b-plano-vou-corrida.jpg",
+        "nome": "Plano de treinos — depois de confirmar a corrida na praia",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/{chave}"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "[data-atividade] [data-vai=\"1\"]"
+          },
+          {
+            "esperar": "[data-atividade] [data-vai=\"1\"][aria-pressed=\"true\"]"
+          }
+        ],
+        "pagina_inteira": true
+      },
+      {
+        "arquivo": "3-ranking.jpg",
+        "nome": "Ranking de presença",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/a/{chave}/ranking"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "3a-ranking-checkin.jpg",
+        "nome": "Ranking de presença — depois do check-in",
+        "aparelho": "celular",
+        "momento_de": "Ranking de presença",
+        "passos": [
+          {
+            "ir": "/a/bianca-demo/ranking"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "#checkin"
+          },
+          {
+            "esperar": "#marcado"
+          }
+        ]
+      },
+      {
+        "arquivo": "4-link-errado.jpg",
+        "nome": "Link de aluno errado",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/link-errado"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      }
+    ],
+    "fuso_horas": -3
+  },
   "saude": {
-    "arquivos": [],
+    "arquivos": [
+      "server.js"
+    ],
     "pastas": [
-      "src",
       "lib",
       "public"
     ],
@@ -88,6 +245,14 @@
     "contar": {
       "testes_servidor": "^test\\(",
       "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
+    },
+    "rotas": {
+      "arquivo": "server.js",
+      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
+      "prefixo": "/api/",
+      "pedacos_ignorados": [
+        "api"
+      ]
     }
   },
   "design": {
@@ -97,7 +262,10 @@
     "visuais": [],
     "busca": {
       "quantas_por_tela": 1,
-      "telas": {},
+      "telas": {
+        "Plano de treinos": "personal trainer app ficha de treino do aluno exercícios séries",
+        "Ranking de presença": "fitness app leaderboard attendance check-in ranking mobile"
+      },
       "galerias": [
         {
           "modelo": "https://www.bing.com/images/search?q={q}",
@@ -113,7 +281,11 @@
         }
       ]
     },
-    "telas": {},
+    "telas": {
+      "Início": "pagina-inicial",
+      "Plano de treinos": "acompanhar-status",
+      "Ranking de presença": "acompanhar-status"
+    },
     "acabamento": "acabamento-visual"
   }
 }

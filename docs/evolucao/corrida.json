@@ -15,9 +15,64 @@
     "volta_em": 1797271800000,
     "excedente": false
    }
+  },
+  {
+   "hora": "2026-12-14T13:24:26.938Z",
+   "tipo": "rodada",
+   "entrega": "montagem",
+   "item": "montar o app mínimo e ensinar o loop a vê-lo (config.app, config.verificar)",
+   "uso": {
+    "input_tokens": 2,
+    "output_tokens": 239,
+    "cache_read_tokens": 55718,
+    "cache_write_tokens": 22374
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:24:48.067Z",
+   "tipo": "passo",
+   "texto": "Lendo papel, protocolo, exemplo e nicho modelo antes de decidir o produto",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:25:47.683Z",
+   "tipo": "passo",
+   "texto": "Decidindo pra quem é e o nome (Treino em Dia) e montando a pilha Node + Express + node:sqlite",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:30:28.878Z",
+   "tipo": "passo",
+   "texto": "Testes verdes; escrevendo no loop.config.json como o loop vê, testa e mede o app",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:31:16.585Z",
+   "tipo": "passo",
+   "texto": "Escrevendo a decisão de montagem, o backlog e os atritos do loop",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:31:36.050Z",
+   "tipo": "passo",
+   "texto": "Verde: registrando a rodada (prints, saúde, design) e rodando o portão",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:33:30.588Z",
+   "tipo": "passo",
+   "texto": "Portão PASSA: diário, armadilha nova, commit e push",
+   "rodada": 1
   }
  ],
  "anteriores": [],
  "id": "2026-12-14T13:23:56.218Z",
- "atualizado": "2026-12-14T13:23:56.218Z"
+ "atualizado": "2026-12-14T13:33:30.588Z"
 }

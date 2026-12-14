@@ -4,10 +4,28 @@ A corrida pega o primeiro item aberto da Prioridade alta; vazia a alta, o da mé
 `[ ]` aberto · `[~]` fazendo · `[x]` feito (com a data e o commit) · `[!]` bloqueado (pede serviço pago, chave,
 cadastro ou decisão do dono — a linha diz o quê).
 
+As tarefas são as de `produto.decidido_pelo_dono` (1 a 3) e da decisão de montagem (`docs/decisoes/2026-12-14-montagem.md`, a 4)
+enquanto a visão do dono não vier.
+
 ## Prioridade alta
+
+- [ ] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+- [ ] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno.
+- [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
+- [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
+- [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
 
 ## Prioridade média
 
+- [ ] Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+- [ ] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+- [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
+- [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
+
 ## Prioridade baixa
 
+- [ ] Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
+
 ## Ideias pra pesquisar (a rotina de produto preenche)
+
+- Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual.

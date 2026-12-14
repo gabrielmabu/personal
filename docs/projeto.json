@@ -1,0 +1,17 @@
+{
+ "nome": "Treino em Dia",
+ "nicho": "personal trainer",
+ "ver": [],
+ "repositorio": "gabrielmabu/personal",
+ "ramo": "claude/youthful-gauss-26ky3j",
+ "documentos": {
+  "instrucoes": "CLAUDE.md",
+  "visao": "docs/visao.md",
+  "regua": "docs/regua.md",
+  "diario": "docs/diario.md",
+  "backlog": "docs/backlog.md",
+  "decisoes": "docs/decisoes",
+  "placar": "docs/decisoes/placar.md",
+  "evolucao": "docs/evolucao"
+ }
+}

@@ -1,0 +1,1501 @@
+diff --git a/.gitignore b/.gitignore
+index c2658d7..ac50c2b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1 +1,3 @@
+ node_modules/
++dados.db
++dados.db-*
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 5651150..b188231 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -4,10 +4,28 @@ A corrida pega o primeiro item aberto da Prioridade alta; vazia a alta, o da mé
+ `[ ]` aberto · `[~]` fazendo · `[x]` feito (com a data e o commit) · `[!]` bloqueado (pede serviço pago, chave,
+ cadastro ou decisão do dono — a linha diz o quê).
+ 
++As tarefas são as de `produto.decidido_pelo_dono` (1 a 3) e da decisão de montagem (`docs/decisoes/2026-12-14-montagem.md`, a 4)
++enquanto a visão do dono não vier.
++
+ ## Prioridade alta
+ 
++- [ ] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
++- [ ] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno.
++- [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
++- [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
++- [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
++
+ ## Prioridade média
+ 
++- [ ] Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
++- [ ] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
++- [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
++- [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
++
+ ## Prioridade baixa
+ 
++- [ ] Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
++
+ ## Ideias pra pesquisar (a rotina de produto preenche)
++
++- Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual.
+diff --git a/docs/decisoes/atritos-do-loop.md b/docs/decisoes/atritos-do-loop.md
+index e910133..f757c60 100644
+--- a/docs/decisoes/atritos-do-loop.md
++++ b/docs/decisoes/atritos-do-loop.md
+@@ -9,3 +9,10 @@ mensagem. No fim da corrida, `node loop/cli.js contribuir atritos` devolve as li
+ - **O dono deu as tarefas do produto no chat** ("plano de treinos, competição de assiduidade, confirmação nas atividades extras como corrida na praia"), não na `docs/visao.md`. A rotina proíbe o agente de escrever na visão e não diz onde vai o que o dono pediu fora dela; pus em `produto.decidido_pelo_dono` e na decisão de montagem. Falta uma regra pra "o dono falou no chat".
+ - **`corrida inicio --sessao '<get_session>'`**: o JSON inteiro do `get_session` tem kilobytes e aspas simples/duplas; passar por argumento de shell é frágil. Recortei só `external_metadata.usage` e `rate_limit_info` num arquivo. Aceitar `--sessao @arquivo` (ou ler da stdin) resolveria.
+ - **`corrida inicio` com `--sessao` válido ainda imprime "crédito da corrida não medido"** — não dá pra saber se o JSON foi lido ou ignorado (sem número de início nem do limite na saída).
++- **A biblioteca de padrões (`loop/padroes.js`) não tem tipo pra "ficha/lista de conteúdo" nem pra "ranking/placar"**: só `acompanhar-status`, `painel-operador`, `escolher-horario`, `formulario-curto`, `tela-publica`, `pagina-inicial`. Pro "Plano de treinos" e o "Ranking de presença" do app de personal, mapeei os dois em `design.telas` como `acompanhar-status` (o mais perto: "a posição é a maior coisa da tela"), mas itens como "fica claro que a tela se atualiza sozinha" e "saída reversível (sair da fila)" não são dessas telas — o juiz cego vai marcar "não atende" no que não se aplica.
++- **`config.app.telas[].passos` não tem passo pra rolar até um elemento**: o print de um momento que acontece no fim da página (confirmar a corrida na praia, embaixo do plano) só sai com `pagina_inteira: true`. Tentei `esperar_que` com `scrollIntoView()` (gambiarra com efeito colateral numa espera) e desisti. Um `{ rolar_ate: "seletor" }` em `loop/captura.js` resolveria.
++- **`montagem.md` passo 4 manda `saude: as pastas e o arquivo de rotas`, mas o campo `saude.rotas` (arquivo, padrao, prefixo, pedacos_ignorados) só está documentado no comentário de `loop/saude.js`**, e o `init` grava `saude` sem `rotas` e com `pastas: ["src","lib","public"]` — copiei a forma do `loop/exemplos/fila-viva.loop.config.json`. A regra da rota "ter teste" (o último pedaço fixo aparecer nos testes como `/pedaço`) também só está no comentário.
++- **`montagem.md` diz `aparelhos` (celular 360×740), mas a régua e o pedido pedem medir em 327px**: os prints do loop saem a 360 e o e2e mede a 327. Ficou assim (prints a 360 pela montagem, 327 no e2e); não está dito qual vale pro portão (o `medirDesign` roda na largura do print, 360).
++- **`montagem.md` passo 3 diz "as telas das tarefas 1 e 2 da visão (ou da decisão)", mas aqui as tarefas vieram do dono em `produto.decidido_pelo_dono.tarefas`** — não diz se a 3 do dono pode entrar na montagem ou vai pro backlog; coube, entrou.
++- **As telas de `config.app.telas` dividem UM servidor (e um banco) na mesma captura, em ordem** — um momento que muda dado (tocar em "Treinei hoje" com a aluna demo) muda as telas seguintes (o momento "depois do check-in" no ranking não achou mais o botão: `não consegui o print de Ranking de presença — depois do check-in: page.click: Timeout 30000ms exceeded … waiting for locator('#checkin')`). O contrato 6 e o comentário de `loop/captura.js` não dizem isso; resolvi usando um aluno diferente em cada momento que escreve. Também: o passo que falha espera 30 s (o `tocar` não usa o `prazo` de 8 s dos `esperar`).
++- **`saude.contar.conferencias_navegador` só conta dentro de `saude.testes` (a pasta `test/`)**: com o e2e em `e2e/caminho.js` a primeira medida saiu `conferencias_navegador: 0` com 28 conferências rodando. Nem a `montagem.md` nem o contrato dizem que o e2e tem que morar na pasta de testes; mudei pra `test/e2e.js` (fora do glob `test/*.test.js` do `npm test`) e registrei de novo.
+diff --git a/loop.config.json b/loop.config.json
+index a32dda2..c53e49c 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -1,8 +1,8 @@
+ {
+   "produto": {
+-    "nome": null,
++    "nome": "Treino em Dia",
+     "nicho": "personal trainer",
+-    "quem_usa": null,
++    "quem_usa": "o aluno de personal trainer (no celular dele, pelo link que o personal manda: antes e depois do treino) — e, depois, o personal que monta os planos e marca as atividades extras",
+     "decidido_pelo_dono": {
+       "tarefas": [
+         "Plano de treinos do aluno",
+@@ -18,7 +18,11 @@
+     "ramo": "claude/youthful-gauss-26ky3j",
+     "publicado": {
+       "endereco": null,
+-      "ver": [],
++      "ver": [
++        "/",
++        "/a/demo",
++        "/a/demo/ranking"
++      ],
+       "evolucao": "/evolucao",
+       "painel": "/corrida"
+     },
+@@ -67,12 +71,165 @@
+     },
+     "no_lugar_do_apoio": {}
+   },
+-  "verificar": [],
+-  "app": {},
++  "verificar": [
++    {
++      "comando": "npm test",
++      "verde": "^# fail 0$"
++    },
++    {
++      "comando": "npm run e2e",
++      "verde": "tudo certo"
++    }
++  ],
++  "app": {
++    "iniciar": {
++      "comando": "node --disable-warning=ExperimentalWarning server.js",
++      "ambiente": {
++        "PORT": "{porta}",
++        "DB_PATH": ":memory:",
++        "DEMO": "1"
++      },
++      "pronto": "/"
++    },
++    "variaveis": {
++      "chave": "demo"
++    },
++    "aparelhos": {
++      "celular": {
++        "viewport": {
++          "width": 360,
++          "height": 740
++        },
++        "deviceScaleFactor": 2,
++        "isMobile": true,
++        "hasTouch": true
++      }
++    },
++    "telas": [
++      {
++        "arquivo": "1-inicio.jpg",
++        "nome": "Início",
++        "aparelho": "celular",
++        "passos": [
++          {
++            "ir": "/"
++          },
++          {
++            "esperar": "#ver-demo"
++          }
++        ]
++      },
++      {
++        "arquivo": "2-plano.jpg",
++        "nome": "Plano de treinos",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/a/{chave}"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      },
++      {
++        "arquivo": "2a-plano-treinei.jpg",
++        "nome": "Plano de treinos — depois de tocar em Treinei hoje",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "passos": [
++          {
++            "ir": "/a/carlos-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "#treinei"
++          },
++          {
++            "esperar": "#presenca.feito"
++          }
++        ]
++      },
++      {
++        "arquivo": "2b-plano-vou-corrida.jpg",
++        "nome": "Plano de treinos — depois de confirmar a corrida na praia",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "passos": [
++          {
++            "ir": "/a/{chave}"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "[data-atividade] [data-vai=\"1\"]"
++          },
++          {
++            "esperar": "[data-atividade] [data-vai=\"1\"][aria-pressed=\"true\"]"
++          }
++        ],
++        "pagina_inteira": true
++      },
++      {
++        "arquivo": "3-ranking.jpg",
++        "nome": "Ranking de presença",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/a/{chave}/ranking"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      },
++      {
++        "arquivo": "3a-ranking-checkin.jpg",
++        "nome": "Ranking de presença — depois do check-in",
++        "aparelho": "celular",
++        "momento_de": "Ranking de presença",
++        "passos": [
++          {
++            "ir": "/a/bianca-demo/ranking"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "#checkin"
++          },
++          {
++            "esperar": "#marcado"
++          }
++        ]
++      },
++      {
++        "arquivo": "4-link-errado.jpg",
++        "nome": "Link de aluno errado",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "passos": [
++          {
++            "ir": "/a/link-errado"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      }
++    ],
++    "fuso_horas": -3
++  },
+   "saude": {
+-    "arquivos": [],
++    "arquivos": [
++      "server.js"
++    ],
+     "pastas": [
+-      "src",
+       "lib",
+       "public"
+     ],
+@@ -88,6 +245,14 @@
+     "contar": {
+       "testes_servidor": "^test\\(",
+       "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
++    },
++    "rotas": {
++      "arquivo": "server.js",
++      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
++      "prefixo": "/api/",
++      "pedacos_ignorados": [
++        "api"
++      ]
+     }
+   },
+   "design": {
+@@ -97,7 +262,10 @@
+     "visuais": [],
+     "busca": {
+       "quantas_por_tela": 1,
+-      "telas": {},
++      "telas": {
++        "Plano de treinos": "personal trainer app ficha de treino do aluno exercícios séries",
++        "Ranking de presença": "fitness app leaderboard attendance check-in ranking mobile"
++      },
+       "galerias": [
+         {
+           "modelo": "https://www.bing.com/images/search?q={q}",
+@@ -113,7 +281,11 @@
+         }
+       ]
+     },
+-    "telas": {},
++    "telas": {
++      "Início": "pagina-inicial",
++      "Plano de treinos": "acompanhar-status",
++      "Ranking de presença": "acompanhar-status"
++    },
+     "acabamento": "acabamento-visual"
+   }
+ }
+diff --git a/docs/.nojekyll b/docs/.nojekyll
+new file
+--- /dev/null
++++ b/docs/.nojekyll
+@@ -0,0 +1,1 @@
++
+diff --git a/docs/decisoes/2026-12-14-montagem.md b/docs/decisoes/2026-12-14-montagem.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-14-montagem.md
+@@ -0,0 +1,56 @@
++# Montagem: pra quem é, as tarefas, o nome e o que fica de fora
++
++**Decidido pelo loop — o dono pode trocar em `produto.decidido_pelo_dono`** (e escrevendo a `docs/visao.md`, que é
++dele e vence). As três primeiras tarefas **são do dono** (`produto.decidido_pelo_dono.tarefas`, pedido no chat de
++14/12/2026); o loop decidiu só o resto: pra quem é, o nome, a 4ª tarefa e o que fica de fora.
++
++## O que o mercado faz (buscas de 14/12/2026)
++
++1. "aplicativo personal trainer alunos planilha de treino check-in ranking": os apps brasileiros (MFIT Personal,
++   Tecnofit Personal, Will Trainer, GF Trainer, Wiki4Fit, SisRUN Coach) são quase todos **do personal pra o aluno**:
++   o aluno entra por convite do personal e vê a ficha (treino A/B/C, séries, carga, vídeo). Will Trainer e GF Trainer
++   têm **competição entre alunos com ranking**; Wiki4Fit tem **check-in** em aula individual e em grupo. Nenhum junta
++   ficha + check-in + ranking + evento extra no mesmo lugar.
++2. "personal trainer app client workout plan attendance leaderboard group event RSVP": lá fora (Trainerize, Trainero,
++   TrainWithMe, Zenfit) aparecem sequência de treinos (streak), desafio em grupo e **evento com limite de vagas** —
++   mas confirmação de presença de evento ("vou / não vou") quase não aparece; quem faz isso hoje é o grupo de WhatsApp.
++3. "\"Treino em Dia\" app personal trainer": nenhum app com esse nome no ramo (achou "Treino App", "Eleva Fit",
++   "Personal Virtual", "Treinus"…).
++
++## Pra quem é
++
++O **aluno de um personal trainer** que treina em turma (a assessoria do personal, os alunos da mesma academia ou do
++mesmo parque). Ele abre o app no celular dele, pelo link que o personal mandou, **na academia antes e durante o
++treino** (pra ver o que fazer) e **depois** (pra marcar que treinou e ver o ranking). O personal é o segundo usuário:
++monta os planos e marca as atividades extras — a tela dele vem depois (tarefa 4).
++
++## As tarefas (o "Serve: tarefa N" do backlog)
++
++1. **Plano de treinos do aluno** (do dono): treino A, B, C com exercícios, séries × repetições, carga, descanso e dica.
++2. **Competição de assiduidade** (do dono): o aluno marca presença (uma por dia) e vê a posição dele no ranking da
++   turma. Período: **os últimos 30 dias, rolando** — escolhido em vez do "mês do calendário" porque no dia 1 o ranking
++   do mês zera e todo mundo empata; os 30 dias mantêm a disputa viva todo dia (o dono pode pedir o mensal).
++   Empate divide a posição (1º, 2º, 2º, 4º). No ranking sai só o primeiro nome e a inicial (régua, item 4).
++3. **Confirmação de presença nas atividades extras** (do dono): corrida na praia, aulão no parque — "Vou / Não vou",
++   com quantos já confirmaram.
++4. **O personal cadastra o aluno e monta o plano dele** (decidido pelo loop): sem isso, só a demonstração tem plano.
++   Ele gera o link do aluno (sem senha nem cadastro) e manda pelo WhatsApp dele mesmo.
++
++## O que NÃO é
++
++Pagamento e cobrança da mensalidade, avaliação física e anamnese, dieta, vídeo de exercício hospedado, chat, integração
++com relógio (Strava, Garmin), aviso por WhatsApp/SMS/push (pede serviço de fora: vira `[!]` se aparecer), login com
++senha ou conta Google.
++
++## O nome: **Treino em Dia**
++
++Opções: "Presença Fit" (só diz o ranking), "Bora Treinar" (genérico, muito usado em academia), **"Treino em Dia"** —
++diz as duas coisas do app (o treino de hoje e a presença em dia), é curto, fácil de falar e de digitar no celular.
++A busca não achou app de personal com esse nome.
++
++## A montagem entrega
++
++A página inicial, o **Plano de treinos** (`/a/<chave>`) e o **Ranking de presença** (`/a/<chave>/ranking`), com o
++check-in nas duas telas. A tarefa 3 coube na mesma rodada, no fim do plano: a **corrida na praia** da demonstração
++aparece com "Vou / Não vou". O acesso é o link com a chave do aluno (`/a/demo` na demonstração): sem senha, sem
++cadastro de fora.
+diff --git a/docs/index.html b/docs/index.html
+new file
+--- /dev/null
++++ b/docs/index.html
+@@ -0,0 +1,253 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Evolução</title>
++<style>
++  :root{--fundo:#f6f7f9;--cartao:#fff;--texto:#1d2433;--suave:#5f6b7a;--linha:#e3e6eb;--marca:#3b5bdb;--marca-escura:#2f4ac0;--aviso:#9a6700;--perigo:#b42318;--raio:14px}
++  *{box-sizing:border-box}
++  html,body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
++  main{max-width:760px;margin:0 auto;padding:16px}
++  h1{font-size:1.5rem;margin:.2em 0 .4em} h2{font-size:1.15rem;margin:1.2em 0 .5em} p{margin:.4em 0}
++  .suave{color:var(--suave)} .vazio{color:var(--suave);padding:12px 0} .erro{color:var(--perigo);font-weight:600}
++  .cartao{background:var(--cartao);border:1px solid var(--linha);border-radius:var(--raio);padding:16px;margin:12px 0}
++  button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:10px 18px;font:inherit;font-weight:700;border:0;border-radius:12px;background:var(--marca);color:#fff;cursor:pointer}
++  button.leve{background:#eef1f6;color:var(--texto)}
++  .linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center} .linha > *{flex:1 1 auto}
++  .marca{font-weight:800;color:var(--marca)}
++
++  .rodada h2{margin:0 0 4px;font-size:1.1rem}
++  .rodada h3{font-size:.95rem;margin:12px 0 4px}
++  .rodada ul{margin:0;padding-left:20px}
++  .prints{display:flex;gap:8px;overflow-x:auto;padding:8px 0 4px;scroll-snap-type:x mandatory}
++  .prints figure{margin:0;flex:0 0 auto;scroll-snap-align:start;text-align:center}
++  .prints img{height:220px;width:auto;border:1px solid var(--linha);border-radius:10px;display:block;background:#fff}
++  .prints figcaption{font-size:.8rem;color:var(--suave);margin-top:4px}
++  .papel{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#eef1f6;color:var(--marca)}
++  dialog{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh}
++  dialog img{max-width:96vw;max-height:92vh;display:block;border-radius:10px}
++  dialog::backdrop{background:rgba(0,0,0,.8)}
++  .abas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 4px}
++  .abas button{background:#fff;color:var(--texto);border:1px solid var(--linha)}
++  .abas button[aria-pressed="true"]{background:var(--marca);color:#fff;border-color:var(--marca)}
++  .mesas{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
++  .mesa{display:flex;flex-direction:column;gap:6px;text-align:left;background:#fff;color:var(--texto);border:1px solid var(--linha);border-radius:var(--raio);padding:12px;font-weight:400;min-height:48px;align-items:stretch;justify-content:flex-start}
++  .mesa:hover{background:#fff;border-color:var(--marca)}
++  .mesa strong{font-size:1.05rem;color:var(--marca)}
++  .mesa .n{font-size:.85rem;color:var(--suave)}
++  .mesa .ultima{font-size:.9rem;line-height:1.3}
++  .mesa .placar{font-size:.8rem;background:#eef1f6;border-radius:8px;padding:6px 8px}
++  .mesa.parada{opacity:.65}
++  .prints figure.ref img{border:2px dashed var(--aviso)}
++  .dossie-topo{display:flex;align-items:center;gap:10px;margin:8px 0}
++  .dossie-topo button{flex:0 0 auto}
++  a.link{color:var(--marca);word-break:break-all}
++  .mais{color:#1a7f37;font-weight:800} .menos{color:#cf222e;font-weight:800}
++  .codigo summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:700}
++  .codigo .arqs{list-style:none;padding:0;margin:4px 0;font-size:.85rem}
++  .codigo .arqs li{display:flex;gap:8px;justify-content:space-between;border-bottom:1px solid var(--linha);padding:4px 0}
++  .codigo .arqs code{word-break:break-all}
++  .patch{font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;background:#f6f8fa;border:1px solid var(--linha);border-radius:10px;overflow-x:auto;max-height:420px;overflow-y:auto;padding:6px 0;margin:6px 0}
++  .patch div{white-space:pre;padding:0 8px}
++  .patch .l-mais{background:#e6ffec;color:#116329} .patch .l-menos{background:#ffebe9;color:#a40e26}
++  .patch .l-arq{font-weight:700;background:#eaeef2;margin-top:6px} .patch .l-trecho{color:#6f42c1}
++  .atalhos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
++  .atalhos a{display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 12px;border:1px solid var(--linha);border-radius:12px;background:#fff;color:var(--texto);text-decoration:none;font-weight:700;line-height:1.2}
++  .atalhos a span{font-weight:400;font-size:.8rem;color:var(--suave)}
++  .atalhos a:hover{border-color:var(--marca)}
++  details.gestao summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
++</style>
++</head>
++<body>
++<main>
++  <h1><span class="marca" id="nome-projeto">O projeto</span> — evolução</h1>
++  <p class="suave">O time de agentes que desenvolve este app sozinho, em corridas: uma rodada atrás da outra até a
++    meta. No alto, o que ele está fazendo agora e o crédito que consome; embaixo, o app e o dossiê de cada mesa, com
++    cada rodada, o que foi identificado, o que foi implementado e as fotos das telas naquela versão.</p>
++  <section class="cartao">
++    <h2 style="margin-top:0">A corrida, ao vivo</h2>
++    <div data-corrida data-corrida-resumo="evolucao/corrida-resumo.json"></div>
++  </section>
++  <section class="cartao" id="atalhos-app" hidden>
++    <h2 style="margin-top:0">O app agora, na versão mais recente</h2>
++    <nav class="atalhos" aria-label="Telas do app" id="atalhos"></nav>
++    <details class="gestao" id="gestao" hidden>
++      <summary>Gestão do projeto (no GitHub)</summary>
++      <nav class="atalhos" aria-label="Documentos do projeto" id="docs"></nav>
++    </details>
++  </section>
++  <div class="abas" role="group" aria-label="Como ver">
++    <button type="button" id="aba-escritorio" aria-pressed="true">Escritório</button>
++    <button type="button" id="aba-tempo" aria-pressed="false">Linha do tempo</button>
++  </div>
++  <div id="vista"><p class="vazio">Carregando…</p></div>
++</main>
++<dialog id="zoom"><img alt=""></dialog>
++<script>window.LOOP_EVO = { arquivos: "evolucao", projeto: "projeto.json" };</script>
++<script src="widget.js"></script>
++<script>
++// onde moram os dados: servido pelo app (painel.js) ou estático (GitHub Pages, gerado por `loop site`)
++const EVO = window.LOOP_EVO || { arquivos: "/evolucao/arquivos", projeto: "/evolucao/projeto.json" };
++function el(tag, props = {}, ...filhos) {
++  const e = document.createElement(tag);
++  for (const [k, v] of Object.entries(props)) {
++    if (k === "class") e.className = v;
++    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
++    else if (v !== undefined && v !== null && v !== false) e.setAttribute(k, v);
++  }
++  for (const f of filhos.flat()) if (f != null && f !== false) e.append(f.nodeType ? f : String(f));
++  return e;
++}
++async function api(caminho) { const r = await fetch(caminho); if (!r.ok) throw new Error(String(r.status)); return r.json(); }
++// O cabeçalho vem da configuração do projeto (/evolucao/projeto.json): o nome, as telas pra ver e os documentos.
++const ROTULO_DOC = { backlog: ["Backlog", "o que vem a seguir"], diario: ["Diário", "uma entrada por rodada"], placar: ["Placar", "as propostas acertaram?"], decisoes: ["Decisões", "propostas e decisões em aberto"], visao: ["Visão", "a sua — os agentes não mudam"], regua: ["Régua", "o que é profissional, medido"] };
++(async () => {
++  let p; try { p = await api(EVO.projeto); } catch { return; }
++  if (p.nome) { document.getElementById("nome-projeto").textContent = p.nome; document.title = `Evolução — ${p.nome}`; }
++  const ver = p.ver || [];
++  if (ver.length) {
++    document.getElementById("atalhos").replaceChildren(...ver.map((v) => { const x = typeof v === "string" ? { caminho: v } : v; return el("a", { href: x.caminho }, x.nome || x.caminho, x.faz ? el("span", {}, x.faz) : null); }));
++    document.getElementById("atalhos-app").hidden = false;
++  }
++  if (p.repositorio) {
++    const gh = `https://github.com/${p.repositorio}`;
++    const docs = Object.entries(p.documentos || {}).filter(([k]) => ROTULO_DOC[k]).map(([k, f]) => el("a", { href: `${gh}/${/\.\w+$/.test(f) ? "blob" : "tree"}/${p.ramo || "main"}/${f}` }, ROTULO_DOC[k][0], el("span", {}, ROTULO_DOC[k][1])));
++    docs.push(el("a", { href: `${gh}/commits/${p.ramo || "main"}` }, "Commits", el("span", {}, "tudo que subiu")), el("a", { href: `${gh}/issues` }, "Issues", el("span", {}, "defeitos, bloqueados e pedidos")));
++    document.getElementById("docs").replaceChildren(...docs);
++    document.getElementById("gestao").hidden = false;
++    document.getElementById("atalhos-app").hidden = false;
++  }
++})();
++
++const zoom = document.getElementById("zoom");
++zoom.addEventListener("click", () => zoom.close());
++const vista = document.getElementById("vista");
++const hora = (iso) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
++const bloco = (titulo, itens) => itens?.length ? [el("h3", {}, titulo), el("ul", {}, itens.map((x) => el("li", {}, x)))] : [];
++const arq = (pasta, a) => `${EVO.arquivos}/${encodeURIComponent(pasta)}/${encodeURIComponent(a)}`;
++// o print igual ao da rodada anterior não é guardado de novo: "caminho" aponta pra onde a imagem mora
++const img = (r, p) => p.caminho ? EVO.arquivos + "/" + p.caminho.split("/").map(encodeURIComponent).join("/") : arq(r.pasta, p.arquivo);
++
++// O código que mudou na rodada, no jeito do GitHub: +N verde / −N vermelho por arquivo, e as linhas num toque.
++function blocoCodigo(r) {
++  const d = r.diff;
++  if (!d) return null;
++  if (!d.arquivos.length) return el("p", { class: "suave" }, "Código: nada mudou nesta rodada.");
++  const caixa = el("div", { class: "patch" }, el("div", {}, "Carregando…"));
++  let carregado = false;
++  return el("details", { class: "codigo", ontoggle: async (e) => {
++      if (!e.currentTarget.open || carregado || !d.tem_patch) return;
++      carregado = true;
++      try {
++        const txt = await (await fetch(arq(r.pasta, "mudancas.diff"))).text();
++        caixa.replaceChildren(...txt.split("\n").filter((l) => !/^(index |new file|deleted file|similarity|rename |--- |\+\+\+ )/.test(l)).map((l) =>
++          el("div", { class: l.startsWith("diff --git") ? "l-arq" : l.startsWith("@@") ? "l-trecho" : l.startsWith("+") ? "l-mais" : l.startsWith("-") ? "l-menos" : "" },
++            l.startsWith("diff --git") ? l.replace(/^diff --git a\/(\S+) .*$/, "$1") : l.startsWith("@@") ? "⋯ " + (l.match(/@@[^@]*@@\s*(.*)$/)?.[1] || "") : l)));
++      } catch { caixa.replaceChildren(el("div", {}, "Não consegui abrir o que mudou.")); }
++    } },
++    el("summary", {}, "Código:", el("span", { class: "mais" }, `+${d.mais}`), el("span", { class: "menos" }, `−${d.menos}`), el("span", { class: "suave", style: "font-weight:400" }, `em ${d.arquivos.length} arquivo${d.arquivos.length === 1 ? "" : "s"}`)),
++    el("ul", { class: "arqs" }, d.arquivos.map((a) => el("li", {}, el("code", {}, a.arquivo), el("span", {}, el("span", { class: "mais" }, `+${a.mais}`), " ", el("span", { class: "menos" }, `−${a.menos}`))))),
++    d.tem_patch ? caixa : null,
++    d.cortado ? el("p", { class: "suave" }, "Mostrando o começo; o resto está no commit.") : null);
++}
++
++// Só as telas que MUDARAM desde a rodada anterior; as iguais ficam num toque. Rodada antiga, sem a marca, mostra tudo.
++function blocoTelas(r, refs) {
++  const todas = r.prints || [];
++  const mudaram = todas.filter((p) => p.mudou !== false);
++  const iguais = todas.filter((p) => p.mudou === false);
++  const fig = (p) => figura(img(r, p), p.tela + (p.mudou === "nova" ? " (tela nova)" : "") + (p.nota ? ` (${p.nota})` : ""));
++  const out = [];
++  if (mudaram.length || refs.length) out.push(el("div", { class: "prints" }, ...mudaram.map(fig), ...refs.map((p) => figura(arq(r.pasta, p.arquivo), "Referência: " + p.tela, true))));
++  else if (todas.length) out.push(el("p", { class: "suave" }, "Nenhuma tela mudou nesta rodada."));
++  if (iguais.length) out.push(el("details", {}, el("summary", { style: "min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--suave)" }, `Telas iguais à rodada anterior (${iguais.length})`), el("div", { class: "prints" }, iguais.map(fig))));
++  return out;
++}
++// texto com link de verdade (o "Pra ver no app" vinha como texto solto)
++const comLinks = (t) => String(t).split(/(https?:\/\/\S+)/).map((p) => /^https?:\/\//.test(p) ? el("a", { href: p, class: "link" }, p) : p);
++const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
++
++function figura(src, legenda, ref) {
++  return el("figure", ref ? { class: "ref" } : {}, el("img", { src, alt: legenda, loading: "lazy", onclick: () => { zoom.querySelector("img").src = src; zoom.showModal(); } }), el("figcaption", {}, legenda));
++}
++
++function cartaoRodada(r) {
++  const t = r.design?.total;
++  const refs = r.design?.referencias_visuais || [];
++  return el("section", { class: "cartao rodada" },
++    el("div", { class: "linha" }, el("span", { class: "papel" }, r.papel), el("span", { class: "suave", style: "flex:0 0 auto" }, hora(r.data))),
++    el("h2", {}, r.titulo),
++    r.commit ? el("p", { class: "suave" }, "Commit " + r.commit) : null,
++    ...bloco("Identificado", r.identificado),
++    ...bloco("Implementado", r.implementado),
++    r.pra_ver ? el("p", {}, el("strong", {}, "Pra ver no app: "), ...comLinks(r.pra_ver)) : null,
++    r.saude ? el("p", { class: "suave" }, `Saúde do código: ${r.saude.linhas_total} linhas · maior arquivo ${r.saude.maior_arquivo} · ${r.saude.testes_servidor} testes do servidor · ${r.saude.conferencias_navegador} conferências no navegador · ${r.saude.rotas_sem_teste_aparente} de ${r.saude.rotas_api} rotas sem teste`) : null,
++    t ? el("p", { class: "suave" }, `Design (régua: ${r.design.referencia?.nome || "?"}): ${t.acessibilidade} problemas de acessibilidade (${t.acessibilidade_graves} graves) · ${t.alvos_pequenos} alvos de toque pequenos · ${t.textos_cortados} textos cortados · ${t.telas_com_rolagem_lateral} telas rolando de lado · ${t.fontes_fora_da_escala} tamanhos de letra fora da escala · ${t.espacos_fora_da_grade} espaços fora da grade`) : null,
++    r.design?.juiz ? el("p", {}, el("strong", {}, "Juiz cego: "), `${r.design.juiz.nao_atende} itens da biblioteca não atendem (` + Object.entries(r.design.juiz.por_tela).map(([t, x]) => `${t} ${x.nao_atende}`).join(" · ") + `)` + (r.design.juiz.nao_se_ve ? ` · ${r.design.juiz.nao_se_ve} não dá pra ver no print` : "") + (r.design.juiz.desempatados ? ` · ${r.design.juiz.desempatados} decidido(s) pelo tira-teima` : "") + (r.design.juiz.divergentes ? ` · ${r.design.juiz.divergentes} em que os juízes discordaram (fora da conta)` : "") + (r.design.juiz.juizes > 2 ? " — dois juízes e um tira-teima" : r.design.juiz.juizes > 1 ? " — dois juízes" : " — um juiz só")) : null,
++    r.design?.padroes_nao_atende ? el("p", { class: "suave" }, "Na conta do próprio Designer: " + Object.entries(r.design.padroes_nao_atende).map(([t, n]) => `${t} ${n}`).join(" · ")) : null,
++    ((/^designer/i.test(r.papel) || r.design?.juiz) && r.design?.padroes && Object.keys(r.design.padroes).length) ? el("details", {},
++      el("summary", { style: "min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer" }, "O que foi conferido (biblioteca de padrões)"),
++      ...Object.entries(r.design.padroes).map(([tela, pd]) => el("div", {}, el("h3", {}, `${tela} — ${pd.nome}`), el("ul", {}, pd.itens.map(([item, fonte], i) => {
++        const j = r.design.juiz?.por_tela?.[tela]?.itens?.[i];
++        const marca = !j ? "" : j.atende === true ? "✓ atende — " : j.atende === false ? "✗ não atende — " : j.atende === "divergente" ? "≠ os juízes discordaram — " : "? não dá pra ver no print — ";
++        return el("li", {}, marca + item, el("span", { class: "suave" }, ` (${fonte})`), j?.prova ? el("div", { class: "suave" }, "Juiz: " + j.prova) : null, j?.desempate ? el("div", { class: "suave" }, (j.decidido_por ? "Tira-teima decidiu (2 de 3): " : "Tira-teima deu uma terceira resposta, segue sem decisão: ") + j.desempate.prova) : null);
++      }))))) : null,
++    blocoCodigo(r),
++    ...blocoTelas(r, refs));
++}
++
++function linhaPlacar(p) {
++  if (!p) return null;
++  const julgadas = (p.acertou || 0) + (p.em_parte || 0) + (p.nao_mexeu || 0) + (p.piorou || 0);
++  const esperando = Math.max(0, (p.propostas || 0) - julgadas);
++  return el("div", { class: "placar" }, `Placar: ${plural(p.propostas || 0, "proposta", "propostas")} · ${p.acertou || 0} acertou` + (p.em_parte ? ` · ${p.em_parte} em parte` : "") + ` · ${p.nao_mexeu || 0} não mexeu · ${p.piorou || 0} piorou` + (esperando ? ` · ${esperando} esperando veredito` : ""));
++}
++
++let dados = { rodadas: [], escritorio: null };
++
++function mostrarEscritorio() {
++  const esc = dados.escritorio;
++  if (!esc) return vista.replaceChildren(el("p", { class: "erro" }, "O escritório ainda não foi montado. Rode node loop/cli.js registrar."));
++  vista.replaceChildren(el("div", { class: "mesas" }, esc.mesas.map((m) => el("button", { type: "button", class: "mesa" + (m.rodadas ? "" : " parada"), onclick: () => { location.hash = "mesa=" + encodeURIComponent(m.papel); } },
++    el("strong", {}, m.papel),
++    el("span", { class: "n" }, m.rodadas ? plural(m.rodadas, "rodada", "rodadas") : "ainda não rodou"),
++    m.ultima ? el("span", { class: "ultima" }, `Última, ${hora(m.ultima.data)}: ${m.ultima.titulo}`) : el("span", { class: "ultima suave" }, m.faz),
++    m.historico?.length > 1 ? el("div", { class: "placar" }, "Não atendem, rodada a rodada: " + m.historico.slice().reverse().map((h) => h.nao_atende).join(" → ")) : null,
++    linhaPlacar(m.placar)))));
++}
++
++function mostrarDossie(papel) {
++  const m = dados.escritorio?.mesas.find((x) => x.papel === papel);
++  const minhas = dados.rodadas.filter((r) => m?.pastas.includes(r.pasta));
++  vista.replaceChildren(...[
++    el("div", { class: "dossie-topo" }, el("button", { type: "button", class: "leve", onclick: () => { location.hash = ""; } }, "‹ Escritório"), el("h2", { style: "margin:0" }, "Dossiê: " + papel)),
++    el("p", { class: "suave" }, m?.faz || ""),
++    m?.placar ? linhaPlacar(m.placar) : null,
++    ...(minhas.length ? minhas.map(cartaoRodada) : [el("p", { class: "vazio" }, "Esta mesa ainda não rodou.")])].filter(Boolean));
++}
++
++function mostrarTempo() { vista.replaceChildren(...(dados.rodadas.length ? dados.rodadas.map(cartaoRodada) : [el("p", { class: "erro" }, "Ainda não há rodadas registradas.")])); }
++
++function render() {
++  const h = decodeURIComponent(location.hash.slice(1));
++  const tempo = h === "tempo";
++  document.getElementById("aba-escritorio").setAttribute("aria-pressed", String(!tempo));
++  document.getElementById("aba-tempo").setAttribute("aria-pressed", String(tempo));
++  if (tempo) mostrarTempo();
++  else if (h.startsWith("mesa=")) mostrarDossie(h.slice(5));
++  else mostrarEscritorio();
++  window.scrollTo(0, 0);
++}
++document.getElementById("aba-escritorio").onclick = () => { location.hash = ""; };
++document.getElementById("aba-tempo").onclick = () => { location.hash = "tempo"; };
++window.addEventListener("hashchange", render);
++
++(async () => {
++  try { dados.rodadas = await api(EVO.arquivos + "/indice.json"); } catch { dados.rodadas = []; }
++  try { dados.escritorio = await api(EVO.arquivos + "/escritorio.json"); } catch {}
++  render();
++})();
++</script>
++</body>
++</html>
+diff --git a/docs/projeto.json b/docs/projeto.json
+new file
+--- /dev/null
++++ b/docs/projeto.json
+@@ -0,0 +1,17 @@
++{
++ "nome": "Treino em Dia",
++ "nicho": "personal trainer",
++ "ver": [],
++ "repositorio": "gabrielmabu/personal",
++ "ramo": "claude/youthful-gauss-26ky3j",
++ "documentos": {
++  "instrucoes": "CLAUDE.md",
++  "visao": "docs/visao.md",
++  "regua": "docs/regua.md",
++  "diario": "docs/diario.md",
++  "backlog": "docs/backlog.md",
++  "decisoes": "docs/decisoes",
++  "placar": "docs/decisoes/placar.md",
++  "evolucao": "docs/evolucao"
++ }
++}
+diff --git a/docs/widget.js b/docs/widget.js
+new file
+--- /dev/null
++++ b/docs/widget.js
+@@ -0,0 +1,135 @@
++"use strict";
++// O PAINEL DA CORRIDA como peça: qualquer página põe <div data-corrida="/corrida"></div> (ou, estática,
++// <div data-corrida data-corrida-resumo="evolucao/corrida-resumo.json"></div>) e
++// <script src="/corrida/widget.js"></script>, e ganha o "agora", o crédito consumido e as rodadas da corrida, ao vivo (SSE).
++// Estilo próprio, preso em .corrida-w, que herda as variáveis da página (--linha, --suave, --marca) quando existem.
++(function () {
++const CSS = `
++.corrida-w{--c-linha:var(--linha,#e3e5ea);--c-suave:var(--suave,#667085);--c-acento:var(--marca,#3b5bdb);--c-ok:#1a7f37;--c-aviso:#9a6700;font-size:15px;line-height:1.45}
++.corrida-w h3{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--c-suave);margin:16px 0 6px}
++.corrida-w .suave{color:var(--c-suave)}
++.corrida-w .cw-cartao{background:#fff;border:1px solid var(--c-linha);border-radius:12px;padding:12px}
++.corrida-w .cw-grade{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
++.corrida-w .num{font-size:1.35rem;font-weight:800;font-variant-numeric:tabular-nums}
++.corrida-w .rot{font-size:.78rem;color:var(--c-suave)}
++.corrida-w .selo{display:inline-block;padding:2px 10px;border-radius:99px;font-size:.82rem;font-weight:700}
++.corrida-w .selo.ok{background:#dafbe1;color:var(--c-ok)} .corrida-w .selo.aviso{background:#fff8c5;color:var(--c-aviso)} .corrida-w .selo.parada{background:#eef0f3;color:var(--c-suave)}
++.corrida-w .ponto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c-ok);margin-right:6px;animation:cw-pulsa 1.4s infinite}
++@keyframes cw-pulsa{50%{opacity:.25}}
++@media (prefers-reduced-motion:reduce){.corrida-w .ponto{animation:none}}
++.corrida-w .rodada{border-top:1px solid var(--c-linha);padding:10px 0}
++.corrida-w .rodada:first-child{border-top:0;padding-top:0}
++.corrida-w .barra{height:6px;background:var(--c-linha);border-radius:3px;margin-top:6px;overflow:hidden}
++.corrida-w .barra i{display:block;height:100%;background:var(--c-acento)}
++.corrida-w ol{margin:6px 0 0;padding-left:18px} .corrida-w li{margin:2px 0}
++.corrida-w a{color:var(--c-acento)}
++.corrida-w .agora{font-size:1.05rem;margin-top:6px}
++.corrida-w details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
++`;
++const MOLDE = `
++<h3>Agora <span class="suave cw-conexao" style="text-transform:none;letter-spacing:0;font-weight:400"></span></h3>
++<div class="cw-cartao" data-q="agora">Carregando…</div>
++<h3>Crédito consumido</h3>
++<div class="cw-grade" data-q="custo"></div>
++<p class="suave" style="font-size:.8rem;margin:6px 0 0">Em tokens, o crédito que o plano consome: cada rodada conta o que o agente dela gastou. O que segura a corrida é o <strong>limite de uso</strong> do plano — estourou, ela espera ele voltar.</p>
++<details class="cw-cartao" style="margin-top:10px" open><summary>Rodadas desta corrida</summary><div data-q="rodadas"></div></details>
++<details class="cw-cartao" style="margin-top:10px"><summary>Corridas anteriores</summary><div data-q="anteriores"></div></details>
++`;
++function montar(raiz) {
++  const base = (raiz.dataset.corrida || "/corrida").replace(/\/$/, "");
++  raiz.classList.add("corrida-w");
++  raiz.innerHTML = MOLDE;
++  const q = (n) => raiz.querySelector(`[data-q="${n}"]`);
++
++
++function el(tag, props = {}, ...filhos) {
++  const e = document.createElement(tag);
++  for (const [k, v] of Object.entries(props)) k === "class" ? (e.className = v) : (e[k] = v);
++  for (const f of filhos.flat()) if (f != null && f !== false) e.append(f.nodeType ? f : String(f));
++  return e;
++}
++const mil = (x) => (x == null ? "não medido" : x >= 1e6 ? (x / 1e6).toFixed(1).replace(".", ",") + " milhões" : x >= 1e3 ? Math.round(x / 1e3) + " mil" : String(x));
++const hora = (iso) => (iso ? new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "");
++const dia = (iso) => (iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" }) : "");
++const ha = (min) => (min == null ? "" : min < 1 ? "agora mesmo" : min < 60 ? `há ${min} min` : `há ${Math.floor(min / 60)} h ${min % 60} min`);
++const NOME = { inicio: "Começou a corrida", rodada: "Começou a rodada", passo: "", fim_rodada: "Terminou a rodada", fim: "A corrida parou" };
++
++function desenhar(r) {
++  // AGORA
++  const a = q("agora");
++  if (!r.agora) { a.replaceChildren(el("div", {}, "Nenhuma corrida registrada ainda."), el("div", { class: "suave" }, "Quando o time começar, aparece aqui sozinho.")); }
++  else {
++    const semNoticia = r.rodando && r.minutos_sem_noticia >= 45;
++    const selo = !r.rodando ? el("span", { class: "selo parada" }, "Parada")
++      : semNoticia ? el("span", { class: "selo aviso" }, `Sem notícia ${ha(r.minutos_sem_noticia)}`)
++      : el("span", { class: "selo ok" }, el("span", { class: "ponto" }), "Rodando");
++    const ondeEsta = r.rodando
++      ? `Rodada ${r.agora.rodada ?? 1}${r.max_rodadas ? ` de no máximo ${r.max_rodadas}` : ""}`
++      : `Parou ${dia(r.fim)}${r.motivo ? ` — ${r.motivo.replace(/^PARAR\s*[—-]\s*/, "")}` : ""}`;
++    const ultima = (NOME[r.agora.tipo] ? NOME[r.agora.tipo] + (r.agora.texto ? ": " : "") : "") + (r.agora.texto || "");
++    a.replaceChildren(...[
++      el("div", {}, selo, " ", el("strong", {}, ondeEsta)),
++      r.rodando ? el("div", { class: "agora" }, ultima || "—") : null, // parada: o motivo já está na linha de cima
++      el("div", { class: "suave" }, `Última notícia ${ha(r.minutos_sem_noticia)} (${hora(r.agora.hora)}).`),
++      semNoticia ? el("div", { class: "suave" }, "Uma rodada costuma mandar notícia a cada passo. Tanto tempo calado pode ser um teste longo, o limite de uso esperando voltar, ou travou.") : null,
++    ].filter(Boolean));
++  }
++  // CUSTO
++  const lim = r.limite;
++  // leitura do limite cuja hora de zerar já passou é velha: dizer "dentro do limite" com ela seria inventar
++  const velho = lim && lim.volta_em && lim.volta_em < Date.now();
++  const limTxt = !lim || velho ? ["sem leitura recente", velho ? "a última é de antes de ele zerar" : ""]
++    : lim.status === "allowed" ? ["Dentro do limite", lim.volta_em ? `zera às ${hora(new Date(lim.volta_em).toISOString())}` : ""]
++    : ["Limite estourado", lim.volta_em ? `volta às ${hora(new Date(lim.volta_em).toISOString())}` : ""];
++  const caixa = (rot, num, extra) => el("div", { class: "cw-cartao" }, el("div", { class: "rot" }, rot), el("div", { class: "num" }, num), extra ? el("div", { class: "rot" }, extra) : null);
++  const plural = (n) => `${n} rodada${n > 1 ? "s" : ""}`;
++  const desta = r.rodando ? "Crédito desta corrida até agora" : "Crédito desta corrida";
++  q("custo").replaceChildren(...[
++    // nada medido: UMA caixa dizendo isso, não três "não medido" em fila
++    r.tokens == null ? caixa(desta, "não medido", "nenhuma rodada mandou a medida ainda")
++      : caixa(desta, `${mil(r.tokens)} tokens`, `somando ${plural(r.tokens_rodadas_medidas)}${r.tokens_rodadas_medidas < r.feitas ? ` (de ${r.feitas} terminadas)` : ""}`),
++    r.tokens_medio_rodada != null ? caixa("Por rodada, em média", `${mil(r.tokens_medio_rodada)} tokens`, "") : null,
++    r.rodando && r.tokens_ate_o_limite != null ? caixa("Se for até o limite de rodadas", `+ ${mil(r.tokens_ate_o_limite)} tokens`, "pela média; ela para antes se a fila esvaziar") : null,
++    caixa("Limite de uso do plano (5 horas)", limTxt[0], limTxt[1]),
++  ].filter(Boolean));
++  // RODADAS
++  const medida = (x) => x.tokens;
++  const maior = Math.max(0, ...r.rodadas.map((x) => medida(x) || 0));
++  q("rodadas").replaceChildren(...(r.rodadas.length ? [...r.rodadas].reverse().map((x) => el("div", { class: "rodada" },
++    el("div", {}, el("strong", {}, `Rodada ${x.n}`), " · ", [x.entrega, x.apoio].filter(Boolean).join(" + ") || "—",
++      x.fim ? el("span", { class: "suave" }, ` · ${x.minutos} min · ${x.tokens != null ? mil(x.tokens) + " tokens" : "crédito não medido"}`) : el("span", { class: "suave" }, ` · em andamento desde ${hora(x.comeco)}`)),
++    x.item ? el("div", { class: "suave" }, "Trabalhando em: " + x.item) : null,
++    x.texto ? el("div", {}, x.texto) : null,
++    x.fim ? el("div", { class: "suave" }, [x.portao ? `Portão: ${x.portao}` : null, x.commit ? `commit ${x.commit.slice(0, 7)}` : null].filter(Boolean).join(" · ")) : null,
++    x.pra_ver ? el("div", {}, el("a", { href: x.pra_ver.startsWith("http") || x.pra_ver.startsWith("/") ? x.pra_ver : "#", target: "_blank", rel: "noopener" }, "Pra ver")) : null,
++    medida(x) != null && maior ? el("div", { class: "barra" }, el("i", { style: `width:${Math.max(3, (medida(x) / maior) * 100)}%` })) : null,
++    x.passos.length ? el("ol", {}, ...x.passos.slice(-8).map((p) => el("li", {}, el("span", { class: "suave" }, hora(p.hora) + " "), p.texto || ""))) : null,
++  )) : [el("div", { class: "suave" }, "Nenhuma rodada nesta corrida ainda.")]));
++  // ANTERIORES
++  q("anteriores").replaceChildren(...(r.anteriores.length ? r.anteriores.map((c) => el("div", { class: "rodada" },
++    el("strong", {}, dia(c.inicio)), ` · ${c.rodadas} rodada${c.rodadas === 1 ? "" : "s"} · ${c.tokens != null ? mil(c.tokens) + " tokens" : "crédito não medido"}`,
++    c.motivo ? el("div", { class: "suave" }, c.motivo) : null)) : [el("div", { class: "suave" }, "Nenhuma ainda.")]));
++}
++
++
++  let ultimo = null;
++  const conexao = raiz.querySelector(".cw-conexao");
++  if (raiz.dataset.corridaResumo) {
++    // página ESTÁTICA (GitHub Pages): sem servidor pra empurrar; relê o resumo que o `loop corrida` grava, de minuto
++    // em minuto — ele muda a cada commit da corrida
++    const ler = async () => {
++      try { ultimo = await (await fetch(raiz.dataset.corridaResumo + "?t=" + Date.now(), { cache: "no-store" })).json(); desenhar(ultimo); conexao.textContent = "· atualiza a cada rodada"; }
++      catch { conexao.textContent = "· sem o diário da corrida ainda"; if (!ultimo) q("agora").textContent = "Nenhuma corrida registrada ainda."; }
++    };
++    ler(); setInterval(ler, 60e3);
++  } else {
++    const fonte = new EventSource(base + "/ao-vivo");
++    fonte.addEventListener("corrida", (e) => { ultimo = JSON.parse(e.data); desenhar(ultimo); conexao.textContent = "· ao vivo"; });
++    fonte.onerror = () => { conexao.textContent = "· reconectando…"; };
++  }
++  // o "há X min" anda sozinho, sem esperar evento
++  setInterval(() => { if (ultimo && ultimo.agora) { ultimo.minutos_sem_noticia = Math.round((Date.now() - Date.parse(ultimo.agora.hora)) / 60000); desenhar(ultimo); } }, 30e3);
++}
++const estilo = document.createElement("style"); estilo.textContent = CSS; document.head.append(estilo);
++document.querySelectorAll("[data-corrida]").forEach(montar);
++})();
+diff --git a/lib/banco.js b/lib/banco.js
+new file
+--- /dev/null
++++ b/lib/banco.js
+@@ -0,0 +1,64 @@
++"use strict";
++// O banco: node:sqlite (embutido no Node 22). DB_PATH=:memory: pros testes e pros prints.
++const { DatabaseSync } = require("node:sqlite");
++const crypto = require("node:crypto");
++
++// a chave do link do aluno só fica no banco com hash (régua, item 4): quem lê o banco não abre o link de ninguém
++const hashDaChave = (chave) => crypto.createHash("sha256").update(String(chave)).digest("hex");
++
++const ESQUEMA = `
++CREATE TABLE IF NOT EXISTS alunos (
++  id INTEGER PRIMARY KEY,
++  nome TEXT NOT NULL,
++  chave_hash TEXT NOT NULL UNIQUE
++);
++CREATE TABLE IF NOT EXISTS treinos (
++  id INTEGER PRIMARY KEY,
++  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
++  letra TEXT NOT NULL,
++  nome TEXT NOT NULL,
++  foco TEXT NOT NULL DEFAULT '',
++  ordem INTEGER NOT NULL DEFAULT 0
++);
++CREATE TABLE IF NOT EXISTS exercicios (
++  id INTEGER PRIMARY KEY,
++  treino_id INTEGER NOT NULL REFERENCES treinos(id),
++  ordem INTEGER NOT NULL DEFAULT 0,
++  nome TEXT NOT NULL,
++  series INTEGER NOT NULL,
++  repeticoes TEXT NOT NULL,
++  carga TEXT NOT NULL DEFAULT '',
++  descanso_s INTEGER NOT NULL DEFAULT 60,
++  dica TEXT NOT NULL DEFAULT ''
++);
++CREATE TABLE IF NOT EXISTS checkins (
++  id INTEGER PRIMARY KEY,
++  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
++  dia TEXT NOT NULL,
++  treino_id INTEGER REFERENCES treinos(id),
++  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
++  UNIQUE (aluno_id, dia)
++);
++CREATE TABLE IF NOT EXISTS atividades (
++  id INTEGER PRIMARY KEY,
++  titulo TEXT NOT NULL,
++  local TEXT NOT NULL,
++  quando TEXT NOT NULL,
++  descricao TEXT NOT NULL DEFAULT ''
++);
++CREATE TABLE IF NOT EXISTS confirmacoes (
++  atividade_id INTEGER NOT NULL REFERENCES atividades(id),
++  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
++  vai INTEGER NOT NULL,
++  PRIMARY KEY (atividade_id, aluno_id)
++);
++`;
++
++function abrir(caminho = ":memory:") {
++  const db = new DatabaseSync(caminho);
++  db.exec("PRAGMA foreign_keys = ON;");
++  db.exec(ESQUEMA);
++  return db;
++}
++
++module.exports = { abrir, hashDaChave };
+diff --git a/lib/datas.js b/lib/datas.js
+new file
+--- /dev/null
++++ b/lib/datas.js
+@@ -0,0 +1,11 @@
++"use strict";
++// Datas no fuso do Brasil (FUSO_HORAS, padrão -3): "hoje" do aluno não pode virar amanhã às 21h.
++const FUSO = Number(process.env.FUSO_HORAS ?? -3);
++
++const agoraLocal = (agora = Date.now()) => new Date(agora + FUSO * 3600e3);
++const hoje = (agora) => agoraLocal(agora).toISOString().slice(0, 10);
++const diaMais = (dia, n) => new Date(Date.parse(dia + "T12:00:00Z") + n * 86400e3).toISOString().slice(0, 10);
++// "AAAA-MM-DDTHH:MM" no horário local, sem fuso: é como a atividade é guardada
++const agoraTexto = (agora) => agoraLocal(agora).toISOString().slice(0, 16);
++
++module.exports = { hoje, diaMais, agoraTexto };
+diff --git a/lib/demo.js b/lib/demo.js
+new file
+--- /dev/null
++++ b/lib/demo.js
+@@ -0,0 +1,71 @@
++"use strict";
++// DEMO=1: a turma de demonstração — é por ela que o dono e os prints veem o app cheio.
++// Tudo relativo a "hoje", pra a tela não mudar com o dia em que a rodada roda.
++const { hoje, diaMais } = require("./datas");
++const { hashDaChave } = require("./banco");
++
++const PLANO = [
++  ["A", "Pernas e glúteos", "Força de membros inferiores", [
++    ["Agachamento livre", 4, "10", "30 kg", 90, "Desça até a coxa ficar paralela ao chão, com o peito aberto."],
++    ["Leg press 45°", 3, "12", "120 kg", 75, ""],
++    ["Cadeira extensora", 3, "15", "35 kg", 60, "Segure 1 segundo lá em cima."],
++    ["Elevação pélvica", 3, "12", "40 kg", 60, ""],
++    ["Panturrilha em pé", 4, "15 a 20", "peso do corpo", 45, ""],
++  ]],
++  ["B", "Peito, costas e ombros", "Força de membros superiores", [
++    ["Supino reto com halteres", 4, "10", "14 kg cada", 90, "Cotovelos a 45° do corpo, sem bater os halteres."],
++    ["Puxada na frente", 3, "12", "40 kg", 75, ""],
++    ["Remada baixa", 3, "12", "35 kg", 75, "Puxe com as costas, não com os braços."],
++    ["Desenvolvimento com halteres", 3, "10", "8 kg cada", 60, ""],
++  ]],
++  ["C", "Core e condicionamento", "Abdômen e fôlego", [
++    ["Prancha", 3, "40 segundos", "", 30, "Quadril alinhado: nem para cima, nem caído."],
++    ["Abdominal bicicleta", 3, "20", "", 30, ""],
++    ["Corda naval", 4, "30 segundos", "", 45, ""],
++    ["Esteira intervalada", 1, "20 minutos", "1 min forte, 2 leves", 0, ""],
++  ]],
++];
++
++// [nome, chave, presenças nos últimos 29 dias (hoje fica livre pra o check-in aparecer)]
++const TURMA = [
++  ["Marina Souza", "demo", 7],
++  ["Pedro Lima", "pedro-demo", 10],
++  ["Júlia Rocha", "julia-demo", 9],
++  ["Carlos Mendes", "carlos-demo", 6],
++  ["Bianca Alves", "bianca-demo", 4],
++  ["Diego Ramos", "diego-demo", 2],
++];
++
++function semear(db, agora) {
++  if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
++  const dia = hoje(agora);
++  const insAluno = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
++  const insTreino = db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)");
++  const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
++  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)");
++  const ids = {};
++  for (const [nome, chave, presencas] of TURMA) {
++    const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
++    ids[chave] = alunoId;
++    const treinoIds = PLANO.map(([letra, tnome, foco, exs], i) => {
++      const tid = Number(insTreino.run(alunoId, letra, tnome, foco, i).lastInsertRowid);
++      exs.forEach(([n, s, r, c, d, dica], j) => insEx.run(tid, j, n, s, r, c, d, dica));
++      return tid;
++    });
++    // presenças espalhadas nos últimos 29 dias, a mais recente ontem, girando A → B → C
++    const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
++    for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
++  }
++  // a corrida na praia: o próximo sábado depois de hoje, às 6h30
++  const semana = new Date(dia + "T12:00:00Z").getUTCDay();
++  const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);
++  const insAt = db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)");
++  const corrida = Number(insAt.run("Corrida na praia", "Praia de Boa Viagem, em frente ao posto 8", `${sabado}T06:30`, "5 km no ritmo de cada um, com alongamento no fim. Leve água e protetor.").lastInsertRowid);
++  const aulao = Number(insAt.run("Aulão funcional no parque", "Parque da Jaqueira, perto do parquinho", `${diaMais(sabado, 8)}T08:00`, "Circuito em dupla, 50 minutos. Traga uma toalha.").lastInsertRowid);
++  const insConf = db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?)");
++  for (const c of ["pedro-demo", "julia-demo", "carlos-demo"]) insConf.run(corrida, ids[c], 1);
++  insConf.run(corrida, ids["bianca-demo"], 0);
++  insConf.run(aulao, ids["pedro-demo"], 1);
++}
++
++module.exports = { semear, TURMA };
+diff --git a/lib/turma.js b/lib/turma.js
+new file
+--- /dev/null
++++ b/lib/turma.js
+@@ -0,0 +1,84 @@
++"use strict";
++// O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
++const { hoje, diaMais, agoraTexto } = require("./datas");
++const { hashDaChave } = require("./banco");
++
++const DIAS_DO_RANKING = 30;
++
++// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): a turma se vê, mas não por inteiro.
++function nomeCurto(nome) {
++  const partes = String(nome).trim().split(/\s+/);
++  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
++}
++
++const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
++
++function plano(db, aluno, agora) {
++  const dia = hoje(agora);
++  const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
++  const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
++  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e }));
++  const ck = db.prepare("SELECT c.dia, t.letra FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? ORDER BY c.dia DESC LIMIT 1").get(aluno.id);
++  const checkinHoje = ck && ck.dia === dia ? { treino: ck.letra || null } : null;
++  // o treino do dia: o seguinte ao último feito (A → B → C → A); sem nenhum feito, o primeiro
++  let sugerido = treinos[0]?.letra || null;
++  if (ck?.letra && treinos.length) {
++    const i = treinos.findIndex((t) => t.letra === ck.letra);
++    sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
++  }
++  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos };
++}
++
++// Presença de hoje: uma por dia. Se já marcou, não marca de novo (e diz isso).
++function marcarPresenca(db, aluno, treinoId, agora) {
++  const dia = hoje(agora);
++  let treino = null;
++  if (treinoId != null && treinoId !== "") {
++    treino = db.prepare("SELECT id, letra FROM treinos WHERE id = ? AND aluno_id = ?").get(Number(treinoId), aluno.id);
++    if (!treino) return { erro: "Esse treino não é do seu plano. Atualize a página e tente de novo.", status: 400 };
++  }
++  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null);
++  return { ok: true, dia, ja: r.changes === 0 };
++}
++
++// O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
++function ranking(db, aluno, agora) {
++  const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
++  const linhas = db.prepare(`
++    SELECT a.id, a.nome, COUNT(c.id) AS presencas
++    FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
++    GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
++  let posicao = 0, anterior = null;
++  const lista = linhas.map((l, i) => {
++    if (l.presencas !== anterior) { posicao = i + 1; anterior = l.presencas; }
++    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, eu: l.id === aluno.id };
++  });
++  const minha = lista.find((l) => l.eu);
++  const acima = [...lista].reverse().find((l) => l.presencas > minha.presencas);
++  const frase = !acima
++    ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
++    : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
++  const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
++  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
++}
++
++function atividades(db, aluno, agora) {
++  const lista = db.prepare(`
++    SELECT at.id, at.titulo, at.local, at.quando, at.descricao,
++      (SELECT COUNT(*) FROM confirmacoes c WHERE c.atividade_id = at.id AND c.vai = 1) AS vao,
++      (SELECT vai FROM confirmacoes c WHERE c.atividade_id = at.id AND c.aluno_id = ?) AS minha
++    FROM atividades at WHERE at.quando >= ? ORDER BY at.quando`).all(aluno.id, agoraTexto(agora));
++  return lista.map((a) => ({ ...a, minha: a.minha == null ? null : a.minha === 1 }));
++}
++
++function responderAtividade(db, aluno, atividadeId, vai, agora) {
++  if (typeof vai !== "boolean") return { erro: "Diga se você vai ou não vai.", status: 400 };
++  const at = db.prepare("SELECT id, quando FROM atividades WHERE id = ?").get(Number(atividadeId));
++  if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
++  if (at.quando < agoraTexto(agora)) return { erro: "Essa atividade já aconteceu: não dá mais pra confirmar.", status: 409 };
++  db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?) ON CONFLICT(atividade_id, aluno_id) DO UPDATE SET vai = excluded.vai").run(at.id, aluno.id, vai ? 1 : 0);
++  const { vao } = db.prepare("SELECT COUNT(*) AS vao FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
++  return { ok: true, vai, vao };
++}
++
++module.exports = { alunoPorChave, plano, marcarPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+diff --git a/package.json b/package.json
+new file
+--- /dev/null
++++ b/package.json
+@@ -0,0 +1,22 @@
++{
++  "name": "treino-em-dia",
++  "version": "0.1.0",
++  "private": true,
++  "description": "Treino em Dia: o plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.",
++  "main": "server.js",
++  "engines": {
++    "node": ">=22.5"
++  },
++  "scripts": {
++    "start": "node --disable-warning=ExperimentalWarning server.js",
++    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
++    "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
++    "loop": "node loop/cli.js"
++  },
++  "dependencies": {
++    "express": "^5.3.0"
++  },
++  "devDependencies": {
++    "axe-core": "^4.14.1"
++  }
++}
+diff --git a/public/aluno.html b/public/aluno.html
+new file
+--- /dev/null
++++ b/public/aluno.html
+@@ -0,0 +1,17 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="/comum.js"></script>
++<script src="/aluno.js"></script>
++</body>
++</html>
+diff --git a/public/aluno.js b/public/aluno.js
+new file
+--- /dev/null
++++ b/public/aluno.js
+@@ -0,0 +1,107 @@
++"use strict";
++// Tela do aluno: o plano de treinos (A, B, C…), a presença de hoje e as atividades extras do personal.
++const chave = chaveDaPagina();
++const base = `/api/aluno/${encodeURIComponent(chave)}`;
++let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {};
++
++function cartaoPresenca() {
++  const t = dados.treinos.find((x) => x.letra === escolhido);
++  if (dados.checkin_hoje) {
++    const qual = dados.checkin_hoje.treino ? ` (Treino ${esc(dados.checkin_hoje.treino)})` : "";
++    return `<section class="cartao feito" id="presenca" aria-label="Presença de hoje">
++      <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
++      <p>Ela já conta no ranking da turma.</p>
++      <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
++    </section>`;
++  }
++  return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
++    <p>Você ainda não marcou presença hoje.</p>
++    <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
++    ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
++  </section>`;
++}
++
++function blocoTreino() {
++  if (!dados.treinos.length) return `<section class="cartao"><h2>Seu plano ainda está vazio</h2><p class="suave">Seu personal ainda não montou os seus treinos. Assim que montar, eles aparecem aqui.</p></section>`;
++  const t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
++  const exs = t.exercicios.map((e, i) => {
++    const partes = [`${e.series} ${e.series === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
++    if (e.carga) partes.push(esc(e.carga));
++    if (e.descanso_s) partes.push(`descanso ${e.descanso_s} s`);
++    return `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}</li>`;
++  }).join("");
++  return `<section class="cartao" aria-labelledby="titulo-treino">
++    <div class="escolha" role="group" aria-label="Escolha o treino">
++      ${dados.treinos.map((x) => `<button type="button" data-letra="${esc(x.letra)}" aria-pressed="${x.letra === t.letra}" aria-label="Treino ${esc(x.letra)}: ${esc(x.nome)}">${esc(x.letra)}</button>`).join("")}
++    </div>
++    <div>
++      <h2 id="titulo-treino">Treino ${esc(t.letra)} — ${esc(t.nome)}</h2>
++      <p class="suave">${esc(t.foco)} · ${t.exercicios.length} exercícios${t.letra === dados.sugerido && !dados.checkin_hoje ? " · é o de hoje" : ""}</p>
++    </div>
++    <ol class="exercicios">${exs}</ol>
++  </section>`;
++}
++
++function blocoAtividades() {
++  const itens = atividades.map((a) => `
++    <article class="cartao" data-atividade="${a.id}">
++      <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
++      <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
++      <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++      ${a.descricao ? `<p>${esc(a.descricao)}</p>` : ""}
++      <p class="linha suave">${icone("pessoas")} <span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span></p>
++      <div class="par" role="group" aria-label="Você vai em ${esc(a.titulo)}?">
++        <button class="botao secundario" type="button" data-vai="1" aria-pressed="${a.minha === true}">Vou</button>
++        <button class="botao secundario" type="button" data-vai="0" aria-pressed="${a.minha === false}">Não vou</button>
++      </div>
++      ${a.minha === null ? `<p class="suave">Confirme pra o seu personal saber quantos vão.</p>` : `<p class="etiqueta">${icone("check")} ${a.minha ? "Você confirmou que vai." : "Você avisou que não vai."}</p>`}
++      ${erroAtividade[a.id] ? `<p class="aviso" role="alert">${esc(erroAtividade[a.id])}</p>` : ""}
++    </article>`).join("");
++  return `<section aria-labelledby="titulo-extras" style="display:grid;gap:12px">
++    <h2 id="titulo-extras">Atividades extras</h2>
++    ${itens || `<p class="cartao suave">Nenhuma atividade extra marcada por enquanto. Quando o seu personal marcar uma, ela aparece aqui pra você confirmar.</p>`}
++  </section>`;
++}
++
++function desenhar() {
++  const t = dados.treinos.find((x) => x.letra === dados.sugerido);
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Oi, ${esc(dados.aluno.primeiro_nome)}</h1>
++      <p class="suave">${dados.checkin_hoje ? "Treino de hoje feito. Bom descanso!" : t ? `Hoje é dia do Treino ${esc(t.letra)}: ${esc(t.nome)}.` : "Bom treino!"}</p>
++    </div>
++    ${cartaoPresenca()}
++    ${blocoTreino()}
++    ${blocoAtividades()}`;
++}
++
++document.addEventListener("click", async (ev) => {
++  const letra = ev.target.closest("[data-letra]");
++  if (letra) { escolhido = letra.dataset.letra; desenhar(); return; }
++  if (ev.target.closest("#treinei")) {
++    const b = ev.target.closest("#treinei"); b.disabled = true;
++    const t = dados.treinos.find((x) => x.letra === escolhido);
++    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; dados = await api(base); }
++    catch (e) { erroPresenca = e.message; }
++    desenhar(); return;
++  }
++  const vai = ev.target.closest("[data-vai]");
++  if (vai) {
++    const id = Number(vai.closest("[data-atividade]").dataset.atividade);
++    vai.disabled = true;
++    try { await api(`${base}/atividades/${id}/presenca`, { vai: vai.dataset.vai === "1" }); erroAtividade[id] = ""; atividades = await api(`${base}/atividades`); }
++    catch (e) { erroAtividade[id] = e.message; }
++    desenhar();
++  }
++});
++
++(async () => {
++  montarTopo("treinos");
++  try {
++    [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
++    escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
++    desenhar();
++    document.getElementById("conteudo").hidden = false;
++  } catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++})();
+diff --git a/public/comum.js b/public/comum.js
+new file
+--- /dev/null
++++ b/public/comum.js
+@@ -0,0 +1,56 @@
++"use strict";
++// O que as telas do aluno têm em comum: ícones (um conjunto só, traço de 2px), a chamada à API com frase de erro,
++// e as datas no jeito brasileiro.
++const ICONES = {
++  haltere: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
++  trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
++  check: '<path d="M20 6 9 17l-5-5"/>',
++  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
++  local: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
++  pessoas: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
++  onda: '<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
++  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
++  seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
++};
++const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
++
++const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
++
++async function api(url, corpo) {
++  let r;
++  try {
++    r = await fetch(url, corpo === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
++  } catch {
++    throw new Error("Sem conexão agora. Confira a internet e tente de novo.");
++  }
++  const j = await r.json().catch(() => ({}));
++  if (!r.ok) throw new Error(j.erro || "Algo deu errado. Tente de novo em instantes.");
++  return j;
++}
++
++const SEMANA = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];
++function quandoBonito(quando) {
++  const [dia, hora] = quando.split("T");
++  const [a, m, d] = dia.split("-").map(Number);
++  const sem = SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
++  const [h, min] = hora.split(":");
++  return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
++}
++
++const chaveDaPagina = () => decodeURIComponent(location.pathname.split("/")[2] || "");
++
++function montarTopo(aba) {
++  const k = encodeURIComponent(chaveDaPagina());
++  document.getElementById("topo").innerHTML = `
++    <header class="topo"><a class="marca" href="/">${icone("haltere")} Treino em Dia</a></header>
++    <nav class="abas" aria-label="Seções">
++      <a href="/a/${k}" ${aba === "treinos" ? 'aria-current="page"' : ""}>${icone("haltere")} Treinos</a>
++      <a href="/a/${k}/ranking" ${aba === "ranking" ? 'aria-current="page"' : ""}>${icone("trofeu")} Ranking</a>
++    </nav>`;
++}
++
++function mostrarErro(msg) {
++  const c = document.getElementById("conteudo");
++  c.innerHTML = `<div class="cartao"><h1>Ops</h1><p class="aviso" role="alert">${esc(msg)}</p><a class="link" href="/">Voltar ao início</a></div>`;
++  c.hidden = false;
++}
+diff --git a/public/estilo.css b/public/estilo.css
+new file
+--- /dev/null
++++ b/public/estilo.css
+@@ -0,0 +1,62 @@
++/* Treino em Dia — uma cor de destaque (laranja), o resto neutro. Escala de letra 12/14/16/22/28/45, espaços de 4 em 4. */
++:root {
++  --marca: #c2410c; --marca-escura: #9a3412; --marca-clara: #fff1e8;
++  --fundo: #fafaf9; --superficie: #ffffff; --texto: #1c1917; --suave: #57534e; --borda: #e7e5e4;
++  --ok: #166534; --ok-claro: #ecfdf3;
++  --raio: 16px; --sombra: 0 1px 2px rgb(0 0 0 / 0.08), 0 2px 8px rgb(0 0 0 / 0.04);
++}
++* { box-sizing: border-box; }
++html { -webkit-text-size-adjust: 100%; }
++body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); }
++h1, h2, h3, p { margin: 0; }
++h1 { font-size: 28px; line-height: 1.25; }
++h2 { font-size: 22px; line-height: 1.3; }
++h3 { font-size: 16px; }
++.suave { color: var(--suave); font-size: 14px; }
++.icone { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
++
++.topo { background: var(--marca); color: #fff; }
++.topo .marca { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; font-weight: 700; font-size: 22px; color: #fff; text-decoration: none; }
++.abas { display: flex; background: var(--superficie); border-bottom: 1px solid var(--borda); }
++.abas a { flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; color: var(--suave); text-decoration: none; font-weight: 600; font-size: 16px; border-bottom: 4px solid transparent; }
++.abas a[aria-current="page"] { color: var(--marca); border-bottom-color: var(--marca); }
++
++main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
++.cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra); padding: 16px; display: grid; gap: 12px; }
++.cartao.destaque { border-color: var(--marca); background: var(--marca-clara); }
++.cartao.feito { border-color: var(--ok); background: var(--ok-claro); }
++.linha { display: flex; align-items: center; gap: 12px; }
++
++.botao { display: inline-flex; align-items: center; justify-content: center; text-align: center; gap: 8px; min-height: 48px; padding: 12px 20px; border-radius: 999px; border: 2px solid var(--marca); background: var(--marca); color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
++.botao:hover { background: var(--marca-escura); border-color: var(--marca-escura); }
++.botao.secundario { background: var(--superficie); color: var(--marca); }
++.botao.secundario[aria-pressed="true"] { background: var(--marca); color: #fff; }
++.botao.largo { width: 100%; }
++.botao:disabled { opacity: 0.6; cursor: wait; }
++.botao:focus-visible, .abas a:focus-visible, .escolha button:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
++
++.escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
++.escolha button { min-height: 48px; padding: 0 8px; border-radius: 12px; border: 2px solid var(--borda); background: var(--superficie); font: inherit; font-weight: 700; font-size: 16px; color: var(--texto); cursor: pointer; }
++.escolha button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca); color: #fff; }
++
++.exercicios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
++.exercicios li { display: grid; grid-template-columns: 32px 1fr; gap: 4px 12px; padding: 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); }
++.exercicios .num { grid-row: span 3; width: 32px; height: 32px; border-radius: 50%; background: var(--marca-clara); color: var(--marca-escura); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
++.exercicios .meta { font-size: 14px; color: var(--texto); }
++.exercicios .dica { font-size: 14px; color: var(--suave); }
++
++.ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
++.ranking li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: 12px; background: var(--superficie); border: 1px solid var(--borda); }
++.ranking li.eu { border: 2px solid var(--marca); background: var(--marca-clara); }
++.ranking .pos { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 16px; background: var(--fundo); border: 1px solid var(--borda); }
++.ranking .pos.podio { background: var(--marca); color: #fff; border-color: var(--marca); }
++.ranking .nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
++.ranking .conta { font-weight: 700; text-align: right; }
++.ranking .conta small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
++
++.grande { font-size: 45px; line-height: 1.1; font-weight: 800; color: var(--marca-escura); }
++.etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ok); }
++.aviso { padding: 12px 16px; border-radius: 12px; background: #fef2f2; color: #991b1b; font-size: 14px; }
++.ilustracao { width: 100%; height: auto; display: block; }
++.par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
+diff --git a/public/index.html b/public/index.html
+new file
+--- /dev/null
++++ b/public/index.html
+@@ -0,0 +1,48 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Treino em Dia — o treino do seu personal no celular</title>
++<meta name="description" content="O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.">
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<header class="topo"><a class="marca" href="/"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> Treino em Dia</a></header>
++<main>
++  <section class="cartao" aria-labelledby="titulo">
++    <h1 id="titulo">O treino do seu personal, no seu celular</h1>
++    <p>Pra quem treina com personal: o plano de treinos na mão, a presença da turma valendo ranking e a corrida de sábado confirmada num toque.</p>
++    <div id="acao">
++      <p class="suave">Abra o link que o seu personal mandou pra você.</p>
++    </div>
++  </section>
++  <svg class="ilustracao" viewBox="0 0 320 180" role="img" aria-label="Ilustração: uma aluna correndo na praia ao nascer do sol">
++    <rect width="320" height="180" rx="16" fill="#fff1e8"/>
++    <circle cx="250" cy="70" r="30" fill="#fdba74"/>
++    <path d="M0 120c27 0 27-10 53-10s27 10 53 10 27-10 53-10 27 10 53 10 27-10 53-10 27 10 55 10v60H0z" fill="#fed7aa"/>
++    <path d="M0 140c27 0 27-8 53-8s27 8 53 8 27-8 53-8 27 8 53 8 27-8 53-8 27 8 55 8v40H0z" fill="#fb923c" opacity=".55"/>
++    <g stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
++      <circle cx="128" cy="46" r="11" fill="#9a3412" stroke="none"/>
++      <path d="M124 62l-10 34"/>
++      <path d="M122 70l18 12 14-6"/>
++      <path d="M122 70l-16 6-8 14"/>
++      <path d="M114 96l20 14-4 22"/>
++      <path d="M114 96l-12 18-18 2"/>
++    </g>
++  </svg>
++  <section class="cartao" aria-label="O que tem no app">
++    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> <span><strong>Plano de treinos:</strong> treino A, B, C com séries, carga e descanso.</span></p>
++    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg> <span><strong>Ranking de presença:</strong> marcou que treinou, subiu na turma.</span></p>
++    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg> <span><strong>Atividades extras:</strong> corrida na praia, aulão no parque — confirme se vai.</span></p>
++  </section>
++</main>
++<script>
++fetch("/api/inicio").then((r) => r.json()).then((j) => {
++  if (!j.demo) return;
++  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p>';
++}).catch(() => {});
++</script>
++</body>
++</html>
+diff --git a/public/ranking.html b/public/ranking.html
+new file
+--- /dev/null
++++ b/public/ranking.html
+@@ -0,0 +1,17 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="/comum.js"></script>
++<script src="/ranking.js"></script>
++</body>
++</html>
+diff --git a/public/ranking.js b/public/ranking.js
+new file
+--- /dev/null
++++ b/public/ranking.js
+@@ -0,0 +1,52 @@
++"use strict";
++// Ranking de assiduidade: quem mais marcou presença nos últimos 30 dias, a minha posição e o check-in de hoje.
++const chave = chaveDaPagina();
++const base = `/api/aluno/${encodeURIComponent(chave)}`;
++let r = null, erro = "", acabouDeMarcar = false;
++
++const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
++
++function desenhar() {
++  const eu = r.eu;
++  const presenca = eu.marcou_hoje
++    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>`
++    : `<button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
++  const lista = r.lista.map((l) => `
++    <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
++      <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
++      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}</span>
++      <span class="conta">${l.presencas}<small>${l.presencas === 1 ? "presença" : "presenças"}</small></span>
++    </li>`).join("");
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Ranking de presença</h1>
++      <p class="suave">Últimos ${r.periodo.dias} dias (${dataCurta(r.periodo.de)} a ${dataCurta(r.periodo.ate)}) · uma presença por dia</p>
++    </div>
++    <section class="cartao ${eu.marcou_hoje ? "feito" : "destaque"}" id="minha-posicao" aria-label="Minha posição">
++      <div class="linha">${icone("trofeu")}<p>Você está em</p></div>
++      <p class="grande">${eu.posicao}º lugar</p>
++      <p><strong>${eu.presencas} ${eu.presencas === 1 ? "presença" : "presenças"}</strong> · ${esc(eu.frase)}</p>
++      ${presenca}
++      ${erro ? `<p class="aviso" role="alert">${esc(erro)}</p>` : ""}
++    </section>
++    <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
++      <h2 id="titulo-turma">A turma</h2>
++      <ol class="ranking">${lista}</ol>
++    </section>`;
++}
++
++document.addEventListener("click", async (ev) => {
++  const b = ev.target.closest("#checkin");
++  if (!b) return;
++  b.disabled = true;
++  try { await api(`${base}/checkin`, {}); erro = ""; acabouDeMarcar = true; r = await api(`${base}/ranking`); }
++  catch (e) { erro = e.message; }
++  desenhar();
++});
++
++(async () => {
++  montarTopo("ranking");
++  try { r = await api(`${base}/ranking`); desenhar(); document.getElementById("conteudo").hidden = false; }
++  catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++})();
+diff --git a/server.js b/server.js
+new file
+--- /dev/null
++++ b/server.js
+@@ -0,0 +1,52 @@
++"use strict";
++// Treino em Dia: o plano de treinos do aluno, a presença da turma valendo ranking e as atividades extras do personal.
++// npm start · PORT (padrão 3000) · DB_PATH (padrão dados.db; ":memory:" nos testes) · DEMO=1 semeia a turma de exemplo
++const path = require("node:path");
++const express = require("express");
++const { abrir } = require("./lib/banco");
++const T = require("./lib/turma");
++
++function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now() } = {}) {
++  if (demo) require("./lib/demo").semear(db, agora());
++  const app = express();
++  app.disable("x-powered-by");
++  require("./loop/painel").montar(app, { raiz: __dirname });
++  app.use(express.json({ limit: "10kb" }));
++
++  const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));
++  app.get("/", pagina("index.html"));
++  app.get("/a/:chave", pagina("aluno.html"));
++  app.get("/a/:chave/ranking", pagina("ranking.html"));
++  app.use(express.static(path.join(__dirname, "public"), { index: false }));
++
++  // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
++  const comAluno = (fn) => (req, res) => {
++    const aluno = T.alunoPorChave(db, req.params.chave);
++    if (!aluno) return res.status(404).json({ erro: "Não achei esse aluno. Peça ao seu personal o link de novo." });
++    const r = fn(aluno, req);
++    if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
++    res.json(r);
++  };
++
++  app.get("/api/inicio", (req, res) => res.json({ demo: !!T.alunoPorChave(db, "demo") }));
++  app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
++  app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
++  app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
++  app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
++  app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));
++
++  app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
++  app.use((err, req, res, next) => {
++    if (err.type === "entity.parse.failed") return res.status(400).json({ erro: "Não entendi o que foi enviado. Tente de novo." });
++    console.error(err);
++    res.status(500).json({ erro: "Algo deu errado do nosso lado. Tente de novo em instantes." });
++  });
+… (cortado: o resto está no commit)

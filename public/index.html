@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c2410c">
+<title>Treino em Dia — o treino do seu personal no celular</title>
+<meta name="description" content="O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<header class="topo"><a class="marca" href="/"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> Treino em Dia</a></header>
+<main>
+  <section class="cartao" aria-labelledby="titulo">
+    <h1 id="titulo">O treino do seu personal, no seu celular</h1>
+    <p>Pra quem treina com personal: o plano de treinos na mão, a presença da turma valendo ranking e a corrida de sábado confirmada num toque.</p>
+    <div id="acao">
+      <p class="suave">Abra o link que o seu personal mandou pra você.</p>
+    </div>
+  </section>
+  <svg class="ilustracao" viewBox="0 0 320 180" role="img" aria-label="Ilustração: uma aluna correndo na praia ao nascer do sol">
+    <rect width="320" height="180" rx="16" fill="#fff1e8"/>
+    <circle cx="250" cy="70" r="30" fill="#fdba74"/>
+    <path d="M0 120c27 0 27-10 53-10s27 10 53 10 27-10 53-10 27 10 53 10 27-10 53-10 27 10 55 10v60H0z" fill="#fed7aa"/>
+    <path d="M0 140c27 0 27-8 53-8s27 8 53 8 27-8 53-8 27 8 53 8 27-8 53-8 27 8 55 8v40H0z" fill="#fb923c" opacity=".55"/>
+    <g stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle cx="128" cy="46" r="11" fill="#9a3412" stroke="none"/>
+      <path d="M124 62l-10 34"/>
+      <path d="M122 70l18 12 14-6"/>
+      <path d="M122 70l-16 6-8 14"/>
+      <path d="M114 96l20 14-4 22"/>
+      <path d="M114 96l-12 18-18 2"/>
+    </g>
+  </svg>
+  <section class="cartao" aria-label="O que tem no app">
+    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> <span><strong>Plano de treinos:</strong> treino A, B, C com séries, carga e descanso.</span></p>
+    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg> <span><strong>Ranking de presença:</strong> marcou que treinou, subiu na turma.</span></p>
+    <p class="linha"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/></svg> <span><strong>Atividades extras:</strong> corrida na praia, aulão no parque — confirme se vai.</span></p>
+  </section>
+</main>
+<script>
+fetch("/api/inicio").then((r) => r.json()).then((j) => {
+  if (!j.demo) return;
+  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p>';
+}).catch(() => {});
+</script>
+</body>
+</html>

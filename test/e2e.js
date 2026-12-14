@@ -1,0 +1,117 @@
+"use strict";
+// O caminho de quem usa, no Chromium do Playwright, num celular de 327px: a aluna abre o link, vê o treino do dia,
+// marca presença, confirma a corrida na praia e vê a posição no ranking. Termina com "tudo certo" — ou não termina.
+const { spawn } = require("node:child_process");
+const net = require("node:net");
+const path = require("node:path");
+const { chromium } = require("playwright");
+
+const LARGURA = 327;
+let falhas = 0;
+function conferir(descricao, ok) {
+  console.log(`${ok ? "ok" : "FALHOU"} — ${descricao}`);
+  if (!ok) falhas++;
+}
+
+const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+
+async function subir() {
+  const porta = await portaLivre();
+  const filho = spawn(process.execPath, ["--disable-warning=ExperimentalWarning", path.join(__dirname, "..", "server.js")], { env: { ...process.env, PORT: String(porta), DB_PATH: ":memory:", DEMO: "1" }, stdio: "inherit" });
+  const base = `http://127.0.0.1:${porta}`;
+  for (let i = 0; i < 100; i++) {
+    try { if ((await fetch(base + "/api/inicio")).ok) return { base, parar: () => filho.kill() }; } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  filho.kill();
+  throw new Error("o servidor não subiu a tempo");
+}
+
+// a régua: sem rolar de lado a 327px, e todo botão/link de ação com pelo menos 48px de altura
+async function regua(p, tela) {
+  const largura = await p.evaluate(() => document.documentElement.scrollWidth);
+  conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
+  const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
+    .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
+  conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+}
+
+const texto = (p, sel) => p.locator(sel).innerText();
+
+(async () => {
+  const srv = await subir();
+  const browser = await chromium.launch();
+  const celular = { viewport: { width: LARGURA, height: 700 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 };
+  try {
+    const ctx = await browser.newContext(celular);
+    const p = await ctx.newPage();
+
+    // 1. a página inicial diz o que é e leva à demonstração
+    await p.goto(srv.base + "/");
+    conferir("início: diz o que é no topo", (await texto(p, "h1")).includes("treino do seu personal"));
+    await p.waitForSelector("#ver-demo");
+    await regua(p, "início");
+    await p.tap("#ver-demo");
+
+    // 2. o plano de treinos: o treino do dia já vem escolhido, e dá pra trocar
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("plano: cumprimenta a aluna pelo nome", (await texto(p, "h1")) === "Oi, Marina");
+    conferir("plano: diz qual é o treino de hoje", (await texto(p, "#conteudo")).includes("Hoje é dia do Treino B"));
+    conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
+    await regua(p, "plano de treinos");
+    await p.tap('[data-letra="A"]');
+    conferir("plano: tocar no A mostra o agachamento", (await texto(p, ".exercicios")).includes("Agachamento livre"));
+    conferir("plano: cada exercício diz séries, carga e descanso", /4 séries × 10 · 30 kg · descanso 90 s/.test(await texto(p, ".exercicios")));
+    await p.tap('[data-letra="B"]');
+    conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
+
+    // 3. marcar presença pelo plano
+    await p.tap("#treinei");
+    await p.waitForSelector("#presenca.feito");
+    conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
+
+    // 4. confirmar a corrida na praia
+    const corrida = p.locator("[data-atividade]", { hasText: "Corrida na praia" });
+    conferir("plano: a corrida na praia aparece com 3 confirmados", (await corrida.innerText()).includes("3 confirmados"));
+    await corrida.getByRole("button", { name: "Vou", exact: true }).tap();
+    await p.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
+    const depois = await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText();
+    conferir("plano: depois de tocar em Vou, diz que confirmou e conta 4", depois.includes("Você confirmou que vai.") && depois.includes("4 confirmados"));
+    await regua(p, "plano depois de marcar");
+
+    // 5. o ranking mostra a posição com a presença de hoje contada
+    await p.getByRole("link", { name: "Ranking" }).tap();
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("ranking: a minha posição é a maior coisa da tela", (await texto(p, ".grande")) === "3º lugar");
+    conferir("ranking: conta a presença de hoje (8) e diz quanto falta", (await texto(p, "#minha-posicao")).includes("8 presenças · Faltam 2 presenças pra passar Júlia R."));
+    conferir("ranking: não oferece marcar de novo", (await p.locator("#checkin").count()) === 0);
+    conferir("ranking: a turma aparece em ordem, só com nome e inicial", (await texto(p, ".ranking li:first-child")).includes("Pedro L."));
+    conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
+    await regua(p, "ranking");
+    await ctx.close();
+
+    // 6. o check-in pelo próprio ranking (outro aluno)
+    const ctx2 = await browser.newContext(celular);
+    const q = await ctx2.newPage();
+    await q.goto(srv.base + "/a/bianca-demo/ranking");
+    await q.waitForSelector("#checkin");
+    conferir("ranking da Bianca: 5º lugar com 4 presenças", (await texto(q, ".grande")) === "5º lugar" && (await texto(q, "#minha-posicao")).includes("4 presenças"));
+    await q.tap("#checkin");
+    await q.waitForSelector("#marcado");
+    conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
+    await regua(q, "ranking depois do check-in");
+
+    // 7. link errado: frase inteira, nunca código
+    await q.goto(srv.base + "/a/link-errado");
+    await q.waitForSelector("#conteudo:not([hidden])");
+    conferir("link errado: diz o que fazer", (await texto(q, "#conteudo")).includes("Peça ao seu personal o link de novo."));
+    await ctx2.close();
+  } catch (e) {
+    conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
+  } finally {
+    await browser.close();
+    srv.parar();
+  }
+  if (falhas) { console.log(`${falhas} conferência(s) falharam`); process.exit(1); }
+  console.log("tudo certo");
+})();
