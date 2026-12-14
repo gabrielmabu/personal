@@ -3,6 +3,8 @@
 const chave = chaveDaPagina();
 const base = `/api/aluno/${encodeURIComponent(chave)}`;
 let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
+// a carga de hoje: o exercício (posição no treino escolhido) com o campo aberto, o que acabou de ser anotado e o erro
+let anotando = null, anotada = null, erroCarga = "";
 
 function cartaoPresenca() {
   const t = dados.treinos.find((x) => x.letra === escolhido);
@@ -19,9 +21,39 @@ function cartaoPresenca() {
   }
   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
     ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
-    <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
+    <button class="botao largo${anotando != null ? " secundario" : ""}" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
   </section>`;
+}
+
+// "hoje", "ontem" ou "em 09/12": o dia da última carga anotada, contado a partir do hoje do servidor
+function diaDaCarga(dia) {
+  const dias = Math.round((Date.parse(dados.hoje) - Date.parse(dia)) / 86400e3);
+  if (dias === 0) return "hoje";
+  if (dias === 1) return "ontem";
+  const [, m, d] = dia.split("-");
+  return `em ${d}/${m}`;
+}
+
+// a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
+function blocoCarga(e, i) {
+  const u = e.ultima_carga;
+  const ultima = u
+    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
+    : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
+  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
+  if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
+  // o campo já vem com a última anotada (ou a prescrita): quase sempre é só confirmar ou mudar um número
+  const inicial = u ? u.carga : e.carga;
+  return `${ultima}<form class="pilha form-carga" id="form-carga" novalidate aria-label="Carga de hoje em ${esc(e.nome)}">
+      <label for="carga">Carga que você usou hoje</label>
+      <input class="campo" id="carga" name="carga" maxlength="30" autocomplete="off" placeholder="ex.: 32 kg" value="${esc(inicial || "")}"${erroCarga ? ` aria-invalid="true" aria-describedby="erro-carga"` : ""}>
+      ${erroCarga ? `<p class="aviso" id="erro-carga" role="alert">${esc(erroCarga)}</p>` : ""}
+      <div class="par">
+        <button class="botao" type="submit" id="guardar-carga">Guardar</button>
+        <button class="botao secundario" type="button" id="cancelar-carga">Cancelar</button>
+      </div>
+    </form>`;
 }
 
 function blocoTreino() {
@@ -31,7 +63,7 @@ function blocoTreino() {
     const partes = [`${e.series} ${e.series === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
     if (e.carga) partes.push(esc(e.carga));
     if (e.descanso_s) partes.push(`descanso ${e.descanso_s} s`);
-    return `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}</li>`;
+    return `<li data-exercicio="${i}"><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}${blocoCarga(e, i)}</li>`;
   }).join("");
   return `<section class="cartao" aria-labelledby="titulo-treino">
     <div class="escolha" role="group" aria-label="Escolha o treino">
@@ -98,7 +130,16 @@ function desenhar() {
 
 document.addEventListener("click", async (ev) => {
   const letra = ev.target.closest("[data-letra]");
-  if (letra) { escolhido = letra.dataset.letra; desenhar(); return; }
+  if (letra) { escolhido = letra.dataset.letra; anotando = anotada = null; erroCarga = ""; desenhar(); return; }
+  const anotar = ev.target.closest("[data-anotar]");
+  if (anotar) {
+    anotando = Number(anotar.dataset.anotar); anotada = null; erroCarga = ""; desenhar();
+    const campo = document.getElementById("carga"); campo.focus(); campo.select(); return;
+  }
+  if (ev.target.closest("#cancelar-carga")) {
+    const i = anotando; anotando = null; erroCarga = ""; desenhar();
+    document.querySelector(`[data-anotar="${i}"]`)?.focus(); return;
+  }
   if (ev.target.closest("#treinei")) {
     const b = ev.target.closest("#treinei"); b.disabled = true;
     const t = dados.treinos.find((x) => x.letra === escolhido);
@@ -121,6 +162,20 @@ document.addEventListener("click", async (ev) => {
     catch (e) { erroAtividade[id] = e.message; }
     desenhar();
   }
+});
+
+// guardar a carga de hoje: volta o plano com a última carga nova ao lado da prescrita
+document.addEventListener("submit", async (ev) => {
+  if (ev.target.id !== "form-carga") return;
+  ev.preventDefault();
+  const i = anotando, t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
+  document.getElementById("guardar-carga").disabled = true;
+  try {
+    await api(`${base}/carga`, { exercicio: t.exercicios[i].nome, carga: document.getElementById("carga").value });
+    dados = await api(base); anotando = null; anotada = i; erroCarga = "";
+  } catch (e) { erroCarga = e.message; }
+  desenhar();
+  (document.getElementById(anotando == null ? "carga-anotada" : "carga"))?.focus();
 });
 
 montarTopo("treinos");

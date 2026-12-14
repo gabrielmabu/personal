@@ -8,6 +8,7 @@ const T = require("../lib/turma");
 const P = require("../lib/personal");
 const Plano = require("../lib/plano");
 const Atividades = require("../lib/atividades");
+const Cargas = require("../lib/cargas");
 
 const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
 const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
@@ -19,6 +20,7 @@ const ROTAS = [
   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
   ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],

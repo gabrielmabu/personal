@@ -60,6 +60,12 @@ const PEDIDOS = [
   ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
   ["GET", "/api/personal/atividades", null, true],
   ["GET", "/api/nada"],
+  // a carga usada: anota, recusa a longa demais e a de exercício fora do plano, e o plano mostra a última
+  ["POST", "/api/aluno/demo/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
+  ["POST", "/api/aluno/demo/carga", JSON.stringify({ exercicio: "Agachamento livre", carga: "x".repeat(31) })],
+  ["POST", "/api/aluno/demo/carga", '{"exercicio":"Rosca direta","carga":"10 kg"}'],
+  ["POST", "/api/aluno/link-errado/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
+  ["GET", "/api/aluno/demo"],
   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
   ["GET", "/api/aluno/demo/ranking"],

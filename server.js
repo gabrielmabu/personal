@@ -9,6 +9,7 @@ const T = require("./lib/turma");
 const P = require("./lib/personal");
 const Plano = require("./lib/plano");
 const Atividades = require("./lib/atividades");
+const Cargas = require("./lib/cargas");
 
 function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
   if (demo) require("./lib/demo").semear(db, agora());
@@ -42,6 +43,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
   app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
   app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
+  // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
+  app.post("/api/aluno/:chave/carga", comAluno((a, req) => Cargas.anotar(db, a, req.body, agora())));
   app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
   app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
   app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));

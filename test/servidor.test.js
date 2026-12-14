@@ -125,6 +125,65 @@ test("desfazer a presença: tira só a de hoje, nunca a de ontem, e o ranking vo
   await s.fechar();
 });
 
+test("carga usada: a aluna anota por exercício e por dia, e o plano mostra a última ao lado da prescrita", async () => {
+  let agora = Date.parse("2026-12-14T15:00:00Z"); // meio-dia de 14/12 no Brasil
+  const s = await subir({ agora: () => agora });
+  const exercicio = async (chave, nome) => (await s.pedir(`/api/aluno/${chave}`)).corpo.treinos.flatMap((t) => t.exercicios).find((e) => e.nome === nome);
+
+  // a demonstração: a Marina já anotou o agachamento (30 kg há 13 dias, 32 kg ontem); o desenvolvimento, nunca
+  const agach = await exercicio("demo", "Agachamento livre");
+  assert.equal(agach.carga, "30 kg", "a prescrita continua lá");
+  assert.deepEqual(agach.ultima_carga, { carga: "32 kg", dia: "2026-12-13" }, "a última é a mais recente, não a primeira");
+  assert.equal((await exercicio("demo", "Desenvolvimento com halteres")).ultima_carga, null);
+
+  // anota hoje: guarda, limpa os espaços e o plano mostra a de hoje
+  const r = await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "  34   kg " });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo, { ok: true, exercicio: "Agachamento livre", carga: "34 kg", dia: "2026-12-14" });
+  assert.deepEqual((await exercicio("demo", "Agachamento livre")).ultima_carga, { carga: "34 kg", dia: "2026-12-14" });
+
+  // anotar de novo no mesmo dia troca (uma por exercício e por dia), não acumula
+  await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "35 kg" });
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get("Marina Souza").id;
+  const dias = () => s.db.prepare("SELECT dia, carga FROM cargas WHERE aluno_id = ? AND exercicio = ? ORDER BY dia").all(marina, "agachamento livre").map((c) => `${c.dia} ${c.carga}`);
+  assert.deepEqual(dias(), ["2026-12-01 30 kg", "2026-12-13 32 kg", "2026-12-14 35 kg"]);
+
+  // no dia seguinte é outra anotação, e a de ontem fica guardada
+  agora += 86400e3;
+  await s.pedir("/api/aluno/demo/carga", { exercicio: "agachamento  LIVRE", carga: "36 kg" });
+  assert.deepEqual(dias(), ["2026-12-01 30 kg", "2026-12-13 32 kg", "2026-12-14 35 kg", "2026-12-15 36 kg"], "o nome vale sem diferença de maiúscula e espaço");
+  assert.deepEqual((await exercicio("demo", "Agachamento livre")).ultima_carga, { carga: "36 kg", dia: "2026-12-15" });
+
+  // o teto: 30 letras na carga (o mesmo da prescrita); vazio, sem exercício ou fora do plano: frase, nunca código
+  const teto = await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "x".repeat(31) });
+  assert.equal(teto.status, 400);
+  assert.equal(teto.corpo.erro, "A carga pode ter até 30 letras (ex.: 32 kg).");
+  assert.equal((await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "x".repeat(30) })).status, 200, "30 letras cabem");
+  assert.equal((await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "   " })).corpo.erro, "Escreva a carga que você usou (ex.: 32 kg).");
+  assert.equal((await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: 32 })).corpo.erro, "Escreva a carga que você usou (ex.: 32 kg).");
+  assert.match((await s.pedir("/api/aluno/demo/carga", { carga: "10 kg" })).corpo.erro, /Não sei de qual exercício/);
+  const fora = await s.pedir("/api/aluno/demo/carga", { exercicio: "Rosca direta", carga: "10 kg" });
+  assert.equal(fora.status, 400);
+  assert.match(fora.corpo.erro, /não está mais no seu plano/);
+  // o corpo inteiro também tem teto (os 10kb da API)
+  assert.equal((await s.pedir("/api/aluno/demo/carga", { exercicio: "Agachamento livre", carga: "x".repeat(11000) })).status, 413);
+
+  // a anotação é de quem anotou: o Carlos tem o mesmo plano e não vê a carga da Marina
+  assert.equal((await exercicio("carlos-demo", "Agachamento livre")).ultima_carga, null);
+  assert.equal((await s.pedir("/api/aluno/nao-existe/carga", { exercicio: "Agachamento livre", carga: "10 kg" })).status, 404);
+
+  // o personal corrige o plano (o exercício muda de lugar e de id): a anotação segue o exercício pelo nome
+  const Plano = require("../lib/plano");
+  const aluna = { id: marina, nome: "Marina Souza" };
+  const { treinos } = Plano.ver(s.db, aluna);
+  treinos[0].exercicios.reverse();
+  assert.equal(Plano.salvar(s.db, aluna, { treinos }).salvo, true);
+  const depois = (await s.pedir("/api/aluno/demo")).corpo.treinos[0].exercicios;
+  assert.equal(depois.at(-1).nome, "Agachamento livre", "o agachamento foi pro fim");
+  assert.equal(depois.at(-1).ultima_carga.carga, "x".repeat(30));
+  await s.fechar();
+});
+
 test("check-in com treino de outro aluno é recusado com frase", async () => {
   const s = await subir();
   const dele = (await s.pedir("/api/aluno/pedro-demo")).corpo.treinos[0].id;

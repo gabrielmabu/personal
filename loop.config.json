@@ -27,7 +27,7 @@
         {
           "caminho": "/a/demo",
           "nome": "Plano da aluna",
-          "faz": "treino do dia, marcar presença, corrida na praia"
+          "faz": "treino do dia, anotar a carga usada, marcar presença, corrida na praia"
         },
         {
           "caminho": "/a/demo/ranking",
@@ -208,6 +208,35 @@
           },
           {
             "esperar": "#desfeita"
+          }
+        ]
+      },
+      {
+        "arquivo": "2e-plano-carga-anotada.jpg",
+        "nome": "Plano de treinos — depois de anotar a carga de hoje",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/diego-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "[data-anotar=\"0\"]"
+          },
+          {
+            "preencher": [
+              "#carga",
+              "22 kg"
+            ]
+          },
+          {
+            "tocar": "#guardar-carga"
+          },
+          {
+            "esperar": "#carga-anotada"
           }
         ]
       },

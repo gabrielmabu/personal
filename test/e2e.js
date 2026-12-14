@@ -118,6 +118,32 @@ async function ilustracao(p, sel, tela) {
     await p.tap('[data-letra="A"]');
     conferir("plano: tocar no A mostra o agachamento", (await texto(p, ".exercicios")).includes("Agachamento livre"));
     conferir("plano: cada exercício diz séries, carga e descanso", /4 séries × 10 · 30 kg · descanso 90 s/.test(await texto(p, ".exercicios")));
+    // 2a. a carga usada: a última anotada aparece embaixo da prescrita; a Marina anota a de hoje e ela fica depois de recarregar
+    const agach = p.locator('[data-exercicio="0"]');
+    conferir("carga: o agachamento mostra a prescrita (30 kg) e a última que a Marina usou (32 kg, ontem)", (await agach.locator(".meta").innerText()).includes("30 kg") && (await agach.locator("[data-ultima]").innerText()) === "Você usou 32 kg ontem.");
+    conferir("carga: o exercício sem anotação diz isso", (await texto(p, '[data-exercicio="4"] [data-ultima]')) === "Você ainda não anotou a carga deste.");
+    await agach.getByRole("button", { name: "Anotar a carga de hoje: Agachamento livre" }).tap();
+    await p.waitForSelector("#form-carga");
+    conferir("carga: o campo já vem com a última (32 kg) e com o cursor nele", (await p.inputValue("#carga")) === "32 kg" && (await p.evaluate(() => document.activeElement.id)) === "carga");
+    conferir("carga: com o campo aberto, Guardar é o botão cheio e \"Treinei hoje\" vira contorno", (await p.getAttribute("#treinei", "class")).includes("secundario"));
+    await regua(p, "plano anotando a carga");
+    await p.fill("#carga", "   ");
+    await p.tap("#guardar-carga");
+    await p.waitForSelector("#erro-carga");
+    conferir("carga: vazia, diz o que fazer em frase inteira", (await texto(p, "#erro-carga")) === "Escreva a carga que você usou (ex.: 32 kg).");
+    await p.fill("#carga", "34 kg");
+    await p.tap("#guardar-carga");
+    await p.waitForSelector("#carga-anotada");
+    conferir("carga: depois de guardar, diz que anotou e mostra a de hoje ao lado da prescrita", (await texto(p, "#carga-anotada")) === "Carga anotada: 34 kg, hoje." && (await agach.locator("[data-ultima]").innerText()) === "Você usou 34 kg hoje." && (await p.locator("#form-carga").count()) === 0);
+    await regua(p, "plano depois de anotar a carga");
+    await p.reload();
+    await p.waitForSelector("#conteudo:not([hidden])");
+    await p.tap('[data-letra="A"]');
+    conferir("carga: depois de recarregar, o agachamento continua com 34 kg hoje", (await texto(p, '[data-exercicio="0"] [data-ultima]')) === "Você usou 34 kg hoje.");
+    await p.tap('[data-exercicio="1"] [data-anotar]');
+    await p.waitForSelector("#form-carga");
+    await p.tap("#cancelar-carga");
+    conferir("carga: Cancelar fecha o campo sem anotar (o leg press continua com 130 kg, ontem)", (await p.locator("#form-carga").count()) === 0 && (await texto(p, '[data-exercicio="1"] [data-ultima]')) === "Você usou 130 kg ontem.");
     await p.tap('[data-letra="B"]');
     conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
 

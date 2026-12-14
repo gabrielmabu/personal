@@ -68,6 +68,14 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     conferir("demonstração estática: \"Não treinei hoje, desfazer\" tira a presença de hoje", (await p.locator("#presenca.feito").count()) === 0 && (await p.locator("#treinei").count()) === 1);
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
+    // a carga usada, sem servidor: o supino mostra a última (14 kg cada); a Marina anota 16 kg cada hoje
+    conferir("demonstração estática: o supino mostra a última carga que a Marina usou", (await texto('[data-exercicio="0"] [data-ultima]')).startsWith("Você usou 14 kg cada em "));
+    await p.tap('[data-exercicio="0"] [data-anotar]');
+    await p.fill("#carga", "16 kg cada");
+    await p.tap("#guardar-carga");
+    await p.waitForSelector("#carga-anotada");
+    conferir("demonstração estática: anotar a carga mostra a de hoje ao lado da prescrita", (await texto('[data-exercicio="0"] [data-ultima]')) === "Você usou 16 kg cada hoje.");
+    await regua(p, "demonstração estática: plano depois de anotar a carga");
 
     // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)
     await p.getByRole("link", { name: "Ranking" }).tap();
