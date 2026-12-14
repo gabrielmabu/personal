@@ -38,7 +38,8 @@ const desdeUltimo = (rodadas, nome) => { const i = rodadas.map((r) => ehPapel(r,
 
 // estado: { topo, vezes } — quantas decisões seguidas o MESMO item ficou no topo (é assim que se vê a corrida travada)
 function proxima({ cfg, rodadas, backlog, estado = {}, corrida = null }) {
-  const c = { max_rodadas_por_corrida: 8, medir_a_cada: 3, arquiteto_a_cada: 6, apoio: ["teste", "produto"], travado_depois_de: 3, parar_quando: {}, ...(cfg.ciclo || {}) };
+  // sem teto de rodadas por padrão (decisão do dono): a corrida vai até a meta; quem quer frear o crédito põe o número
+  const c = { max_rodadas_por_corrida: null, medir_a_cada: 3, arquiteto_a_cada: 6, apoio: ["teste", "produto"], travado_depois_de: 3, parar_quando: {}, ...(cfg.ciclo || {}) };
   const pq = c.parar_quando || {};
   // compatível com a configuração antiga: prioridade_alta_vazia é a fila de uma seção só
   const fila = c.fila || ["Prioridade alta"];
@@ -58,6 +59,14 @@ function proxima({ cfg, rodadas, backlog, estado = {}, corrida = null }) {
   const filaOk = !filaVazia || t.abertos === 0;
   if ((pq.juiz_nao_atende_max != null || filaVazia) && juizOk && filaOk) {
     return { acao: "PARAR", motivo: `meta atingida: juiz com ${comJuiz ? comJuiz.design.juiz.nao_atende : "?"} itens que não atendem (teto ${pq.juiz_nao_atende_max ?? "-"})${filaVazia ? ` e nada aberto em ${fila.join(", ").toLowerCase()}` : ""}`, estado: novoEstado };
+  }
+  // 1b) o LIMITE DE RODADAS da corrida aberta (o teto que o dono põe pra controlar o crédito) — contado no diário da
+  // corrida, pelo código: o ensaio do personal trainer passou das 3 porque ninguém contava
+  const ev = Array.isArray(corrida?.eventos) ? corrida.eventos : [];
+  const aberta = ev.length && !ev.some((e) => e.tipo === "fim");
+  const feitasNaCorrida = aberta ? ev.filter((e) => e.tipo === "rodada").length : 0;
+  if (c.max_rodadas_por_corrida && feitasNaCorrida >= c.max_rodadas_por_corrida) {
+    return { acao: "PARAR", motivo: `limite de rodadas: ${feitasNaCorrida} de ${c.max_rodadas_por_corrida} nesta corrida — a próxima começa na tarefa agendada`, estado: novoEstado };
   }
   // 2) TRAVADA: o mesmo item no topo da prioridade alta por N decisões seguidas — repetir não vai resolver
   if (topo && novoEstado.vezes > c.travado_depois_de) {

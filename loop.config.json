@@ -41,7 +41,7 @@
     "personas_de_teste": []
   },
   "ciclo": {
-    "max_rodadas_por_corrida": 3,
+    "max_rodadas_por_corrida": null,
     "medir_a_cada": 3,
     "arquiteto_a_cada": 6,
     "apoio": [
