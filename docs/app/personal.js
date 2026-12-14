@@ -8,7 +8,7 @@ let alunos = [], novo = null, erro = "", nomeDigitado = "";
 function cartaoNovo() {
   if (!novo) return "";
   const link = location.origin + novo.link;
-  const zap = "https://wa.me/?text=" + encodeURIComponent(`Oi, ${novo.aluno.nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
+  const zap = zapDoLink(novo.aluno.nome, link);
   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
     ${ilustracao("prancheta", "pequena")}
     <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
@@ -79,14 +79,6 @@ document.addEventListener("submit", async (ev) => {
   desenhar();
   if (novo) document.getElementById("novo").focus();
   else document.getElementById("nome").focus();
-});
-
-document.addEventListener("click", async (ev) => {
-  if (!ev.target.closest("#copiar")) return;
-  const campo = document.getElementById("link-novo");
-  const aviso = document.getElementById("copiado");
-  try { await navigator.clipboard.writeText(campo.value); aviso.textContent = "Link copiado. Agora é só colar na conversa com o aluno."; }
-  catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
 });
 
 painel.abrir(async () => {

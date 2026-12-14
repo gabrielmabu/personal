@@ -11,6 +11,8 @@ let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), err
 let editando = null, avisoLista = "";
 // "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
 let outros = [], copiarDe = "", erroCopiar = "";
+// "Gerar link novo": o link que acabou de sair (null = ainda não gerou nesta tela) e a frase do erro
+let linkGerado = null, erroLink = "";
 // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
 let ultimas = {}, hoje = "";
 
@@ -92,6 +94,32 @@ function blocoCopiar() {
     </section>`;
 }
 
+// o aluno perdeu o link (ou mandou pra outra pessoa): o personal gera outro aqui, e o de agora para de abrir. O link
+// só aparece logo depois de gerar (o banco guarda o hash): o mesmo cartão do cadastro, com copiar e WhatsApp.
+function blocoLink() {
+  const nome = esc(primeiro());
+  const pronto = linkGerado ? (() => {
+    const link = location.origin + linkGerado;
+    return `<div class="cartao feito" id="link-gerado" tabindex="-1">
+      <p class="etiqueta">${icone("check")} Link novo de ${nome} pronto</p>
+      <p>Mande este link pra ${nome}. O link de antes não abre mais.</p>
+      <label class="suave" for="link-novo">Link novo de ${nome}</label>
+      <input class="campo" id="link-novo" readonly value="${esc(link)}">
+      <button class="botao secundario largo" id="copiar" type="button">${icone("copiar")} Copiar link</button>
+      <p id="copiado" class="suave" role="status"></p>
+      <a class="botao secundario largo" href="${esc(zapDoLink(aluno.nome, link))}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
+      <a class="link" id="abrir-link-novo" href="${esc(linkGerado)}">Abrir o link novo ${icone("seta")}</a>
+    </div>`;
+  })() : "";
+  return `<section class="cartao" id="bloco-link" aria-labelledby="titulo-link">
+      <h2 id="titulo-link">${icone("corrente")} O link de ${nome}</h2>
+      <p class="suave">${nome} perdeu o link, ou ele foi parar com outra pessoa? Gere um novo: o de agora para de abrir, e o plano e as presenças continuam.</p>
+      ${erroLink ? `<p class="aviso" id="erro-link" role="alert">${esc(erroLink)}</p>` : ""}
+      ${pronto}
+      <button class="botao secundario largo" id="gerar-link" type="button">${icone("corrente")} Gerar link novo</button>
+    </section>`;
+}
+
 function desenhar() {
   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
   // manda) ou no meio de uma correção ("Guardar a correção" manda)
@@ -110,7 +138,8 @@ function desenhar() {
       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
     </section>
-    ${treinos.length ? blocoCopiar() : ""}`;
+    ${treinos.length ? blocoCopiar() : ""}
+    ${blocoLink()}`;
 }
 
 const mudou = () => { sujo = true; salvo = ""; };
@@ -218,6 +247,17 @@ document.addEventListener("click", async (ev) => {
       erroCopiar = e.message; desenhar();
       document.getElementById("erro-copiar").scrollIntoView({ block: "center" });
     }
+    return;
+  }
+  if (el("#gerar-link")) {
+    if (!confirm(`Gerar um link novo pra ${aluno.nome}? O link de agora para de abrir, e você manda o novo pra ${primeiro()}.`)) return;
+    el("#gerar-link").disabled = true;
+    try { linkGerado = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/link-novo`, {})).link; erroLink = ""; }
+    catch (e) { erroLink = e.message; linkGerado = null; }
+    desenhar();
+    const alvo = document.getElementById(erroLink ? "erro-link" : "link-gerado");
+    alvo.scrollIntoView({ block: "center" });
+    if (!erroLink) alvo.focus({ preventScroll: true });
     return;
   }
   if (el("#salvar")) {

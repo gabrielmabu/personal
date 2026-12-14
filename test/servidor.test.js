@@ -415,6 +415,52 @@ test("painel do personal: sem a chave do personal (ou com a errada, ou com a do 
   await s.fechar();
 });
 
+test("link novo: o personal troca a chave do aluno, o link antigo dá 404 e o novo abre o mesmo aluno, com as presenças", async () => {
+  const s = await subirComBase({});
+  const p = comChave(s, "personal-demo");
+  const cad = (await p.cadastrar({ nome: "Tiago Nunes" })).corpo;
+  const id = cad.aluno.id;
+  const gerar = (chave, alunoId = id, corpo = "{}") => fetch(s.base + `/api/personal/alunos/${alunoId}/link-novo`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: corpo }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+  const abrirAluno = (chave) => fetch(s.base + "/api/aluno/" + chave).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+  assert.equal((await fetch(s.base + `/api/aluno/${cad.chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 200);
+  // sem a chave do personal (ou com a errada, ou com a do próprio aluno) recusa com frase, e o link de agora segue abrindo
+  for (const chave of [undefined, "", "errada", cad.chave, "demo"]) {
+    const r = await gerar(chave);
+    assert.equal(r.status, 403, `chave ${chave}`);
+    assert.match(r.corpo.erro, /link do painel/);
+  }
+  assert.equal((await abrirAluno(cad.chave)).status, 200, "sem a chave do personal, nada muda");
+  // aluno que não existe: frase
+  const nao = await gerar("personal-demo", 999);
+  assert.equal(nao.status, 404);
+  assert.equal(nao.corpo.erro, "Não achei esse aluno. Volte ao painel e escolha de novo.");
+  // com a chave do personal: chave nova, o link antigo para de abrir e o novo abre o mesmo aluno
+  const r = await gerar("personal-demo");
+  assert.equal(r.status, 201);
+  assert.deepEqual(r.corpo.aluno, { id, nome: "Tiago Nunes" });
+  assert.match(r.corpo.chave, /^[A-Za-z0-9_-]{12}$/);
+  assert.notEqual(r.corpo.chave, cad.chave);
+  assert.equal(r.corpo.link, "/a/" + r.corpo.chave);
+  const velho = await abrirAluno(cad.chave);
+  assert.equal(velho.status, 404, "o link antigo dá 404");
+  assert.equal(velho.corpo.erro, "Não achei esse aluno. Peça ao seu personal o link de novo.");
+  assert.equal((await fetch(s.base + `/api/aluno/${cad.chave}/ranking`)).status, 404);
+  const novo = await abrirAluno(r.corpo.chave);
+  assert.equal(novo.status, 200);
+  assert.equal(novo.corpo.aluno.primeiro_nome, "Tiago");
+  assert.ok(novo.corpo.checkin_hoje, "a presença de hoje continua com o aluno");
+  // a chave nova também só com hash no banco, e os outros alunos não mudam
+  const linha = s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(id);
+  assert.equal(linha.chave_hash, hashDaChave(r.corpo.chave));
+  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM alunos").all()).includes(r.corpo.chave), "a chave pura não está no banco");
+  assert.equal((await abrirAluno("demo")).status, 200, "a Marina segue com o link dela");
+  // gerar de novo troca de novo: só o último link abre
+  const outra = await gerar("personal-demo");
+  assert.equal((await abrirAluno(r.corpo.chave)).status, 404);
+  assert.equal((await abrirAluno(outra.corpo.chave)).status, 200);
+  await s.fechar();
+});
+
 test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
   const sem = await subirComBase({ demo: false });
   assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");

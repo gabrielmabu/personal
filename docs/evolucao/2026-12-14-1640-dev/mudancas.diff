@@ -1,0 +1,407 @@
+diff --git a/demo/api.js b/demo/api.js
+index 5e06628..14d2d73 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -33,6 +33,7 @@ const ROTAS = [
+   ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
+   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
++  ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
+ ];
+ 
+ function casar(molde, caminho) {
+diff --git a/docs/backlog.md b/docs/backlog.md
+index d739a14..3c475f6 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -25,7 +25,7 @@ enquanto a visão do dono não vier.
+ - [x] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px. Feito em 14/12/2026, `16ea0d0`: "Não treinei hoje, desfazer" no plano e no ranking, rota `POST /api/aluno/:chave/checkin/desfazer` (também na demonstração estática).
+ - [x] (2026-12-14, `6adfc97`; o teste do servidor guarda uma carga por exercício e por dia com teto de 30 letras e falha sem a entrega; o e2e anota 34 kg a 327px e vê "Você usou 34 kg hoje." depois de recarregar; também na demonstração do Pages) A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar. Dividido em 2 pedaços (este é o 1º: a aluna anota e vê a última).
+ - [x] (2026-12-14, `871a3f3`; o teste do servidor devolve `hoje` e `ultimas_cargas` no plano do personal só com a chave dele (403 sem ela, sem vazar a carga), cada aluno com a dele e a cópia do plano sem as cargas da origem, e falha sem a entrega; o e2e anota 34 kg como aluna e vê "Marina usou 34 kg hoje." no editor a 327px; também na demonstração do Pages) Carga, pedaço 2: no editor do plano, o personal vê ao lado da carga prescrita a última que o aluno anotou ("usou 34 kg em 14/12"), pra saber quando subir a carga. Serve: tarefa 1. Pronto quando: teste do servidor devolve a última carga de cada exercício no plano do personal (só com a chave do personal); o e2e anota como aluna e vê a carga no editor a 327px.
+-- [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
++- [~] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+ 
+ ## Prioridade média
+ 
+diff --git a/lib/personal.js b/lib/personal.js
+index 4494422..ff32e97 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -26,10 +26,18 @@ function cadastrarAluno(db, nomeBruto) {
+   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+ }
+ 
++// "Gerar link novo" (o aluno perdeu o link, ou ele foi parar com outra pessoa): troca a chave do aluno — o link
++// antigo para de abrir na hora — e devolve a nova uma vez só, como no cadastro. O plano e as presenças ficam (são do id).
++function linkNovo(db, aluno) {
++  const chave = novaChave();
++  db.prepare("UPDATE alunos SET chave_hash = ? WHERE id = ?").run(hashDaChave(chave), aluno.id);
++  return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
++}
++
+ // a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
+ // (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
+ const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
+   EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
+   FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
+ 
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX };
+diff --git a/loop.config.json b/loop.config.json
+index f70604b..3e24cb6 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -485,6 +485,26 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "6e-link-novo.jpg",
++        "nome": "Montar o plano do aluno — depois de gerar o link novo",
++        "aparelho": "celular",
++        "momento_de": "Montar o plano do aluno",
++        "passos": [
++          {
++            "ir": "/personal/aluno/5#k=personal-demo"
++          },
++          {
++            "esperar": "#gerar-link"
++          },
++          {
++            "tocar": "#gerar-link"
++          },
++          {
++            "esperar": "#link-gerado"
++          }
++        ]
++      },
+       {
+         "arquivo": "7-atividades.jpg",
+         "nome": "Atividades extras do personal",
+diff --git a/public/comum.js b/public/comum.js
+index 063995c..f521a97 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -18,6 +18,8 @@ const ICONES = {
+   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
+   // a linha da lista que abre (o aluno no painel, a atividade nas atividades extras)
+   abrir: '<path d="M9 6l6 6-6 6"/>',
++  // o link do aluno ("Gerar link novo" no plano)
++  corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ };
+ // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
+ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+@@ -147,3 +149,17 @@ function painelDoPersonal() {
+     abrir: (carregar) => abrirTela(async () => { if (!chave) throw new Error(FALTA_CHAVE); await carregar(); }),
+   };
+ }
++
++// "Copiar link" do link do aluno (no painel, depois do cadastro, e no plano, depois de "Gerar link novo"): copia o
++// campo #link-novo e diz em #copiado o que aconteceu — sem a área de transferência, deixa o link marcado
++document.addEventListener("click", async (ev) => {
++  if (!ev.target.closest("#copiar")) return;
++  const campo = document.getElementById("link-novo");
++  const aviso = document.getElementById("copiado");
++  if (!campo || !aviso) return;
++  try { await navigator.clipboard.writeText(campo.value); aviso.textContent = "Link copiado. Agora é só colar na conversa com o aluno."; }
++  catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
++});
++
++// a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
++const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
+diff --git a/public/personal.js b/public/personal.js
+index 7d38433..9b53f17 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -8,7 +8,7 @@ let alunos = [], novo = null, erro = "", nomeDigitado = "";
+ function cartaoNovo() {
+   if (!novo) return "";
+   const link = location.origin + novo.link;
+-  const zap = "https://wa.me/?text=" + encodeURIComponent(`Oi, ${novo.aluno.nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
++  const zap = zapDoLink(novo.aluno.nome, link);
+   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
+     ${ilustracao("prancheta", "pequena")}
+     <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
+@@ -81,14 +81,6 @@ document.addEventListener("submit", async (ev) => {
+   else document.getElementById("nome").focus();
+ });
+ 
+-document.addEventListener("click", async (ev) => {
+-  if (!ev.target.closest("#copiar")) return;
+-  const campo = document.getElementById("link-novo");
+-  const aviso = document.getElementById("copiado");
+-  try { await navigator.clipboard.writeText(campo.value); aviso.textContent = "Link copiado. Agora é só colar na conversa com o aluno."; }
+-  catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
+-});
+-
+ painel.abrir(async () => {
+   alunos = (await painel.api("/api/personal/alunos")).alunos;
+   desenhar();
+diff --git a/public/plano.js b/public/plano.js
+index 3e21495..700c5c6 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -11,6 +11,8 @@ let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), err
+ let editando = null, avisoLista = "";
+ // "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
+ let outros = [], copiarDe = "", erroCopiar = "";
++// "Gerar link novo": o link que acabou de sair (null = ainda não gerou nesta tela) e a frase do erro
++let linkGerado = null, erroLink = "";
+ // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
+ let ultimas = {}, hoje = "";
+ 
+@@ -92,6 +94,32 @@ function blocoCopiar() {
+     </section>`;
+ }
+ 
++// o aluno perdeu o link (ou mandou pra outra pessoa): o personal gera outro aqui, e o de agora para de abrir. O link
++// só aparece logo depois de gerar (o banco guarda o hash): o mesmo cartão do cadastro, com copiar e WhatsApp.
++function blocoLink() {
++  const nome = esc(primeiro());
++  const pronto = linkGerado ? (() => {
++    const link = location.origin + linkGerado;
++    return `<div class="cartao feito" id="link-gerado" tabindex="-1">
++      <p class="etiqueta">${icone("check")} Link novo de ${nome} pronto</p>
++      <p>Mande este link pra ${nome}. O link de antes não abre mais.</p>
++      <label class="suave" for="link-novo">Link novo de ${nome}</label>
++      <input class="campo" id="link-novo" readonly value="${esc(link)}">
++      <button class="botao secundario largo" id="copiar" type="button">${icone("copiar")} Copiar link</button>
++      <p id="copiado" class="suave" role="status"></p>
++      <a class="botao secundario largo" href="${esc(zapDoLink(aluno.nome, link))}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
++      <a class="link" id="abrir-link-novo" href="${esc(linkGerado)}">Abrir o link novo ${icone("seta")}</a>
++    </div>`;
++  })() : "";
++  return `<section class="cartao" id="bloco-link" aria-labelledby="titulo-link">
++      <h2 id="titulo-link">${icone("corrente")} O link de ${nome}</h2>
++      <p class="suave">${nome} perdeu o link, ou ele foi parar com outra pessoa? Gere um novo: o de agora para de abrir, e o plano e as presenças continuam.</p>
++      ${erroLink ? `<p class="aviso" id="erro-link" role="alert">${esc(erroLink)}</p>` : ""}
++      ${pronto}
++      <button class="botao secundario largo" id="gerar-link" type="button">${icone("corrente")} Gerar link novo</button>
++    </section>`;
++}
++
+ function desenhar() {
+   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
+   // manda) ou no meio de uma correção ("Guardar a correção" manda)
+@@ -110,7 +138,8 @@ function desenhar() {
+       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
+       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
+     </section>
+-    ${treinos.length ? blocoCopiar() : ""}`;
++    ${treinos.length ? blocoCopiar() : ""}
++    ${blocoLink()}`;
+ }
+ 
+ const mudou = () => { sujo = true; salvo = ""; };
+@@ -220,6 +249,17 @@ document.addEventListener("click", async (ev) => {
+     }
+     return;
+   }
++  if (el("#gerar-link")) {
++    if (!confirm(`Gerar um link novo pra ${aluno.nome}? O link de agora para de abrir, e você manda o novo pra ${primeiro()}.`)) return;
++    el("#gerar-link").disabled = true;
++    try { linkGerado = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/link-novo`, {})).link; erroLink = ""; }
++    catch (e) { erroLink = e.message; linkGerado = null; }
++    desenhar();
++    const alvo = document.getElementById(erroLink ? "erro-link" : "link-gerado");
++    alvo.scrollIntoView({ block: "center" });
++    if (!erroLink) alvo.focus({ preventScroll: true });
++    return;
++  }
+   if (el("#salvar")) {
+     el("#salvar").disabled = true;
+     try {
+diff --git a/server.js b/server.js
+index fb62215..9c3c7dd 100644
+--- a/server.js
++++ b/server.js
+@@ -73,6 +73,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body, agora())));
+   // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
+   app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de, agora())));
++  // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
++  app.post("/api/personal/alunos/:id/link-novo", comAlunoDoPersonal((a) => P.linkNovo(db, a)));
+ 
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
+   app.use((err, req, res, next) => {
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 86531c6..ea18d89 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -109,6 +109,22 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("h1")) === "Oi, Rafaela" && p.url() === link);
+ 
++    // 4a. "Gerar link novo" sem servidor: no plano da Júlia, o link novo mora dentro do site e abre; o antigo não
++    await p.goto(app + "/personal/aluno/3#k=personal-demo");
++    await p.waitForSelector("#gerar-link");
++    p.once("dialog", (d) => d.accept());
++    await p.tap("#gerar-link");
++    await p.waitForSelector("#link-gerado");
++    const linkJulia = await p.inputValue("#link-novo");
++    conferir("demonstração estática: o link novo da Júlia mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(linkJulia));
++    await regua(p, "demonstração estática: plano da Júlia depois do link novo");
++    await p.goto(linkJulia);
++    await p.waitForSelector("#conteudo:not([hidden])");
++    conferir("demonstração estática: o link novo abre a Júlia", (await texto("h1")) === "Oi, Júlia" && p.url() === linkJulia);
++    await p.goto(app + "/a/julia-demo/");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    conferir("demonstração estática: o link antigo da Júlia não abre mais", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
++
+     // 5. link errado: frase inteira, como no servidor
+     await p.goto(app + "/a/link-errado");
+     await p.waitForSelector("#conteudo:not([hidden])");
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 1bfe35c..752f71e 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -69,6 +69,11 @@ const PEDIDOS = [
+   // o editor do personal vê a carga que a aluna acabou de anotar (pedaço 2), e sem a chave não vê
+   ["GET", "/api/personal/alunos/1/plano", null, true],
+   ["GET", "/api/personal/alunos/1/plano"],
++  // "Gerar link novo" pra Júlia: sem a chave recusa; com ela, o link antigo dá 404 e o novo abre; aluno que não existe dá frase
++  ["POST", "/api/personal/alunos/3/link-novo", "{}"],
++  ["POST", "/api/personal/alunos/3/link-novo", "{}", true],
++  ["POST", "/api/personal/alunos/99/link-novo", "{}", true],
++  ["GET", "/api/aluno/julia-demo"],
+   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
+   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+   ["GET", "/api/aluno/demo/ranking"],
+@@ -118,6 +123,8 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   assert.equal(servidor[14].status, 201);
+   assert.equal(servidor[15].status, 413);
+   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
++  const julia = PEDIDOS.findIndex(([m, c]) => m === "GET" && c === "/api/aluno/julia-demo");
++  assert.deepEqual([servidor[julia - 3].status, servidor[julia - 2].status, servidor[julia - 1].status, servidor[julia].status], [403, 201, 404, 404], "link novo: sem a chave recusa, com ela troca, e o link antigo da Júlia dá 404");
+   const fim = servidor.length;
+   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
+   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
+diff --git a/test/e2e.js b/test/e2e.js
+index 99451f4..d31064d 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -552,6 +552,54 @@ async function ilustracao(p, sel, tela) {
+     await regua(pd, "plano com a última carga longa sem espaço");
+     await ctx5.close();
+ 
++    // 14. link novo pro aluno que perdeu o dele: no plano do aluno (o painel é lista compacta, sem botão na linha),
++    // "Gerar link novo" pergunta antes, troca a chave (o link antigo para de abrir) e mostra o novo pra copiar
++    const ctx7 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
++    const g = await ctx7.newPage();
++    const HL = { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" };
++    const lucas = await (await fetch(srv.base + "/api/personal/alunos", { method: "POST", headers: HL, body: JSON.stringify({ nome: "Lucas Prado" }) })).json();
++    const linkVelho = srv.base + lucas.link;
++    // o aluno já está com a tela dele aberta no celular (a aba de antes da troca)
++    const aba = await ctx7.newPage();
++    await aba.goto(linkVelho);
++    await aba.waitForSelector("#conteudo:not([hidden])");
++    await g.goto(srv.base + "/personal#k=personal-demo");
++    await g.waitForSelector("#conteudo:not([hidden])");
++    await g.getByRole("link", { name: "Montar o plano de Lucas Prado" }).tap();
++    await g.waitForSelector("#gerar-link");
++    conferir("link novo: o plano do aluno diz pra que serve e oferece \"Gerar link novo\"", (await texto(g, "#titulo-link")).trim() === "O link de Lucas" && (await texto(g, "#bloco-link")).includes("o de agora para de abrir") && (await texto(g, "#gerar-link")).trim() === "Gerar link novo");
++    await regua(g, "plano do aluno com Gerar link novo");
++    let perguntaLink = "";
++    g.once("dialog", (d) => { perguntaLink = d.message(); d.dismiss(); });
++    await g.tap("#gerar-link");
++    await g.waitForTimeout(200);
++    conferir("link novo: pergunta antes e, desistindo, nada muda", perguntaLink === "Gerar um link novo pra Lucas Prado? O link de agora para de abrir, e você manda o novo pra Lucas." && (await g.locator("#link-gerado").count()) === 0 && (await fetch(srv.base + "/api/aluno/" + lucas.chave)).status === 200);
++    g.once("dialog", (d) => d.accept());
++    await g.tap("#gerar-link");
++    await g.waitForSelector("#link-gerado");
++    const linkNovo = await g.inputValue("#link-novo");
++    conferir("link novo: mostra o link inteiro, outro, pra copiar", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(linkNovo) && linkNovo !== linkVelho && (await texto(g, "#link-gerado")).includes("Link novo de Lucas pronto"));
++    conferir("link novo: o cartão aparece na tela, com o foco nele", (await g.evaluate(() => { const r = document.getElementById("link-gerado").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && document.activeElement.id === "link-gerado"; })));
++    await regua(g, "plano do aluno depois de gerar o link novo");
++    await g.tap("#copiar");
++    conferir("link novo: copiar põe o link novo na área de transferência", (await g.evaluate(() => navigator.clipboard.readText())) === linkNovo && (await texto(g, "#copiado")).startsWith("Link copiado"));
++    conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
++    await g.tap("#abrir-link-novo");
++    await g.waitForSelector("#conteudo:not([hidden])");
++    conferir("link novo: abre a tela do Lucas", (await texto(g, "h1")) === "Oi, Lucas" && g.url() === linkNovo);
++    await g.goto(linkVelho);
++    await g.waitForSelector("#conteudo:not([hidden])");
++    conferir("link novo: o link antigo não abre mais e diz o que fazer", (await texto(g, "#conteudo")).includes("Peça ao seu personal o link de novo."));
++    await regua(g, "link antigo depois do link novo");
++    // apoio de teste (persona: o aluno com a tela aberta desde antes da troca): tocar em "Treinei hoje" não marca
++    // nada e diz em frase inteira o que fazer, sem código de erro
++    await aba.tap("#treinei");
++    await aba.waitForSelector("#conteudo [role=alert], #conteudo .aviso");
++    const avisoAba = await aba.locator("#conteudo [role=alert], #conteudo .aviso").first().innerText();
++    conferir(`apoio: na aba aberta com o link antigo, "Treinei hoje" diz em frase o que fazer ("${avisoAba}")`, avisoAba === "Não achei esse aluno. Peça ao seu personal o link de novo." && (await aba.locator("#presenca.feito").count()) === 0);
++    await regua(aba, "aba do aluno com o link antigo, depois de tocar em Treinei hoje");
++    await ctx7.close();
++
+     // apoio de teste (persona: o personal que cadastra o aluno pelo nome completo, colado sem espaço, no teto de 60
+     // letras): a lista compacta, o editor ("Plano de …", "Copiar pra …") e a tela do aluno ("Oi, …") não rolam de lado
+     const ctx6 = await browser.newContext(celular);
+@@ -563,6 +611,12 @@ async function ilustracao(p, sel, tela) {
+     await t.goto(srv.base + `/personal/aluno/${cad.aluno.id}#k=personal-demo`);
+     await t.waitForSelector("#copiar-plano");
+     await regua(t, "editor do aluno de nome longo sem espaço, ainda sem plano");
++    t.once("dialog", (d) => d.accept());
++    await t.tap("#gerar-link");
++    await t.waitForSelector("#link-gerado");
++    await regua(t, "editor do aluno de nome longo sem espaço, depois do link novo");
++    // o link novo do nome longo passa a valer pras telas de baixo (o cad.link de antes parou de abrir)
++    cad.link = new URL(await t.inputValue("#link-novo")).pathname;
+     await fetch(srv.base + `/api/personal/alunos/${cad.aluno.id}/plano/copiar`, { method: "POST", headers: H, body: JSON.stringify({ de: 1 }) });
+     await t.goto(srv.base + "/personal#k=personal-demo");
+     await t.waitForSelector("#conteudo:not([hidden])");
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index d2d688d..307fb1f 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -415,6 +415,52 @@ test("painel do personal: sem a chave do personal (ou com a errada, ou com a do
+   await s.fechar();
+ });
+ 
++test("link novo: o personal troca a chave do aluno, o link antigo dá 404 e o novo abre o mesmo aluno, com as presenças", async () => {
++  const s = await subirComBase({});
++  const p = comChave(s, "personal-demo");
++  const cad = (await p.cadastrar({ nome: "Tiago Nunes" })).corpo;
++  const id = cad.aluno.id;
++  const gerar = (chave, alunoId = id, corpo = "{}") => fetch(s.base + `/api/personal/alunos/${alunoId}/link-novo`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: corpo }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
++  const abrirAluno = (chave) => fetch(s.base + "/api/aluno/" + chave).then(async (r) => ({ status: r.status, corpo: await r.json() }));
++  assert.equal((await fetch(s.base + `/api/aluno/${cad.chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).status, 200);
++  // sem a chave do personal (ou com a errada, ou com a do próprio aluno) recusa com frase, e o link de agora segue abrindo
++  for (const chave of [undefined, "", "errada", cad.chave, "demo"]) {
++    const r = await gerar(chave);
++    assert.equal(r.status, 403, `chave ${chave}`);
++    assert.match(r.corpo.erro, /link do painel/);
++  }
++  assert.equal((await abrirAluno(cad.chave)).status, 200, "sem a chave do personal, nada muda");
++  // aluno que não existe: frase
++  const nao = await gerar("personal-demo", 999);
++  assert.equal(nao.status, 404);
++  assert.equal(nao.corpo.erro, "Não achei esse aluno. Volte ao painel e escolha de novo.");
++  // com a chave do personal: chave nova, o link antigo para de abrir e o novo abre o mesmo aluno
++  const r = await gerar("personal-demo");
++  assert.equal(r.status, 201);
++  assert.deepEqual(r.corpo.aluno, { id, nome: "Tiago Nunes" });
++  assert.match(r.corpo.chave, /^[A-Za-z0-9_-]{12}$/);
++  assert.notEqual(r.corpo.chave, cad.chave);
++  assert.equal(r.corpo.link, "/a/" + r.corpo.chave);
++  const velho = await abrirAluno(cad.chave);
++  assert.equal(velho.status, 404, "o link antigo dá 404");
++  assert.equal(velho.corpo.erro, "Não achei esse aluno. Peça ao seu personal o link de novo.");
++  assert.equal((await fetch(s.base + `/api/aluno/${cad.chave}/ranking`)).status, 404);
++  const novo = await abrirAluno(r.corpo.chave);
++  assert.equal(novo.status, 200);
++  assert.equal(novo.corpo.aluno.primeiro_nome, "Tiago");
++  assert.ok(novo.corpo.checkin_hoje, "a presença de hoje continua com o aluno");
++  // a chave nova também só com hash no banco, e os outros alunos não mudam
++  const linha = s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(id);
++  assert.equal(linha.chave_hash, hashDaChave(r.corpo.chave));
++  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM alunos").all()).includes(r.corpo.chave), "a chave pura não está no banco");
++  assert.equal((await abrirAluno("demo")).status, 200, "a Marina segue com o link dela");
++  // gerar de novo troca de novo: só o último link abre
++  const outra = await gerar("personal-demo");
++  assert.equal((await abrirAluno(r.corpo.chave)).status, 404);
++  assert.equal((await abrirAluno(outra.corpo.chave)).status, 200);
++  await s.fechar();
++});
++
+ test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
+   const sem = await subirComBase({ demo: false });
+   assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");

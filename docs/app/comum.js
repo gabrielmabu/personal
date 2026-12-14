@@ -18,6 +18,8 @@ const ICONES = {
   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
   // a linha da lista que abre (o aluno no painel, a atividade nas atividades extras)
   abrir: '<path d="M9 6l6 6-6 6"/>',
+  // o link do aluno ("Gerar link novo" no plano)
+  corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
 };
 // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -147,3 +149,17 @@ function painelDoPersonal() {
     abrir: (carregar) => abrirTela(async () => { if (!chave) throw new Error(FALTA_CHAVE); await carregar(); }),
   };
 }
+
+// "Copiar link" do link do aluno (no painel, depois do cadastro, e no plano, depois de "Gerar link novo"): copia o
+// campo #link-novo e diz em #copiado o que aconteceu — sem a área de transferência, deixa o link marcado
+document.addEventListener("click", async (ev) => {
+  if (!ev.target.closest("#copiar")) return;
+  const campo = document.getElementById("link-novo");
+  const aviso = document.getElementById("copiado");
+  if (!campo || !aviso) return;
+  try { await navigator.clipboard.writeText(campo.value); aviso.textContent = "Link copiado. Agora é só colar na conversa com o aluno."; }
+  catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
+});
+
+// a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
+const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);

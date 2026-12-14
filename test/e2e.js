@@ -552,6 +552,54 @@ async function ilustracao(p, sel, tela) {
     await regua(pd, "plano com a última carga longa sem espaço");
     await ctx5.close();
 
+    // 14. link novo pro aluno que perdeu o dele: no plano do aluno (o painel é lista compacta, sem botão na linha),
+    // "Gerar link novo" pergunta antes, troca a chave (o link antigo para de abrir) e mostra o novo pra copiar
+    const ctx7 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
+    const g = await ctx7.newPage();
+    const HL = { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" };
+    const lucas = await (await fetch(srv.base + "/api/personal/alunos", { method: "POST", headers: HL, body: JSON.stringify({ nome: "Lucas Prado" }) })).json();
+    const linkVelho = srv.base + lucas.link;
+    // o aluno já está com a tela dele aberta no celular (a aba de antes da troca)
+    const aba = await ctx7.newPage();
+    await aba.goto(linkVelho);
+    await aba.waitForSelector("#conteudo:not([hidden])");
+    await g.goto(srv.base + "/personal#k=personal-demo");
+    await g.waitForSelector("#conteudo:not([hidden])");
+    await g.getByRole("link", { name: "Montar o plano de Lucas Prado" }).tap();
+    await g.waitForSelector("#gerar-link");
+    conferir("link novo: o plano do aluno diz pra que serve e oferece \"Gerar link novo\"", (await texto(g, "#titulo-link")).trim() === "O link de Lucas" && (await texto(g, "#bloco-link")).includes("o de agora para de abrir") && (await texto(g, "#gerar-link")).trim() === "Gerar link novo");
+    await regua(g, "plano do aluno com Gerar link novo");
+    let perguntaLink = "";
+    g.once("dialog", (d) => { perguntaLink = d.message(); d.dismiss(); });
+    await g.tap("#gerar-link");
+    await g.waitForTimeout(200);
+    conferir("link novo: pergunta antes e, desistindo, nada muda", perguntaLink === "Gerar um link novo pra Lucas Prado? O link de agora para de abrir, e você manda o novo pra Lucas." && (await g.locator("#link-gerado").count()) === 0 && (await fetch(srv.base + "/api/aluno/" + lucas.chave)).status === 200);
+    g.once("dialog", (d) => d.accept());
+    await g.tap("#gerar-link");
+    await g.waitForSelector("#link-gerado");
+    const linkNovo = await g.inputValue("#link-novo");
+    conferir("link novo: mostra o link inteiro, outro, pra copiar", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(linkNovo) && linkNovo !== linkVelho && (await texto(g, "#link-gerado")).includes("Link novo de Lucas pronto"));
+    conferir("link novo: o cartão aparece na tela, com o foco nele", (await g.evaluate(() => { const r = document.getElementById("link-gerado").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && document.activeElement.id === "link-gerado"; })));
+    await regua(g, "plano do aluno depois de gerar o link novo");
+    await g.tap("#copiar");
+    conferir("link novo: copiar põe o link novo na área de transferência", (await g.evaluate(() => navigator.clipboard.readText())) === linkNovo && (await texto(g, "#copiado")).startsWith("Link copiado"));
+    conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
+    await g.tap("#abrir-link-novo");
+    await g.waitForSelector("#conteudo:not([hidden])");
+    conferir("link novo: abre a tela do Lucas", (await texto(g, "h1")) === "Oi, Lucas" && g.url() === linkNovo);
+    await g.goto(linkVelho);
+    await g.waitForSelector("#conteudo:not([hidden])");
+    conferir("link novo: o link antigo não abre mais e diz o que fazer", (await texto(g, "#conteudo")).includes("Peça ao seu personal o link de novo."));
+    await regua(g, "link antigo depois do link novo");
+    // apoio de teste (persona: o aluno com a tela aberta desde antes da troca): tocar em "Treinei hoje" não marca
+    // nada e diz em frase inteira o que fazer, sem código de erro
+    await aba.tap("#treinei");
+    await aba.waitForSelector("#conteudo [role=alert], #conteudo .aviso");
+    const avisoAba = await aba.locator("#conteudo [role=alert], #conteudo .aviso").first().innerText();
+    conferir(`apoio: na aba aberta com o link antigo, "Treinei hoje" diz em frase o que fazer ("${avisoAba}")`, avisoAba === "Não achei esse aluno. Peça ao seu personal o link de novo." && (await aba.locator("#presenca.feito").count()) === 0);
+    await regua(aba, "aba do aluno com o link antigo, depois de tocar em Treinei hoje");
+    await ctx7.close();
+
     // apoio de teste (persona: o personal que cadastra o aluno pelo nome completo, colado sem espaço, no teto de 60
     // letras): a lista compacta, o editor ("Plano de …", "Copiar pra …") e a tela do aluno ("Oi, …") não rolam de lado
     const ctx6 = await browser.newContext(celular);
@@ -563,6 +611,12 @@ async function ilustracao(p, sel, tela) {
     await t.goto(srv.base + `/personal/aluno/${cad.aluno.id}#k=personal-demo`);
     await t.waitForSelector("#copiar-plano");
     await regua(t, "editor do aluno de nome longo sem espaço, ainda sem plano");
+    t.once("dialog", (d) => d.accept());
+    await t.tap("#gerar-link");
+    await t.waitForSelector("#link-gerado");
+    await regua(t, "editor do aluno de nome longo sem espaço, depois do link novo");
+    // o link novo do nome longo passa a valer pras telas de baixo (o cad.link de antes parou de abrir)
+    cad.link = new URL(await t.inputValue("#link-novo")).pathname;
     await fetch(srv.base + `/api/personal/alunos/${cad.aluno.id}/plano/copiar`, { method: "POST", headers: H, body: JSON.stringify({ de: 1 }) });
     await t.goto(srv.base + "/personal#k=personal-demo");
     await t.waitForSelector("#conteudo:not([hidden])");

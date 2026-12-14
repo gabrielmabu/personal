@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 16:40 — Link novo pro aluno que perdeu o dele
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta.
+  - **Onde:** no plano do aluno (`/personal/aluno/<n>`), no fim da tela, o cartão "O link de Marina" com "Gerar link
+    novo". O item pedia "no painel, ao lado do nome", mas o Painel acabou de virar lista compacta (cada aluno é uma
+    linha que abre o plano, sem botão na linha, e o e2e confere isso); a linha leva ao plano, e o botão mora lá.
+  - "Gerar link novo" pergunta antes ("Gerar um link novo pra Marina Souza? O link de agora para de abrir…"), troca a
+    chave do aluno e mostra o link novo no mesmo cartão do cadastro (Copiar link, Mandar pelo WhatsApp, Abrir o link
+    novo), com o foco nele. O link antigo passa a dar "Não achei esse aluno. Peça ao seu personal o link de novo."; o
+    plano, as cargas e as presenças ficam (são do aluno, não da chave). A chave nova também só com hash no banco.
+  - Rota `POST /api/personal/alunos/:id/link-novo` (só com a chave do personal), no servidor e na demonstração do
+    Pages (`lib/personal.js` → `linkNovo`, `server.js`, `demo/api.js`). O copiar do link e o texto do WhatsApp foram
+    pro `public/comum.js` (o painel e o plano usam o mesmo).
+  - Testes: um do servidor (troca só com a chave do personal — 403 sem ela, com a errada, com a do aluno; aluno que
+    não existe dá frase; o link antigo dá 404 no plano e no ranking; o novo abre o mesmo aluno com a presença de hoje;
+    gerar de novo troca de novo), que falha sem a entrega; `demo.test` pedido por pedido (a Júlia: 403, 201, 404,
+    o link antigo 404); o e2e a 327px (pergunta, desistir não muda nada, link novo, copiar, WhatsApp, abrir, o antigo
+    não abre, régua nas telas) e na demonstração estática (o link novo da Júlia mora dentro do site e abre).
+  - Print novo `6e-link-novo` (momento de "Montar o plano do aluno"), com a Bianca (`/personal/aluno/5`), que nenhuma
+    tela depois usa (armadilha 1).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/3/#k=personal-demo → role até o fim e toque
+  em **Gerar link novo** (depois, "Abrir o link novo" abre a Júlia; https://gabrielmabu.github.io/personal/app/a/julia-demo/
+  não abre mais até recarregar a demonstração).
+- **Apoio (teste):** persona: o aluno que está com a tela aberta desde antes da troca. Tocar em "Treinei hoje" na aba
+  do link antigo não marca nada e diz em frase "Não achei esse aluno. Peça ao seu personal o link de novo." (sem código).
+  Seguraram também: o nome de 60 letras sem espaço com o cartão do link novo não rola de lado a 327px; desistir na
+  pergunta não troca a chave. **Nenhum defeito**; os caminhos viraram conferências no e2e.
+- **Portão:** `PASSA — 2026-12-14-1640-dev: nada piorou em relação a 2026-12-14-1634-dev` (rotas sem teste 0, textos
+  cortados 0; testes do servidor 53 → 54, conferências no navegador 156 → 168).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da entrega: commit desta entrada.
+- **Atritos novos do loop:** 1.
+
 ## 2026-12-14 16:35 — Resumo no topo e lista compacta nas telas do personal
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta de design

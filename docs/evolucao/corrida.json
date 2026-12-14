@@ -365,6 +365,12 @@
    "tipo": "passo",
    "texto": "Passo 2: rota que troca a chave do aluno, botão Gerar link novo no plano e os testes",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:39:50.233Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar com os prints e passar pelo portão",
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -385,5 +391,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:36:48.522Z"
+ "atualizado": "2026-12-14T19:39:50.233Z"
 }

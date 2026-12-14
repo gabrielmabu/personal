@@ -69,6 +69,11 @@ const PEDIDOS = [
   // o editor do personal vê a carga que a aluna acabou de anotar (pedaço 2), e sem a chave não vê
   ["GET", "/api/personal/alunos/1/plano", null, true],
   ["GET", "/api/personal/alunos/1/plano"],
+  // "Gerar link novo" pra Júlia: sem a chave recusa; com ela, o link antigo dá 404 e o novo abre; aluno que não existe dá frase
+  ["POST", "/api/personal/alunos/3/link-novo", "{}"],
+  ["POST", "/api/personal/alunos/3/link-novo", "{}", true],
+  ["POST", "/api/personal/alunos/99/link-novo", "{}", true],
+  ["GET", "/api/aluno/julia-demo"],
   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
   ["GET", "/api/aluno/demo/ranking"],
@@ -118,6 +123,8 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por 
   assert.equal(servidor[14].status, 201);
   assert.equal(servidor[15].status, 413);
   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
+  const julia = PEDIDOS.findIndex(([m, c]) => m === "GET" && c === "/api/aluno/julia-demo");
+  assert.deepEqual([servidor[julia - 3].status, servidor[julia - 2].status, servidor[julia - 1].status, servidor[julia].status], [403, 201, 404, 404], "link novo: sem a chave recusa, com ela troca, e o link antigo da Júlia dá 404");
   const fim = servidor.length;
   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);

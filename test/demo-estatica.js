@@ -109,6 +109,22 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("h1")) === "Oi, Rafaela" && p.url() === link);
 
+    // 4a. "Gerar link novo" sem servidor: no plano da Júlia, o link novo mora dentro do site e abre; o antigo não
+    await p.goto(app + "/personal/aluno/3#k=personal-demo");
+    await p.waitForSelector("#gerar-link");
+    p.once("dialog", (d) => d.accept());
+    await p.tap("#gerar-link");
+    await p.waitForSelector("#link-gerado");
+    const linkJulia = await p.inputValue("#link-novo");
+    conferir("demonstração estática: o link novo da Júlia mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(linkJulia));
+    await regua(p, "demonstração estática: plano da Júlia depois do link novo");
+    await p.goto(linkJulia);
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o link novo abre a Júlia", (await texto("h1")) === "Oi, Júlia" && p.url() === linkJulia);
+    await p.goto(app + "/a/julia-demo/");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o link antigo da Júlia não abre mais", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
+
     // 5. link errado: frase inteira, como no servidor
     await p.goto(app + "/a/link-errado");
     await p.waitForSelector("#conteudo:not([hidden])");

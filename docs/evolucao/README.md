@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 16:40 — Dev + Teste: Link novo pro aluno que perdeu o dele
+
+Commit `d99eff1 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O painel mostra o link do aluno uma vez só (o banco guarda o hash): aluno que perdeu o link ficava sem a ficha
+- Teste: persona o aluno com a tela aberta desde antes da troca — tocar em Treinei hoje no link antigo diz em frase 'Peça ao seu personal o link de novo.' e não marca nada; o nome de 60 letras sem espaço com o link novo não rola de lado a 327px; desistir na pergunta não troca nada. Nenhum defeito
+
+**Implementado**
+
+- No plano do aluno (o Painel segue lista compacta), o cartão 'O link de …' com 'Gerar link novo': pergunta antes, troca a chave (POST /api/personal/alunos/:id/link-novo, só com a chave do personal, também na demonstração do Pages) e mostra o link novo com Copiar e WhatsApp; o link antigo dá 404
+- Teste do servidor (falhava antes), demo.test pedido por pedido, e2e a 327px e na demonstração estática, print 6e-link-novo
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/3/#k=personal-demo → role até o fim e toque em Gerar link novo
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2396 linhas · maior arquivo public/plano.js (283) · 54 testes do servidor · 168 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +214 −12 em 12 arquivo(s) ([o que mudou](2026-12-14-1640-dev/mudancas.diff))
+
+<img src="2026-12-14-1640-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1640-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1640-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 16:34 — Dev + Teste (conserto): Resumo no topo e lista compacta nas telas do personal (conserto: texto só pro leitor de tela sem overflow hidden)
 
 Commit `9420d62 (a rodada sobe no commit seguinte)`

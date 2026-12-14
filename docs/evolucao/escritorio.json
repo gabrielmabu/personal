@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T19:34:28.420Z",
+  "atualizado": "2026-12-14T19:40:37.950Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 17,
+      "rodadas": 18,
       "pastas": [
+        "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
         "2026-12-14-1632-dev",
         "2026-12-14-1615-dev",
@@ -40,9 +41,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Resumo no topo e lista compacta nas telas do personal (conserto: texto só pro leitor de tela sem overflow hidden)",
-        "data": "2026-12-14T19:34:09.225Z",
-        "pasta": "2026-12-14-1634-dev",
+        "titulo": "Link novo pro aluno que perdeu o dele",
+        "data": "2026-12-14T19:40:17.845Z",
+        "pasta": "2026-12-14-1640-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -50,8 +51,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 8,
+      "rodadas": 9,
       "pastas": [
+        "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
         "2026-12-14-1632-dev",
         "2026-12-14-1608-dev",
@@ -62,9 +64,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Resumo no topo e lista compacta nas telas do personal (conserto: texto só pro leitor de tela sem overflow hidden)",
-        "data": "2026-12-14T19:34:09.225Z",
-        "pasta": "2026-12-14-1634-dev",
+        "titulo": "Link novo pro aluno que perdeu o dele",
+        "data": "2026-12-14T19:40:17.845Z",
+        "pasta": "2026-12-14-1640-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
