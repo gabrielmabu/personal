@@ -201,6 +201,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 179395,
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T18:59:24.092Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "(arquitetura) O npm test termina quando um teste cai",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -221,5 +229,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:58:57.731Z"
+ "atualizado": "2026-12-14T18:59:24.092Z"
 }

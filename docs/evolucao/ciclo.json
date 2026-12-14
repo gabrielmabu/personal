@@ -1,5 +1,5 @@
 {
-  "topo": "A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: test",
-  "rodadas": 13,
+  "topo": "(arquitetura) O `npm test` termina quando um teste cai: `--test-force-exit` no `scripts.test` do `package.json`, pra o `loop verificar` dize",
+  "rodadas": 14,
   "vezes": 1
 }
