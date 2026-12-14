@@ -186,6 +186,14 @@ async function ilustracao(p, sel, tela) {
     conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
     conferir("ranking: as medalhas dos outros (1º e 2º) são cinza", (await p.locator(".ranking li:not(.eu) .pos.podio").count()) === 2 && !(await algumLaranja(p, ".ranking li:not(.eu) .pos")));
     conferir("ranking: o laranja fica só na minha posição", await algumLaranja(p, ".ranking li.eu .pos"));
+    // a sequência: a Marina vinha de 3 dias seguidos e marcou hoje (4); o Pedro, 5; o Carlos, que faltou ontem, nada
+    const linha = (nome) => p.locator(".ranking li", { hasText: nome });
+    conferir("sequência: \"5 dias seguidos\" ao lado do Pedro", (await linha("Pedro L.").locator(".seguidos").innerText()) === "5 dias seguidos");
+    conferir("sequência: a Marina marcou hoje e foi a 4 dias seguidos", (await linha("Marina S.").locator(".seguidos").innerText()) === "4 dias seguidos");
+    conferir("sequência: quem falhou (Carlos, Diego) e quem tem 1 dia só (Júlia, Bianca) fica sem a frase", (await p.locator(".ranking li .seguidos").count()) === 2);
+    conferir("sequência: o recorde da turma, com o dono dele", (await texto(p, "#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
+    const caixa = await p.locator(".ranking li", { hasText: "Marina S." }).boundingBox();
+    conferir("sequência: a linha da Marina cabe a 327px sem rolar de lado", caixa.x >= 0 && caixa.x + caixa.width <= 327);
     await ilustracao(p, "#conteudo", "ranking");
     await regua(p, "ranking");
     await ctx.close();
@@ -199,6 +207,7 @@ async function ilustracao(p, sel, tela) {
     await q.tap("#checkin");
     await q.waitForSelector("#marcado");
     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
+    conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
     await regua(q, "ranking depois do check-in");
 
     // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)

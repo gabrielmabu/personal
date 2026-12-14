@@ -233,6 +233,61 @@ test("ranking: presença de mais de 30 dias atrás não conta, e a frase conta q
   await s.fechar();
 });
 
+test("ranking: a sequência de dias seguidos quebra num dia sem presença, e hoje ainda em aberto não quebra", async () => {
+  const db = abrir(":memory:");
+  const ins = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
+  for (const [nome, chave] of [["Ana Lima", "ana"], ["Bruno Dias", "bruno"], ["Caio Melo", "caio"], ["Dora Reis", "dora"]]) ins.run(nome, hashDaChave(chave));
+  const ck = db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (?, ?)");
+  const marcar = (id, dias) => dias.forEach((d) => ck.run(id, diaMais(hoje(), d)));
+  marcar(1, [-1, -2, -3]); // Ana: ontem, anteontem e o dia antes; hoje ainda não marcou
+  marcar(2, [-1, -3, -4, -5, -6]); // Bruno: faltou anteontem, então a sequência é só a de ontem
+  marcar(3, [0, -1]); // Caio: hoje e ontem
+  marcar(4, [-2, -3]); // Dora: faltou ontem (e hoje ainda não marcou): quebrou
+  marcar(4, [-40, -41, -42, -43, -44, -45, -46]); // e, há mais de um mês, 7 dias seguidos: o recorde da turma
+  const s = await subir({ db, demo: false });
+  const seguidos = (r) => Object.fromEntries(r.lista.map((l) => [l.nome, l.seguidos]));
+  let r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
+  assert.deepEqual(seguidos(r), { "Ana L.": 3, "Bruno D.": 1, "Caio M.": 2, "Dora R.": 0 });
+  assert.deepEqual(r.recorde, { dias: 7, nome: "Dora R.", eu: false }, "o recorde conta a sequência mais longa de sempre, não só a de agora");
+  // a Ana marca hoje: a sequência dela cresce; desfazendo, volta (hoje em aberto não quebra)
+  await s.pedir("/api/aluno/ana/checkin", {});
+  r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
+  assert.equal(r.lista.find((l) => l.eu).seguidos, 4);
+  await s.pedir("/api/aluno/ana/checkin/desfazer", {});
+  r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
+  assert.equal(r.lista.find((l) => l.eu).seguidos, 3);
+  // no dia seguinte sem presença, a sequência da Ana (que parou ontem) quebra
+  const amanha = Date.now() + 86400e3;
+  const s2 = await subir({ db, demo: false, agora: () => amanha });
+  r = (await s2.pedir("/api/aluno/ana/ranking")).corpo;
+  assert.equal(r.lista.find((l) => l.eu).seguidos, 0);
+  assert.equal(r.lista.find((l) => l.nome === "Caio M.").seguidos, 2, "o Caio marcou ontem (o hoje de antes): segue com 2");
+  // a Dora vê o próprio recorde como dela
+  r = (await s.pedir("/api/aluno/dora/ranking")).corpo;
+  assert.deepEqual(r.recorde, { dias: 7, nome: "Dora R.", eu: true });
+  await s.fechar();
+  await s2.fechar();
+});
+
+test("ranking: sem ninguém com 2 dias seguidos, não há recorde; a demonstração tem sequência e recorde", async () => {
+  const db = abrir(":memory:");
+  db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES ('Ana', ?)").run(hashDaChave("ana"));
+  db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (1, ?), (1, ?)").run(diaMais(hoje(), -1), diaMais(hoje(), -3));
+  const s = await subir({ db, demo: false });
+  const r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
+  assert.equal(r.recorde, null);
+  assert.equal(r.lista[0].seguidos, 1);
+  await s.fechar();
+  // a turma de demonstração: o Pedro está com 5 dias seguidos, a Marina com 3, o Carlos falhou; o recorde é da Júlia
+  const d = await subir();
+  const demo = (await d.pedir("/api/aluno/demo/ranking")).corpo;
+  assert.deepEqual(demo.lista.map((l) => [l.nome, l.seguidos]), [
+    ["Pedro L.", 5], ["Júlia R.", 1], ["Marina S.", 3], ["Carlos M.", 0], ["Bianca A.", 1], ["Diego R.", 0],
+  ]);
+  assert.deepEqual(demo.recorde, { dias: 6, nome: "Júlia R.", eu: false });
+  await d.fechar();
+});
+
 test("ranking da turma sem nenhuma presença chama pra começar", async () => {
   const db = abrir(":memory:");
   db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES ('Ana', ?)").run(hashDaChave("ana"));

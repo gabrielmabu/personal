@@ -70,6 +70,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
 .ranking li.eu .pos { background: var(--marca); color: #fff; border-color: var(--marca); }
 .ranking .nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .ranking .conta { font-weight: 700; text-align: right; }
+.ranking .seguidos { display: block; font-weight: 600; font-size: 12px; color: var(--ok); }
 .ranking .conta small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
 
 .grande { font-size: 45px; line-height: 1.1; font-weight: 800; color: var(--marca-escura); }

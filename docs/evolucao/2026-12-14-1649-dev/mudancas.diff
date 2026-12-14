@@ -1,0 +1,390 @@
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index faa327d..b591764 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -228,6 +228,21 @@ function desfazerPresenca(db, aluno, agora) {
+   return { ok: true, dia, desfeita: r.changes > 0 };
+ }
+ 
++// Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
++// quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
++function sequencias(db, ate) {
++  const ontem = diaMais(ate, -1), por = new Map();
++  for (const { aluno_id: id, dia } of db.prepare("SELECT aluno_id, dia FROM checkins WHERE dia <= ? ORDER BY aluno_id, dia").all(ate)) {
++    const s = por.get(id) || { ultimo: null, corrida: 0, melhor: 0 };
++    s.corrida = s.ultimo && diaMais(s.ultimo, 1) === dia ? s.corrida + 1 : 1;
++    s.ultimo = dia;
++    s.melhor = Math.max(s.melhor, s.corrida);
++    por.set(id, s);
++  }
++  for (const s of por.values()) s.agora = s.ultimo === ate || s.ultimo === ontem ? s.corrida : 0;
++  return por;
++}
++
+ // O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
+ function ranking(db, aluno, agora) {
+   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
+@@ -235,18 +250,27 @@ function ranking(db, aluno, agora) {
+     SELECT a.id, a.nome, COUNT(c.id) AS presencas
+     FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
+     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
++  const seq = sequencias(db, ate);
+   let posicao = 0, anterior = null;
+   const lista = linhas.map((l, i) => {
+     if (l.presencas !== anterior) { posicao = i + 1; anterior = l.presencas; }
+-    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, eu: l.id === aluno.id };
++    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, seguidos: seq.get(l.id)?.agora || 0, eu: l.id === aluno.id };
+   });
++  // o recorde da turma: a sequência mais longa de sempre (2 dias ou mais). No empate, aparece o meu (se eu estou
++  // nele); senão, o de quem vem antes no ranking
++  let dono = null;
++  for (const l of linhas) {
++    const m = seq.get(l.id)?.melhor || 0;
++    if (m >= 2 && (!dono || m > dono.m || (m === dono.m && l.id === aluno.id))) dono = { m, l };
++  }
++  const recorde = dono ? { dias: dono.m, nome: nomeCurto(dono.l.nome), eu: dono.l.id === aluno.id } : null;
+   const minha = lista.find((l) => l.eu);
+   const acima = [...lista].reverse().find((l) => l.presencas > minha.presencas);
+   const frase = !acima
+     ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
+     : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
+   const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
+-  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
++  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+ }
+ 
+ // As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
+@@ -814,14 +838,16 @@ const PLANO = [
+   ]],
+ ];
+ 
+-// [nome, chave, presenças nos últimos 29 dias (hoje fica livre pra o check-in aparecer)]
++// [nome, chave, os dias (atrás de hoje) com presença nos últimos 29 — hoje fica livre pra o check-in aparecer].
++// Há sequência pra ver no ranking: o Pedro está com 5 dias seguidos e a Marina com 3 (4 quando marca hoje); o Carlos
++// faltou ontem e quebrou a dele; a Júlia fez 6 seguidos há uns dez dias, o recorde da turma.
+ const TURMA = [
+-  ["Marina Souza", "demo", 7],
+-  ["Pedro Lima", "pedro-demo", 10],
+-  ["Júlia Rocha", "julia-demo", 9],
+-  ["Carlos Mendes", "carlos-demo", 6],
+-  ["Bianca Alves", "bianca-demo", 4],
+-  ["Diego Ramos", "diego-demo", 2],
++  ["Marina Souza", "demo", [1, 2, 3, 5, 13, 17, 21]],
++  ["Pedro Lima", "pedro-demo", [1, 2, 3, 4, 5, 8, 11, 15, 20, 26]],
++  ["Júlia Rocha", "julia-demo", [1, 9, 10, 11, 12, 13, 14, 22, 27]],
++  ["Carlos Mendes", "carlos-demo", [2, 3, 4, 7, 12, 19]],
++  ["Bianca Alves", "bianca-demo", [1, 6, 14, 23]],
++  ["Diego Ramos", "diego-demo", [8, 20]],
+ ];
+ 
+ const CHAVE_PERSONAL = "personal-demo";
+@@ -836,7 +862,7 @@ function semear(db, agora) {
+   // o personal da demonstração: painel em /personal#k=personal-demo
+   db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
+   const ids = {};
+-  for (const [nome, chave, presencas] of TURMA) {
++  for (const [nome, chave, dias] of TURMA) {
+     const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
+     ids[chave] = alunoId;
+     const treinoIds = PLANO.map(([letra, tnome, foco, exs], i) => {
+@@ -844,9 +870,8 @@ function semear(db, agora) {
+       exs.forEach(([n, s, r, c, d, dica], j) => insEx.run(tid, j, n, s, r, c, d, dica));
+       return tid;
+     });
+-    // presenças espalhadas nos últimos 29 dias, a mais recente ontem, girando A → B → C
+-    const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
+-    for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
++    // as presenças, girando A → B → C (a mais antiga no A)
++    dias.forEach((atras, k) => insCk.run(alunoId, diaMais(dia, -atras), treinoIds[(dias.length - 1 - k) % treinoIds.length]));
+   }
+   // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
+   // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index 0d5184f..ec13c75 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -70,6 +70,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .ranking li.eu .pos { background: var(--marca); color: #fff; border-color: var(--marca); }
+ .ranking .nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+ .ranking .conta { font-weight: 700; text-align: right; }
++.ranking .seguidos { display: block; font-weight: 600; font-size: 12px; color: var(--ok); }
+ .ranking .conta small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+ 
+ .grande { font-size: 45px; line-height: 1.1; font-weight: 800; color: var(--marca-escura); }
+diff --git a/docs/app/ranking.js b/docs/app/ranking.js
+index 5e78afd..3958dff 100644
+--- a/docs/app/ranking.js
++++ b/docs/app/ranking.js
+@@ -16,7 +16,7 @@ function desenhar() {
+   const lista = r.lista.map((l) => `
+     <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
+       <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
+-      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}</span>
++      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}${l.seguidos >= 2 ? `<small class="seguidos">${l.seguidos} dias seguidos</small>` : ""}</span>
+       <span class="conta">${l.presencas}<small>${l.presencas === 1 ? "presença" : "presenças"}</small></span>
+     </li>`).join("");
+   document.getElementById("conteudo").innerHTML = `
+@@ -33,6 +33,7 @@ function desenhar() {
+     </section>
+     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+       <h2 id="titulo-turma">A turma</h2>
++      ${r.recorde ? `<p class="suave" id="recorde">${r.recorde.eu ? "O recorde da turma é seu" : "Recorde da turma"}: <strong>${r.recorde.dias} dias seguidos</strong>${r.recorde.eu ? "." : `, de ${esc(r.recorde.nome.replace(/\.?$/, "."))}`}</p>` : ""}
+       ${ilustracao("podio", "pequena")}
+       <ol class="ranking">${lista}</ol>
+     </section>`;
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 1cb9615..1c0229d 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -29,7 +29,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade média
+ 
+-- [ ] Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
++- [x] (2026-12-14, commit desta rodada; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+ - [ ] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+ - [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
+ - [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
+diff --git a/lib/demo.js b/lib/demo.js
+index d6cdfa5..9d03276 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -26,14 +26,16 @@ const PLANO = [
+   ]],
+ ];
+ 
+-// [nome, chave, presenças nos últimos 29 dias (hoje fica livre pra o check-in aparecer)]
++// [nome, chave, os dias (atrás de hoje) com presença nos últimos 29 — hoje fica livre pra o check-in aparecer].
++// Há sequência pra ver no ranking: o Pedro está com 5 dias seguidos e a Marina com 3 (4 quando marca hoje); o Carlos
++// faltou ontem e quebrou a dele; a Júlia fez 6 seguidos há uns dez dias, o recorde da turma.
+ const TURMA = [
+-  ["Marina Souza", "demo", 7],
+-  ["Pedro Lima", "pedro-demo", 10],
+-  ["Júlia Rocha", "julia-demo", 9],
+-  ["Carlos Mendes", "carlos-demo", 6],
+-  ["Bianca Alves", "bianca-demo", 4],
+-  ["Diego Ramos", "diego-demo", 2],
++  ["Marina Souza", "demo", [1, 2, 3, 5, 13, 17, 21]],
++  ["Pedro Lima", "pedro-demo", [1, 2, 3, 4, 5, 8, 11, 15, 20, 26]],
++  ["Júlia Rocha", "julia-demo", [1, 9, 10, 11, 12, 13, 14, 22, 27]],
++  ["Carlos Mendes", "carlos-demo", [2, 3, 4, 7, 12, 19]],
++  ["Bianca Alves", "bianca-demo", [1, 6, 14, 23]],
++  ["Diego Ramos", "diego-demo", [8, 20]],
+ ];
+ 
+ const CHAVE_PERSONAL = "personal-demo";
+@@ -48,7 +50,7 @@ function semear(db, agora) {
+   // o personal da demonstração: painel em /personal#k=personal-demo
+   db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
+   const ids = {};
+-  for (const [nome, chave, presencas] of TURMA) {
++  for (const [nome, chave, dias] of TURMA) {
+     const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
+     ids[chave] = alunoId;
+     const treinoIds = PLANO.map(([letra, tnome, foco, exs], i) => {
+@@ -56,9 +58,8 @@ function semear(db, agora) {
+       exs.forEach(([n, s, r, c, d, dica], j) => insEx.run(tid, j, n, s, r, c, d, dica));
+       return tid;
+     });
+-    // presenças espalhadas nos últimos 29 dias, a mais recente ontem, girando A → B → C
+-    const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
+-    for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
++    // as presenças, girando A → B → C (a mais antiga no A)
++    dias.forEach((atras, k) => insCk.run(alunoId, diaMais(dia, -atras), treinoIds[(dias.length - 1 - k) % treinoIds.length]));
+   }
+   // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
+   // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
+diff --git a/lib/turma.js b/lib/turma.js
+index 866b9d6..b92ec8c 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -53,6 +53,21 @@ function desfazerPresenca(db, aluno, agora) {
+   return { ok: true, dia, desfeita: r.changes > 0 };
+ }
+ 
++// Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
++// quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
++function sequencias(db, ate) {
++  const ontem = diaMais(ate, -1), por = new Map();
++  for (const { aluno_id: id, dia } of db.prepare("SELECT aluno_id, dia FROM checkins WHERE dia <= ? ORDER BY aluno_id, dia").all(ate)) {
++    const s = por.get(id) || { ultimo: null, corrida: 0, melhor: 0 };
++    s.corrida = s.ultimo && diaMais(s.ultimo, 1) === dia ? s.corrida + 1 : 1;
++    s.ultimo = dia;
++    s.melhor = Math.max(s.melhor, s.corrida);
++    por.set(id, s);
++  }
++  for (const s of por.values()) s.agora = s.ultimo === ate || s.ultimo === ontem ? s.corrida : 0;
++  return por;
++}
++
+ // O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
+ function ranking(db, aluno, agora) {
+   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
+@@ -60,18 +75,27 @@ function ranking(db, aluno, agora) {
+     SELECT a.id, a.nome, COUNT(c.id) AS presencas
+     FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
+     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
++  const seq = sequencias(db, ate);
+   let posicao = 0, anterior = null;
+   const lista = linhas.map((l, i) => {
+     if (l.presencas !== anterior) { posicao = i + 1; anterior = l.presencas; }
+-    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, eu: l.id === aluno.id };
++    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, seguidos: seq.get(l.id)?.agora || 0, eu: l.id === aluno.id };
+   });
++  // o recorde da turma: a sequência mais longa de sempre (2 dias ou mais). No empate, aparece o meu (se eu estou
++  // nele); senão, o de quem vem antes no ranking
++  let dono = null;
++  for (const l of linhas) {
++    const m = seq.get(l.id)?.melhor || 0;
++    if (m >= 2 && (!dono || m > dono.m || (m === dono.m && l.id === aluno.id))) dono = { m, l };
++  }
++  const recorde = dono ? { dias: dono.m, nome: nomeCurto(dono.l.nome), eu: dono.l.id === aluno.id } : null;
+   const minha = lista.find((l) => l.eu);
+   const acima = [...lista].reverse().find((l) => l.presencas > minha.presencas);
+   const frase = !acima
+     ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
+     : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
+   const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
+-  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
++  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+ }
+ 
+ // As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
+diff --git a/public/estilo.css b/public/estilo.css
+index 0d5184f..ec13c75 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -70,6 +70,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .ranking li.eu .pos { background: var(--marca); color: #fff; border-color: var(--marca); }
+ .ranking .nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+ .ranking .conta { font-weight: 700; text-align: right; }
++.ranking .seguidos { display: block; font-weight: 600; font-size: 12px; color: var(--ok); }
+ .ranking .conta small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+ 
+ .grande { font-size: 45px; line-height: 1.1; font-weight: 800; color: var(--marca-escura); }
+diff --git a/public/ranking.js b/public/ranking.js
+index 5e78afd..3958dff 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -16,7 +16,7 @@ function desenhar() {
+   const lista = r.lista.map((l) => `
+     <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
+       <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
+-      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}</span>
++      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}${l.seguidos >= 2 ? `<small class="seguidos">${l.seguidos} dias seguidos</small>` : ""}</span>
+       <span class="conta">${l.presencas}<small>${l.presencas === 1 ? "presença" : "presenças"}</small></span>
+     </li>`).join("");
+   document.getElementById("conteudo").innerHTML = `
+@@ -33,6 +33,7 @@ function desenhar() {
+     </section>
+     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+       <h2 id="titulo-turma">A turma</h2>
++      ${r.recorde ? `<p class="suave" id="recorde">${r.recorde.eu ? "O recorde da turma é seu" : "Recorde da turma"}: <strong>${r.recorde.dias} dias seguidos</strong>${r.recorde.eu ? "." : `, de ${esc(r.recorde.nome.replace(/\.?$/, "."))}`}</p>` : ""}
+       ${ilustracao("podio", "pequena")}
+       <ol class="ranking">${lista}</ol>
+     </section>`;
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index ea18d89..e1eb977 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -82,6 +82,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o ranking abre em /personal/app/a/demo/ranking/", caminho() === "/personal/app/a/demo/ranking/");
+     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
++    conferir("demonstração estática: a sequência aparece (Pedro, 5 dias seguidos) e o recorde da turma", (await p.locator(".ranking li", { hasText: "Pedro L." }).locator(".seguidos").innerText()) === "5 dias seguidos" && (await texto("#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
+     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
+     await regua(p, "demonstração estática: ranking");
+     // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino
+diff --git a/test/e2e.js b/test/e2e.js
+index d31064d..cba9e2e 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -186,6 +186,14 @@ async function ilustracao(p, sel, tela) {
+     conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
+     conferir("ranking: as medalhas dos outros (1º e 2º) são cinza", (await p.locator(".ranking li:not(.eu) .pos.podio").count()) === 2 && !(await algumLaranja(p, ".ranking li:not(.eu) .pos")));
+     conferir("ranking: o laranja fica só na minha posição", await algumLaranja(p, ".ranking li.eu .pos"));
++    // a sequência: a Marina vinha de 3 dias seguidos e marcou hoje (4); o Pedro, 5; o Carlos, que faltou ontem, nada
++    const linha = (nome) => p.locator(".ranking li", { hasText: nome });
++    conferir("sequência: \"5 dias seguidos\" ao lado do Pedro", (await linha("Pedro L.").locator(".seguidos").innerText()) === "5 dias seguidos");
++    conferir("sequência: a Marina marcou hoje e foi a 4 dias seguidos", (await linha("Marina S.").locator(".seguidos").innerText()) === "4 dias seguidos");
++    conferir("sequência: quem falhou (Carlos, Diego) e quem tem 1 dia só (Júlia, Bianca) fica sem a frase", (await p.locator(".ranking li .seguidos").count()) === 2);
++    conferir("sequência: o recorde da turma, com o dono dele", (await texto(p, "#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
++    const caixa = await p.locator(".ranking li", { hasText: "Marina S." }).boundingBox();
++    conferir("sequência: a linha da Marina cabe a 327px sem rolar de lado", caixa.x >= 0 && caixa.x + caixa.width <= 327);
+     await ilustracao(p, "#conteudo", "ranking");
+     await regua(p, "ranking");
+     await ctx.close();
+@@ -199,6 +207,7 @@ async function ilustracao(p, sel, tela) {
+     await q.tap("#checkin");
+     await q.waitForSelector("#marcado");
+     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
++    conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
+     await regua(q, "ranking depois do check-in");
+ 
+     // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 307fb1f..b112769 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -233,6 +233,61 @@ test("ranking: presença de mais de 30 dias atrás não conta, e a frase conta q
+   await s.fechar();
+ });
+ 
++test("ranking: a sequência de dias seguidos quebra num dia sem presença, e hoje ainda em aberto não quebra", async () => {
++  const db = abrir(":memory:");
++  const ins = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
++  for (const [nome, chave] of [["Ana Lima", "ana"], ["Bruno Dias", "bruno"], ["Caio Melo", "caio"], ["Dora Reis", "dora"]]) ins.run(nome, hashDaChave(chave));
++  const ck = db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (?, ?)");
++  const marcar = (id, dias) => dias.forEach((d) => ck.run(id, diaMais(hoje(), d)));
++  marcar(1, [-1, -2, -3]); // Ana: ontem, anteontem e o dia antes; hoje ainda não marcou
++  marcar(2, [-1, -3, -4, -5, -6]); // Bruno: faltou anteontem, então a sequência é só a de ontem
++  marcar(3, [0, -1]); // Caio: hoje e ontem
++  marcar(4, [-2, -3]); // Dora: faltou ontem (e hoje ainda não marcou): quebrou
++  marcar(4, [-40, -41, -42, -43, -44, -45, -46]); // e, há mais de um mês, 7 dias seguidos: o recorde da turma
++  const s = await subir({ db, demo: false });
++  const seguidos = (r) => Object.fromEntries(r.lista.map((l) => [l.nome, l.seguidos]));
++  let r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
++  assert.deepEqual(seguidos(r), { "Ana L.": 3, "Bruno D.": 1, "Caio M.": 2, "Dora R.": 0 });
++  assert.deepEqual(r.recorde, { dias: 7, nome: "Dora R.", eu: false }, "o recorde conta a sequência mais longa de sempre, não só a de agora");
++  // a Ana marca hoje: a sequência dela cresce; desfazendo, volta (hoje em aberto não quebra)
++  await s.pedir("/api/aluno/ana/checkin", {});
++  r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
++  assert.equal(r.lista.find((l) => l.eu).seguidos, 4);
++  await s.pedir("/api/aluno/ana/checkin/desfazer", {});
++  r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
++  assert.equal(r.lista.find((l) => l.eu).seguidos, 3);
++  // no dia seguinte sem presença, a sequência da Ana (que parou ontem) quebra
++  const amanha = Date.now() + 86400e3;
++  const s2 = await subir({ db, demo: false, agora: () => amanha });
++  r = (await s2.pedir("/api/aluno/ana/ranking")).corpo;
++  assert.equal(r.lista.find((l) => l.eu).seguidos, 0);
++  assert.equal(r.lista.find((l) => l.nome === "Caio M.").seguidos, 2, "o Caio marcou ontem (o hoje de antes): segue com 2");
++  // a Dora vê o próprio recorde como dela
++  r = (await s.pedir("/api/aluno/dora/ranking")).corpo;
++  assert.deepEqual(r.recorde, { dias: 7, nome: "Dora R.", eu: true });
++  await s.fechar();
++  await s2.fechar();
++});
++
++test("ranking: sem ninguém com 2 dias seguidos, não há recorde; a demonstração tem sequência e recorde", async () => {
++  const db = abrir(":memory:");
++  db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES ('Ana', ?)").run(hashDaChave("ana"));
++  db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (1, ?), (1, ?)").run(diaMais(hoje(), -1), diaMais(hoje(), -3));
++  const s = await subir({ db, demo: false });
++  const r = (await s.pedir("/api/aluno/ana/ranking")).corpo;
++  assert.equal(r.recorde, null);
++  assert.equal(r.lista[0].seguidos, 1);
++  await s.fechar();
++  // a turma de demonstração: o Pedro está com 5 dias seguidos, a Marina com 3, o Carlos falhou; o recorde é da Júlia
++  const d = await subir();
++  const demo = (await d.pedir("/api/aluno/demo/ranking")).corpo;
++  assert.deepEqual(demo.lista.map((l) => [l.nome, l.seguidos]), [
++    ["Pedro L.", 5], ["Júlia R.", 1], ["Marina S.", 3], ["Carlos M.", 0], ["Bianca A.", 1], ["Diego R.", 0],
++  ]);
++  assert.deepEqual(demo.recorde, { dias: 6, nome: "Júlia R.", eu: false });
++  await d.fechar();
++});
++
+ test("ranking da turma sem nenhuma presença chama pra começar", async () => {
+   const db = abrir(":memory:");
+   db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES ('Ana', ?)").run(hashDaChave("ana"));

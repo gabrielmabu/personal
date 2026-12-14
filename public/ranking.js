@@ -16,7 +16,7 @@ function desenhar() {
   const lista = r.lista.map((l) => `
     <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
       <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
-      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}</span>
+      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}${l.seguidos >= 2 ? `<small class="seguidos">${l.seguidos} dias seguidos</small>` : ""}</span>
       <span class="conta">${l.presencas}<small>${l.presencas === 1 ? "presença" : "presenças"}</small></span>
     </li>`).join("");
   document.getElementById("conteudo").innerHTML = `
@@ -33,6 +33,7 @@ function desenhar() {
     </section>
     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
       <h2 id="titulo-turma">A turma</h2>
+      ${r.recorde ? `<p class="suave" id="recorde">${r.recorde.eu ? "O recorde da turma é seu" : "Recorde da turma"}: <strong>${r.recorde.dias} dias seguidos</strong>${r.recorde.eu ? "." : `, de ${esc(r.recorde.nome.replace(/\.?$/, "."))}`}</p>` : ""}
       ${ilustracao("podio", "pequena")}
       <ol class="ranking">${lista}</ol>
     </section>`;

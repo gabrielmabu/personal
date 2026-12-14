@@ -29,7 +29,7 @@ enquanto a visão do dono não vier.
 
 ## Prioridade média
 
-- [ ] Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+- [x] (2026-12-14, commit desta rodada; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
 - [ ] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
 - [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
 - [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.

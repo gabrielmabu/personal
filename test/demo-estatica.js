@@ -82,6 +82,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o ranking abre em /personal/app/a/demo/ranking/", caminho() === "/personal/app/a/demo/ranking/");
     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
+    conferir("demonstração estática: a sequência aparece (Pedro, 5 dias seguidos) e o recorde da turma", (await p.locator(".ranking li", { hasText: "Pedro L." }).locator(".seguidos").innerText()) === "5 dias seguidos" && (await texto("#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
     await regua(p, "demonstração estática: ranking");
     // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino

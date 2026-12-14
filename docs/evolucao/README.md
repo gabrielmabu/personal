@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 16:49 — Dev + Designer: Sequência no ranking: dias seguidos e o recorde da turma
+
+Commit `d4a847f (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O ranking só contava presenças em 30 dias: quem vem todo dia e quem vem aos trancos aparecia igual, e não havia nada que premiasse não falhar (item da Prioridade média, tarefa 2)
+- Designer: a frase da sequência mora embaixo do nome, em verde de 12px, e o recorde é uma linha cinza embaixo de "A turma" — leitura nos prints da rodada
+
+**Implementado**
+
+- lib/turma.js: sequencias() conta, por aluno, os dias seguidos com presença até hoje ou ontem (hoje em aberto não quebra; um dia sem presença quebra) e a mais longa de sempre; o ranking devolve seguidos em cada linha e recorde {dias, nome, eu} (null sem ninguém com 2 seguidos), no servidor e na demonstração do Pages
+- public/ranking.js: "5 dias seguidos" embaixo do nome de quem tem 2 ou mais, e "Recorde da turma: 6 dias seguidos, de Júlia R." (ou "O recorde da turma é seu")
+- Dados de demonstração com sequência: Pedro 5 dias seguidos, Marina 3 (4 ao marcar hoje), Carlos quebrou ontem, Júlia com o recorde de 6 há uns dez dias; as contagens de presença ficaram as mesmas
+- Testes: 2 do servidor (falham sem a entrega), 7 conferências no e2e a 327px e 1 na demonstração estática
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ranking/ → role até "A turma": o recorde embaixo do título e "5 dias seguidos" ao lado do Pedro; toque em Marcar presença de hoje e a Marina vai a "4 dias seguidos"
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2423 linhas · maior arquivo public/plano.js (283) · 56 testes do servidor · 175 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +148 −29 em 11 arquivo(s) ([o que mudou](2026-12-14-1649-dev/mudancas.diff))
+
+<img src="2026-12-14-1649-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-1649-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-1649-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1649-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 16:40 — Dev + Teste: Link novo pro aluno que perdeu o dele
 
 Commit `d99eff1 (a rodada sobe no commit seguinte)`

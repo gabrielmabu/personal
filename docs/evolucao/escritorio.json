@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T19:40:37.950Z",
+  "atualizado": "2026-12-14T19:50:04.443Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 18,
+      "rodadas": 19,
       "pastas": [
+        "2026-12-14-1649-dev",
         "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
         "2026-12-14-1632-dev",
@@ -41,9 +42,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Link novo pro aluno que perdeu o dele",
-        "data": "2026-12-14T19:40:17.845Z",
-        "pasta": "2026-12-14-1640-dev",
+        "titulo": "Sequência no ranking: dias seguidos e o recorde da turma",
+        "data": "2026-12-14T19:49:42.486Z",
+        "pasta": "2026-12-14-1649-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -156,17 +157,18 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 4,
+      "rodadas": 5,
       "pastas": [
+        "2026-12-14-1649-dev",
         "2026-12-14-1615-dev",
         "2026-12-14-1535-dev",
         "2026-12-14-1137-dev",
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "O personal vê no editor do plano a última carga que o aluno anotou",
-        "data": "2026-12-14T19:15:07.055Z",
-        "pasta": "2026-12-14-1615-dev",
+        "titulo": "Sequência no ranking: dias seguidos e o recorde da turma",
+        "data": "2026-12-14T19:49:42.486Z",
+        "pasta": "2026-12-14-1649-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

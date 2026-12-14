@@ -228,6 +228,21 @@ function desfazerPresenca(db, aluno, agora) {
   return { ok: true, dia, desfeita: r.changes > 0 };
 }
 
+// Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
+// quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
+function sequencias(db, ate) {
+  const ontem = diaMais(ate, -1), por = new Map();
+  for (const { aluno_id: id, dia } of db.prepare("SELECT aluno_id, dia FROM checkins WHERE dia <= ? ORDER BY aluno_id, dia").all(ate)) {
+    const s = por.get(id) || { ultimo: null, corrida: 0, melhor: 0 };
+    s.corrida = s.ultimo && diaMais(s.ultimo, 1) === dia ? s.corrida + 1 : 1;
+    s.ultimo = dia;
+    s.melhor = Math.max(s.melhor, s.corrida);
+    por.set(id, s);
+  }
+  for (const s of por.values()) s.agora = s.ultimo === ate || s.ultimo === ontem ? s.corrida : 0;
+  return por;
+}
+
 // O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
 function ranking(db, aluno, agora) {
   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
@@ -235,18 +250,27 @@ function ranking(db, aluno, agora) {
     SELECT a.id, a.nome, COUNT(c.id) AS presencas
     FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
+  const seq = sequencias(db, ate);
   let posicao = 0, anterior = null;
   const lista = linhas.map((l, i) => {
     if (l.presencas !== anterior) { posicao = i + 1; anterior = l.presencas; }
-    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, eu: l.id === aluno.id };
+    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, seguidos: seq.get(l.id)?.agora || 0, eu: l.id === aluno.id };
   });
+  // o recorde da turma: a sequência mais longa de sempre (2 dias ou mais). No empate, aparece o meu (se eu estou
+  // nele); senão, o de quem vem antes no ranking
+  let dono = null;
+  for (const l of linhas) {
+    const m = seq.get(l.id)?.melhor || 0;
+    if (m >= 2 && (!dono || m > dono.m || (m === dono.m && l.id === aluno.id))) dono = { m, l };
+  }
+  const recorde = dono ? { dias: dono.m, nome: nomeCurto(dono.l.nome), eu: dono.l.id === aluno.id } : null;
   const minha = lista.find((l) => l.eu);
   const acima = [...lista].reverse().find((l) => l.presencas > minha.presencas);
   const frase = !acima
     ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
     : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
   const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
-  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
 }
 
 // As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
@@ -814,14 +838,16 @@ const PLANO = [
   ]],
 ];
 
-// [nome, chave, presenças nos últimos 29 dias (hoje fica livre pra o check-in aparecer)]
+// [nome, chave, os dias (atrás de hoje) com presença nos últimos 29 — hoje fica livre pra o check-in aparecer].
+// Há sequência pra ver no ranking: o Pedro está com 5 dias seguidos e a Marina com 3 (4 quando marca hoje); o Carlos
+// faltou ontem e quebrou a dele; a Júlia fez 6 seguidos há uns dez dias, o recorde da turma.
 const TURMA = [
-  ["Marina Souza", "demo", 7],
-  ["Pedro Lima", "pedro-demo", 10],
-  ["Júlia Rocha", "julia-demo", 9],
-  ["Carlos Mendes", "carlos-demo", 6],
-  ["Bianca Alves", "bianca-demo", 4],
-  ["Diego Ramos", "diego-demo", 2],
+  ["Marina Souza", "demo", [1, 2, 3, 5, 13, 17, 21]],
+  ["Pedro Lima", "pedro-demo", [1, 2, 3, 4, 5, 8, 11, 15, 20, 26]],
+  ["Júlia Rocha", "julia-demo", [1, 9, 10, 11, 12, 13, 14, 22, 27]],
+  ["Carlos Mendes", "carlos-demo", [2, 3, 4, 7, 12, 19]],
+  ["Bianca Alves", "bianca-demo", [1, 6, 14, 23]],
+  ["Diego Ramos", "diego-demo", [8, 20]],
 ];
 
 const CHAVE_PERSONAL = "personal-demo";
@@ -836,7 +862,7 @@ function semear(db, agora) {
   // o personal da demonstração: painel em /personal#k=personal-demo
   db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
   const ids = {};
-  for (const [nome, chave, presencas] of TURMA) {
+  for (const [nome, chave, dias] of TURMA) {
     const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
     ids[chave] = alunoId;
     const treinoIds = PLANO.map(([letra, tnome, foco, exs], i) => {
@@ -844,9 +870,8 @@ function semear(db, agora) {
       exs.forEach(([n, s, r, c, d, dica], j) => insEx.run(tid, j, n, s, r, c, d, dica));
       return tid;
     });
-    // presenças espalhadas nos últimos 29 dias, a mais recente ontem, girando A → B → C
-    const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
-    for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
+    // as presenças, girando A → B → C (a mais antiga no A)
+    dias.forEach((atras, k) => insCk.run(alunoId, diaMais(dia, -atras), treinoIds[(dias.length - 1 - k) % treinoIds.length]));
   }
   // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
   // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
