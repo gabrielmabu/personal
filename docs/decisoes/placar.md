@@ -23,8 +23,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 0 |
-| propostas | 0 |
+| rodadas | 1 |
+| propostas | 1 |
 | nada a propor | 0 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
@@ -34,3 +34,4 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
+| [Ilustração no tema nas telas de uso](2026-12-14-1130-design-ilustracao-nas-telas.md) | juiz: não atende | 21 | — | a julgar |

@@ -2,6 +2,22 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:30 — Plano, pedaço 2: corrigir e reordenar exercício + primeira rodada do Designer e do juiz cego
+
+- **O que entrou:** no editor do plano, tocar num exercício já posto abre a correção já preenchida. "Guardar a
+  correção" troca o exercício no lugar, valida como um exercício novo e pode ser cancelada. Cada exercício ganhou
+  setas de subir e descer (48px) com aviso falado.
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/personal/aluno/1#k=personal-demo` → toque em "Leg press 45°"
+  → mude a carga → "Guardar a correção" → seta de subir → "Salvar o plano" → abra `/a/demo` e toque em "A".
+- **Apoio (designer):** primeira medida do juiz cego, com dois juízes e um tira-teima que decidiu 4 divergências.
+  Resultado: **21 itens não atendem** (Início 1 · Plano de treinos 6 · Ranking 5 · Painel 5 · Montar o plano 4).
+  Proposta: ilustração no tema em 4 telas, de 21 para 17 (`docs/decisoes/2026-12-14-1130-design-ilustracao-nas-telas.md`),
+  no topo da Prioridade alta. Não vieram referências de mercado, porque a rede da sessão barra os serviços de print.
+  Na própria rodada saiu um defeito de acessibilidade, `label-content-name-mismatch`: o e2e ganhou o axe em toda
+  tela e falhava antes do conserto.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (28 testes do servidor, 53 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-1046-dev`. Commit da entrega: `243b8d6`.
+
 ## 2026-12-14 10:50 — O personal monta o plano do aluno (pedaço 1: treinos e exercícios)
 
 - **O que entrou:** o editor do plano em `/personal/aluno/<número do aluno>#k=<chave do personal>`. O personal cria os
