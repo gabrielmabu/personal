@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 20:34 — Dev + Produto: O teste do servidor em pedaços, passo 1: as atividades do personal no arquivo delas
+
+Commit `531e92f (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- test/servidor.test.js com 1010 linhas (o limite é 600), aberto por toda rodada de dev
+- Produto: perder o histórico de treinos é reclamação de 2026 contra app do ramo (Reclame Aqui) e o alerta de aluno esfriando pela frequência é padrão dos softwares de personal: 'Meus treinos do mês' e 'Quem sumiu' subiram pra alta
+
+**Implementado**
+
+- os 10 testes das atividades do personal foram, sem mudar asserção, pra test/atividades.test.js; subir, comChave e subirComBase num test/ajuda.js só; test/servidor.test.js 1010 → 768 linhas; testes do servidor seguem 56
+- backlog: 2 itens de produto e os passos 2 e 3 da proposta na alta, com Serve e Pronto quando
+
+**Pra ver no app:** Nada muda na tela (refatoração de teste): https://github.com/gabrielmabu/personal/blob/main/test/atividades.test.js
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2438 linhas · maior arquivo public/plano.js (283) · 56 testes do servidor · 180 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +259 −245 em 4 arquivo(s) ([o que mudou](2026-12-14-2034-dev/mudancas.diff))
+
+<img src="2026-12-14-2034-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2034-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 20:29 — Dev + Arquiteto: A ação principal no alcance do polegar: Cadastrar aluno e Marcar atividade fixos no rodapé
 
 Commit `08b020d (a rodada sobe no commit seguinte)`

@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T23:29:47.206Z",
+  "atualizado": "2026-12-14T23:34:31.053Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 20,
+      "rodadas": 21,
       "pastas": [
+        "2026-12-14-2034-dev",
         "2026-12-14-2029-dev",
         "2026-12-14-1649-dev",
         "2026-12-14-1640-dev",
@@ -43,9 +44,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "A ação principal no alcance do polegar: Cadastrar aluno e Marcar atividade fixos no rodapé",
-        "data": "2026-12-14T23:29:27.327Z",
-        "pasta": "2026-12-14-2029-dev",
+        "titulo": "O teste do servidor em pedaços, passo 1: as atividades do personal no arquivo delas",
+        "data": "2026-12-14T23:34:10.963Z",
+        "pasta": "2026-12-14-2034-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -76,16 +77,17 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-14-2034-dev",
         "2026-12-14-1520-dev",
         "2026-12-14-1123-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O laranja só na ação principal de cada tela",
-        "data": "2026-12-14T18:20:09.706Z",
-        "pasta": "2026-12-14-1520-dev",
+        "titulo": "O teste do servidor em pedaços, passo 1: as atividades do personal no arquivo delas",
+        "data": "2026-12-14T23:34:10.963Z",
+        "pasta": "2026-12-14-2034-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

@@ -473,6 +473,30 @@
    "apoio": "produto",
    "item": "(arquitetura) O teste do servidor em pedaços, passo 1",
    "rodada": 12
+  },
+  {
+   "hora": "2026-12-14T23:31:59.784Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — loop verificar e contar os testes do servidor antes da mudança",
+   "rodada": 12
+  },
+  {
+   "hora": "2026-12-14T23:32:42.538Z",
+   "tipo": "passo",
+   "texto": "Passo 2: mover os testes das atividades do personal pra test/atividades.test.js e os ajudantes pra test/ajuda.js, sem mexer em asserção",
+   "rodada": 12
+  },
+  {
+   "hora": "2026-12-14T23:33:22.263Z",
+   "tipo": "passo",
+   "texto": "Apoio de produto: subir 'Meus treinos do mês' e 'Quem sumiu' pra alta, e pôr os passos 2 e 3 do teste em pedaços no backlog",
+   "rodada": 12
+  },
+  {
+   "hora": "2026-12-14T23:33:43.897Z",
+   "tipo": "passo",
+   "texto": "Passo 3: fechar — verificar, registrar, portão, diário e commit",
+   "rodada": 12
   }
  ],
  "anteriores": [
@@ -493,5 +517,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:31:40.267Z"
+ "atualizado": "2026-12-14T23:33:43.897Z"
 }

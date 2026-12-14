@@ -2,6 +2,34 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 23:59 — O teste do servidor em pedaços, passo 1 (as atividades do personal no arquivo delas)
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, o passo 1 da proposta
+  `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`. Não muda nada na tela (é a exceção
+  da rotina: refatoração de teste).
+  - Os 10 testes das atividades do lado do personal (marcar, recusar data passada, corrigir, desmarcar, sem a chave,
+    o banco de antes ganhando as colunas novas) saíram de `test/servidor.test.js` pra `test/atividades.test.js`, com
+    os ajudantes deles (`extras`, `AGORA_FIXO`, `trilha`, `mexer`, `doAluno`) — cópia literal.
+  - `subir`, `comChave` e `subirComBase` moram num `test/ajuda.js` só (sem `test(`, o `npm test` não roda ele);
+    `test/servidor.test.js` importa dali e perdeu o `criarApp`, que só o `subir` usava.
+  - A guarda: `test/servidor.test.js` **1010 → 768 linhas** (pedia 800 ou menos); `saude.testes_servidor`
+    **56 → 56** (`npm test`: `# tests 56`, `# pass 56`, antes e depois); as linhas dos três arquivos, ordenadas, são
+    as do arquivo de antes mais só os cabeçalhos (`"use strict"`, `require` e um comentário) — nenhuma asserção mexida.
+    Não pus o `t.after(fechar)` que a proposta sugeria pros arquivos novos: mudaria o corpo dos testes.
+- **Pra ver:** nada na tela; no código, https://github.com/gabrielmabu/personal/blob/main/test/atividades.test.js
+- **Apoio (produto):** a alta ficava vazia depois deste item. Duas buscas confirmaram as duas ideias que esperavam:
+  perder o histórico de treinos é reclamação de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026), e o
+  alerta de aluno esfriando pela frequência é padrão dos softwares de personal (Virtuagym, Wellyx, fórum de ideias do
+  Trainerize). Subiram pra alta com "Serve:" e "Pronto quando:": **"Meus treinos do mês"** na tela da aluna
+  (tarefas 1 e 2) e **Quem sumiu** no Painel ("há 8 dias sem treinar", o Diego da demonstração; tarefas 2 e 4). Os
+  passos 2 (plano → `test/plano.test.js`, 768 → 520 ou menos) e 3 (painel → `test/personal.test.js`, nenhum
+  `.test.js` acima de 600) da proposta entraram depois deles.
+- **Portão:** `PASSA — 2026-12-14-2034-dev: nada piorou em relação a 2026-12-14-2029-dev` (testes do servidor 56;
+  conferências no navegador 180; rotas sem teste 0; arquivos acima de 600 linhas 0; textos cortados 0).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da
+  entrega: `a41a429`; o registro, o backlog e o diário no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 23:50 — A ação principal no alcance do polegar (Painel e Atividades extras)
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta de design
