@@ -209,6 +209,30 @@
    "apoio": "teste",
    "item": "(arquitetura) O npm test termina quando um teste cai",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T18:59:42.903Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main antes de mexer",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T19:00:01.963Z",
+   "tipo": "passo",
+   "texto": "Passo 2: medir o npm test parado com um teste vermelho, pôr --test-force-exit e provar que termina",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T19:03:19.184Z",
+   "tipo": "passo",
+   "texto": "Apoio de teste: tentar quebrar desfazer presença, corrigir/desmarcar atividade e anotar carga a 327px, com uma persona",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T19:07:32.581Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário, backlog e commit",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -229,5 +253,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:59:24.092Z"
+ "atualizado": "2026-12-14T19:07:32.581Z"
 }

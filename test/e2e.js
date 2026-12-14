@@ -475,6 +475,37 @@ async function ilustracao(p, sel, tela) {
     await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
     await pd.waitForSelector("#form-correcao");
     await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
+    // apoio de teste (persona: o personal que cola o link do mapa no local, sem espaço): o cartão "corrigida", que
+    // repete o local, e o cartão "marcada", com o título no teto (60 letras) sem espaço, não rolam de lado a 327px
+    const linkDoMapa = "https://maps.app.goo.gl/Xk3pQ9vT2LmN8rS4wZ7yB1cD5fG6hJ0aE2iU8oP4qR7sT3v";
+    await pd.fill("#cor-local", linkDoMapa);
+    await pd.tap("#guardar-correcao");
+    await pd.waitForSelector("#mexida");
+    conferir("apoio: o cartão da correção repete o link do mapa colado no local", (await texto(pd, "#mexida")).includes(linkDoMapa));
+    await regua(pd, "personal depois de corrigir com o link do mapa no local");
+    const tituloLongo = "Treinofuncionalnaareiacomcorridaealongamentonofimdotreinoaaa";
+    await pd.fill("#at-titulo", tituloLongo);
+    await pd.fill("#at-local", linkDoMapa);
+    await pd.fill("#at-dia", diaDaqui(9));
+    await pd.fill("#at-hora", "07:00");
+    await pd.tap("#marcar");
+    await pd.waitForSelector("#marcada");
+    conferir("apoio: o cartão da atividade marcada mostra o título no teto (60 letras)", tituloLongo.length === 60 && (await texto(pd, "#titulo-marcada")).includes(tituloLongo));
+    await regua(pd, "personal depois de marcar com título e local longos sem espaço");
+    // apoio de teste (persona: a Bianca, que anota a pirâmide inteira sem espaço, no teto de 30 letras): o "Carga
+    // anotada" não rola de lado a 327px
+    const piramide = "2x12kg/2x14kg/2x16kg/halter10k";
+    await pd.goto(srv.base + "/a/bianca-demo");
+    await pd.waitForSelector("#conteudo:not([hidden])");
+    await pd.tap('[data-exercicio="0"] [data-anotar]');
+    await pd.fill("#carga", piramide);
+    await pd.tap("#guardar-carga");
+    await pd.waitForSelector("#carga-anotada");
+    conferir("apoio: a carga no teto (30 letras) sem espaço é anotada", piramide.length === 30 && (await texto(pd, "#carga-anotada")) === `Carga anotada: ${piramide}, hoje.`);
+    await regua(pd, "plano depois de anotar uma carga longa sem espaço");
+    await pd.reload();
+    await pd.waitForSelector("#conteudo:not([hidden])");
+    await regua(pd, "plano com a última carga longa sem espaço");
     await ctx5.close();
 
     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer

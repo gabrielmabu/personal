@@ -1,0 +1,140 @@
+diff --git a/package.json b/package.json
+index d4087c4..919230d 100644
+--- a/package.json
++++ b/package.json
+@@ -9,7 +9,7 @@
+   },
+   "scripts": {
+     "start": "node --disable-warning=ExperimentalWarning server.js",
+-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
++    "test": "node --disable-warning=ExperimentalWarning --test --test-force-exit test/*.test.js",
+     "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
+     "loop": "node loop/cli.js",
+     "demo": "node --disable-warning=ExperimentalWarning demo/construir.js"
+diff --git a/public/estilo.css b/public/estilo.css
+index 3693724..553fa9a 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -25,6 +25,9 @@ h3 { font-size: 16px; }
+ 
+ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+ .cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; display: grid; gap: 12px; }
++/* o que a pessoa escreve (o link do mapa no local, o título no teto, a carga "2x12kg/2x14kg…") quebra a linha em
++   qualquer cartão, em vez de esticar a tela: a 327px nada rola de lado */
++.cartao { min-width: 0; overflow-wrap: anywhere; }
+ .cartao.destaque { border-color: var(--marca); background: var(--marca-clara); }
+ .cartao.feito { border-color: var(--ok); background: var(--ok-claro); }
+ .linha { display: flex; align-items: center; gap: 12px; }
+@@ -67,7 +70,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .ranking .conta small { display: block; font-weight: 400; font-size: 12px; color: var(--suave); }
+ 
+ .grande { font-size: 45px; line-height: 1.1; font-weight: 800; color: var(--marca-escura); }
+-.etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ok); }
++.etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ok); max-width: 100%; overflow-wrap: anywhere; }
+ .aviso { padding: 12px 16px; border-radius: var(--raio-toque); background: #fef2f2; color: #991b1b; font-size: 14px; }
+ .ilustracao { width: 100%; height: auto; display: block; }
+ /* dentro de um cartão: a ilustração não passa de 240px nem empurra o conteúdo pra baixo da dobra */
+diff --git a/test/e2e.js b/test/e2e.js
+index dc94dea..47e5c80 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -475,6 +475,37 @@ async function ilustracao(p, sel, tela) {
+     await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
+     await pd.waitForSelector("#form-correcao");
+     await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
++    // apoio de teste (persona: o personal que cola o link do mapa no local, sem espaço): o cartão "corrigida", que
++    // repete o local, e o cartão "marcada", com o título no teto (60 letras) sem espaço, não rolam de lado a 327px
++    const linkDoMapa = "https://maps.app.goo.gl/Xk3pQ9vT2LmN8rS4wZ7yB1cD5fG6hJ0aE2iU8oP4qR7sT3v";
++    await pd.fill("#cor-local", linkDoMapa);
++    await pd.tap("#guardar-correcao");
++    await pd.waitForSelector("#mexida");
++    conferir("apoio: o cartão da correção repete o link do mapa colado no local", (await texto(pd, "#mexida")).includes(linkDoMapa));
++    await regua(pd, "personal depois de corrigir com o link do mapa no local");
++    const tituloLongo = "Treinofuncionalnaareiacomcorridaealongamentonofimdotreinoaaa";
++    await pd.fill("#at-titulo", tituloLongo);
++    await pd.fill("#at-local", linkDoMapa);
++    await pd.fill("#at-dia", diaDaqui(9));
++    await pd.fill("#at-hora", "07:00");
++    await pd.tap("#marcar");
++    await pd.waitForSelector("#marcada");
++    conferir("apoio: o cartão da atividade marcada mostra o título no teto (60 letras)", tituloLongo.length === 60 && (await texto(pd, "#titulo-marcada")).includes(tituloLongo));
++    await regua(pd, "personal depois de marcar com título e local longos sem espaço");
++    // apoio de teste (persona: a Bianca, que anota a pirâmide inteira sem espaço, no teto de 30 letras): o "Carga
++    // anotada" não rola de lado a 327px
++    const piramide = "2x12kg/2x14kg/2x16kg/halter10k";
++    await pd.goto(srv.base + "/a/bianca-demo");
++    await pd.waitForSelector("#conteudo:not([hidden])");
++    await pd.tap('[data-exercicio="0"] [data-anotar]');
++    await pd.fill("#carga", piramide);
++    await pd.tap("#guardar-carga");
++    await pd.waitForSelector("#carga-anotada");
++    conferir("apoio: a carga no teto (30 letras) sem espaço é anotada", piramide.length === 30 && (await texto(pd, "#carga-anotada")) === `Carga anotada: ${piramide}, hoje.`);
++    await regua(pd, "plano depois de anotar uma carga longa sem espaço");
++    await pd.reload();
++    await pd.waitForSelector("#conteudo:not([hidden])");
++    await regua(pd, "plano com a última carga longa sem espaço");
+     await ctx5.close();
+ 
+     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
+diff --git a/test/fixtures/vermelho-de-proposito.js b/test/fixtures/vermelho-de-proposito.js
+new file
+--- /dev/null
++++ b/test/fixtures/vermelho-de-proposito.js
+@@ -0,0 +1,16 @@
++"use strict";
++// Um teste vermelho DE PROPÓSITO, do jeito que os de test/servidor.test.js caem: sobe o app numa porta e o `assert`
++// cai antes do `fechar()`, deixando o servidor aberto. Não é rodado pelo `npm test` (não termina em `.test.js`):
++// quem roda é test/npm-test-termina.test.js, com as mesmas opções do `npm test`, pra provar que o processo termina.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const path = require("node:path");
++const { criarApp } = require(path.join(__dirname, "..", "..", "server"));
++const { abrir } = require(path.join(__dirname, "..", "..", "lib", "banco"));
++
++test("vermelho de propósito: o servidor fica aberto quando o assert cai", async () => {
++  const app = criarApp({ db: abrir(":memory:"), demo: true });
++  const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
++  assert.equal(1, 2, "este teste cai de propósito");
++  await new Promise((ok) => srv.close(ok));
++});
+diff --git a/test/npm-test-termina.test.js b/test/npm-test-termina.test.js
+new file
+--- /dev/null
++++ b/test/npm-test-termina.test.js
+@@ -0,0 +1,36 @@
++"use strict";
++// O `npm test` termina quando um teste cai (proposta docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md).
++// Roda um teste vermelho de propósito (test/fixtures/vermelho-de-proposito.js: sobe o app e o assert cai antes do
++// fechar) com as MESMAS opções do `scripts.test` do package.json, e confere que o processo termina em menos de 10 s,
++// com `# fail 1` e o nome do teste que caiu. Sem `--test-force-exit`, o servidor aberto prende o processo e este teste
++// acusa (morto em 20 s).
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const path = require("node:path");
++const { spawnSync } = require("node:child_process");
++
++const raiz = path.join(__dirname, "..");
++const PRAZO = 10_000;
++
++function opcoesDoNpmTest() {
++  const script = require(path.join(raiz, "package.json")).scripts.test;
++  const partes = script.split(/\s+/).filter(Boolean);
++  assert.equal(partes[0], "node", `o scripts.test deveria começar com "node": ${script}`);
++  // Tudo que não é o "node" nem a lista de arquivos (o glob) são as opções.
++  return partes.slice(1).filter((p) => !p.includes("*"));
++}
++
++test("um teste vermelho de propósito faz o npm test terminar em menos de 10 s, com # fail 1 e o nome dele", () => {
++  const env = { ...process.env };
++  delete env.NODE_TEST_CONTEXT; // senão o filho fala com este processo em vez de escrever o relatório
++  const inicio = Date.now();
++  const r = spawnSync(process.execPath, [...opcoesDoNpmTest(), path.join("test", "fixtures", "vermelho-de-proposito.js")], {
++    cwd: raiz, env, encoding: "utf8", timeout: 2 * PRAZO, killSignal: "SIGKILL",
++  });
++  const segundos = (Date.now() - inicio) / 1000;
++  assert.equal(r.signal, null, `o npm test não terminou sozinho: foi morto depois de ${segundos.toFixed(1)} s`);
++  assert.ok(segundos * 1000 < PRAZO, `o npm test levou ${segundos.toFixed(1)} s pra terminar (o prazo é 10 s)`);
++  assert.notEqual(r.status, 0, "um teste vermelho tem que deixar o npm test vermelho");
++  assert.match(r.stdout, /^# fail 1$/m);
++  assert.match(r.stdout, /^not ok 1 - vermelho de propósito: o servidor fica aberto quando o assert cai$/m);
++});

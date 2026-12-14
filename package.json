@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.js",
-    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-force-exit test/*.test.js",
     "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
     "loop": "node loop/cli.js",
     "demo": "node --disable-warning=ExperimentalWarning demo/construir.js"

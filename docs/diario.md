@@ -2,6 +2,35 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 16:10 — O `npm test` termina quando um teste cai + texto longo sem espaço não estica a tela
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta
+  `docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md` (entrega do arquiteto, que não se vê na tela).
+  - `--test-force-exit` no `scripts.test` do `package.json`. Nenhum teste mudou.
+  - Teste novo `test/npm-test-termina.test.js`: roda um teste vermelho de propósito (`test/fixtures/vermelho-de-proposito.js`,
+    que sobe o app e cai no `assert` antes do `fechar()`, como os do servidor) com as MESMAS opções do `scripts.test`
+    (lidas do `package.json`) e exige que termine em menos de 10 s, com `# fail 1` e `not ok 1 - <nome do teste>`.
+    Sem o conserto (`git stash push -- package.json`) ele acusa: "o npm test não terminou sozinho: foi morto depois de 20.0 s".
+  - O número da proposta: um vermelho dentro do `npm test` (um teste copiado pra `test/` só pra medir, e apagado) foi de
+    **não termina** (morto em 30 s, sem `# fail`) para **1,0 s**, com `not ok 52 - vermelho de propósito…` e `# fail 1`.
+    O `loop verificar` com esse vermelho acusa em 18 s (o e2e inteiro) em vez de esperar o prazo; mas ele só mostra as 3
+    últimas linhas do relatório, e o nome do teste que caiu não aparece ali (atrito anotado).
+- **Apoio (teste):** sem persona no config (atrito já anotado), usei duas: o personal que cola o link do mapa no local
+  e a Bianca (`bianca-demo`), que anota a pirâmide de carga inteira sem espaço, a 327px. **Achei defeito** (issue #2):
+  texto longo sem espaço esticava a página — o cartão "… corrigida" (que repete o local) e o "… marcada" (título no
+  teto, 60 letras) iam a **695px**, e o "Carga anotada: 2x12kg/2x14kg/2x16kg/halter10k, hoje." a **349px**. Conserto:
+  os cartões com `min-width: 0` e `overflow-wrap: anywhere`, a etiqueta com `max-width: 100%` (`public/estilo.css`).
+  O e2e ganhou 4 passagens pela régua com esses textos; 3 falham com o `estilo.css` de antes. Seguraram: dois toques em
+  "Guardar" a carga (1 pedido só), dois toques em "Não treinei hoje, desfazer" e em "Treinei hoje" (o ranking certo),
+  "Vou" numa tela velha depois de o personal desmarcar (frase inteira: "Essa atividade foi desmarcada pelo personal: não
+  dá mais pra confirmar."), e o "Treinei hoje" com o campo de carga aberto (o "40 kg" digitado continua lá).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → "Corrigir" na corrida →
+  cole um link do mapa no Local → "Guardar a correção": o cartão quebra a linha e nada rola de lado.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (51 testes do servidor; o e2e termina em `tudo certo`).
+  Portão: `PASSA — 2026-12-14-1608-dev: nada piorou em relação a 2026-12-14-1556-dev` (testes 50 → 51, conferências no
+  navegador 132 → 135). Commit: o desta entrada.
+- **Atritos novos do loop:** 3.
+
 ## 2026-12-14 16:00 — A aluna anota a carga que usou + o arquiteto julga a chave do personal
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, dividido em 2 pedaços (este é o 1º; o 2º, o personal ver

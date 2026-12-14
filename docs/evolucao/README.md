@@ -3,6 +3,25 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 16:08 — Dev + Teste: O npm test termina quando um teste cai (e diz qual); texto longo sem espaço não faz a tela rolar de lado
+
+Commit `61247b4 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O npm test ficava parado quando um teste do servidor caía (o servidor do teste ficava aberto): medido, morto em 30 s sem # fail nem o nome do teste
+- Teste: persona do personal que cola o link do mapa no local e da Bianca que anota a pirâmide de carga sem espaço; a 327px o cartão 'corrigida' e o 'marcada' esticavam a página pra 695px e o 'Carga anotada' pra 349px (issue #2); desfazer presença com dois toques, desmarcar com a aluna na tela velha e Guardar a carga com dois toques seguraram
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → Corrigir na corrida → cole um link do mapa no Local → Guardar a correção: o cartão quebra a linha, nada rola de lado
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2240 linhas · maior arquivo public/plano.js (232) · 51 testes do servidor · 135 conferências no navegador · 17 rotas (0 sem teste aparente)
+
+**Código:** +88 −2 em 5 arquivo(s) ([o que mudou](2026-12-14-1608-dev/mudancas.diff))
+
+<img src="2026-12-14-1608-dev/2e-plano-carga-anotada.jpg" width="160" alt="Plano de treinos — depois de anotar a carga de hoje"> <img src="2026-12-14-1608-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
 ## 2026-12-14 15:56 — Dev + Arquiteto: A aluna anota a carga que usou, e o plano mostra a última ao lado da prescrita
 
 Commit `23b70b5 (a rodada sobe no commit seguinte)`

@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T18:57:43.940Z",
+  "atualizado": "2026-12-14T19:08:23.737Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 13,
+      "rodadas": 14,
       "pastas": [
+        "2026-12-14-1608-dev",
         "2026-12-14-1556-dev",
         "2026-12-14-1543-dev",
         "2026-12-14-1535-dev",
@@ -36,9 +37,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "A aluna anota a carga que usou, e o plano mostra a última ao lado da prescrita",
-        "data": "2026-12-14T18:56:03.195Z",
-        "pasta": "2026-12-14-1556-dev",
+        "titulo": "O npm test termina quando um teste cai (e diz qual); texto longo sem espaço não faz a tela rolar de lado",
+        "data": "2026-12-14T19:08:04.204Z",
+        "pasta": "2026-12-14-1608-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -46,8 +47,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 5,
+      "rodadas": 6,
       "pastas": [
+        "2026-12-14-1608-dev",
         "2026-12-14-1543-dev",
         "2026-12-14-1528-dev",
         "2026-12-14-1155-dev",
@@ -55,9 +57,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Um arredondamento só: cartões e campos num canto, tudo que se toca em outro",
-        "data": "2026-12-14T18:43:42.201Z",
-        "pasta": "2026-12-14-1543-dev",
+        "titulo": "O npm test termina quando um teste cai (e diz qual); texto longo sem espaço não faz a tela rolar de lado",
+        "data": "2026-12-14T19:08:04.204Z",
+        "pasta": "2026-12-14-1608-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
