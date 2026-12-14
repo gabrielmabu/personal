@@ -53,7 +53,7 @@
       "evolucao": "/evolucao",
       "painel": "/corrida",
       "demo": {
-        "comando": null,
+        "comando": "npm run demo",
         "pasta": "app"
       },
       "ver_texto": "A turma de demonstração: a aluna Marina, o ranking, o painel do personal e a corrida na praia. Roda no navegador; o que mudar volta ao começo quando a página recarrega."
@@ -485,7 +485,8 @@
     ],
     "pastas": [
       "lib",
-      "public"
+      "public",
+      "demo"
     ],
     "extensoes": [
       "js",

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Treino em Dia</title>
+</head>
+<body>
+<main id="conteudo"><p>Abrindo o Treino em Dia…</p></main>
+<script>
+// o link que não tem página própria (o do aluno recém-cadastrado, /a/<chave nova>) abre a tela dele, com ?rota=
+(function () {
+  var p = location.pathname, marca = "/app/", i = p.indexOf(marca);
+  var base = i >= 0 ? p.slice(0, i + marca.length - 1) : null;
+  var rota = base ? p.slice(base.length).replace(/\/$/, "") || "/" : null;
+  var molde = null;
+  [["^/a/[^/]+/ranking$","a/demo/ranking/"],["^/a/[^/]+$","a/demo/"],["^/personal/aluno/[^/]+$","personal/aluno/1/"]].forEach(function (m) { if (!molde && rota && new RegExp(m[0]).test(rota)) molde = m[1]; });
+  if (molde) {
+    var nav = (performance.getEntriesByType("navigation")[0] || {}).type;
+    if (nav === "reload") sessionStorage.removeItem("treino-em-dia-demo:" + base);
+    location.replace(base + "/" + molde + "?rota=" + encodeURIComponent(rota) + location.hash);
+    return;
+  }
+  document.getElementById("conteudo").innerHTML = '<h1>Essa página não existe</h1><p>Confira o link que você recebeu.</p>' +
+    (base ? '<p><a href="' + base + '/">Abrir o Treino em Dia</a></p>' : "");
+})();
+</script>
+</body>
+</html>

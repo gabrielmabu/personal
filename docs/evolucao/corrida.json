@@ -347,6 +347,24 @@
    "tipo": "passo",
    "texto": "Lendo o item do dono e o código pra montar a demonstração estática",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T14:48:15.528Z",
+   "tipo": "passo",
+   "texto": "Passo 1: verificar a main antes de mexer",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T14:48:27.263Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a demonstração estática com sql.js, as mesmas funções de lib/ e um empacotador próprio",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T14:54:31.892Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, gerar o site com o app e registrar",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -360,5 +378,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:45:51.625Z"
+ "atualizado": "2026-12-14T14:54:31.892Z"
 }

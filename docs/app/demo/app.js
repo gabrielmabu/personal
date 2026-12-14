@@ -1,0 +1,735 @@
+// gerado por demo/construir.js (npm run demo) — não edite: o código mora em lib/ e demo/
+(function () {
+var process = { env: {} };
+var MODULOS = {
+"demo/navegador.js": [{"./api":"demo/api.js","node:sqlite":"demo/sqlite-navegador.js#comoNodeSqlite","../lib/banco":"lib/banco.js","../lib/personal":"lib/personal.js","../lib/demo":"lib/demo.js"}, function (module, exports, require) {
+"use strict";
+// A demonstração no navegador (o Pages não roda servidor): carrega antes das telas de public/ e
+// 1. atende o fetch("/api/...") ali mesmo, com demo/api.js e as funções de lib/, num SQLite em WebAssembly (sql.js)
+//    com a turma de demonstração (lib/demo.js);
+// 2. guarda o banco na aba (sessionStorage) entre uma tela e outra — marcar presença e abrir o ranking mostra a
+//    presença —, e recarregar a página volta tudo ao começo;
+// 3. põe o começo do site ("/personal/app") nos links "/a/demo", "/personal#k=…" que as telas escrevem.
+const { criarApi } = require("./api");
+const sqlite = require("node:sqlite"); // demo/sqlite-navegador.js, pelo empacotador
+const { abrir } = require("../lib/banco");
+const P = require("../lib/personal");
+
+// o script mora em <base>/demo/app.js (lido agora: depois do replaceState, o endereço relativo mudaria)
+const SRC = document.currentScript.src;
+const BASE = new URL("..", SRC).pathname.replace(/\/$/, "");
+const GUARDA = "treino-em-dia-demo:" + BASE;
+
+// o caminho da tela, sem o começo do site: "/a/demo". Veio do 404.html (link que não tem página própria, como o do
+// aluno recém-cadastrado)? Ele chega em ?rota= e, carregados os scripts da página (relativos a ela), o endereço volta
+// a ser o bonito.
+const pedido = new URLSearchParams(location.search).get("rota");
+let rota = pedido || location.pathname.slice(BASE.length).replace(/index\.html$/, "");
+rota = rota.length > 1 ? rota.replace(/\/$/, "") : "/";
+if (pedido) addEventListener("load", () => history.replaceState(null, "", BASE + rota + location.hash));
+window.DEMO_ROTA = rota;
+
+const navegacao = (performance.getEntriesByType("navigation")[0] || {}).type;
+if (navegacao === "reload") sessionStorage.removeItem(GUARDA);
+
+function lerGuardado() {
+  const b64 = sessionStorage.getItem(GUARDA);
+  if (!b64) return null;
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+function guardar(db) {
+  const bytes = db.exportar();
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  try { sessionStorage.setItem(GUARDA, btoa(bin)); } catch { /* aba sem espaço: a demonstração segue, só não lembra */ }
+}
+
+const pronto = window.initSqlJs({ locateFile: (arq) => new URL(arq, SRC).href }).then((SQL) => {
+  sqlite.usar(SQL, lerGuardado);
+  const db = abrir(":memory:");
+  require("../lib/demo").semear(db, Date.now());
+  P.garantirPersonal(db, null);
+  return { db, atender: criarApi({ db, base: BASE }) };
+});
+
+const fetchDeVerdade = window.fetch.bind(window);
+window.fetch = async function (entrada, opcoes = {}) {
+  const url = new URL(typeof entrada === "string" ? entrada : entrada.url, location.href);
+  if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return fetchDeVerdade(entrada, opcoes);
+  const { db, atender } = await pronto;
+  const metodo = (opcoes.method || "GET").toUpperCase();
+  const r = atender({ metodo, caminho: url.pathname, chavePersonal: new Headers(opcoes.headers).get("X-Chave-Personal"), corpo: opcoes.body });
+  if (metodo !== "GET" && r.status < 400) guardar(db);
+  return new Response(JSON.stringify(r.corpo), { status: r.status, headers: { "Content-Type": "application/json" } });
+};
+
+// os links das telas começam em "/" (o servidor mora na raiz); no Pages o app mora em BASE
+function corrigirLinks(raiz) {
+  const links = raiz.querySelectorAll ? raiz.querySelectorAll('a[href^="/"]') : [];
+  for (const a of [...(raiz.matches && raiz.matches('a[href^="/"]') ? [raiz] : []), ...links]) {
+    const href = a.getAttribute("href");
+    if (href.startsWith("//") || href === BASE || href.startsWith(BASE + "/")) continue;
+    a.setAttribute("href", BASE + href);
+  }
+}
+new MutationObserver((mudancas) => {
+  for (const m of mudancas) {
+    if (m.type === "attributes") corrigirLinks(m.target);
+    else m.addedNodes.forEach((n) => n.nodeType === 1 && corrigirLinks(n));
+  }
+}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["href"] });
+document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
+
+}],
+"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js"}, function (module, exports, require) {
+"use strict";
+// A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
+// reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
+// O que mora aqui é só o que o Express faz em server.js: casar o caminho, ler o corpo JSON, a chave do personal no
+// cabeçalho, e o código de cada resposta. Um teste (test/demo.test.js) confere que as rotas daqui e as de server.js
+// são as mesmas.
+const T = require("../lib/turma");
+const P = require("../lib/personal");
+const Plano = require("../lib/plano");
+const Atividades = require("../lib/atividades");
+
+const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
+const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
+const KB = 1024;
+
+// [método, caminho, quem pode, o que faz, teto do corpo] — "aluno": pela chave do link; "personal": pela chave do painel
+const ROTAS = [
+  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
+  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
+  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
+  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
+  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
+];
+
+function casar(molde, caminho) {
+  const a = molde.split("/"), b = caminho.replace(/(.)\/$/, "$1").split("/");
+  if (a.length !== b.length) return null;
+  const params = {};
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].startsWith(":")) {
+      try { params[a[i].slice(1)] = decodeURIComponent(b[i]); } catch { return null; }
+    } else if (a[i] !== b[i]) return null;
+  }
+  return params;
+}
+
+const resposta = (status, corpo) => ({ status, corpo });
+
+// atender({ metodo, caminho, chavePersonal, corpo (o texto, como veio) }) → { status, corpo (objeto) }
+// base: o começo do site ("/personal/app") — o link do aluno novo volta com ele, pra abrir dentro da demonstração
+function criarApi({ db, agora = () => Date.now(), base = "" }) {
+  return function atender({ metodo = "GET", caminho, chavePersonal, corpo: texto }) {
+    let rota = null, params = null;
+    for (const r of ROTAS) if (r[0] === metodo && (params = casar(r[1], caminho))) { rota = r; break; }
+    if (!rota) return resposta(404, { erro: "Esse endereço não existe." });
+    const [, , quem, fazer, teto = 10 * KB] = rota;
+    let corpo;
+    if (metodo === "POST" && texto != null && texto !== "") {
+      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
+      try { corpo = JSON.parse(texto); } catch { corpo = undefined; }
+      // o express.json (strict) só aceita objeto ou lista
+      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: "Não entendi o que foi enviado. Tente de novo." });
+    }
+    const c = { params, corpo, agora: agora() };
+    if (quem === "aluno") {
+      c.aluno = T.alunoPorChave(db, params.chave);
+      if (!c.aluno) return resposta(404, { erro: ERRO_ALUNO });
+    } else if (quem !== "livre") {
+      if (!P.personalPorChave(db, chavePersonal)) return resposta(403, { erro: ERRO_PAINEL });
+      if (quem === "plano") {
+        c.aluno = Plano.alunoPorId(db, params.id);
+        if (!c.aluno) return resposta(404, { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." });
+      }
+    }
+    const r = fazer(db, c);
+    if (r && r.erro) return resposta(r.status || 400, { erro: r.erro });
+    if (r && typeof r.link === "string" && base) r.link = base + r.link;
+    return resposta(quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, r);
+  };
+}
+
+module.exports = { criarApi, ROTAS };
+
+}],
+"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"use strict";
+// O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
+const { hoje, diaMais, agoraTexto } = require("./datas");
+const { hashDaChave } = require("./banco");
+
+const DIAS_DO_RANKING = 30;
+
+// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): a turma se vê, mas não por inteiro.
+function nomeCurto(nome) {
+  const partes = String(nome).trim().split(/\s+/);
+  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
+}
+
+const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
+
+function plano(db, aluno, agora) {
+  const dia = hoje(agora);
+  const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
+  const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
+  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e }));
+  const ck = db.prepare("SELECT c.dia, t.letra FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? ORDER BY c.dia DESC LIMIT 1").get(aluno.id);
+  const checkinHoje = ck && ck.dia === dia ? { treino: ck.letra || null } : null;
+  // o treino do dia: o seguinte ao último feito (A → B → C → A); sem nenhum feito, o primeiro
+  let sugerido = treinos[0]?.letra || null;
+  if (ck?.letra && treinos.length) {
+    const i = treinos.findIndex((t) => t.letra === ck.letra);
+    sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
+  }
+  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos };
+}
+
+// Presença de hoje: uma por dia. Se já marcou, não marca de novo (e diz isso).
+function marcarPresenca(db, aluno, treinoId, agora) {
+  const dia = hoje(agora);
+  let treino = null;
+  if (treinoId != null && treinoId !== "") {
+    treino = db.prepare("SELECT id, letra FROM treinos WHERE id = ? AND aluno_id = ?").get(Number(treinoId), aluno.id);
+    if (!treino) return { erro: "Esse treino não é do seu plano. Atualize a página e tente de novo.", status: 400 };
+  }
+  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null);
+  return { ok: true, dia, ja: r.changes === 0 };
+}
+
+// O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
+function ranking(db, aluno, agora) {
+  const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
+  const linhas = db.prepare(`
+    SELECT a.id, a.nome, COUNT(c.id) AS presencas
+    FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
+    GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
+  let posicao = 0, anterior = null;
+  const lista = linhas.map((l, i) => {
+    if (l.presencas !== anterior) { posicao = i + 1; anterior = l.presencas; }
+    return { posicao, nome: nomeCurto(l.nome), presencas: l.presencas, eu: l.id === aluno.id };
+  });
+  const minha = lista.find((l) => l.eu);
+  const acima = [...lista].reverse().find((l) => l.presencas > minha.presencas);
+  const frase = !acima
+    ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
+    : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
+  const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
+  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+}
+
+function atividades(db, aluno, agora) {
+  const lista = db.prepare(`
+    SELECT at.id, at.titulo, at.local, at.quando, at.descricao,
+      (SELECT COUNT(*) FROM confirmacoes c WHERE c.atividade_id = at.id AND c.vai = 1) AS vao,
+      (SELECT vai FROM confirmacoes c WHERE c.atividade_id = at.id AND c.aluno_id = ?) AS minha
+    FROM atividades at WHERE at.quando >= ? ORDER BY at.quando`).all(aluno.id, agoraTexto(agora));
+  return lista.map((a) => ({ ...a, minha: a.minha == null ? null : a.minha === 1 }));
+}
+
+function responderAtividade(db, aluno, atividadeId, vai, agora) {
+  if (typeof vai !== "boolean") return { erro: "Diga se você vai ou não vai.", status: 400 };
+  const at = db.prepare("SELECT id, quando FROM atividades WHERE id = ?").get(Number(atividadeId));
+  if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
+  if (at.quando < agoraTexto(agora)) return { erro: "Essa atividade já aconteceu: não dá mais pra confirmar.", status: 409 };
+  db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?) ON CONFLICT(atividade_id, aluno_id) DO UPDATE SET vai = excluded.vai").run(at.id, aluno.id, vai ? 1 : 0);
+  const { vao } = db.prepare("SELECT COUNT(*) AS vao FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
+  return { ok: true, vai, vao };
+}
+
+module.exports = { alunoPorChave, plano, marcarPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+
+}],
+"lib/datas.js": [{}, function (module, exports, require) {
+"use strict";
+// Datas no fuso do Brasil (FUSO_HORAS, padrão -3): "hoje" do aluno não pode virar amanhã às 21h.
+const FUSO = Number(process.env.FUSO_HORAS ?? -3);
+
+const agoraLocal = (agora = Date.now()) => new Date(agora + FUSO * 3600e3);
+const hoje = (agora) => agoraLocal(agora).toISOString().slice(0, 10);
+const diaMais = (dia, n) => new Date(Date.parse(dia + "T12:00:00Z") + n * 86400e3).toISOString().slice(0, 10);
+// "AAAA-MM-DDTHH:MM" no horário local, sem fuso: é como a atividade é guardada
+const agoraTexto = (agora) => agoraLocal(agora).toISOString().slice(0, 16);
+
+module.exports = { hoje, diaMais, agoraTexto };
+
+}],
+"lib/banco.js": [{"node:sqlite":"demo/sqlite-navegador.js#comoNodeSqlite","node:crypto":"demo/cripto-navegador.js"}, function (module, exports, require) {
+"use strict";
+// O banco: node:sqlite (embutido no Node 22). DB_PATH=:memory: pros testes e pros prints.
+const { DatabaseSync } = require("node:sqlite");
+const crypto = require("node:crypto");
+
+// a chave do link do aluno só fica no banco com hash (régua, item 4): quem lê o banco não abre o link de ninguém
+const hashDaChave = (chave) => crypto.createHash("sha256").update(String(chave)).digest("hex");
+
+const ESQUEMA = `
+CREATE TABLE IF NOT EXISTS alunos (
+  id INTEGER PRIMARY KEY,
+  nome TEXT NOT NULL,
+  chave_hash TEXT NOT NULL UNIQUE
+);
+-- o personal: a chave do painel dele (/personal#k=<chave>) também só com hash
+CREATE TABLE IF NOT EXISTS personais (
+  id INTEGER PRIMARY KEY,
+  chave_hash TEXT NOT NULL UNIQUE
+);
+CREATE TABLE IF NOT EXISTS treinos (
+  id INTEGER PRIMARY KEY,
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+  letra TEXT NOT NULL,
+  nome TEXT NOT NULL,
+  foco TEXT NOT NULL DEFAULT '',
+  ordem INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS exercicios (
+  id INTEGER PRIMARY KEY,
+  treino_id INTEGER NOT NULL REFERENCES treinos(id),
+  ordem INTEGER NOT NULL DEFAULT 0,
+  nome TEXT NOT NULL,
+  series INTEGER NOT NULL,
+  repeticoes TEXT NOT NULL,
+  carga TEXT NOT NULL DEFAULT '',
+  descanso_s INTEGER NOT NULL DEFAULT 60,
+  dica TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS checkins (
+  id INTEGER PRIMARY KEY,
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+  dia TEXT NOT NULL,
+  treino_id INTEGER REFERENCES treinos(id),
+  criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (aluno_id, dia)
+);
+CREATE TABLE IF NOT EXISTS atividades (
+  id INTEGER PRIMARY KEY,
+  titulo TEXT NOT NULL,
+  local TEXT NOT NULL,
+  quando TEXT NOT NULL,
+  descricao TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS confirmacoes (
+  atividade_id INTEGER NOT NULL REFERENCES atividades(id),
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+  vai INTEGER NOT NULL,
+  PRIMARY KEY (atividade_id, aluno_id)
+);
+`;
+
+// Banco: o node:sqlite (o normal); a demonstração do Pages e o teste dela passam o sql.js (demo/sqlite-navegador.js)
+function abrir(caminho = ":memory:", Banco = DatabaseSync) {
+  const db = new Banco(caminho);
+  db.exec("PRAGMA foreign_keys = ON;");
+  db.exec(ESQUEMA);
+  return db;
+}
+
+module.exports = { abrir, hashDaChave };
+
+}],
+"demo/sqlite-navegador.js": [{"node:sqlite":"demo/sqlite-navegador.js#comoNodeSqlite"}, function (module, exports, require) {
+"use strict";
+// O pedaço de node:sqlite que lib/ usa (new DatabaseSync, exec, prepare().get/all/run), por cima do sql.js — o mesmo
+// SQLite, compilado pra WebAssembly, que roda no navegador sem servidor e sem chave. Na demonstração estática, o
+// require("node:sqlite") de lib/banco.js cai aqui. `bytes`: um banco salvo antes (db.export()), pra continuar dele.
+function criarSqlite(SQL, bytes = () => null) {
+  class DatabaseSync {
+    constructor() { this.sql = new SQL.Database(bytes() || undefined); }
+    exec(texto) { this.sql.exec(texto); }
+    prepare(texto) {
+      const db = this.sql;
+      const rodar = (params, fn) => {
+        const st = db.prepare(texto);
+        try { st.bind(params.map((v) => (v === undefined ? null : v))); return fn(st); } finally { st.free(); }
+      };
+      return {
+        get: (...p) => rodar(p, (st) => (st.step() ? st.getAsObject() : undefined)),
+        all: (...p) => rodar(p, (st) => { const linhas = []; while (st.step()) linhas.push(st.getAsObject()); return linhas; }),
+        run: (...p) => {
+          rodar(p, (st) => st.step());
+          const changes = db.getRowsModified();
+          const lastInsertRowid = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
+          return { changes, lastInsertRowid };
+        },
+      };
+    }
+    // o banco inteiro em bytes, pra guardar na aba (demo/navegador.js) e abrir de novo na tela seguinte
+    exportar() { return this.sql.export(); }
+  }
+  return { DatabaseSync };
+}
+
+// o que o empacotador põe no lugar de require("node:sqlite"): o sql.js só fica pronto depois de carregar o
+// WebAssembly, então o DatabaseSync de verdade chega por usar(), antes de lib/banco.js abrir o banco
+let Atual = null;
+const comoNodeSqlite = {
+  usar: (SQL, bytes) => { Atual = criarSqlite(SQL, bytes).DatabaseSync; },
+  DatabaseSync: function DatabaseSync(caminho) { return new Atual(caminho); },
+};
+
+module.exports = { criarSqlite, comoNodeSqlite };
+
+}],
+"demo/cripto-navegador.js": [{}, function (module, exports, require) {
+"use strict";
+// O pedaço de node:crypto que lib/ usa, no navegador: createHash("sha256").update(texto).digest("hex") (síncrono,
+// como no Node — o crypto.subtle do navegador só responde depois) e randomBytes(n).toString("base64url").
+const K = new Uint32Array([
+  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
+  0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
+  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+  0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
+  0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+]);
+
+function sha256(bytes) {
+  const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64;
+  const m = new Uint8Array(total);
+  m.set(bytes);
+  m[n] = 0x80;
+  const bits = n * 8;
+  new DataView(m.buffer).setUint32(total - 4, bits >>> 0);
+  new DataView(m.buffer).setUint32(total - 8, Math.floor(bits / 2 ** 32));
+  const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
+  const w = new Uint32Array(64), dv = new DataView(m.buffer);
+  const rot = (x, r) => (x >>> r) | (x << (32 - r));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+      const s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
+    }
+    let [a, b, c, d, e, f, g, hh] = h;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (hh + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+  }
+  return [...h].map((x) => x.toString(16).padStart(8, "0")).join("");
+}
+
+function createHash(algoritmo) {
+  if (algoritmo !== "sha256") throw new Error(`a demonstração só tem sha256, não ${algoritmo}`);
+  let partes = [];
+  return {
+    update(texto) { partes.push(...new TextEncoder().encode(String(texto))); return this; },
+    digest(formato) {
+      if (formato !== "hex") throw new Error("a demonstração só devolve o hash em hex");
+      return sha256(Uint8Array.from(partes));
+    },
+  };
+}
+
+function randomBytes(n) {
+  const b = new Uint8Array(n);
+  globalThis.crypto.getRandomValues(b);
+  return {
+    toString(formato) {
+      if (formato !== "base64url") throw new Error("a demonstração só devolve base64url");
+      return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    },
+  };
+}
+
+module.exports = { createHash, randomBytes };
+
+}],
+"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"use strict";
+// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
+const crypto = require("node:crypto");
+const { hashDaChave } = require("./banco");
+
+const NOME_MAX = 60;
+
+const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
+
+// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
+function garantirPersonal(db, chave) {
+  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
+}
+
+// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
+const novaChave = () => crypto.randomBytes(9).toString("base64url");
+
+function cadastrarAluno(db, nomeBruto) {
+  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
+  const nome = nomeBruto.trim().replace(/\s+/g, " ");
+  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
+  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
+  const chave = novaChave();
+  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
+  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+}
+
+// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
+const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
+
+module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+
+}],
+"lib/plano.js": [{}, function (module, exports, require) {
+"use strict";
+// O plano que o personal monta pro aluno: os treinos (A, B, C…) e, em cada um, os exercícios com séries, repetições,
+// carga, descanso e dica. Salvar troca o plano inteiro; a letra sai da posição (o 1º é o A), nunca do que veio.
+const LETRAS = "ABCDEFG";
+const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
+// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
+const LIMITE_CORPO = "64kb";
+
+const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
+
+function ver(db, aluno) {
+  const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
+  const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
+  return {
+    aluno: { id: aluno.id, nome: aluno.nome },
+    teto: TETO,
+    treinos: treinos.map((t) => ({ letra: t.letra, nome: t.nome, foco: t.foco, exercicios: exs.all(t.id).map((e) => ({ ...e })) })),
+  };
+}
+
+const texto = (v) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : v == null ? "" : null);
+const letras = (s) => [...s].length;
+const inteiro = (v) => (typeof v === "number" ? v : typeof v === "string" && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN);
+
+// confere o plano inteiro e devolve ele limpo, ou a primeira frase de erro (dizendo qual treino e qual exercício)
+function conferir(corpo) {
+  const treinos = corpo && corpo.treinos;
+  if (!Array.isArray(treinos)) return { erro: "Não recebi os treinos do plano. Atualize a página e tente de novo." };
+  if (treinos.length > TETO.treinos) return { erro: `O plano pode ter até ${TETO.treinos} treinos (de A a ${LETRAS.at(-1)}).` };
+  const limpo = [];
+  for (const [i, t] of treinos.entries()) {
+    const letra = LETRAS[i], qual = `Treino ${letra}`;
+    if (!t || typeof t !== "object") return { erro: `${qual}: não entendi o que foi enviado. Atualize a página.` };
+    const nome = texto(t.nome), foco = texto(t.foco);
+    if (!nome) return { erro: `${qual}: escreva o nome do treino (ex.: Pernas e glúteos).` };
+    if (letras(nome) > TETO.nome_treino) return { erro: `${qual}: o nome do treino pode ter até ${TETO.nome_treino} letras.` };
+    if (foco === null || letras(foco) > TETO.foco) return { erro: `${qual}: o foco pode ter até ${TETO.foco} letras.` };
+    if (!Array.isArray(t.exercicios) || !t.exercicios.length) return { erro: `${qual}: ponha pelo menos um exercício antes de salvar.` };
+    if (t.exercicios.length > TETO.exercicios) return { erro: `${qual}: cada treino pode ter até ${TETO.exercicios} exercícios.` };
+    const exercicios = [];
+    for (const [j, e] of t.exercicios.entries()) {
+      const onde = `${qual}, exercício ${j + 1}`;
+      if (!e || typeof e !== "object") return { erro: `${onde}: não entendi o que foi enviado. Atualize a página.` };
+      const ex = { nome: texto(e.nome), series: inteiro(e.series), repeticoes: texto(e.repeticoes), carga: texto(e.carga), descanso_s: e.descanso_s == null || e.descanso_s === "" ? 0 : inteiro(e.descanso_s), dica: texto(e.dica) };
+      if (!ex.nome) return { erro: `${onde}: escreva o nome do exercício.` };
+      if (letras(ex.nome) > TETO.nome) return { erro: `${onde}: o nome pode ter até ${TETO.nome} letras.` };
+      const de = `${onde} (${ex.nome})`;
+      if (!Number.isInteger(ex.series) || ex.series < 1 || ex.series > 20) return { erro: `${de}: as séries vão de 1 a 20.` };
+      if (!ex.repeticoes) return { erro: `${de}: escreva as repetições (ex.: 12, ou 15 a 20, ou 40 segundos).` };
+      if (letras(ex.repeticoes) > TETO.repeticoes) return { erro: `${de}: as repetições podem ter até ${TETO.repeticoes} letras.` };
+      if (ex.carga === null || letras(ex.carga) > TETO.carga) return { erro: `${de}: a carga pode ter até ${TETO.carga} letras (ex.: 20 kg).` };
+      if (!Number.isInteger(ex.descanso_s) || ex.descanso_s < 0 || ex.descanso_s > TETO.descanso_s) return { erro: `${de}: o descanso vai de 0 a ${TETO.descanso_s} segundos.` };
+      if (ex.dica === null || letras(ex.dica) > TETO.dica) return { erro: `${de}: a dica pode ter até ${TETO.dica} letras.` };
+      exercicios.push(ex);
+    }
+    limpo.push({ letra, nome, foco, exercicios });
+  }
+  return { treinos: limpo };
+}
+
+// troca o plano inteiro, numa transação. O treino que continua com a mesma letra fica com o mesmo id (as presenças
+// antigas continuam dizendo "Treino B"); o que saiu do plano solta as presenças antes de sumir.
+function salvar(db, aluno, corpo) {
+  const c = conferir(corpo);
+  if (c.erro) return { erro: c.erro, status: 400 };
+  const existentes = new Map(db.prepare("SELECT id, letra FROM treinos WHERE aluno_id = ?").all(aluno.id).map((t) => [t.letra, t.id]));
+  const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  db.exec("BEGIN");
+  try {
+    c.treinos.forEach((t, i) => {
+      let id = existentes.get(t.letra);
+      if (id) db.prepare("UPDATE treinos SET nome = ?, foco = ?, ordem = ? WHERE id = ?").run(t.nome, t.foco, i, id);
+      else id = Number(db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)").run(aluno.id, t.letra, t.nome, t.foco, i).lastInsertRowid);
+      existentes.delete(t.letra);
+      db.prepare("DELETE FROM exercicios WHERE treino_id = ?").run(id);
+      t.exercicios.forEach((e, j) => insEx.run(id, j, e.nome, e.series, e.repeticoes, e.carga, e.descanso_s, e.dica));
+    });
+    for (const id of existentes.values()) {
+      db.prepare("UPDATE checkins SET treino_id = NULL WHERE treino_id = ?").run(id);
+      db.prepare("DELETE FROM exercicios WHERE treino_id = ?").run(id);
+      db.prepare("DELETE FROM treinos WHERE id = ?").run(id);
+    }
+    db.exec("COMMIT");
+  } catch (e) {
+    db.exec("ROLLBACK");
+    throw e;
+  }
+  return { salvo: true, ...ver(db, aluno) };
+}
+
+// copia o plano de outro aluno (a origem) pro aluno do editor (o destino): troca o plano do destino pelo da origem,
+// pelo mesmo caminho do salvar (confere, guarda numa transação, mantém as presenças). A origem só é lida, nunca muda.
+function copiar(db, destino, deId) {
+  const origem = alunoPorId(db, deId);
+  if (!origem) return { erro: "Não achei o aluno de onde copiar. Escolha de novo na lista.", status: 404 };
+  if (origem.id === destino.id) return { erro: `Escolha outro aluno: este já é o plano de ${destino.nome}.`, status: 400 };
+  const { treinos } = ver(db, origem);
+  if (!treinos.length) return { erro: `O plano de ${origem.nome} ainda está vazio. Escolha um aluno que já tem treinos.`, status: 400 };
+  const r = salvar(db, destino, { treinos });
+  return r.erro ? r : { ...r, copiado_de: { id: origem.id, nome: origem.nome } };
+}
+
+module.exports = { alunoPorId, ver, salvar, copiar, conferir, TETO, LIMITE_CORPO };
+
+}],
+"lib/atividades.js": [{"./datas":"lib/datas.js"}, function (module, exports, require) {
+"use strict";
+// As atividades extras do lado do personal: marcar uma (título, local, dia e hora, descrição) e ver quem vai,
+// quem disse que não vai e quantos ainda não responderam. O aluno vê e responde em lib/turma.js.
+const { agoraTexto, diaMais, hoje } = require("./datas");
+
+const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
+
+const limpar = (v) => (typeof v === "string" ? v.trim().replace(/[ \t]+/g, " ") : "");
+const letras = (s) => [...s].length;
+
+// dia "AAAA-MM-DD" que existe no calendário (31/02 não passa) e hora "HH:MM" de 00:00 a 23:59
+function diaValido(dia) {
+  if (typeof dia !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
+  const d = new Date(dia + "T12:00:00Z");
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
+}
+const horaValida = (hora) => typeof hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora);
+
+function marcar(db, corpo, agora) {
+  const c = corpo && typeof corpo === "object" ? corpo : {};
+  const titulo = limpar(c.titulo), local = limpar(c.local), descricao = limpar(c.descricao);
+  if (!titulo) return { erro: "Escreva o título da atividade (ex.: Corrida na praia).", status: 400 };
+  if (letras(titulo) > TITULO_MAX) return { erro: `O título pode ter até ${TITULO_MAX} letras.`, status: 400 };
+  if (!local) return { erro: "Escreva onde vai ser a atividade.", status: 400 };
+  if (letras(local) > LOCAL_MAX) return { erro: `O local pode ter até ${LOCAL_MAX} letras.`, status: 400 };
+  if (letras(descricao) > DESCRICAO_MAX) return { erro: `A descrição pode ter até ${DESCRICAO_MAX} letras.`, status: 400 };
+  if (!diaValido(c.dia)) return { erro: "Escolha o dia da atividade.", status: 400 };
+  if (!horaValida(c.hora)) return { erro: "Escolha a hora da atividade.", status: 400 };
+  const quando = `${c.dia}T${c.hora}`;
+  if (quando < agoraTexto(agora)) return { erro: "Esse dia e hora já passaram. Escolha uma data daqui pra frente.", status: 400 };
+  if (c.dia > diaMais(hoje(agora), DIAS_A_FRENTE)) return { erro: "Marque com no máximo um ano de antecedência.", status: 400 };
+  const id = Number(db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)").run(titulo, local, quando, descricao).lastInsertRowid);
+  return { ok: true, atividade: { id, titulo, local, quando, descricao } };
+}
+
+// as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
+function listar(db, agora) {
+  const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+  const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
+  const atividades = db.prepare("SELECT id, titulo, local, quando, descricao FROM atividades WHERE quando >= ? ORDER BY quando, id").all(agoraTexto(agora)).map((a) => {
+    const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
+    return { ...a, vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
+  });
+  return { atividades };
+}
+
+module.exports = { marcar, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+
+}],
+"lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"use strict";
+// DEMO=1: a turma de demonstração — é por ela que o dono e os prints veem o app cheio.
+// Tudo relativo a "hoje", pra a tela não mudar com o dia em que a rodada roda.
+const { hoje, diaMais } = require("./datas");
+const { hashDaChave } = require("./banco");
+
+const PLANO = [
+  ["A", "Pernas e glúteos", "Força de membros inferiores", [
+    ["Agachamento livre", 4, "10", "30 kg", 90, "Desça até a coxa ficar paralela ao chão, com o peito aberto."],
+    ["Leg press 45°", 3, "12", "120 kg", 75, ""],
+    ["Cadeira extensora", 3, "15", "35 kg", 60, "Segure 1 segundo lá em cima."],
+    ["Elevação pélvica", 3, "12", "40 kg", 60, ""],
+    ["Panturrilha em pé", 4, "15 a 20", "peso do corpo", 45, ""],
+  ]],
+  ["B", "Peito, costas e ombros", "Força de membros superiores", [
+    ["Supino reto com halteres", 4, "10", "14 kg cada", 90, "Cotovelos a 45° do corpo, sem bater os halteres."],
+    ["Puxada na frente", 3, "12", "40 kg", 75, ""],
+    ["Remada baixa", 3, "12", "35 kg", 75, "Puxe com as costas, não com os braços."],
+    ["Desenvolvimento com halteres", 3, "10", "8 kg cada", 60, ""],
+  ]],
+  ["C", "Core e condicionamento", "Abdômen e fôlego", [
+    ["Prancha", 3, "40 segundos", "", 30, "Quadril alinhado: nem para cima, nem caído."],
+    ["Abdominal bicicleta", 3, "20", "", 30, ""],
+    ["Corda naval", 4, "30 segundos", "", 45, ""],
+    ["Esteira intervalada", 1, "20 minutos", "1 min forte, 2 leves", 0, ""],
+  ]],
+];
+
+// [nome, chave, presenças nos últimos 29 dias (hoje fica livre pra o check-in aparecer)]
+const TURMA = [
+  ["Marina Souza", "demo", 7],
+  ["Pedro Lima", "pedro-demo", 10],
+  ["Júlia Rocha", "julia-demo", 9],
+  ["Carlos Mendes", "carlos-demo", 6],
+  ["Bianca Alves", "bianca-demo", 4],
+  ["Diego Ramos", "diego-demo", 2],
+];
+
+const CHAVE_PERSONAL = "personal-demo";
+
+function semear(db, agora) {
+  if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
+  const dia = hoje(agora);
+  const insAluno = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
+  const insTreino = db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)");
+  const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)");
+  // o personal da demonstração: painel em /personal#k=personal-demo
+  db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
+  const ids = {};
+  for (const [nome, chave, presencas] of TURMA) {
+    const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
+    ids[chave] = alunoId;
+    const treinoIds = PLANO.map(([letra, tnome, foco, exs], i) => {
+      const tid = Number(insTreino.run(alunoId, letra, tnome, foco, i).lastInsertRowid);
+      exs.forEach(([n, s, r, c, d, dica], j) => insEx.run(tid, j, n, s, r, c, d, dica));
+      return tid;
+    });
+    // presenças espalhadas nos últimos 29 dias, a mais recente ontem, girando A → B → C
+    const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
+    for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
+  }
+  // a corrida na praia: o próximo sábado depois de hoje, às 6h30
+  const semana = new Date(dia + "T12:00:00Z").getUTCDay();
+  const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);
+  const insAt = db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)");
+  const corrida = Number(insAt.run("Corrida na praia", "Praia de Boa Viagem, em frente ao posto 8", `${sabado}T06:30`, "5 km no ritmo de cada um, com alongamento no fim. Leve água e protetor.").lastInsertRowid);
+  const aulao = Number(insAt.run("Aulão funcional no parque", "Parque da Jaqueira, perto do parquinho", `${diaMais(sabado, 8)}T08:00`, "Circuito em dupla, 50 minutos. Traga uma toalha.").lastInsertRowid);
+  const insConf = db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?)");
+  for (const c of ["pedro-demo", "julia-demo", "carlos-demo"]) insConf.run(corrida, ids[c], 1);
+  insConf.run(corrida, ids["bianca-demo"], 0);
+  insConf.run(aulao, ids["pedro-demo"], 1);
+}
+
+module.exports = { semear, TURMA, CHAVE_PERSONAL };
+
+}]
+};
+var prontos = {};
+function carregar(alvo) {
+  var id = alvo.split("#")[0], campo = alvo.split("#")[1];
+  if (!prontos[id]) {
+    var m = { exports: {} }, def = MODULOS[id];
+    prontos[id] = m;
+    def[1](m, m.exports, function (pedido) { return carregar(def[0][pedido]); });
+  }
+  return campo ? prontos[id].exports[campo] : prontos[id].exports;
+}
+carregar("demo/navegador.js");
+})();

@@ -2,7 +2,7 @@
 // O personal monta o plano do aluno: cria os treinos (A, B, C…), põe e tira exercícios e salva. O aluno vê na hora.
 // /personal/aluno/<número do aluno>#k=<chave do personal> — a chave mora depois do #, como no painel.
 const painel = painelDoPersonal();
-const alunoId = decodeURIComponent(location.pathname.split("/")[3] || "");
+const alunoId = decodeURIComponent(caminhoDaTela().split("/")[3] || "");
 const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
 const LETRAS = "ABCDEFG";
 const RASCUNHO = () => ({ nome: "", series: "3", repeticoes: "12", carga: "", descanso_s: "60", dica: "" });

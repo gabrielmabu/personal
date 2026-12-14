@@ -95,7 +95,9 @@ function quandoBonito(quando) {
   return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
 }
 
-const chaveDaPagina = () => decodeURIComponent(location.pathname.split("/")[2] || "");
+// o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
+const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
+const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");
 
 function montarTopo(aba) {
   const k = encodeURIComponent(chaveDaPagina());

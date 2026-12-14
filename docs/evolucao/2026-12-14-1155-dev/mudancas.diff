@@ -1,0 +1,1501 @@
+diff --git a/docs/index.html b/docs/index.html
+index e04cef1..c634ef5 100644
+--- a/docs/index.html
++++ b/docs/index.html
+@@ -107,6 +107,8 @@ const ROTULO_DOC = { backlog: ["Backlog", "o que vem a seguir"], diario: ["Diár
+   if (p.nome) { document.getElementById("nome-projeto").textContent = p.nome; document.title = `Evolução — ${p.nome}`; }
+   const ver = p.ver || [];
+   if (ver.length) {
++    // a frase de cima dos botões (projeto.publicado.ver_texto): o que é esse app de demonstração
++    if (p.ver_texto) document.getElementById("atalhos").before(el("p", { class: "suave" }, p.ver_texto));
+     document.getElementById("atalhos").replaceChildren(...ver.map((v) => { const x = typeof v === "string" ? { caminho: v } : v; return el("a", { href: x.caminho }, x.nome || x.caminho, x.faz ? el("span", {}, x.faz) : null); }));
+     document.getElementById("atalhos-app").hidden = false;
+   } else if ((p.ver_sem_endereco || []).length) {
+diff --git a/docs/projeto.json b/docs/projeto.json
+index f5918b0..fe3977c 100644
+--- a/docs/projeto.json
++++ b/docs/projeto.json
+@@ -1,15 +1,40 @@
+ {
+  "nome": "Treino em Dia",
+  "nicho": "personal trainer",
+- "ver": [],
+- "ver_sem_endereco": [
+-  "/",
+-  "/a/demo",
+-  "/a/demo/ranking",
+-  "/personal#k=personal-demo",
+-  "/personal/aluno/1#k=personal-demo",
+-  "/personal/atividades#k=personal-demo"
++ "ver": [
++  {
++   "caminho": "app/",
++   "nome": "Início",
++   "faz": "o que é o app e pra quem"
++  },
++  {
++   "caminho": "app/a/demo",
++   "nome": "Plano da aluna",
++   "faz": "treino do dia, marcar presença, corrida na praia"
++  },
++  {
++   "caminho": "app/a/demo/ranking",
++   "nome": "Ranking de presença",
++   "faz": "a competição de assiduidade da turma"
++  },
++  {
++   "caminho": "app/personal#k=personal-demo",
++   "nome": "Painel do personal",
++   "faz": "cadastrar aluno e mandar o link"
++  },
++  {
++   "caminho": "app/personal/aluno/1#k=personal-demo",
++   "nome": "Montar o plano",
++   "faz": "treinos, exercícios, copiar de outro aluno"
++  },
++  {
++   "caminho": "app/personal/atividades#k=personal-demo",
++   "nome": "Atividades extras",
++   "faz": "marcar a corrida na praia e ver quem vai"
++  }
+  ],
++ "demo": "app/",
++ "ver_texto": "A turma de demonstração: a aluna Marina, o ranking, o painel do personal e a corrida na praia. Roda no navegador; o que mudar volta ao começo quando a página recarrega.",
+  "repositorio": "gabrielmabu/personal",
+  "ramo": "main",
+  "documentos": {
+diff --git a/lib/banco.js b/lib/banco.js
+index 55094d5..c09962c 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -59,8 +59,9 @@ CREATE TABLE IF NOT EXISTS confirmacoes (
+ );
+ `;
+ 
+-function abrir(caminho = ":memory:") {
+-  const db = new DatabaseSync(caminho);
++// Banco: o node:sqlite (o normal); a demonstração do Pages e o teste dela passam o sql.js (demo/sqlite-navegador.js)
++function abrir(caminho = ":memory:", Banco = DatabaseSync) {
++  const db = new Banco(caminho);
+   db.exec("PRAGMA foreign_keys = ON;");
+   db.exec(ESQUEMA);
+   return db;
+diff --git a/loop.config.json b/loop.config.json
+index a6d18f4..7cd3f68 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -53,7 +53,7 @@
+       "evolucao": "/evolucao",
+       "painel": "/corrida",
+       "demo": {
+-        "comando": null,
++        "comando": "npm run demo",
+         "pasta": "app"
+       },
+       "ver_texto": "A turma de demonstração: a aluna Marina, o ranking, o painel do personal e a corrida na praia. Roda no navegador; o que mudar volta ao começo quando a página recarrega."
+@@ -485,7 +485,8 @@
+     ],
+     "pastas": [
+       "lib",
+-      "public"
++      "public",
++      "demo"
+     ],
+     "extensoes": [
+       "js",
+diff --git a/package.json b/package.json
+index f320ac6..d4087c4 100644
+--- a/package.json
++++ b/package.json
+@@ -11,12 +11,14 @@
+     "start": "node --disable-warning=ExperimentalWarning server.js",
+     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
+     "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
+-    "loop": "node loop/cli.js"
++    "loop": "node loop/cli.js",
++    "demo": "node --disable-warning=ExperimentalWarning demo/construir.js"
+   },
+   "dependencies": {
+     "express": "^5.3.0"
+   },
+   "devDependencies": {
+-    "axe-core": "^4.14.1"
++    "axe-core": "^4.14.1",
++    "sql.js": "^1.17.0"
+   }
+ }
+diff --git a/public/comum.js b/public/comum.js
+index cd3a6a9..9b1512d 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -95,7 +95,9 @@ function quandoBonito(quando) {
+   return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
+ }
+ 
+-const chaveDaPagina = () => decodeURIComponent(location.pathname.split("/")[2] || "");
++// o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
++const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
++const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");
+ 
+ function montarTopo(aba) {
+   const k = encodeURIComponent(chaveDaPagina());
+diff --git a/public/plano.js b/public/plano.js
+index 9094922..b5af7c2 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -2,7 +2,7 @@
+ // O personal monta o plano do aluno: cria os treinos (A, B, C…), põe e tira exercícios e salva. O aluno vê na hora.
+ // /personal/aluno/<número do aluno>#k=<chave do personal> — a chave mora depois do #, como no painel.
+ const painel = painelDoPersonal();
+-const alunoId = decodeURIComponent(location.pathname.split("/")[3] || "");
++const alunoId = decodeURIComponent(caminhoDaTela().split("/")[3] || "");
+ const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
+ const LETRAS = "ABCDEFG";
+ const RASCUNHO = () => ({ nome: "", series: "3", repeticoes: "12", carga: "", descanso_s: "60", dica: "" });
+diff --git a/test/e2e.js b/test/e2e.js
+index 36ebb35..b9eba10 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -6,6 +6,7 @@ const net = require("node:net");
+ const path = require("node:path");
+ const { chromium } = require("playwright");
+ const AXE = require.resolve("axe-core/axe.min.js");
++const { conferirDemoEstatica } = require("./demo-estatica");
+ 
+ const LARGURA = 327;
+ let falhas = 0;
+@@ -329,6 +330,9 @@ async function ilustracao(p, sel, tela) {
+     await ilustracao(v, "#conteudo", "painel sem aluno");
+     await regua(v, "painel sem aluno");
+     await ctx4.close();
++
++    // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
++    await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });
+   } catch (e) {
+     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
+   } finally {
+diff --git a/demo/api.js b/demo/api.js
+new file
+--- /dev/null
++++ b/demo/api.js
+@@ -0,0 +1,80 @@
++"use strict";
++// A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
++// reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
++// O que mora aqui é só o que o Express faz em server.js: casar o caminho, ler o corpo JSON, a chave do personal no
++// cabeçalho, e o código de cada resposta. Um teste (test/demo.test.js) confere que as rotas daqui e as de server.js
++// são as mesmas.
++const T = require("../lib/turma");
++const P = require("../lib/personal");
++const Plano = require("../lib/plano");
++const Atividades = require("../lib/atividades");
++
++const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
++const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
++const KB = 1024;
++
++// [método, caminho, quem pode, o que faz, teto do corpo] — "aluno": pela chave do link; "personal": pela chave do painel
++const ROTAS = [
++  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
++  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
++  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
++  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
++  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
++  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
++  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
++  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
++];
++
++function casar(molde, caminho) {
++  const a = molde.split("/"), b = caminho.replace(/(.)\/$/, "$1").split("/");
++  if (a.length !== b.length) return null;
++  const params = {};
++  for (let i = 0; i < a.length; i++) {
++    if (a[i].startsWith(":")) {
++      try { params[a[i].slice(1)] = decodeURIComponent(b[i]); } catch { return null; }
++    } else if (a[i] !== b[i]) return null;
++  }
++  return params;
++}
++
++const resposta = (status, corpo) => ({ status, corpo });
++
++// atender({ metodo, caminho, chavePersonal, corpo (o texto, como veio) }) → { status, corpo (objeto) }
++// base: o começo do site ("/personal/app") — o link do aluno novo volta com ele, pra abrir dentro da demonstração
++function criarApi({ db, agora = () => Date.now(), base = "" }) {
++  return function atender({ metodo = "GET", caminho, chavePersonal, corpo: texto }) {
++    let rota = null, params = null;
++    for (const r of ROTAS) if (r[0] === metodo && (params = casar(r[1], caminho))) { rota = r; break; }
++    if (!rota) return resposta(404, { erro: "Esse endereço não existe." });
++    const [, , quem, fazer, teto = 10 * KB] = rota;
++    let corpo;
++    if (metodo === "POST" && texto != null && texto !== "") {
++      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
++      try { corpo = JSON.parse(texto); } catch { corpo = undefined; }
++      // o express.json (strict) só aceita objeto ou lista
++      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: "Não entendi o que foi enviado. Tente de novo." });
++    }
++    const c = { params, corpo, agora: agora() };
++    if (quem === "aluno") {
++      c.aluno = T.alunoPorChave(db, params.chave);
++      if (!c.aluno) return resposta(404, { erro: ERRO_ALUNO });
++    } else if (quem !== "livre") {
++      if (!P.personalPorChave(db, chavePersonal)) return resposta(403, { erro: ERRO_PAINEL });
++      if (quem === "plano") {
++        c.aluno = Plano.alunoPorId(db, params.id);
++        if (!c.aluno) return resposta(404, { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." });
++      }
++    }
++    const r = fazer(db, c);
++    if (r && r.erro) return resposta(r.status || 400, { erro: r.erro });
++    if (r && typeof r.link === "string" && base) r.link = base + r.link;
++    return resposta(quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, r);
++  };
++}
++
++module.exports = { criarApi, ROTAS };
+diff --git a/demo/construir.js b/demo/construir.js
+new file
+--- /dev/null
++++ b/demo/construir.js
+@@ -0,0 +1,151 @@
++"use strict";
++// npm run demo — a versão estática do app, que roda inteira no navegador (o GitHub Pages não roda servidor).
++// Escreve em $DEMO_SAIDA (o `loop site` passa docs/app; sem a variável, docs/app):
++//   <rota>/index.html   as páginas de public/, uma por caminho da demonstração (/, /a/demo, /personal, …), com os
++//                       links de estilo e script relativos (o site mora em /<repositório>/app/)
++//   *.js, *.css         os de public/, como estão
++//   demo/app.js         lib/ + demo/ num arquivo só (um require mínimo, sem empacotador de fora): a API no navegador
++//   demo/sql-wasm.*     o SQLite em WebAssembly (sql.js)
++//   404.html            o link sem página própria (o aluno recém-cadastrado, /a/<chave nova>) vai pra tela certa
++// e o mesmo 404.html na pasta de cima: o Pages só lê o 404.html da raiz do site.
++const fs = require("node:fs");
++const path = require("node:path");
++const { TURMA } = require("../lib/demo");
++
++const RAIZ = path.join(__dirname, "..");
++const PUBLIC = path.join(RAIZ, "public");
++
++// a tela de cada caminho, como em server.js (app.get("/a/:chave", pagina("aluno.html")) …)
++const TELAS = [
++  [/^\/$/, "index.html"],
++  [/^\/a\/[^/]+$/, "aluno.html"],
++  [/^\/a\/[^/]+\/ranking$/, "ranking.html"],
++  [/^\/personal$/, "personal.html"],
++  [/^\/personal\/aluno\/[^/]+$/, "plano.html"],
++  [/^\/personal\/atividades$/, "atividades.html"],
++];
++const telaDe = (rota) => (TELAS.find(([re]) => re.test(rota)) || [])[1] || null;
++
++function rotasDaDemonstracao() {
++  const ver = (JSON.parse(fs.readFileSync(path.join(RAIZ, "loop.config.json"), "utf8")).projeto.publicado.ver || [])
++    .map((v) => (typeof v === "string" ? v : v.caminho).split("#")[0]);
++  const turma = TURMA.flatMap(([, chave]) => [`/a/${chave}`, `/a/${chave}/ranking`]);
++  const planos = TURMA.map((_, i) => `/personal/aluno/${i + 1}`);
++  return [...new Set(["/", ...ver, ...turma, "/personal", "/personal/atividades", ...planos])];
++}
++
++// o empacotador: cada módulo CommonJS vira uma função; require("./x") acha pelo caminho, e os do Node que lib/ usa
++// trocam pelos de demo/ (node:sqlite → sql.js, node:crypto → o sha256 daqui)
++const NO_LUGAR = { "node:sqlite": "demo/sqlite-navegador.js#comoNodeSqlite", "node:crypto": "demo/cripto-navegador.js" };
++function empacotar(entrada) {
++  const modulos = new Map();
++  const juntar = (id) => {
++    if (modulos.has(id)) return;
++    const codigo = fs.readFileSync(path.join(RAIZ, id), "utf8");
++    modulos.set(id, null);
++    const deps = {};
++    for (const [, pedido] of codigo.matchAll(/require\("([^"]+)"\)/g)) {
++      let alvo = NO_LUGAR[pedido];
++      if (!alvo && pedido.startsWith(".")) alvo = path.posix.normalize(path.posix.join(path.posix.dirname(id), pedido)).replace(/(\.js)?$/, ".js");
++      if (!alvo) throw new Error(`${id}: require("${pedido}") não tem versão pro navegador`);
++      deps[pedido] = alvo;
++      juntar(alvo.split("#")[0]);
++    }
++    modulos.set(id, { codigo, deps });
++  };
++  juntar(entrada);
++  const partes = [...modulos].map(([id, { codigo, deps }]) =>
++    `${JSON.stringify(id)}: [${JSON.stringify(deps)}, function (module, exports, require) {\n${codigo}\n}]`);
++  return `// gerado por demo/construir.js (npm run demo) — não edite: o código mora em lib/ e demo/
++(function () {
++var process = { env: {} };
++var MODULOS = {
++${partes.join(",\n")}
++};
++var prontos = {};
++function carregar(alvo) {
++  var id = alvo.split("#")[0], campo = alvo.split("#")[1];
++  if (!prontos[id]) {
++    var m = { exports: {} }, def = MODULOS[id];
++    prontos[id] = m;
++    def[1](m, m.exports, function (pedido) { return carregar(def[0][pedido]); });
++  }
++  return campo ? prontos[id].exports[campo] : prontos[id].exports;
++}
++carregar(${JSON.stringify(entrada)});
++})();
++`;
++}
++
++// a página: o estilo e os scripts ("/estilo.css", "/comum.js") viram relativos à pasta dela, e a demonstração carrega
++// antes deles; os links (<a href="/">) ficam como estão e ganham o começo do site no navegador (demo/navegador.js)
++function pagina(html, nivel) {
++  const rel = nivel ? "../".repeat(nivel) : "./";
++  return html.replace(/(<(?:link|script)\b[^>]*?\s(?:href|src))="\/(?!\/)/g, `$1="${rel}`)
++    .replace("</head>", `<script src="${rel}demo/sql-wasm.js"></script>\n<script src="${rel}demo/app.js"></script>\n</head>`);
++}
++
++function pagina404(pasta) {
++  const moldes = JSON.stringify([["^/a/[^/]+/ranking$", "a/demo/ranking/"], ["^/a/[^/]+$", "a/demo/"], ["^/personal/aluno/[^/]+$", "personal/aluno/1/"]]);
++  return `<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Treino em Dia</title>
++</head>
++<body>
++<main id="conteudo"><p>Abrindo o Treino em Dia…</p></main>
++<script>
++// o link que não tem página própria (o do aluno recém-cadastrado, /a/<chave nova>) abre a tela dele, com ?rota=
++(function () {
++  var p = location.pathname, marca = "/${pasta}/", i = p.indexOf(marca);
++  var base = i >= 0 ? p.slice(0, i + marca.length - 1) : null;
++  var rota = base ? p.slice(base.length).replace(/\\/$/, "") || "/" : null;
++  var molde = null;
++  ${moldes}.forEach(function (m) { if (!molde && rota && new RegExp(m[0]).test(rota)) molde = m[1]; });
++  if (molde) {
++    var nav = (performance.getEntriesByType("navigation")[0] || {}).type;
++    if (nav === "reload") sessionStorage.removeItem("treino-em-dia-demo:" + base);
++    location.replace(base + "/" + molde + "?rota=" + encodeURIComponent(rota) + location.hash);
++    return;
++  }
++  document.getElementById("conteudo").innerHTML = '<h1>Essa página não existe</h1><p>Confira o link que você recebeu.</p>' +
++    (base ? '<p><a href="' + base + '/">Abrir o Treino em Dia</a></p>' : "");
++})();
++</script>
++</body>
++</html>
++`;
++}
++
++function construir(saida = process.env.DEMO_SAIDA || path.join(RAIZ, "docs", "app")) {
++  saida = path.resolve(saida);
++  if (saida === path.parse(saida).root || saida === RAIZ || fs.existsSync(path.join(saida, ".git")) || fs.existsSync(path.join(saida, "package.json")))
++    throw new Error(`DEMO_SAIDA (${saida}) não pode ser a raiz nem um projeto: a pasta é apagada e escrita de novo`);
++  fs.rmSync(saida, { recursive: true, force: true });
++  fs.mkdirSync(path.join(saida, "demo"), { recursive: true });
++  for (const arq of fs.readdirSync(PUBLIC)) if (!arq.endsWith(".html")) fs.copyFileSync(path.join(PUBLIC, arq), path.join(saida, arq));
++  const sqljs = path.dirname(require.resolve("sql.js/dist/sql-wasm.js"));
++  for (const arq of ["sql-wasm.js", "sql-wasm.wasm"]) fs.copyFileSync(path.join(sqljs, arq), path.join(saida, "demo", arq));
++  fs.writeFileSync(path.join(saida, "demo", "app.js"), empacotar("demo/navegador.js"));
++  const rotas = rotasDaDemonstracao();
++  for (const rota of rotas) {
++    const tela = telaDe(rota);
++    if (!tela) throw new Error(`o caminho ${rota} (projeto.publicado.ver) não tem tela no app`);
++    const nivel = rota === "/" ? 0 : rota.split("/").length - 1;
++    fs.mkdirSync(path.join(saida, rota), { recursive: true });
++    fs.writeFileSync(path.join(saida, rota, "index.html"), pagina(fs.readFileSync(path.join(PUBLIC, tela), "utf8"), nivel));
++  }
++  const p404 = pagina404(path.basename(saida));
++  fs.writeFileSync(path.join(saida, "404.html"), p404);
++  fs.writeFileSync(path.join(saida, "..", "404.html"), p404);
++  return { saida, rotas };
++}
++
++module.exports = { construir, empacotar, telaDe, rotasDaDemonstracao };
++
++if (require.main === module) {
++  const { saida, rotas } = construir();
++  console.log(`demonstração estática em ${path.relative(process.cwd(), saida) || "."}: ${rotas.length} páginas, a API no navegador (sql.js)`);
++}
+diff --git a/demo/cripto-navegador.js b/demo/cripto-navegador.js
+new file
+--- /dev/null
++++ b/demo/cripto-navegador.js
+@@ -0,0 +1,66 @@
++"use strict";
++// O pedaço de node:crypto que lib/ usa, no navegador: createHash("sha256").update(texto).digest("hex") (síncrono,
++// como no Node — o crypto.subtle do navegador só responde depois) e randomBytes(n).toString("base64url").
++const K = new Uint32Array([
++  0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
++  0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc,
++  0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
++  0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
++  0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08,
++  0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
++  0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
++]);
++
++function sha256(bytes) {
++  const n = bytes.length, total = Math.ceil((n + 9) / 64) * 64;
++  const m = new Uint8Array(total);
++  m.set(bytes);
++  m[n] = 0x80;
++  const bits = n * 8;
++  new DataView(m.buffer).setUint32(total - 4, bits >>> 0);
++  new DataView(m.buffer).setUint32(total - 8, Math.floor(bits / 2 ** 32));
++  const h = new Uint32Array([0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]);
++  const w = new Uint32Array(64), dv = new DataView(m.buffer);
++  const rot = (x, r) => (x >>> r) | (x << (32 - r));
++  for (let o = 0; o < total; o += 64) {
++    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
++    for (let i = 16; i < 64; i++) {
++      const s0 = rot(w[i - 15], 7) ^ rot(w[i - 15], 18) ^ (w[i - 15] >>> 3);
++      const s1 = rot(w[i - 2], 17) ^ rot(w[i - 2], 19) ^ (w[i - 2] >>> 10);
++      w[i] = w[i - 16] + s0 + w[i - 7] + s1;
++    }
++    let [a, b, c, d, e, f, g, hh] = h;
++    for (let i = 0; i < 64; i++) {
++      const t1 = (hh + (rot(e, 6) ^ rot(e, 11) ^ rot(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
++      const t2 = ((rot(a, 2) ^ rot(a, 13) ^ rot(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
++      hh = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
++    }
++    h[0] += a; h[1] += b; h[2] += c; h[3] += d; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
++  }
++  return [...h].map((x) => x.toString(16).padStart(8, "0")).join("");
++}
++
++function createHash(algoritmo) {
++  if (algoritmo !== "sha256") throw new Error(`a demonstração só tem sha256, não ${algoritmo}`);
++  let partes = [];
++  return {
++    update(texto) { partes.push(...new TextEncoder().encode(String(texto))); return this; },
++    digest(formato) {
++      if (formato !== "hex") throw new Error("a demonstração só devolve o hash em hex");
++      return sha256(Uint8Array.from(partes));
++    },
++  };
++}
++
++function randomBytes(n) {
++  const b = new Uint8Array(n);
++  globalThis.crypto.getRandomValues(b);
++  return {
++    toString(formato) {
++      if (formato !== "base64url") throw new Error("a demonstração só devolve base64url");
++      return btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
++    },
++  };
++}
++
++module.exports = { createHash, randomBytes };
+diff --git a/demo/navegador.js b/demo/navegador.js
+new file
+--- /dev/null
++++ b/demo/navegador.js
+@@ -0,0 +1,78 @@
++"use strict";
++// A demonstração no navegador (o Pages não roda servidor): carrega antes das telas de public/ e
++// 1. atende o fetch("/api/...") ali mesmo, com demo/api.js e as funções de lib/, num SQLite em WebAssembly (sql.js)
++//    com a turma de demonstração (lib/demo.js);
++// 2. guarda o banco na aba (sessionStorage) entre uma tela e outra — marcar presença e abrir o ranking mostra a
++//    presença —, e recarregar a página volta tudo ao começo;
++// 3. põe o começo do site ("/personal/app") nos links "/a/demo", "/personal#k=…" que as telas escrevem.
++const { criarApi } = require("./api");
++const sqlite = require("node:sqlite"); // demo/sqlite-navegador.js, pelo empacotador
++const { abrir } = require("../lib/banco");
++const P = require("../lib/personal");
++
++// o script mora em <base>/demo/app.js (lido agora: depois do replaceState, o endereço relativo mudaria)
++const SRC = document.currentScript.src;
++const BASE = new URL("..", SRC).pathname.replace(/\/$/, "");
++const GUARDA = "treino-em-dia-demo:" + BASE;
++
++// o caminho da tela, sem o começo do site: "/a/demo". Veio do 404.html (link que não tem página própria, como o do
++// aluno recém-cadastrado)? Ele chega em ?rota= e, carregados os scripts da página (relativos a ela), o endereço volta
++// a ser o bonito.
++const pedido = new URLSearchParams(location.search).get("rota");
++let rota = pedido || location.pathname.slice(BASE.length).replace(/index\.html$/, "");
++rota = rota.length > 1 ? rota.replace(/\/$/, "") : "/";
++if (pedido) addEventListener("load", () => history.replaceState(null, "", BASE + rota + location.hash));
++window.DEMO_ROTA = rota;
++
++const navegacao = (performance.getEntriesByType("navigation")[0] || {}).type;
++if (navegacao === "reload") sessionStorage.removeItem(GUARDA);
++
++function lerGuardado() {
++  const b64 = sessionStorage.getItem(GUARDA);
++  if (!b64) return null;
++  const bin = atob(b64), bytes = new Uint8Array(bin.length);
++  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
++  return bytes;
++}
++function guardar(db) {
++  const bytes = db.exportar();
++  let bin = "";
++  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
++  try { sessionStorage.setItem(GUARDA, btoa(bin)); } catch { /* aba sem espaço: a demonstração segue, só não lembra */ }
++}
++
++const pronto = window.initSqlJs({ locateFile: (arq) => new URL(arq, SRC).href }).then((SQL) => {
++  sqlite.usar(SQL, lerGuardado);
++  const db = abrir(":memory:");
++  require("../lib/demo").semear(db, Date.now());
++  P.garantirPersonal(db, null);
++  return { db, atender: criarApi({ db, base: BASE }) };
++});
++
++const fetchDeVerdade = window.fetch.bind(window);
++window.fetch = async function (entrada, opcoes = {}) {
++  const url = new URL(typeof entrada === "string" ? entrada : entrada.url, location.href);
++  if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return fetchDeVerdade(entrada, opcoes);
++  const { db, atender } = await pronto;
++  const metodo = (opcoes.method || "GET").toUpperCase();
++  const r = atender({ metodo, caminho: url.pathname, chavePersonal: new Headers(opcoes.headers).get("X-Chave-Personal"), corpo: opcoes.body });
++  if (metodo !== "GET" && r.status < 400) guardar(db);
++  return new Response(JSON.stringify(r.corpo), { status: r.status, headers: { "Content-Type": "application/json" } });
++};
++
++// os links das telas começam em "/" (o servidor mora na raiz); no Pages o app mora em BASE
++function corrigirLinks(raiz) {
++  const links = raiz.querySelectorAll ? raiz.querySelectorAll('a[href^="/"]') : [];
++  for (const a of [...(raiz.matches && raiz.matches('a[href^="/"]') ? [raiz] : []), ...links]) {
++    const href = a.getAttribute("href");
++    if (href.startsWith("//") || href === BASE || href.startsWith(BASE + "/")) continue;
++    a.setAttribute("href", BASE + href);
++  }
++}
++new MutationObserver((mudancas) => {
++  for (const m of mudancas) {
++    if (m.type === "attributes") corrigirLinks(m.target);
++    else m.addedNodes.forEach((n) => n.nodeType === 1 && corrigirLinks(n));
++  }
++}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["href"] });
++document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
+diff --git a/demo/sqlite-navegador.js b/demo/sqlite-navegador.js
+new file
+--- /dev/null
++++ b/demo/sqlite-navegador.js
+@@ -0,0 +1,40 @@
++"use strict";
++// O pedaço de node:sqlite que lib/ usa (new DatabaseSync, exec, prepare().get/all/run), por cima do sql.js — o mesmo
++// SQLite, compilado pra WebAssembly, que roda no navegador sem servidor e sem chave. Na demonstração estática, o
++// require("node:sqlite") de lib/banco.js cai aqui. `bytes`: um banco salvo antes (db.export()), pra continuar dele.
++function criarSqlite(SQL, bytes = () => null) {
++  class DatabaseSync {
++    constructor() { this.sql = new SQL.Database(bytes() || undefined); }
++    exec(texto) { this.sql.exec(texto); }
++    prepare(texto) {
++      const db = this.sql;
++      const rodar = (params, fn) => {
++        const st = db.prepare(texto);
++        try { st.bind(params.map((v) => (v === undefined ? null : v))); return fn(st); } finally { st.free(); }
++      };
++      return {
++        get: (...p) => rodar(p, (st) => (st.step() ? st.getAsObject() : undefined)),
++        all: (...p) => rodar(p, (st) => { const linhas = []; while (st.step()) linhas.push(st.getAsObject()); return linhas; }),
++        run: (...p) => {
++          rodar(p, (st) => st.step());
++          const changes = db.getRowsModified();
++          const lastInsertRowid = db.exec("SELECT last_insert_rowid()")[0].values[0][0];
++          return { changes, lastInsertRowid };
++        },
++      };
++    }
++    // o banco inteiro em bytes, pra guardar na aba (demo/navegador.js) e abrir de novo na tela seguinte
++    exportar() { return this.sql.export(); }
++  }
++  return { DatabaseSync };
++}
++
++// o que o empacotador põe no lugar de require("node:sqlite"): o sql.js só fica pronto depois de carregar o
++// WebAssembly, então o DatabaseSync de verdade chega por usar(), antes de lib/banco.js abrir o banco
++let Atual = null;
++const comoNodeSqlite = {
++  usar: (SQL, bytes) => { Atual = criarSqlite(SQL, bytes).DatabaseSync; },
++  DatabaseSync: function DatabaseSync(caminho) { return new Atual(caminho); },
++};
++
++module.exports = { criarSqlite, comoNodeSqlite };
+diff --git a/docs/404.html b/docs/404.html
+new file
+--- /dev/null
++++ b/docs/404.html
+@@ -0,0 +1,29 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Treino em Dia</title>
++</head>
++<body>
++<main id="conteudo"><p>Abrindo o Treino em Dia…</p></main>
++<script>
++// o link que não tem página própria (o do aluno recém-cadastrado, /a/<chave nova>) abre a tela dele, com ?rota=
++(function () {
++  var p = location.pathname, marca = "/app/", i = p.indexOf(marca);
++  var base = i >= 0 ? p.slice(0, i + marca.length - 1) : null;
++  var rota = base ? p.slice(base.length).replace(/\/$/, "") || "/" : null;
++  var molde = null;
++  [["^/a/[^/]+/ranking$","a/demo/ranking/"],["^/a/[^/]+$","a/demo/"],["^/personal/aluno/[^/]+$","personal/aluno/1/"]].forEach(function (m) { if (!molde && rota && new RegExp(m[0]).test(rota)) molde = m[1]; });
++  if (molde) {
++    var nav = (performance.getEntriesByType("navigation")[0] || {}).type;
++    if (nav === "reload") sessionStorage.removeItem("treino-em-dia-demo:" + base);
++    location.replace(base + "/" + molde + "?rota=" + encodeURIComponent(rota) + location.hash);
++    return;
++  }
++  document.getElementById("conteudo").innerHTML = '<h1>Essa página não existe</h1><p>Confira o link que você recebeu.</p>' +
++    (base ? '<p><a href="' + base + '/">Abrir o Treino em Dia</a></p>' : "");
++})();
++</script>
++</body>
++</html>
+diff --git a/docs/app/404.html b/docs/app/404.html
+new file
+--- /dev/null
++++ b/docs/app/404.html
+@@ -0,0 +1,29 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Treino em Dia</title>
++</head>
++<body>
++<main id="conteudo"><p>Abrindo o Treino em Dia…</p></main>
++<script>
++// o link que não tem página própria (o do aluno recém-cadastrado, /a/<chave nova>) abre a tela dele, com ?rota=
++(function () {
++  var p = location.pathname, marca = "/app/", i = p.indexOf(marca);
++  var base = i >= 0 ? p.slice(0, i + marca.length - 1) : null;
++  var rota = base ? p.slice(base.length).replace(/\/$/, "") || "/" : null;
++  var molde = null;
++  [["^/a/[^/]+/ranking$","a/demo/ranking/"],["^/a/[^/]+$","a/demo/"],["^/personal/aluno/[^/]+$","personal/aluno/1/"]].forEach(function (m) { if (!molde && rota && new RegExp(m[0]).test(rota)) molde = m[1]; });
++  if (molde) {
++    var nav = (performance.getEntriesByType("navigation")[0] || {}).type;
++    if (nav === "reload") sessionStorage.removeItem("treino-em-dia-demo:" + base);
++    location.replace(base + "/" + molde + "?rota=" + encodeURIComponent(rota) + location.hash);
++    return;
++  }
++  document.getElementById("conteudo").innerHTML = '<h1>Essa página não existe</h1><p>Confira o link que você recebeu.</p>' +
++    (base ? '<p><a href="' + base + '/">Abrir o Treino em Dia</a></p>' : "");
++})();
++</script>
++</body>
++</html>
+diff --git a/docs/app/a/bianca-demo/index.html b/docs/app/a/bianca-demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/bianca-demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/bianca-demo/ranking/index.html b/docs/app/a/bianca-demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/bianca-demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/carlos-demo/index.html b/docs/app/a/carlos-demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/carlos-demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/carlos-demo/ranking/index.html b/docs/app/a/carlos-demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/carlos-demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/demo/index.html b/docs/app/a/demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/demo/ranking/index.html b/docs/app/a/demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/diego-demo/index.html b/docs/app/a/diego-demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/diego-demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/diego-demo/ranking/index.html b/docs/app/a/diego-demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/diego-demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/julia-demo/index.html b/docs/app/a/julia-demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/julia-demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/julia-demo/ranking/index.html b/docs/app/a/julia-demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/julia-demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/pedro-demo/index.html b/docs/app/a/pedro-demo/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/pedro-demo/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Meus treinos — Treino em Dia</title>
++<link rel="stylesheet" href="../../estilo.css">
++<script src="../../demo/sql-wasm.js"></script>
++<script src="../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o seu plano…</p>
++<script src="../../comum.js"></script>
++<script src="../../aluno.js"></script>
++</body>
++</html>
+diff --git a/docs/app/a/pedro-demo/ranking/index.html b/docs/app/a/pedro-demo/ranking/index.html
+new file
+--- /dev/null
++++ b/docs/app/a/pedro-demo/ranking/index.html
+@@ -0,0 +1,19 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<title>Ranking de presença — Treino em Dia</title>
++<link rel="stylesheet" href="../../../estilo.css">
++<script src="../../../demo/sql-wasm.js"></script>
++<script src="../../../demo/app.js"></script>
++</head>
++<body>
++<div id="topo"></div>
++<main id="conteudo" hidden aria-live="polite"></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o ranking…</p>
++<script src="../../../comum.js"></script>
++<script src="../../../ranking.js"></script>
++</body>
++</html>
+diff --git a/docs/app/aluno.js b/docs/app/aluno.js
+new file
+--- /dev/null
++++ b/docs/app/aluno.js
+@@ -0,0 +1,104 @@
++"use strict";
++// Tela do aluno: o plano de treinos (A, B, C…), a presença de hoje e as atividades extras do personal.
++const chave = chaveDaPagina();
++const base = `/api/aluno/${encodeURIComponent(chave)}`;
++let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {};
++
++function cartaoPresenca() {
++  const t = dados.treinos.find((x) => x.letra === escolhido);
++  if (dados.checkin_hoje) {
++    const qual = dados.checkin_hoje.treino ? ` (Treino ${esc(dados.checkin_hoje.treino)})` : "";
++    return `<section class="cartao feito" id="presenca" aria-label="Presença de hoje">
++      ${ilustracao("checkin", "pequena")}
++      <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
++      <p>Ela já conta no ranking da turma.</p>
++      <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
++    </section>`;
++  }
++  return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
++    <p>Você ainda não marcou presença hoje.</p>
++    <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
++    ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
++  </section>`;
++}
++
++function blocoTreino() {
++  if (!dados.treinos.length) return `<section class="cartao"><h2>Seu plano ainda está vazio</h2><p class="suave">Seu personal ainda não montou os seus treinos. Assim que montar, eles aparecem aqui.</p></section>`;
++  const t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
++  const exs = t.exercicios.map((e, i) => {
++    const partes = [`${e.series} ${e.series === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
++    if (e.carga) partes.push(esc(e.carga));
++    if (e.descanso_s) partes.push(`descanso ${e.descanso_s} s`);
++    return `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}</li>`;
++  }).join("");
++  return `<section class="cartao" aria-labelledby="titulo-treino">
++    <div class="escolha" role="group" aria-label="Escolha o treino">
++      ${dados.treinos.map((x) => `<button type="button" data-letra="${esc(x.letra)}" aria-pressed="${x.letra === t.letra}" aria-label="Treino ${esc(x.letra)}: ${esc(x.nome)}">${esc(x.letra)}</button>`).join("")}
++    </div>
++    <div>
++      <h2 id="titulo-treino">Treino ${esc(t.letra)} — ${esc(t.nome)}</h2>
++      <p class="suave">${esc(t.foco)} · ${t.exercicios.length} exercícios${t.letra === dados.sugerido && !dados.checkin_hoje ? " · é o de hoje" : ""}</p>
++    </div>
++    <ol class="exercicios">${exs}</ol>
++  </section>`;
++}
++
++function blocoAtividades() {
++  const itens = atividades.map((a) => `
++    <article class="cartao" data-atividade="${a.id}">
++      <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
++      <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
++      <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++      ${a.descricao ? `<p>${esc(a.descricao)}</p>` : ""}
++      <p class="linha suave">${icone("pessoas")} <span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span></p>
++      <div class="par" role="group" aria-label="Você vai em ${esc(a.titulo)}?">
++        <button class="botao secundario" type="button" data-vai="1" aria-pressed="${a.minha === true}">Vou</button>
++        <button class="botao secundario" type="button" data-vai="0" aria-pressed="${a.minha === false}">Não vou</button>
++      </div>
++      ${a.minha === null ? `<p class="suave">Confirme pra o seu personal saber quantos vão.</p>` : `<p class="etiqueta">${icone("check")} ${a.minha ? "Você confirmou que vai." : "Você avisou que não vai."}</p>`}
++      ${erroAtividade[a.id] ? `<p class="aviso" role="alert">${esc(erroAtividade[a.id])}</p>` : ""}
++    </article>`).join("");
++  return `<section aria-labelledby="titulo-extras" style="display:grid;gap:12px">
++    <h2 id="titulo-extras">Atividades extras</h2>
++    ${itens || `<p class="cartao suave">Nenhuma atividade extra marcada por enquanto. Quando o seu personal marcar uma, ela aparece aqui pra você confirmar.</p>`}
++  </section>`;
++}
++
++function desenhar() {
++  const t = dados.treinos.find((x) => x.letra === dados.sugerido);
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Oi, ${esc(dados.aluno.primeiro_nome)}</h1>
++      <p class="suave">${dados.checkin_hoje ? "Treino de hoje feito. Bom descanso!" : t ? `Hoje é dia do Treino ${esc(t.letra)}: ${esc(t.nome)}.` : "Bom treino!"}</p>
++    </div>
++    ${cartaoPresenca()}
++    ${blocoTreino()}
++    ${blocoAtividades()}`;
++}
++
++document.addEventListener("click", async (ev) => {
++  const letra = ev.target.closest("[data-letra]");
++  if (letra) { escolhido = letra.dataset.letra; desenhar(); return; }
++  if (ev.target.closest("#treinei")) {
++    const b = ev.target.closest("#treinei"); b.disabled = true;
++    const t = dados.treinos.find((x) => x.letra === escolhido);
++    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; dados = await api(base); }
++    catch (e) { erroPresenca = e.message; }
++    desenhar(); return;
++  }
++  const vai = ev.target.closest("[data-vai]");
++  if (vai) {
++    const id = Number(vai.closest("[data-atividade]").dataset.atividade);
++    vai.disabled = true;
++    try { await api(`${base}/atividades/${id}/presenca`, { vai: vai.dataset.vai === "1" }); erroAtividade[id] = ""; atividades = await api(`${base}/atividades`); }
++    catch (e) { erroAtividade[id] = e.message; }
++    desenhar();
++  }
++});
++
++montarTopo("treinos");
++abrirTela(async () => {
++  [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
++  escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
++  desenhar();
++});
+diff --git a/docs/app/atividades.js b/docs/app/atividades.js
+new file
+--- /dev/null
++++ b/docs/app/atividades.js
+@@ -0,0 +1,94 @@
++"use strict";
++// Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
++// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
++const painel = painelDoPersonal();
++const TETO = { titulo: 60, local: 100, descricao: 500 };
++let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
++
++// "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
++const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
++const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
++
++function campo(id, rotulo, extra = "") {
++  const errado = campoErrado === id;
++  return `<label for="at-${id}">${rotulo}</label>
++    <input class="campo" id="at-${id}" name="${id}" ${extra} value="${esc(digitado[id] || "")}" ${errado ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""}>`;
++}
++
++function cartaoMarcada() {
++  if (!marcada) return "";
++  return `<section class="cartao feito" id="marcada" aria-labelledby="titulo-marcada" tabindex="-1">
++    <p class="etiqueta" id="titulo-marcada">${icone("check")} ${esc(marcada.titulo)} marcada</p>
++    <p>${esc(quandoBonito(marcada.quando))}, em ${esc(marcada.local)}. Já aparece na tela de cada aluno, com os botões Vou e Não vou.</p>
++  </section>`;
++}
++
++function nomes(lista, vazio) {
++  return lista.length ? `<ul class="quem">${lista.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="suave">${vazio}</p>`;
++}
++
++function cartaoAtividade(a) {
++  return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
++    <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
++    <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
++    <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++    ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
++    <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
++    <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
++    <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++  </article>`;
++}
++
++function desenhar() {
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Atividades extras</h1>
++      <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
++      <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
++    </div>
++    <form class="cartao" id="form-atividade" novalidate>
++      <h2>Marcar atividade</h2>
++      ${campo("titulo", "Título", `maxlength="${TETO.titulo}" autocomplete="off" placeholder="Ex.: Corrida na praia"`)}
++      ${campo("local", "Local", `maxlength="${TETO.local}" autocomplete="off" placeholder="Ex.: Praia de Boa Viagem, posto 8"`)}
++      <div class="par dia-hora">
++        <div class="pilha">${campo("dia", "Dia", `type="date" min="${hojeLocal()}"`)}</div>
++        <div class="pilha">${campo("hora", "Hora", 'type="time"')}</div>
++      </div>
++      <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
++      <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
++      ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
++      <button class="botao largo" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
++    </form>
++    ${cartaoMarcada()}
++    <section aria-labelledby="titulo-proximas" class="lista-atividades">
++      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
++      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
++    </section>`;
++}
++
++// o campo que a frase do servidor aponta, pra o foco ir nele
++const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descrição/, "descricao"], [/dia|data|antecedência/, "dia"], [/hora/, "hora"]];
++
++document.addEventListener("submit", async (ev) => {
++  if (ev.target.id !== "form-atividade") return;
++  ev.preventDefault();
++  const form = ev.target;
++  digitado = Object.fromEntries(["titulo", "local", "dia", "hora", "descricao"].map((k) => [k, form.elements[k].value]));
++  document.getElementById("marcar").disabled = true;
++  try {
++    marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
++    erro = ""; campoErrado = ""; digitado = {};
++    atividades = (await painel.api("/api/personal/atividades")).atividades;
++  } catch (e) {
++    erro = e.message; marcada = null;
++    campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
++  }
++  desenhar();
++  if (marcada) document.getElementById("marcada").focus();
++  else document.getElementById("at-" + (campoErrado || "titulo")).focus();
++});
++
++painel.abrir(async () => {
++  atividades = (await painel.api("/api/personal/atividades")).atividades;
++  desenhar();
++});
+diff --git a/docs/app/comum.js b/docs/app/comum.js
+new file
+--- /dev/null
++++ b/docs/app/comum.js
+@@ -0,0 +1,136 @@
++"use strict";
++// O que as telas do aluno têm em comum: ícones (um conjunto só, traço de 2px), a chamada à API com frase de erro,
++// e as datas no jeito brasileiro.
++const ICONES = {
++  haltere: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
++  trofeu: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/>',
++  check: '<path d="M20 6 9 17l-5-5"/>',
++  calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
++  local: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
++  pessoas: '<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 4a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6"/>',
++  onda: '<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
++  relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
++  seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
++  copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
++  mais: '<path d="M12 5v14M5 12h14"/>',
++  subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
++  descer: '<path d="M12 5v14M6 13l6 6 6-6"/>',
++  lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
++};
++const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
++
++// As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
++// #fff1e8, laranjas #fdba74/#fed7aa/#fb923c, traço #9a3412 de 7px com ponta redonda). Feitas no projeto, sem arte de fora.
++const TRACO = 'stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
++const ILUSTRACOES = {
++  // sucesso do check-in: halter no chão e a marca de feito no sol
++  checkin: ["Ilustração: um halter no chão e um sol com a marca de feito", "0 0 320 140", `
++    <rect width="320" height="140" rx="16" fill="#fff1e8"/>
++    <circle cx="232" cy="58" r="34" fill="#fdba74"/>
++    <path d="M0 112c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v28H0z" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <path d="M216 58l11 11 21-22"/>
++      <path d="M84 70v40M140 70v40M68 80v20M156 80v20M84 90h56"/>
++      <path d="M48 40l6 6M60 30v8M38 54h8"/>
++    </g>`],
++  // ranking: o pódio, com a aluna de braços pra cima no lugar mais alto
++  podio: ["Ilustração: uma aluna comemorando no alto do pódio", "0 0 320 150", `
++    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
++    <circle cx="262" cy="38" r="18" fill="#fed7aa"/>
++    <rect x="125" y="74" width="70" height="76" fill="#fdba74"/>
++    <rect x="55" y="98" width="70" height="52" fill="#fed7aa"/>
++    <rect x="195" y="112" width="70" height="38" fill="#fb923c" opacity=".55"/>
++    <g ${TRACO}>
++      <circle cx="160" cy="28" r="9" fill="#9a3412" stroke="none"/>
++      <path d="M160 40v18M160 46l-13-12M160 46l13-12M160 58l-6 13M160 58l6 13"/>
++      <path d="M124 26l-8-6M196 26l8-6M132 10l-4-6M188 10l4-6" stroke="#fb923c" stroke-width="5"/>
++    </g>`],
++  // painel (lista vazia e aluno recém-cadastrado): a prancheta do personal e um aluno chegando, acenando
++  prancheta: ["Ilustração: a prancheta do personal e um aluno chegando, acenando", "0 0 320 160", `
++    <rect width="320" height="160" rx="16" fill="#fff1e8"/>
++    <path d="M0 136c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v24H0z" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <rect x="66" y="28" width="104" height="112" rx="10" fill="#fff"/>
++      <rect x="96" y="18" width="44" height="20" rx="6" fill="#fdba74"/>
++      <path d="M88 70h60M88 92h60M88 114h34" stroke="#fb923c"/>
++      <circle cx="236" cy="50" r="11" fill="#9a3412" stroke="none"/>
++      <path d="M232 66l-4 34M230 74l20-12M230 74l-16 12M228 100l10 26M228 100l-10 26"/>
++    </g>`],
++  // treino sem exercício: a ficha em branco, um lápis pronto pra escrever e o halter no topo
++  ficha: ["Ilustração: uma ficha de treino em branco e um lápis", "0 0 320 150", `
++    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
++    <circle cx="64" cy="44" r="24" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <rect x="104" y="18" width="112" height="118" rx="10" fill="#fff"/>
++      <path d="M138 42v14M182 42v14M138 49h44"/>
++      <path d="M124 78h72M124 98h72M124 118h40" stroke="#fdba74" stroke-dasharray="1 14"/>
++      <path d="M238 124l40-40 12 12-40 40h-12z" fill="#fdba74"/>
++    </g>`],
++};
++const ilustracao = (n, classe = "") => {
++  const [nome, caixa, desenho] = ILUSTRACOES[n];
++  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" role="img" aria-label="${nome}">${desenho}</svg>`;
++};
++
++const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
++
++async function api(url, corpo, cabecalhos = {}) {
++  let r;
++  try {
++    r = await fetch(url, corpo === undefined ? { headers: cabecalhos } : { method: "POST", headers: { "Content-Type": "application/json", ...cabecalhos }, body: JSON.stringify(corpo) });
++  } catch {
++    throw new Error("Sem conexão agora. Confira a internet e tente de novo.");
++  }
++  const j = await r.json().catch(() => ({}));
++  if (!r.ok) throw new Error(j.erro || "Algo deu errado. Tente de novo em instantes.");
++  return j;
++}
++
++const SEMANA = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];
++function quandoBonito(quando) {
++  const [dia, hora] = quando.split("T");
++  const [a, m, d] = dia.split("-").map(Number);
++  const sem = SEMANA[new Date(Date.UTC(a, m - 1, d)).getUTCDay()];
++  const [h, min] = hora.split(":");
++  return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
++}
++
++// o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
++const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
++const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");
++
++function montarTopo(aba) {
++  const k = encodeURIComponent(chaveDaPagina());
++  document.getElementById("topo").innerHTML = `
++    <header class="topo"><a class="marca" href="/">${icone("haltere")} Treino em Dia</a></header>
++    <nav class="abas" aria-label="Seções">
++      <a href="/a/${k}" ${aba === "treinos" ? 'aria-current="page"' : ""}>${icone("haltere")} Treinos</a>
++      <a href="/a/${k}/ranking" ${aba === "ranking" ? 'aria-current="page"' : ""}>${icone("trofeu")} Ranking</a>
++    </nav>`;
++}
++
++function mostrarErro(msg) {
++  const c = document.getElementById("conteudo");
++  c.innerHTML = `<div class="cartao"><h1>Ops</h1><p class="aviso" role="alert">${esc(msg)}</p><a class="link" href="/">Voltar ao início</a></div>`;
++  c.hidden = false;
++}
++
++// Abre a tela: carrega, mostra o conteúdo e tira o "carregando"; o que der errado vira a frase no lugar do conteúdo.
++async function abrirTela(carregar) {
++  try { await carregar(); document.getElementById("conteudo").hidden = false; }
++  catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++}
++
++// As telas do personal (painel, plano, atividades). A chave mora depois do # (/personal#k=<chave>): não vai pro
++// servidor no endereço nem pros registros. A leitura dela, o cabeçalho da API, o link entre as telas e a frase de
++// quando ela falta ficam aqui, num lugar só.
++const FALTA_CHAVE = "Falta a chave do painel no link. Abra o link do painel que você guardou.";
++function painelDoPersonal() {
++  const chave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
++  return {
++    api: (url, corpo) => api(url, corpo, { "X-Chave-Personal": chave }),
++    link: (caminho) => `${caminho}#k=${encodeURIComponent(chave)}`,
++    abrir: (carregar) => abrirTela(async () => { if (!chave) throw new Error(FALTA_CHAVE); await carregar(); }),
++  };
++}
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+new file
+--- /dev/null
++++ b/docs/app/demo/app.js
+@@ -0,0 +1,735 @@
++// gerado por demo/construir.js (npm run demo) — não edite: o código mora em lib/ e demo/
++(function () {
++var process = { env: {} };
++var MODULOS = {
++"demo/navegador.js": [{"./api":"demo/api.js","node:sqlite":"demo/sqlite-navegador.js#comoNodeSqlite","../lib/banco":"lib/banco.js","../lib/personal":"lib/personal.js","../lib/demo":"lib/demo.js"}, function (module, exports, require) {
++"use strict";
++// A demonstração no navegador (o Pages não roda servidor): carrega antes das telas de public/ e
++// 1. atende o fetch("/api/...") ali mesmo, com demo/api.js e as funções de lib/, num SQLite em WebAssembly (sql.js)
++//    com a turma de demonstração (lib/demo.js);
++// 2. guarda o banco na aba (sessionStorage) entre uma tela e outra — marcar presença e abrir o ranking mostra a
++//    presença —, e recarregar a página volta tudo ao começo;
++// 3. põe o começo do site ("/personal/app") nos links "/a/demo", "/personal#k=…" que as telas escrevem.
++const { criarApi } = require("./api");
++const sqlite = require("node:sqlite"); // demo/sqlite-navegador.js, pelo empacotador
++const { abrir } = require("../lib/banco");
++const P = require("../lib/personal");
++
++// o script mora em <base>/demo/app.js (lido agora: depois do replaceState, o endereço relativo mudaria)
++const SRC = document.currentScript.src;
++const BASE = new URL("..", SRC).pathname.replace(/\/$/, "");
++const GUARDA = "treino-em-dia-demo:" + BASE;
++
++// o caminho da tela, sem o começo do site: "/a/demo". Veio do 404.html (link que não tem página própria, como o do
++// aluno recém-cadastrado)? Ele chega em ?rota= e, carregados os scripts da página (relativos a ela), o endereço volta
++// a ser o bonito.
++const pedido = new URLSearchParams(location.search).get("rota");
++let rota = pedido || location.pathname.slice(BASE.length).replace(/index\.html$/, "");
++rota = rota.length > 1 ? rota.replace(/\/$/, "") : "/";
++if (pedido) addEventListener("load", () => history.replaceState(null, "", BASE + rota + location.hash));
++window.DEMO_ROTA = rota;
++
++const navegacao = (performance.getEntriesByType("navigation")[0] || {}).type;
++if (navegacao === "reload") sessionStorage.removeItem(GUARDA);
++
++function lerGuardado() {
++  const b64 = sessionStorage.getItem(GUARDA);
++  if (!b64) return null;
++  const bin = atob(b64), bytes = new Uint8Array(bin.length);
++  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
++  return bytes;
++}
++function guardar(db) {
++  const bytes = db.exportar();
++  let bin = "";
++  for (let i = 0; i < bytes.length; i += 8192) bin += String.fromCharCode(...bytes.subarray(i, i + 8192));
++  try { sessionStorage.setItem(GUARDA, btoa(bin)); } catch { /* aba sem espaço: a demonstração segue, só não lembra */ }
++}
++
++const pronto = window.initSqlJs({ locateFile: (arq) => new URL(arq, SRC).href }).then((SQL) => {
++  sqlite.usar(SQL, lerGuardado);
++  const db = abrir(":memory:");
++  require("../lib/demo").semear(db, Date.now());
++  P.garantirPersonal(db, null);
++  return { db, atender: criarApi({ db, base: BASE }) };
++});
++
++const fetchDeVerdade = window.fetch.bind(window);
++window.fetch = async function (entrada, opcoes = {}) {
++  const url = new URL(typeof entrada === "string" ? entrada : entrada.url, location.href);
++  if (url.origin !== location.origin || !url.pathname.startsWith("/api/")) return fetchDeVerdade(entrada, opcoes);
++  const { db, atender } = await pronto;
++  const metodo = (opcoes.method || "GET").toUpperCase();
++  const r = atender({ metodo, caminho: url.pathname, chavePersonal: new Headers(opcoes.headers).get("X-Chave-Personal"), corpo: opcoes.body });
++  if (metodo !== "GET" && r.status < 400) guardar(db);
++  return new Response(JSON.stringify(r.corpo), { status: r.status, headers: { "Content-Type": "application/json" } });
++};
++
++// os links das telas começam em "/" (o servidor mora na raiz); no Pages o app mora em BASE
++function corrigirLinks(raiz) {
++  const links = raiz.querySelectorAll ? raiz.querySelectorAll('a[href^="/"]') : [];
++  for (const a of [...(raiz.matches && raiz.matches('a[href^="/"]') ? [raiz] : []), ...links]) {
++    const href = a.getAttribute("href");
++    if (href.startsWith("//") || href === BASE || href.startsWith(BASE + "/")) continue;
++    a.setAttribute("href", BASE + href);
++  }
++}
++new MutationObserver((mudancas) => {
++  for (const m of mudancas) {
++    if (m.type === "attributes") corrigirLinks(m.target);
++    else m.addedNodes.forEach((n) => n.nodeType === 1 && corrigirLinks(n));
++  }
++}).observe(document.documentElement, { subtree: true, childList: true, attributes: true, attributeFilter: ["href"] });
++document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
++
++}],
++"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js"}, function (module, exports, require) {
++"use strict";
++// A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
++// reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
++// O que mora aqui é só o que o Express faz em server.js: casar o caminho, ler o corpo JSON, a chave do personal no
++// cabeçalho, e o código de cada resposta. Um teste (test/demo.test.js) confere que as rotas daqui e as de server.js
++// são as mesmas.
++const T = require("../lib/turma");
++const P = require("../lib/personal");
++const Plano = require("../lib/plano");
++const Atividades = require("../lib/atividades");
++
++const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
++const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
++const KB = 1024;
++
++// [método, caminho, quem pode, o que faz, teto do corpo] — "aluno": pela chave do link; "personal": pela chave do painel
++const ROTAS = [
++  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
++  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
++  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
++  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
++  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
++  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
++  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
++  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
++];
++
++function casar(molde, caminho) {
++  const a = molde.split("/"), b = caminho.replace(/(.)\/$/, "$1").split("/");
++  if (a.length !== b.length) return null;
++  const params = {};
++  for (let i = 0; i < a.length; i++) {
++    if (a[i].startsWith(":")) {
++      try { params[a[i].slice(1)] = decodeURIComponent(b[i]); } catch { return null; }
++    } else if (a[i] !== b[i]) return null;
++  }
++  return params;
++}
++
++const resposta = (status, corpo) => ({ status, corpo });
++
++// atender({ metodo, caminho, chavePersonal, corpo (o texto, como veio) }) → { status, corpo (objeto) }
++// base: o começo do site ("/personal/app") — o link do aluno novo volta com ele, pra abrir dentro da demonstração
++function criarApi({ db, agora = () => Date.now(), base = "" }) {
++  return function atender({ metodo = "GET", caminho, chavePersonal, corpo: texto }) {
++    let rota = null, params = null;
++    for (const r of ROTAS) if (r[0] === metodo && (params = casar(r[1], caminho))) { rota = r; break; }
++    if (!rota) return resposta(404, { erro: "Esse endereço não existe." });
++    const [, , quem, fazer, teto = 10 * KB] = rota;
++    let corpo;
++    if (metodo === "POST" && texto != null && texto !== "") {
++      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
++      try { corpo = JSON.parse(texto); } catch { corpo = undefined; }
++      // o express.json (strict) só aceita objeto ou lista
++      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: "Não entendi o que foi enviado. Tente de novo." });
++    }
++    const c = { params, corpo, agora: agora() };
++    if (quem === "aluno") {
++      c.aluno = T.alunoPorChave(db, params.chave);
++      if (!c.aluno) return resposta(404, { erro: ERRO_ALUNO });
++    } else if (quem !== "livre") {
++      if (!P.personalPorChave(db, chavePersonal)) return resposta(403, { erro: ERRO_PAINEL });
++      if (quem === "plano") {
++        c.aluno = Plano.alunoPorId(db, params.id);
++        if (!c.aluno) return resposta(404, { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." });
++      }
++    }
++    const r = fazer(db, c);
++    if (r && r.erro) return resposta(r.status || 400, { erro: r.erro });
++    if (r && typeof r.link === "string" && base) r.link = base + r.link;
++    return resposta(quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, r);
++  };
++}
++
++module.exports = { criarApi, ROTAS };
++
++}],
++"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
++"use strict";
++// O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
++const { hoje, diaMais, agoraTexto } = require("./datas");
++const { hashDaChave } = require("./banco");
++
+… (cortado: o resto está no commit)

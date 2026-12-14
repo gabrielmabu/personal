@@ -2,6 +2,53 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:56 — O app no celular, sem servidor e sem conta: a demonstração estática no Pages (pedido do dono)
+
+- **O que entrou:** `npm run demo` escreve em `$DEMO_SAIDA` (o `loop site` passa `docs/app`) o app inteiro rodando no
+  navegador. São os mesmos HTML, CSS e JS de `public/`, uma página por caminho (21: `/`, `/a/<cada aluno>`, o ranking
+  de cada um, `/personal`, `/personal/atividades`, `/personal/aluno/1…6`). As chamadas `/api/...` são atendidas ali
+  mesmo por `demo/api.js`, com as rotas de `server.js` chamando as MESMAS funções de `lib/`. O banco é um SQLite em
+  WebAssembly (sql.js) com a turma de `lib/demo.js`. As peças que o Node dá e o navegador não: o adaptador
+  `demo/sqlite-navegador.js` (`prepare().get/all/run`, `exec`) e o sha256 síncrono `demo/cripto-navegador.js`.
+  `demo/construir.js` junta `lib/` e `demo/` num `demo/app.js`, com um `require` mínimo e sem empacotador de fora.
+  Entre as telas, o banco segue na aba: marcar presença e abrir o ranking mostra a presença. Recarregar volta ao
+  começo. O link sem página própria (o do aluno recém-cadastrado) passa pelo `404.html` e abre a tela certa, com o
+  endereço dele. `loop.config.json`: `publicado.demo.comando = "npm run demo"`, e `demo` entrou em `saude.pastas`. O
+  `docs/projeto.json` agora tem `ver` com `app/...`, e "O app agora" abre as telas. O servidor de verdade não mudou.
+  No app, só duas coisas: `caminhoDaTela()` em `public/comum.js`, que `plano.js` também usa, e o `abrir()` de
+  `lib/banco.js`, que aceita outro banco.
+- **Dependência nova:** `sql.js` (só de desenvolvimento, MIT, sem chave nem cadastro). É o mesmo SQLite do
+  `node:sqlite`, compilado pra WebAssembly. Sem ele, as consultas de `lib/` teriam de ser reescritas pro navegador, e
+  a regra ficaria em dois lugares. O `.wasm` (688 KB) vai pro repositório em `docs/app/demo/`, porque o Pages só serve
+  o que está commitado.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/ → toque em "Ver como a aluna de demonstração" → "Treinei
+  hoje" → "Ranking" (3º lugar, 8 presenças). Para o personal: https://gabrielmabu.github.io/personal/app/personal#k=personal-demo.
+- **Apoio (teste):** o `test/demo.test.js` (7 testes) confere:
+  - que as rotas da demonstração são as de `server.js`;
+  - que a API no navegador responde IGUAL ao servidor em 27 pedidos (check-in, recusas com frase, 403, 404, 413,
+    cadastro, plano salvo e copiado, atividade marcada);
+  - que o sql.js dá as mesmas respostas que o `node:sqlite`;
+  - que o banco guardado volta igual;
+  - que o sha256 é o do Node;
+  - que o `npm run demo` escreve uma página pra cada caminho de "O app agora".
+
+  O e2e (`test/demo-estatica.js`, 29 conferências) constrói a demonstração numa pasta temporária. Serve essa pasta
+  como o Pages serve, sob `/personal/` e sem a API, com a pasta sem barra indo pra com barra e o `404.html` da raiz.
+  A 327px, ele percorre este caminho:
+  - abre `/personal/app/`, toca na aluna e marca presença;
+  - vê o ranking contar 8 e, depois de recarregar, voltar a 7;
+  - cadastra a Rafaela e abre o link novo;
+  - abre o link errado;
+  - abre os 6 caminhos de "O app agora" e o editor do plano.
+
+  Durante o caminho, ele confere a régua, a acessibilidade, nenhuma chamada pra fora e nenhum erro de script. Quebrar
+  de propósito derruba o teste. Sem guardar o banco na aba, caem "8 presenças" e "o link novo abre a aluna nova".
+  Com o 201 do cadastro trocado por 200, cai "responde igual ao servidor".
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (43 testes do servidor, 91 conferências no navegador).
+  Portão: `PASSA — 2026-12-14-1155-dev: nada piorou em relação a 2026-12-14-1137-dev`. Commit: o desta entrada.
+- **Atritos novos do loop:** 7, em `docs/decisoes/atritos-do-loop.md`. O mais caro: o Pages só lê o `404.html` da
+  raiz do site, e o contrato manda pôr na pasta da demonstração.
+
 ## 2026-12-14 11:50 — Arquitetura: a chave do personal num lugar só + segunda medida do juiz cego
 
 - **O que entrou:** `painelDoPersonal()` e `abrirTela()` em `public/comum.js`. As três telas do personal leem a chave,

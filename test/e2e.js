@@ -6,6 +6,7 @@ const net = require("node:net");
 const path = require("node:path");
 const { chromium } = require("playwright");
 const AXE = require.resolve("axe-core/axe.min.js");
+const { conferirDemoEstatica } = require("./demo-estatica");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -329,6 +330,9 @@ async function ilustracao(p, sel, tela) {
     await ilustracao(v, "#conteudo", "painel sem aluno");
     await regua(v, "painel sem aluno");
     await ctx4.close();
+
+    // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+    await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });
   } catch (e) {
     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
   } finally {

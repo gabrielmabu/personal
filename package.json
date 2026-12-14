@@ -11,12 +11,14 @@
     "start": "node --disable-warning=ExperimentalWarning server.js",
     "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js",
     "e2e": "node --disable-warning=ExperimentalWarning test/e2e.js",
-    "loop": "node loop/cli.js"
+    "loop": "node loop/cli.js",
+    "demo": "node --disable-warning=ExperimentalWarning demo/construir.js"
   },
   "dependencies": {
     "express": "^5.3.0"
   },
   "devDependencies": {
-    "axe-core": "^4.14.1"
+    "axe-core": "^4.14.1",
+    "sql.js": "^1.17.0"
   }
 }

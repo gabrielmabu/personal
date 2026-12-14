@@ -1,0 +1,49 @@
+"use strict";
+// Ranking de assiduidade: quem mais marcou presença nos últimos 30 dias, a minha posição e o check-in de hoje.
+const chave = chaveDaPagina();
+const base = `/api/aluno/${encodeURIComponent(chave)}`;
+let r = null, erro = "", acabouDeMarcar = false;
+
+const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+
+function desenhar() {
+  const eu = r.eu;
+  const presenca = eu.marcou_hoje
+    ? `<p class="etiqueta" id="marcado">${icone("check")} ${acabouDeMarcar ? "Presença marcada! Você ganhou mais um ponto." : "Presença de hoje marcada."}</p>`
+    : `<button class="botao largo" id="checkin" type="button">${icone("check")} Marcar presença de hoje</button>`;
+  const lista = r.lista.map((l) => `
+    <li class="${l.eu ? "eu" : ""}"${l.eu ? ' aria-current="true"' : ""}>
+      <span class="pos ${l.posicao <= 3 && l.presencas ? "podio" : ""}" aria-label="${l.posicao}º lugar">${l.posicao}º</span>
+      <span class="nome">${esc(l.nome)}${l.eu ? " (você)" : ""}</span>
+      <span class="conta">${l.presencas}<small>${l.presencas === 1 ? "presença" : "presenças"}</small></span>
+    </li>`).join("");
+  document.getElementById("conteudo").innerHTML = `
+    <div>
+      <h1>Ranking de presença</h1>
+      <p class="suave">Últimos ${r.periodo.dias} dias (${dataCurta(r.periodo.de)} a ${dataCurta(r.periodo.ate)}) · uma presença por dia</p>
+    </div>
+    <section class="cartao ${eu.marcou_hoje ? "feito" : "destaque"}" id="minha-posicao" aria-label="Minha posição">
+      <div class="linha">${icone("trofeu")}<p>Você está em</p></div>
+      <p class="grande">${eu.posicao}º lugar</p>
+      <p><strong>${eu.presencas} ${eu.presencas === 1 ? "presença" : "presenças"}</strong> · ${esc(eu.frase)}</p>
+      ${presenca}
+      ${erro ? `<p class="aviso" role="alert">${esc(erro)}</p>` : ""}
+    </section>
+    <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+      <h2 id="titulo-turma">A turma</h2>
+      ${ilustracao("podio", "pequena")}
+      <ol class="ranking">${lista}</ol>
+    </section>`;
+}
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("#checkin");
+  if (!b) return;
+  b.disabled = true;
+  try { await api(`${base}/checkin`, {}); erro = ""; acabouDeMarcar = true; r = await api(`${base}/ranking`); }
+  catch (e) { erro = e.message; }
+  desenhar();
+});
+
+montarTopo("ranking");
+abrirTela(async () => { r = await api(`${base}/ranking`); desenhar(); });

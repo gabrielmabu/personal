@@ -1,0 +1,116 @@
+"use strict";
+// A demonstração estática (npm run demo), como o GitHub Pages serve: só arquivos, sob /personal/, sem servidor do app
+// e sem a API. Um servidor de arquivos simples faz o que o Pages faz (pasta sem barra → 301 com barra, o que não
+// existe → o 404.html da raiz do site, com 404). Chamado pelo test/e2e.js, que passa o navegador e as conferências.
+const fs = require("node:fs");
+const http = require("node:http");
+const os = require("node:os");
+const path = require("node:path");
+const { construir } = require("../demo/construir");
+
+const PREFIXO = "/personal";
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
+
+function servirComoOPages(site) {
+  const srv = http.createServer((req, res) => {
+    const url = new URL(req.url, "http://x");
+    const naoTem = () => { res.writeHead(404, { "Content-Type": TIPOS[".html"] }); res.end(fs.readFileSync(path.join(site, "404.html"))); };
+    if (!url.pathname.startsWith(PREFIXO + "/")) return naoTem();
+    const arq = path.join(site, decodeURIComponent(url.pathname.slice(PREFIXO.length)));
+    if (!arq.startsWith(site)) return naoTem();
+    let alvo = arq;
+    if (fs.existsSync(arq) && fs.statSync(arq).isDirectory()) {
+      if (!url.pathname.endsWith("/")) { res.writeHead(301, { Location: url.pathname + "/" + url.search }); return res.end(); }
+      alvo = path.join(arq, "index.html");
+    }
+    if (!fs.existsSync(alvo) || !fs.statSync(alvo).isFile()) return naoTem();
+    res.writeHead(200, { "Content-Type": TIPOS[path.extname(alvo)] || "application/octet-stream" });
+    res.end(fs.readFileSync(alvo));
+  });
+  return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ base: `http://127.0.0.1:${srv.address().port}`, parar: () => srv.close() })));
+}
+
+async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao }) {
+  const site = fs.mkdtempSync(path.join(os.tmpdir(), "demo-estatica-"));
+  construir(path.join(site, "app"));
+  const srv = await servirComoOPages(site);
+  const app = srv.base + PREFIXO + "/app";
+  const ctx = await browser.newContext(celular);
+  const deFora = [], erros = [];
+  await ctx.route("**/*", (rota) => {
+    if (rota.request().url().startsWith(srv.base + "/")) return rota.continue();
+    deFora.push(rota.request().url());
+    return rota.abort();
+  });
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => erros.push(e.message));
+  const texto = (sel) => p.locator(sel).innerText();
+  const caminho = () => new URL(p.url()).pathname;
+  try {
+    // 1. a página inicial, em /personal/app/, leva à aluna de demonstração
+    await p.goto(app + "/");
+    await p.waitForSelector("#ver-demo");
+    conferir("demonstração estática: a página inicial diz o que é", (await texto("h1")).includes("treino do seu personal"));
+    await regua(p, "demonstração estática: início");
+    await p.tap("#ver-demo");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o link da aluna fica dentro do site (/personal/app/a/demo/)", caminho() === "/personal/app/a/demo/");
+
+    // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
+    conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
+    await p.tap("#treinei");
+    await p.waitForSelector("#presenca.feito");
+    conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
+    await regua(p, "demonstração estática: plano depois do check-in");
+
+    // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)
+    await p.getByRole("link", { name: "Ranking" }).tap();
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o ranking abre em /personal/app/a/demo/ranking/", caminho() === "/personal/app/a/demo/ranking/");
+    conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
+    await ilustracao(p, "#conteudo", "demonstração estática: ranking");
+    await regua(p, "demonstração estática: ranking");
+    await p.reload();
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: recarregar volta ao começo (7 presenças)", (await texto("#minha-posicao")).includes("7 presenças"));
+
+    // 4. o painel do personal: cadastra e o link novo (sem página própria) abre a aluna nova pelo 404.html
+    await p.goto(app + "/personal/#k=personal-demo");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o painel do personal lista os 6 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (6)");
+    await p.fill("#nome", "Rafaela Costa");
+    await p.tap("#cadastrar");
+    await p.waitForSelector("#novo");
+    const link = await p.inputValue("#link-novo");
+    conferir("demonstração estática: o link do aluno novo mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(link));
+    await regua(p, "demonstração estática: painel depois de cadastrar");
+    await p.goto(link);
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("h1")) === "Oi, Rafaela" && p.url() === link);
+
+    // 5. link errado: frase inteira, como no servidor
+    await p.goto(app + "/a/link-errado");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: link errado diz o que fazer", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
+
+    // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
+    const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;
+    const quebrados = [];
+    for (const { caminho: c } of ver) {
+      await p.goto(app + c);
+      await p.waitForSelector(c === "/" ? "#ver-demo" : "#conteudo:not([hidden])");
+      if (c !== "/" && (await texto("h1")) === "Ops") quebrados.push(`${c}: ${await texto("#conteudo")}`);
+    }
+    conferir("demonstração estática: a marca no topo leva ao início do app, não à raiz do site", (await p.getAttribute("a.marca", "href")) === "/personal/app/");
+    conferir(`demonstração estática: os ${ver.length} caminhos de "O app agora" abrem${quebrados.length ? ` (quebrados: ${quebrados.join("; ")})` : ""}`, quebrados.length === 0);
+    conferir("demonstração estática: o plano do aluno 1 abre no editor do personal", (await p.goto(app + "/personal/aluno/1#k=personal-demo"), await p.waitForSelector("#conteudo:not([hidden])"), await texto("h1")) === "Plano de Marina");
+  } finally {
+    await ctx.close();
+    srv.parar();
+    fs.rmSync(site, { recursive: true, force: true });
+  }
+  conferir(`demonstração estática: nenhuma chamada de rede pra fora${deFora.length ? ` (${deFora.join(", ")})` : ""}`, deFora.length === 0);
+  conferir(`demonstração estática: nenhum erro de script${erros.length ? ` (${erros.join("; ")})` : ""}`, erros.length === 0);
+}
+
+module.exports = { conferirDemoEstatica, servirComoOPages };

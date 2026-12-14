@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:55 — Dev + Teste: O app no celular, sem servidor e sem conta: a demonstração estática no Pages
+
+Commit `bffcd41 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O dono não conseguia ver o app: o Pages só mostrava prints, e o app precisa de servidor
+- Teste: os links das telas começam em / (cairiam fora de /personal/app/), o link do aluno recém-cadastrado não tem página própria, e recarregar ou trocar de tela perderia o banco do navegador
+
+**Implementado**
+
+- npm run demo escreve docs/app: as páginas de public/ (uma por caminho), a API atendida no navegador por demo/api.js com as mesmas funções de lib/, num SQLite em WebAssembly (sql.js) com a turma de demonstração
+- o banco segue na aba entre as telas e volta ao começo ao recarregar; 404.html leva o link novo à tela certa
+- Teste: test/demo.test.js (a API do navegador responde igual ao servidor pedido por pedido; sql.js igual ao node:sqlite; sha256 igual ao do Node) e o e2e serve o site estático sob /personal/ a 327px, marca presença, vê o ranking, cadastra e abre o link novo, sem nenhuma chamada pra fora
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/ → toque em Ver como a aluna de demonstração → Treinei hoje → Ranking
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1884 linhas · maior arquivo public/plano.js (229) · 43 testes do servidor · 91 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +6862 −16 em 48 arquivo(s) ([o que mudou](2026-12-14-1155-dev/mudancas.diff))
+
+<img src="2026-12-14-1155-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
 ## 2026-12-14 11:37 — Dev + Designer: A chave do personal num lugar só: painelDoPersonal() no comum.js
 
 Commit `67fa015 (a rodada sobe no commit seguinte)`
