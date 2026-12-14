@@ -22,7 +22,8 @@
         "/",
         "/a/demo",
         "/a/demo/ranking",
-        "/personal#k=personal-demo"
+        "/personal#k=personal-demo",
+        "/personal/aluno/1#k=personal-demo"
       ],
       "evolucao": "/evolucao",
       "painel": "/corrida"
@@ -262,6 +263,58 @@
             "esperar": "#novo"
           }
         ]
+      },
+      {
+        "arquivo": "6-montar-plano.jpg",
+        "nome": "Montar o plano do aluno",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/personal/aluno/1#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "6a-plano-salvo.jpg",
+        "nome": "Montar o plano do aluno — depois de pôr um exercício e salvar",
+        "aparelho": "celular",
+        "momento_de": "Montar o plano do aluno",
+        "passos": [
+          {
+            "ir": "/personal/aluno/6#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "#novo-treino"
+          },
+          {
+            "preencher": [
+              "#treino-nome",
+              "Mobilidade"
+            ]
+          },
+          {
+            "preencher": [
+              "#ex-nome",
+              "Alongamento de quadril"
+            ]
+          },
+          {
+            "tocar": "#adicionar"
+          },
+          {
+            "tocar": "#salvar"
+          },
+          {
+            "esperar": "#salvo .icone"
+          }
+        ]
       }
     ],
     "fuso_horas": -3
@@ -326,7 +379,8 @@
       "Início": "pagina-inicial",
       "Plano de treinos": "acompanhar-status",
       "Ranking de presença": "acompanhar-status",
-      "Painel do personal": "painel-operador"
+      "Painel do personal": "painel-operador",
+      "Montar o plano do aluno": "formulario-curto"
     },
     "acabamento": "acabamento-visual"
   }

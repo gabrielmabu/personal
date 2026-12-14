@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 10:46 — Dev + Teste: O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)
+
+Commit `83643a6 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O personal só cadastrava o aluno; o plano novo ficava vazio pra sempre (só a demonstração tinha treinos)
+- Teste: nome de exercício comprido sem espaço empurrava a tela de lado (585px a 327) no editor e na tela da aluna, e travava o toque em Salvar; a lista do painel quebrava o nome no meio da palavra
+
+**Implementado**
+
+- Editor do plano em /personal/aluno/<número>#k=<chave do personal>: cria treinos (A a G), dá nome e foco, põe exercícios com séries (1 a 20), repetições, carga, descanso e dica, tira exercício ou treino e salva; o aluno vê na hora
+- API GET/POST /api/personal/alunos/:id/plano só com a chave do personal, teto de 7 treinos × 20 exercícios e de cada texto, corpo até 64kb (413 com frase), presenças antigas preservadas
+- Painel: botão Plano em cada aluno com quantos treinos tem, e Montar o plano no cartão do aluno recém-cadastrado
+- Teste: e2e com o nome comprido (falhava antes) e conserto no CSS da lista de exercícios
+
+**Pra ver no app:** DEMO=1 npm start → http://localhost:3000/personal#k=personal-demo → Plano ao lado de Diego Ramos → + → nome do treino e um exercício → Pôr no Treino D → Salvar o plano → abra /a/diego-demo e toque em D
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1090 linhas · maior arquivo public/plano.js (134) · 27 testes do servidor · 41 conferências no navegador · 10 rotas (0 sem teste aparente)
+
+**Código:** +487 −7 em 11 arquivo(s) ([o que mudou](2026-12-14-1046-dev/mudancas.diff))
+
+<img src="2026-12-14-1046-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-1046-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1046-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1046-dev/6a-plano-salvo.jpg" width="160" alt="Montar o plano do aluno — depois de pôr um exercício e salvar">
+
 ## 2026-12-14 10:36 — Dev + Produto: Painel do personal: cadastra o aluno pelo nome e recebe o link dele
 
 Commit `9345c4d (a rodada sobe no commit seguinte)`

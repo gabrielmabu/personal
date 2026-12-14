@@ -19,12 +19,15 @@ function cartaoNovo() {
     <p id="copiado" class="suave" role="status"></p>
     <a class="botao secundario largo" href="${esc(zap)}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
     <a class="link" id="abrir-novo" href="${esc(novo.link)}">Abrir o link do aluno ${icone("seta")}</a>
+    <a class="botao secundario largo" id="montar-novo" href="/personal/aluno/${novo.aluno.id}#k=${encodeURIComponent(chavePersonal)}">${icone("haltere")} Montar o plano de ${esc(novo.aluno.nome.split(" ")[0])}</a>
     <p class="suave">Guarde ou mande agora: por segurança, o link não aparece de novo aqui.</p>
   </section>`;
 }
 
 function desenhar() {
-  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span>${esc(a.nome)}</span></li>`).join("");
+  const montar = (a) => `/personal/aluno/${a.id}#k=${encodeURIComponent(chavePersonal)}`;
+  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
+      <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
   document.getElementById("conteudo").innerHTML = `
     <div>
       <h1>Painel do personal</h1>

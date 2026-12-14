@@ -305,3 +305,118 @@ test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE"
   assert.equal((await p.cadastrar({ nome: "Primeira Aluna" })).status, 201);
   await com.fechar();
 });
+
+// o plano que o personal monta: GET e POST em /api/personal/alunos/:id/plano, com a chave do personal
+const plano = (s, id, chave = "personal-demo") => ({
+  ver: () => fetch(`${s.base}/api/personal/alunos/${id}/plano`, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
+  salvar: (corpo) => fetch(`${s.base}/api/personal/alunos/${id}/plano`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
+});
+const ex = (over = {}) => ({ nome: "Agachamento livre", series: 4, repeticoes: "10", carga: "20 kg", descanso_s: 90, dica: "", ...over });
+
+test("plano: o personal monta os treinos do aluno novo, o servidor guarda e devolve, e o aluno vê", async () => {
+  const s = await subirComBase({});
+  const novo = (await comChave(s, "personal-demo").cadastrar({ nome: "Rafaela Costa" })).corpo;
+  const p = plano(s, novo.aluno.id);
+  const vazio = await p.ver();
+  assert.equal(vazio.status, 200);
+  assert.equal(vazio.corpo.aluno.nome, "Rafaela Costa");
+  assert.deepEqual(vazio.corpo.treinos, []);
+  const r = await p.salvar({ treinos: [
+    { letra: "Z", nome: "  Pernas ", foco: "Força", exercicios: [ex(), ex({ nome: "Leg press", series: "3", repeticoes: "12", carga: "", descanso_s: "" })] },
+    { nome: "Costas", exercicios: [ex({ nome: "Remada baixa", dica: "Puxe com as costas." })] },
+  ] });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.salvo, true);
+  assert.deepEqual(r.corpo.treinos.map((t) => [t.letra, t.nome]), [["A", "Pernas"], ["B", "Costas"]], "a letra sai da posição");
+  assert.deepEqual((await p.ver()).corpo.treinos, r.corpo.treinos, "o que o GET devolve é o que foi salvo");
+  const leg = r.corpo.treinos[0].exercicios[1];
+  assert.deepEqual(leg, { nome: "Leg press", series: 3, repeticoes: "12", carga: "", descanso_s: 0, dica: "" });
+  const aluno = await fetch(s.base + "/api/aluno/" + novo.chave).then((x) => x.json());
+  assert.deepEqual(aluno.treinos.map((t) => t.letra), ["A", "B"]);
+  assert.equal(aluno.treinos[0].exercicios[0].nome, "Agachamento livre");
+  assert.equal(aluno.sugerido, "A");
+  const lista = (await comChave(s, "personal-demo").listar()).corpo.alunos;
+  assert.equal(lista.find((a) => a.id === novo.aluno.id).treinos, 2, "o painel conta os treinos do aluno");
+  await s.fechar();
+});
+
+test("plano: trocar o plano mantém as presenças (o treino que saiu solta a presença, não apaga)", async () => {
+  const s = await subirComBase({});
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;
+  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(marina).n;
+  const r = await plano(s, marina).salvar({ treinos: [{ nome: "Corpo todo", exercicios: [ex()] }] });
+  assert.equal(r.status, 200);
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(marina).n, antes, "nenhuma presença sumiu");
+  const aluno = await fetch(s.base + "/api/aluno/demo").then((x) => x.json());
+  assert.deepEqual(aluno.treinos.map((t) => `${t.letra} ${t.nome}`), ["A Corpo todo"]);
+  const rk = await fetch(s.base + "/api/aluno/demo/ranking").then((x) => x.json());
+  assert.equal(rk.eu.presencas, 7, "o ranking não mudou");
+  await s.fechar();
+});
+
+test("plano: recusa séries fora de 1 a 20, com frase que diz o treino e o exercício", async () => {
+  const s = await subirComBase({});
+  const p = plano(s, 1);
+  const antes = (await p.ver()).corpo.treinos;
+  for (const series of [0, 21, -1, 2.5, "", "quatro", null]) {
+    const r = await p.salvar({ treinos: [{ nome: "Pernas", exercicios: [ex(), ex({ nome: "Supino", series })] }] });
+    assert.equal(r.status, 400, `séries ${JSON.stringify(series)}`);
+    assert.equal(r.corpo.erro, "Treino A, exercício 2 (Supino): as séries vão de 1 a 20.");
+  }
+  assert.equal((await p.salvar({ treinos: [{ nome: "Pernas", exercicios: [ex({ series: 1 }), ex({ series: 20 })] }] })).status, 200, "1 e 20 valem");
+  await s.fechar();
+  assert.ok(antes.length, "o plano de antes existia");
+});
+
+test("plano: teto de tamanho (treinos, exercícios, textos e o corpo) e campos que faltam, sempre com frase", async () => {
+  const s = await subirComBase({});
+  const p = plano(s, 1);
+  const antes = JSON.stringify((await p.ver()).corpo.treinos);
+  const casos = [
+    [{ treinos: Array.from({ length: 8 }, () => ({ nome: "T", exercicios: [ex()] })) }, /até 7 treinos/],
+    [{ treinos: [{ nome: "T", exercicios: Array.from({ length: 21 }, () => ex()) }] }, /até 20 exercícios/],
+    [{ treinos: [{ nome: "x".repeat(41), exercicios: [ex()] }] }, /nome do treino pode ter até 40/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ nome: "x".repeat(61) })] }] }, /nome pode ter até 60/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ dica: "x".repeat(141) })] }] }, /dica pode ter até 140/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ carga: "x".repeat(31) })] }] }, /carga pode ter até 30/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ descanso_s: 601 })] }] }, /descanso vai de 0 a 600/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ repeticoes: " " })] }] }, /escreva as repetições/],
+    [{ treinos: [{ nome: "T", exercicios: [ex({ nome: "" })] }] }, /Treino A, exercício 1: escreva o nome do exercício/],
+    [{ treinos: [{ nome: "", exercicios: [ex()] }] }, /Treino A: escreva o nome do treino/],
+    [{ treinos: [{ nome: "T", exercicios: [] }] }, /pelo menos um exercício/],
+    [{ treinos: "A" }, /Não recebi os treinos/],
+    [{}, /Não recebi os treinos/],
+  ];
+  for (const [corpo, frase] of casos) {
+    const r = await p.salvar(corpo);
+    assert.equal(r.status, 400, JSON.stringify(corpo).slice(0, 80));
+    assert.match(r.corpo.erro, frase);
+  }
+  const grande = await p.salvar({ treinos: [{ nome: "T", exercicios: [ex({ dica: "x".repeat(70_000) })] }] });
+  assert.equal(grande.status, 413);
+  assert.match(grande.corpo.erro, /grande demais/);
+  assert.equal(JSON.stringify((await p.ver()).corpo.treinos), antes, "nada recusado mudou o plano");
+  // o maior plano que cabe no teto passa (7 treinos × 20 exercícios, textos no limite)
+  const cheio = { treinos: Array.from({ length: 7 }, () => ({ nome: "x".repeat(40), foco: "y".repeat(60), exercicios: Array.from({ length: 20 }, () => ex({ nome: "n".repeat(60), repeticoes: "r".repeat(20), carga: "c".repeat(30), dica: "d".repeat(140) })) })) };
+  assert.equal((await p.salvar(cheio)).status, 200, "o plano no teto cabe no limite do corpo");
+  await s.fechar();
+});
+
+test("plano: sem a chave do personal (ou com a do aluno) recusa, e aluno que não existe dá frase", async () => {
+  const s = await subirComBase({});
+  for (const chave of ["", "errada", "demo"]) {
+    const p = plano(s, 1, chave);
+    for (const r of [await p.ver(), await p.salvar({ treinos: [{ nome: "Intruso", exercicios: [ex()] }] })]) {
+      assert.equal(r.status, 403, `chave ${chave}`);
+      assert.match(r.corpo.erro, /link do painel/);
+    }
+  }
+  assert.notEqual((await fetch(s.base + "/api/aluno/demo").then((x) => x.json())).treinos[0].nome, "Intruso");
+  for (const id of ["999", "abc", "1.5"]) {
+    const r = await plano(s, id).ver();
+    assert.equal(r.status, 404, `id ${id}`);
+    assert.equal(r.corpo.erro, "Não achei esse aluno. Volte ao painel e escolha de novo.");
+  }
+  assert.match(await fetch(s.base + "/personal/aluno/1").then((x) => x.text()), /plano\.js/, "a página do editor é servida");
+  await s.fechar();
+});

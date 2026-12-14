@@ -1,0 +1,648 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 969e9f7..1364e03 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -10,7 +10,9 @@ enquanto a visão do dono não vier.
+ ## Prioridade alta
+ 
+ - [x] (2026-12-14, `0c344bf`) Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+-- [ ] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno.
++- [~] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno. Dividido em 3 pedaços (este é o 1º: criar treinos, pôr e tirar exercícios, salvar; o aluno vê).
++- [ ] Plano, pedaço 2: o personal corrige um exercício já posto (toca nele, muda séries/carga/descanso) e muda a ordem (subir/descer), sem tirar e pôr de novo. Serve: tarefa 1. Pronto quando: teste do servidor guarda a ordem nova; o e2e corrige a carga de um exercício a 327px e a aluna vê a carga nova.
++- [ ] Plano, pedaço 3: "Copiar o plano de outro aluno" no editor, pra o personal não montar do zero a turma que treina igual. Serve: tarefas 1 e 4. Pronto quando: teste do servidor copia os treinos sem mexer no plano de origem; o e2e copia o plano da Marina pra um aluno novo e ele vê os treinos.
+ - [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
+ - [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
+ - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
+diff --git a/lib/personal.js b/lib/personal.js
+index ebb98ad..78a1691 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -25,6 +25,7 @@ function cadastrarAluno(db, nomeBruto) {
+   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+ }
+ 
+-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT id, nome FROM alunos ORDER BY nome COLLATE NOCASE, id").all().map((a) => ({ ...a })) });
++// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
++const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
+ 
+ module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+diff --git a/loop.config.json b/loop.config.json
+index 35e96ac..909070e 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -22,7 +22,8 @@
+         "/",
+         "/a/demo",
+         "/a/demo/ranking",
+-        "/personal#k=personal-demo"
++        "/personal#k=personal-demo",
++        "/personal/aluno/1#k=personal-demo"
+       ],
+       "evolucao": "/evolucao",
+       "painel": "/corrida"
+@@ -262,6 +263,58 @@
+             "esperar": "#novo"
+           }
+         ]
++      },
++      {
++        "arquivo": "6-montar-plano.jpg",
++        "nome": "Montar o plano do aluno",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/personal/aluno/1#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      },
++      {
++        "arquivo": "6a-plano-salvo.jpg",
++        "nome": "Montar o plano do aluno — depois de pôr um exercício e salvar",
++        "aparelho": "celular",
++        "momento_de": "Montar o plano do aluno",
++        "passos": [
++          {
++            "ir": "/personal/aluno/6#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "#novo-treino"
++          },
++          {
++            "preencher": [
++              "#treino-nome",
++              "Mobilidade"
++            ]
++          },
++          {
++            "preencher": [
++              "#ex-nome",
++              "Alongamento de quadril"
++            ]
++          },
++          {
++            "tocar": "#adicionar"
++          },
++          {
++            "tocar": "#salvar"
++          },
++          {
++            "esperar": "#salvo .icone"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+@@ -326,7 +379,8 @@
+       "Início": "pagina-inicial",
+       "Plano de treinos": "acompanhar-status",
+       "Ranking de presença": "acompanhar-status",
+-      "Painel do personal": "painel-operador"
++      "Painel do personal": "painel-operador",
++      "Montar o plano do aluno": "formulario-curto"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/estilo.css b/public/estilo.css
+index b17ecb5..875fbd3 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -40,7 +40,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .escolha button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca); color: #fff; }
+ 
+ .exercicios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+-.exercicios li { display: grid; grid-template-columns: 32px 1fr; gap: 4px 12px; padding: 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); }
++.exercicios li { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; padding: 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); }
+ .exercicios .num { grid-row: span 3; width: 32px; height: 32px; border-radius: 50%; background: var(--marca-clara); color: var(--marca-escura); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+ .exercicios .meta { font-size: 14px; color: var(--texto); }
+ .exercicios .dica { font-size: 14px; color: var(--suave); }
+@@ -58,7 +58,7 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ok); }
+ .aviso { padding: 12px 16px; border-radius: 12px; background: #fef2f2; color: #991b1b; font-size: 14px; }
+ .ilustracao { width: 100%; height: auto; display: block; }
+-.par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
++.par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+ a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
+ 
+ label { font-weight: 600; }
+@@ -69,3 +69,12 @@ label { font-weight: 600; }
+ .alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ .alunos li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
+ .cartao:focus { outline: none; }
++.pilha { display: grid; gap: 4px; align-content: start; min-width: 0; }
++.par .campo { min-width: 0; }
++.exercicios .tirar { grid-column: 2; justify-self: start; padding: 8px 16px; }
++.escolha button .icone { vertical-align: middle; }
++.alunos .aluno-nome { flex: 1; min-width: 0; display: grid; overflow-wrap: break-word; }
++.alunos .aluno-nome small { font-size: 12px; }
++.alunos .botao { padding: 8px 16px; flex: none; }
++/* nome comprido sem espaço (ex.: "Supinoinclinadocomhalteres…") quebra a linha em vez de empurrar a tela de lado */
++.exercicios h3, .exercicios .meta, .exercicios .dica { overflow-wrap: anywhere; min-width: 0; }
+diff --git a/public/personal.js b/public/personal.js
+index 8a64061..7314a60 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -19,12 +19,15 @@ function cartaoNovo() {
+     <p id="copiado" class="suave" role="status"></p>
+     <a class="botao secundario largo" href="${esc(zap)}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
+     <a class="link" id="abrir-novo" href="${esc(novo.link)}">Abrir o link do aluno ${icone("seta")}</a>
++    <a class="botao secundario largo" id="montar-novo" href="/personal/aluno/${novo.aluno.id}#k=${encodeURIComponent(chavePersonal)}">${icone("haltere")} Montar o plano de ${esc(novo.aluno.nome.split(" ")[0])}</a>
+     <p class="suave">Guarde ou mande agora: por segurança, o link não aparece de novo aqui.</p>
+   </section>`;
+ }
+ 
+ function desenhar() {
+-  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span>${esc(a.nome)}</span></li>`).join("");
++  const montar = (a) => `/personal/aluno/${a.id}#k=${encodeURIComponent(chavePersonal)}`;
++  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
++      <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
+   document.getElementById("conteudo").innerHTML = `
+     <div>
+       <h1>Painel do personal</h1>
+diff --git a/server.js b/server.js
+index d711529..b2921b1 100644
+--- a/server.js
++++ b/server.js
+@@ -7,6 +7,7 @@ const express = require("express");
+ const { abrir } = require("./lib/banco");
+ const T = require("./lib/turma");
+ const P = require("./lib/personal");
++const Plano = require("./lib/plano");
+ 
+ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
+   if (demo) require("./lib/demo").semear(db, agora());
+@@ -14,6 +15,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   const app = express();
+   app.disable("x-powered-by");
+   require("./loop/painel").montar(app, { raiz: __dirname });
++  // o plano inteiro do aluno pode passar dos 10kb: só essa rota aceita mais (o teto mora em lib/plano.js)
++  app.use("/api/personal/alunos/:id/plano", express.json({ limit: Plano.LIMITE_CORPO }));
+   app.use(express.json({ limit: "10kb" }));
+ 
+   const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));
+@@ -21,6 +24,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/a/:chave", pagina("aluno.html"));
+   app.get("/a/:chave/ranking", pagina("ranking.html"));
+   app.get("/personal", pagina("personal.html"));
++  app.get("/personal/aluno/:id", pagina("plano.html"));
+   app.use(express.static(path.join(__dirname, "public"), { index: false }));
+ 
+   // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
+@@ -48,10 +52,18 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   };
+   app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
+   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
++  // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
++  const comAlunoDoPersonal = (fn) => comPersonal((req) => {
++    const aluno = Plano.alunoPorId(db, req.params.id);
++    return aluno ? fn(aluno, req) : { erro: "Não achei esse aluno. Volte ao painel e escolha de novo.", status: 404 };
++  });
++  app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a)));
++  app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body)));
+ 
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
+   app.use((err, req, res, next) => {
+     if (err.type === "entity.parse.failed") return res.status(400).json({ erro: "Não entendi o que foi enviado. Tente de novo." });
++    if (err.type === "entity.too.large") return res.status(413).json({ erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
+     console.error(err);
+     res.status(500).json({ erro: "Algo deu errado do nosso lado. Tente de novo em instantes." });
+   });
+diff --git a/test/e2e.js b/test/e2e.js
+index 77d7d63..1287bd3 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -135,6 +135,48 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
+     conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
+     await regua(r, "aluna nova");
++    // 9. o personal monta o plano da aluna nova (Treino A com dois exercícios) e ela vê na tela dela
++    await r.goto(srv.base + "/personal#k=personal-demo");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("painel: a aluna nova aparece com o plano vazio", (await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText()).includes("Plano ainda vazio"));
++    await r.getByRole("link", { name: "Montar o plano de Rafaela Costa" }).tap();
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("editor: diz de quem é o plano", (await texto(r, "h1")) === "Plano de Rafaela");
++    await r.tap("#novo-treino");
++    await r.fill("#treino-nome", "Pernas e glúteos");
++    await r.fill("#ex-nome", "Agachamento livre");
++    await r.fill("#ex-series", "25");
++    await r.tap("#adicionar");
++    conferir("editor: séries fora de 1 a 20 dão frase", (await texto(r, "#erro-ex")) === "As séries vão de 1 a 20.");
++    await r.fill("#ex-series", "4");
++    await r.fill("#ex-repeticoes", "10");
++    await r.fill("#ex-carga", "20 kg");
++    await r.fill("#ex-descanso", "90");
++    await r.tap("#adicionar");
++    conferir("editor: o exercício entra na lista com séries, carga e descanso", /Agachamento livre[\s\S]*4 séries × 10 · 20 kg · descanso 90 s/.test(await texto(r, "#lista-ex")));
++    await r.fill("#ex-nome", "Prancha");
++    await r.fill("#ex-repeticoes", "40 segundos");
++    await r.tap("#adicionar");
++    // nome comprido sem espaço (achado do teste nesta rodada: empurrava a tela de lado, no editor e na tela da aluna)
++    await r.fill("#ex-nome", "Supinoinclinadocomhalteresnobancoa45grausdevagar");
++    await r.fill("#ex-carga", "pesopesopesopesopesopesopeso");
++    await r.tap("#adicionar");
++    await r.fill("#ex-nome", "Exercício errado");
++    await r.tap("#adicionar");
++    await r.getByRole("button", { name: "Tirar Exercício errado do treino" }).tap();
++    conferir("editor: tirar um exercício tira só ele", (await r.locator("#lista-ex li").count()) === 3 && !(await texto(r, "#lista-ex")).includes("Exercício errado"));
++    conferir("editor: avisa que tem mudança não salva", (await r.locator("#sujo").count()) === 1);
++    await regua(r, "editor do plano");
++    await r.tap("#salvar");
++    await r.waitForFunction(() => document.getElementById("salvo").textContent.includes("Plano salvo"));
++    conferir("editor: salvar diz que a aluna já vê", (await texto(r, "#salvo"))=== "Plano salvo. O treino já aparece na tela de Rafaela.");
++    await regua(r, "editor depois de salvar");
++    await r.goto(link);
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("a aluna vê o Treino A que o personal montou", (await texto(r, "#titulo-treino")) === "Treino A — Pernas e glúteos");
++    conferir("a aluna vê os exercícios com séries, carga e descanso", /4 séries × 10 · 20 kg · descanso 90 s/.test(await texto(r, ".exercicios")) && (await texto(r, ".exercicios")).includes("Prancha"));
++    conferir("a aluna pode marcar presença com o Treino A", (await texto(r, "#treinei")).includes("Treino A"));
++    await regua(r, "aluna nova com plano");
+     await r.goto(srv.base + "/personal");
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 8d6c6c2..06ca32c 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -305,3 +305,118 @@ test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE"
+   assert.equal((await p.cadastrar({ nome: "Primeira Aluna" })).status, 201);
+   await com.fechar();
+ });
++
++// o plano que o personal monta: GET e POST em /api/personal/alunos/:id/plano, com a chave do personal
++const plano = (s, id, chave = "personal-demo") => ({
++  ver: () => fetch(`${s.base}/api/personal/alunos/${id}/plano`, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++  salvar: (corpo) => fetch(`${s.base}/api/personal/alunos/${id}/plano`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++});
++const ex = (over = {}) => ({ nome: "Agachamento livre", series: 4, repeticoes: "10", carga: "20 kg", descanso_s: 90, dica: "", ...over });
++
++test("plano: o personal monta os treinos do aluno novo, o servidor guarda e devolve, e o aluno vê", async () => {
++  const s = await subirComBase({});
++  const novo = (await comChave(s, "personal-demo").cadastrar({ nome: "Rafaela Costa" })).corpo;
++  const p = plano(s, novo.aluno.id);
++  const vazio = await p.ver();
++  assert.equal(vazio.status, 200);
++  assert.equal(vazio.corpo.aluno.nome, "Rafaela Costa");
++  assert.deepEqual(vazio.corpo.treinos, []);
++  const r = await p.salvar({ treinos: [
++    { letra: "Z", nome: "  Pernas ", foco: "Força", exercicios: [ex(), ex({ nome: "Leg press", series: "3", repeticoes: "12", carga: "", descanso_s: "" })] },
++    { nome: "Costas", exercicios: [ex({ nome: "Remada baixa", dica: "Puxe com as costas." })] },
++  ] });
++  assert.equal(r.status, 200);
++  assert.equal(r.corpo.salvo, true);
++  assert.deepEqual(r.corpo.treinos.map((t) => [t.letra, t.nome]), [["A", "Pernas"], ["B", "Costas"]], "a letra sai da posição");
++  assert.deepEqual((await p.ver()).corpo.treinos, r.corpo.treinos, "o que o GET devolve é o que foi salvo");
++  const leg = r.corpo.treinos[0].exercicios[1];
++  assert.deepEqual(leg, { nome: "Leg press", series: 3, repeticoes: "12", carga: "", descanso_s: 0, dica: "" });
++  const aluno = await fetch(s.base + "/api/aluno/" + novo.chave).then((x) => x.json());
++  assert.deepEqual(aluno.treinos.map((t) => t.letra), ["A", "B"]);
++  assert.equal(aluno.treinos[0].exercicios[0].nome, "Agachamento livre");
++  assert.equal(aluno.sugerido, "A");
++  const lista = (await comChave(s, "personal-demo").listar()).corpo.alunos;
++  assert.equal(lista.find((a) => a.id === novo.aluno.id).treinos, 2, "o painel conta os treinos do aluno");
++  await s.fechar();
++});
++
++test("plano: trocar o plano mantém as presenças (o treino que saiu solta a presença, não apaga)", async () => {
++  const s = await subirComBase({});
++  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;
++  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(marina).n;
++  const r = await plano(s, marina).salvar({ treinos: [{ nome: "Corpo todo", exercicios: [ex()] }] });
++  assert.equal(r.status, 200);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(marina).n, antes, "nenhuma presença sumiu");
++  const aluno = await fetch(s.base + "/api/aluno/demo").then((x) => x.json());
++  assert.deepEqual(aluno.treinos.map((t) => `${t.letra} ${t.nome}`), ["A Corpo todo"]);
++  const rk = await fetch(s.base + "/api/aluno/demo/ranking").then((x) => x.json());
++  assert.equal(rk.eu.presencas, 7, "o ranking não mudou");
++  await s.fechar();
++});
++
++test("plano: recusa séries fora de 1 a 20, com frase que diz o treino e o exercício", async () => {
++  const s = await subirComBase({});
++  const p = plano(s, 1);
++  const antes = (await p.ver()).corpo.treinos;
++  for (const series of [0, 21, -1, 2.5, "", "quatro", null]) {
++    const r = await p.salvar({ treinos: [{ nome: "Pernas", exercicios: [ex(), ex({ nome: "Supino", series })] }] });
++    assert.equal(r.status, 400, `séries ${JSON.stringify(series)}`);
++    assert.equal(r.corpo.erro, "Treino A, exercício 2 (Supino): as séries vão de 1 a 20.");
++  }
++  assert.equal((await p.salvar({ treinos: [{ nome: "Pernas", exercicios: [ex({ series: 1 }), ex({ series: 20 })] }] })).status, 200, "1 e 20 valem");
++  await s.fechar();
++  assert.ok(antes.length, "o plano de antes existia");
++});
++
++test("plano: teto de tamanho (treinos, exercícios, textos e o corpo) e campos que faltam, sempre com frase", async () => {
++  const s = await subirComBase({});
++  const p = plano(s, 1);
++  const antes = JSON.stringify((await p.ver()).corpo.treinos);
++  const casos = [
++    [{ treinos: Array.from({ length: 8 }, () => ({ nome: "T", exercicios: [ex()] })) }, /até 7 treinos/],
++    [{ treinos: [{ nome: "T", exercicios: Array.from({ length: 21 }, () => ex()) }] }, /até 20 exercícios/],
++    [{ treinos: [{ nome: "x".repeat(41), exercicios: [ex()] }] }, /nome do treino pode ter até 40/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ nome: "x".repeat(61) })] }] }, /nome pode ter até 60/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ dica: "x".repeat(141) })] }] }, /dica pode ter até 140/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ carga: "x".repeat(31) })] }] }, /carga pode ter até 30/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ descanso_s: 601 })] }] }, /descanso vai de 0 a 600/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ repeticoes: " " })] }] }, /escreva as repetições/],
++    [{ treinos: [{ nome: "T", exercicios: [ex({ nome: "" })] }] }, /Treino A, exercício 1: escreva o nome do exercício/],
++    [{ treinos: [{ nome: "", exercicios: [ex()] }] }, /Treino A: escreva o nome do treino/],
++    [{ treinos: [{ nome: "T", exercicios: [] }] }, /pelo menos um exercício/],
++    [{ treinos: "A" }, /Não recebi os treinos/],
++    [{}, /Não recebi os treinos/],
++  ];
++  for (const [corpo, frase] of casos) {
++    const r = await p.salvar(corpo);
++    assert.equal(r.status, 400, JSON.stringify(corpo).slice(0, 80));
++    assert.match(r.corpo.erro, frase);
++  }
++  const grande = await p.salvar({ treinos: [{ nome: "T", exercicios: [ex({ dica: "x".repeat(70_000) })] }] });
++  assert.equal(grande.status, 413);
++  assert.match(grande.corpo.erro, /grande demais/);
++  assert.equal(JSON.stringify((await p.ver()).corpo.treinos), antes, "nada recusado mudou o plano");
++  // o maior plano que cabe no teto passa (7 treinos × 20 exercícios, textos no limite)
++  const cheio = { treinos: Array.from({ length: 7 }, () => ({ nome: "x".repeat(40), foco: "y".repeat(60), exercicios: Array.from({ length: 20 }, () => ex({ nome: "n".repeat(60), repeticoes: "r".repeat(20), carga: "c".repeat(30), dica: "d".repeat(140) })) })) };
++  assert.equal((await p.salvar(cheio)).status, 200, "o plano no teto cabe no limite do corpo");
++  await s.fechar();
++});
++
++test("plano: sem a chave do personal (ou com a do aluno) recusa, e aluno que não existe dá frase", async () => {
++  const s = await subirComBase({});
++  for (const chave of ["", "errada", "demo"]) {
++    const p = plano(s, 1, chave);
++    for (const r of [await p.ver(), await p.salvar({ treinos: [{ nome: "Intruso", exercicios: [ex()] }] })]) {
++      assert.equal(r.status, 403, `chave ${chave}`);
++      assert.match(r.corpo.erro, /link do painel/);
++    }
++  }
++  assert.notEqual((await fetch(s.base + "/api/aluno/demo").then((x) => x.json())).treinos[0].nome, "Intruso");
++  for (const id of ["999", "abc", "1.5"]) {
++    const r = await plano(s, id).ver();
++    assert.equal(r.status, 404, `id ${id}`);
++    assert.equal(r.corpo.erro, "Não achei esse aluno. Volte ao painel e escolha de novo.");
++  }
++  assert.match(await fetch(s.base + "/personal/aluno/1").then((x) => x.text()), /plano\.js/, "a página do editor é servida");
++  await s.fechar();
++});
+diff --git a/lib/plano.js b/lib/plano.js
+new file
+--- /dev/null
++++ b/lib/plano.js
+@@ -0,0 +1,91 @@
++"use strict";
++// O plano que o personal monta pro aluno: os treinos (A, B, C…) e, em cada um, os exercícios com séries, repetições,
++// carga, descanso e dica. Salvar troca o plano inteiro; a letra sai da posição (o 1º é o A), nunca do que veio.
++const LETRAS = "ABCDEFG";
++const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
++// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
++const LIMITE_CORPO = "64kb";
++
++const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
++
++function ver(db, aluno) {
++  const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
++  const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
++  return {
++    aluno: { id: aluno.id, nome: aluno.nome },
++    teto: TETO,
++    treinos: treinos.map((t) => ({ letra: t.letra, nome: t.nome, foco: t.foco, exercicios: exs.all(t.id).map((e) => ({ ...e })) })),
++  };
++}
++
++const texto = (v) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ") : v == null ? "" : null);
++const letras = (s) => [...s].length;
++const inteiro = (v) => (typeof v === "number" ? v : typeof v === "string" && /^\s*\d+\s*$/.test(v) ? Number(v) : NaN);
++
++// confere o plano inteiro e devolve ele limpo, ou a primeira frase de erro (dizendo qual treino e qual exercício)
++function conferir(corpo) {
++  const treinos = corpo && corpo.treinos;
++  if (!Array.isArray(treinos)) return { erro: "Não recebi os treinos do plano. Atualize a página e tente de novo." };
++  if (treinos.length > TETO.treinos) return { erro: `O plano pode ter até ${TETO.treinos} treinos (de A a ${LETRAS.at(-1)}).` };
++  const limpo = [];
++  for (const [i, t] of treinos.entries()) {
++    const letra = LETRAS[i], qual = `Treino ${letra}`;
++    if (!t || typeof t !== "object") return { erro: `${qual}: não entendi o que foi enviado. Atualize a página.` };
++    const nome = texto(t.nome), foco = texto(t.foco);
++    if (!nome) return { erro: `${qual}: escreva o nome do treino (ex.: Pernas e glúteos).` };
++    if (letras(nome) > TETO.nome_treino) return { erro: `${qual}: o nome do treino pode ter até ${TETO.nome_treino} letras.` };
++    if (foco === null || letras(foco) > TETO.foco) return { erro: `${qual}: o foco pode ter até ${TETO.foco} letras.` };
++    if (!Array.isArray(t.exercicios) || !t.exercicios.length) return { erro: `${qual}: ponha pelo menos um exercício antes de salvar.` };
++    if (t.exercicios.length > TETO.exercicios) return { erro: `${qual}: cada treino pode ter até ${TETO.exercicios} exercícios.` };
++    const exercicios = [];
++    for (const [j, e] of t.exercicios.entries()) {
++      const onde = `${qual}, exercício ${j + 1}`;
++      if (!e || typeof e !== "object") return { erro: `${onde}: não entendi o que foi enviado. Atualize a página.` };
++      const ex = { nome: texto(e.nome), series: inteiro(e.series), repeticoes: texto(e.repeticoes), carga: texto(e.carga), descanso_s: e.descanso_s == null || e.descanso_s === "" ? 0 : inteiro(e.descanso_s), dica: texto(e.dica) };
++      if (!ex.nome) return { erro: `${onde}: escreva o nome do exercício.` };
++      if (letras(ex.nome) > TETO.nome) return { erro: `${onde}: o nome pode ter até ${TETO.nome} letras.` };
++      const de = `${onde} (${ex.nome})`;
++      if (!Number.isInteger(ex.series) || ex.series < 1 || ex.series > 20) return { erro: `${de}: as séries vão de 1 a 20.` };
++      if (!ex.repeticoes) return { erro: `${de}: escreva as repetições (ex.: 12, ou 15 a 20, ou 40 segundos).` };
++      if (letras(ex.repeticoes) > TETO.repeticoes) return { erro: `${de}: as repetições podem ter até ${TETO.repeticoes} letras.` };
++      if (ex.carga === null || letras(ex.carga) > TETO.carga) return { erro: `${de}: a carga pode ter até ${TETO.carga} letras (ex.: 20 kg).` };
++      if (!Number.isInteger(ex.descanso_s) || ex.descanso_s < 0 || ex.descanso_s > TETO.descanso_s) return { erro: `${de}: o descanso vai de 0 a ${TETO.descanso_s} segundos.` };
++      if (ex.dica === null || letras(ex.dica) > TETO.dica) return { erro: `${de}: a dica pode ter até ${TETO.dica} letras.` };
++      exercicios.push(ex);
++    }
++    limpo.push({ letra, nome, foco, exercicios });
++  }
++  return { treinos: limpo };
++}
++
++// troca o plano inteiro, numa transação. O treino que continua com a mesma letra fica com o mesmo id (as presenças
++// antigas continuam dizendo "Treino B"); o que saiu do plano solta as presenças antes de sumir.
++function salvar(db, aluno, corpo) {
++  const c = conferir(corpo);
++  if (c.erro) return { erro: c.erro, status: 400 };
++  const existentes = new Map(db.prepare("SELECT id, letra FROM treinos WHERE aluno_id = ?").all(aluno.id).map((t) => [t.letra, t.id]));
++  const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
++  db.exec("BEGIN");
++  try {
++    c.treinos.forEach((t, i) => {
++      let id = existentes.get(t.letra);
++      if (id) db.prepare("UPDATE treinos SET nome = ?, foco = ?, ordem = ? WHERE id = ?").run(t.nome, t.foco, i, id);
++      else id = Number(db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)").run(aluno.id, t.letra, t.nome, t.foco, i).lastInsertRowid);
++      existentes.delete(t.letra);
++      db.prepare("DELETE FROM exercicios WHERE treino_id = ?").run(id);
++      t.exercicios.forEach((e, j) => insEx.run(id, j, e.nome, e.series, e.repeticoes, e.carga, e.descanso_s, e.dica));
++    });
++    for (const id of existentes.values()) {
++      db.prepare("UPDATE checkins SET treino_id = NULL WHERE treino_id = ?").run(id);
++      db.prepare("DELETE FROM exercicios WHERE treino_id = ?").run(id);
++      db.prepare("DELETE FROM treinos WHERE id = ?").run(id);
++    }
++    db.exec("COMMIT");
++  } catch (e) {
++    db.exec("ROLLBACK");
++    throw e;
++  }
++  return { salvo: true, ...ver(db, aluno) };
++}
++
++module.exports = { alunoPorId, ver, salvar, conferir, TETO, LIMITE_CORPO };
+diff --git a/public/plano.html b/public/plano.html
+new file
+--- /dev/null
++++ b/public/plano.html
+@@ -0,0 +1,18 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<meta name="referrer" content="no-referrer">
++<title>Plano do aluno — Treino em Dia</title>
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<header class="topo"><a class="marca" href="/"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> Treino em Dia</a></header>
++<main id="conteudo" hidden></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o plano…</p>
++<script src="/comum.js"></script>
++<script src="/plano.js"></script>
++</body>
++</html>
+diff --git a/public/plano.js b/public/plano.js
+new file
+--- /dev/null
++++ b/public/plano.js
+@@ -0,0 +1,133 @@
++"use strict";
++// O personal monta o plano do aluno: cria os treinos (A, B, C…), põe e tira exercícios e salva. O aluno vê na hora.
++// /personal/aluno/<número do aluno>#k=<chave do personal> — a chave mora depois do #, como no painel.
++const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
++const cab = { "X-Chave-Personal": chavePersonal };
++const alunoId = decodeURIComponent(location.pathname.split("/")[3] || "");
++const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
++const LETRAS = "ABCDEFG";
++const RASCUNHO = () => ({ nome: "", series: "3", repeticoes: "12", carga: "", descanso_s: "60", dica: "" });
++let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), erroEx = "", erroSalvar = "", salvo = "", sujo = false;
++
++const primeiro = () => aluno.nome.split(" ")[0];
++
++function linhaExercicio(e, j) {
++  const partes = [`${e.series} ${Number(e.series) === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
++  if (e.carga) partes.push(esc(e.carga));
++  if (Number(e.descanso_s)) partes.push(`descanso ${Number(e.descanso_s)} s`);
++  return `<li><span class="num" aria-hidden="true">${j + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}
++    <button class="botao secundario tirar" type="button" data-tirar="${j}" aria-label="Tirar ${esc(e.nome)} do treino">Tirar</button></li>`;
++}
++
++function campo(id, rotulo, valor, extra = "", ajuda = "") {
++  return `<label for="${id}">${rotulo}</label><input class="campo" id="${id}" value="${esc(valor)}" autocomplete="off" ${extra}>${ajuda ? `<p class="suave">${ajuda}</p>` : ""}`;
++}
++
++function blocoTreino() {
++  if (!treinos.length) return `<p>Nenhum treino ainda. Comece pelo Treino A: dê um nome e ponha os exercícios.</p>
++    <button class="botao largo" id="novo-treino" type="button">${icone("mais")} Criar o Treino A</button>`;
++  const t = treinos[atual], letra = LETRAS[atual];
++  const botoes = treinos.map((x, i) => `<button type="button" data-treino="${i}" aria-pressed="${i === atual}" aria-label="Treino ${LETRAS[i]}${x.nome ? ": " + esc(x.nome) : ""}">${LETRAS[i]}</button>`).join("");
++  const mais = treinos.length < LETRAS.length ? `<button type="button" id="novo-treino" aria-label="Novo treino (${LETRAS[treinos.length]})">${icone("mais")}</button>` : "";
++  return `<div class="escolha" role="group" aria-label="Escolha o treino">${botoes}${mais}</div>
++    <h2 id="titulo-treino">Treino ${letra}</h2>
++    ${campo("treino-nome", "Nome do treino", t.nome, `maxlength="${teto.nome_treino}" placeholder="Ex.: Pernas e glúteos"`)}
++    ${campo("treino-foco", "Foco (opcional)", t.foco, `maxlength="${teto.foco}" placeholder="Ex.: Força de membros inferiores"`)}
++    <h3>Exercícios do Treino ${letra} (${t.exercicios.length})</h3>
++    ${t.exercicios.length ? `<ol class="exercicios" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `<p class="suave">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
++    <form class="cartao destaque" id="form-ex" novalidate aria-labelledby="titulo-add">
++      <h3 id="titulo-add">Pôr exercício no Treino ${letra}</h3>
++      ${campo("ex-nome", "Exercício", rascunho.nome, `maxlength="${teto.nome}" placeholder="Ex.: Agachamento livre" required${erroEx ? ' aria-describedby="erro-ex"' : ""}`)}
++      <div class="par">
++        <div class="pilha">${campo("ex-series", "Séries", rascunho.series, 'inputmode="numeric" pattern="[0-9]*" maxlength="2"', "De 1 a 20")}</div>
++        <div class="pilha">${campo("ex-repeticoes", "Repetições", rascunho.repeticoes, `maxlength="${teto.repeticoes}"`, "Ex.: 12 ou 15 a 20")}</div>
++        <div class="pilha">${campo("ex-carga", "Carga (opcional)", rascunho.carga, `maxlength="${teto.carga}" placeholder="Ex.: 20 kg"`)}</div>
++        <div class="pilha">${campo("ex-descanso", "Descanso (seg.)", rascunho.descanso_s, 'inputmode="numeric" pattern="[0-9]*" maxlength="3"')}</div>
++      </div>
++      ${campo("ex-dica", "Dica (opcional)", rascunho.dica, `maxlength="${teto.dica}" placeholder="Ex.: Desça até a coxa ficar paralela"`)}
++      ${erroEx ? `<p class="aviso" id="erro-ex" role="alert">${esc(erroEx)}</p>` : ""}
++      <button class="botao secundario largo" id="adicionar" type="submit">${icone("mais")} Pôr no Treino ${letra}</button>
++    </form>
++    <button class="botao secundario largo" id="tirar-treino" type="button">Tirar o Treino ${letra} do plano</button>`;
++}
++
++function desenhar() {
++  document.getElementById("conteudo").innerHTML = `
++    <a class="link" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
++    <div>
++      <h1>Plano de ${esc(primeiro())}</h1>
++      <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
++    </div>
++    <section class="cartao" aria-label="Treinos do plano">${blocoTreino()}</section>
++    <section class="cartao" aria-label="Salvar">
++      ${sujo ? `<p class="suave" id="sujo">Tem mudança ainda não salva.</p>` : ""}
++      <button class="botao largo" id="salvar" type="button" ${treinos.length || sujo ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
++      ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
++      <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
++    </section>`;
++}
++
++const mudou = () => { sujo = true; salvo = ""; };
++
++document.addEventListener("input", (ev) => {
++  const id = ev.target.id, v = ev.target.value;
++  if (id === "treino-nome" || id === "treino-foco") { treinos[atual][id === "treino-nome" ? "nome" : "foco"] = v; mudou(); return; }
++  const chaves = { "ex-nome": "nome", "ex-series": "series", "ex-repeticoes": "repeticoes", "ex-carga": "carga", "ex-descanso": "descanso_s", "ex-dica": "dica" };
++  if (chaves[id]) rascunho[chaves[id]] = v;
++});
++
++document.addEventListener("submit", (ev) => {
++  if (ev.target.id !== "form-ex") return;
++  ev.preventDefault();
++  const r = Object.fromEntries(Object.entries(rascunho).map(([k, v]) => [k, v.trim()]));
++  const series = /^\d+$/.test(r.series) ? Number(r.series) : NaN, descanso = r.descanso_s === "" ? 0 : /^\d+$/.test(r.descanso_s) ? Number(r.descanso_s) : NaN;
++  erroEx = !r.nome ? "Escreva o nome do exercício."
++    : !(series >= 1 && series <= 20) ? "As séries vão de 1 a 20."
++    : !r.repeticoes ? "Escreva as repetições (ex.: 12, ou 15 a 20, ou 40 segundos)."
++    : !(descanso >= 0 && descanso <= teto.descanso_s) ? `O descanso vai de 0 a ${teto.descanso_s} segundos.`
++    : treinos[atual].exercicios.length >= teto.exercicios ? `Cada treino pode ter até ${teto.exercicios} exercícios.` : "";
++  if (!erroEx) {
++    treinos[atual].exercicios.push({ ...r, series, descanso_s: descanso });
++    rascunho = { ...RASCUNHO(), series: r.series, repeticoes: r.repeticoes, descanso_s: r.descanso_s };
++    mudou();
++  }
++  desenhar();
++  document.getElementById("ex-nome").focus();
++});
++
++document.addEventListener("click", async (ev) => {
++  const el = (sel) => ev.target.closest(sel);
++  if (el("[data-treino]")) { atual = Number(el("[data-treino]").dataset.treino); erroEx = ""; desenhar(); return; }
++  if (el("#novo-treino")) {
++    treinos.push({ nome: "", foco: "", exercicios: [] }); atual = treinos.length - 1; erroEx = ""; mudou(); desenhar();
++    document.getElementById("treino-nome").focus(); return;
++  }
++  if (el("[data-tirar]")) { treinos[atual].exercicios.splice(Number(el("[data-tirar]").dataset.tirar), 1); mudou(); desenhar(); return; }
++  if (el("#tirar-treino")) {
++    const t = treinos[atual];
++    if (t.exercicios.length && !confirm(`Tirar o Treino ${LETRAS[atual]} e os ${t.exercicios.length} exercícios dele? Só vale depois de salvar.`)) return;
++    treinos.splice(atual, 1); atual = Math.max(0, atual - 1); mudou(); desenhar(); return;
++  }
++  if (el("#salvar")) {
++    el("#salvar").disabled = true;
++    try {
++      const r = await api(url, { treinos }, cab);
++      treinos = r.treinos; sujo = false; erroSalvar = "";
++      salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
++    } catch (e) { erroSalvar = e.message; salvo = ""; }
++    desenhar();
++    document.getElementById(erroSalvar ? "erro-salvar" : "salvo").scrollIntoView({ block: "center" });
++  }
++});
++
++addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
++
++(async () => {
++  try {
++    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
++    ({ aluno, teto, treinos } = await api(url, undefined, cab));
++    desenhar();
++    document.getElementById("conteudo").hidden = false;
++  } catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++})();

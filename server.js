@@ -7,6 +7,7 @@ const express = require("express");
 const { abrir } = require("./lib/banco");
 const T = require("./lib/turma");
 const P = require("./lib/personal");
+const Plano = require("./lib/plano");
 
 function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
   if (demo) require("./lib/demo").semear(db, agora());
@@ -14,6 +15,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   const app = express();
   app.disable("x-powered-by");
   require("./loop/painel").montar(app, { raiz: __dirname });
+  // o plano inteiro do aluno pode passar dos 10kb: só essa rota aceita mais (o teto mora em lib/plano.js)
+  app.use("/api/personal/alunos/:id/plano", express.json({ limit: Plano.LIMITE_CORPO }));
   app.use(express.json({ limit: "10kb" }));
 
   const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));
@@ -21,6 +24,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.get("/a/:chave", pagina("aluno.html"));
   app.get("/a/:chave/ranking", pagina("ranking.html"));
   app.get("/personal", pagina("personal.html"));
+  app.get("/personal/aluno/:id", pagina("plano.html"));
   app.use(express.static(path.join(__dirname, "public"), { index: false }));
 
   // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
@@ -48,10 +52,18 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   };
   app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
+  // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
+  const comAlunoDoPersonal = (fn) => comPersonal((req) => {
+    const aluno = Plano.alunoPorId(db, req.params.id);
+    return aluno ? fn(aluno, req) : { erro: "Não achei esse aluno. Volte ao painel e escolha de novo.", status: 404 };
+  });
+  app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a)));
+  app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body)));
 
   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
   app.use((err, req, res, next) => {
     if (err.type === "entity.parse.failed") return res.status(400).json({ erro: "Não entendi o que foi enviado. Tente de novo." });
+    if (err.type === "entity.too.large") return res.status(413).json({ erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
     console.error(err);
     res.status(500).json({ erro: "Algo deu errado do nosso lado. Tente de novo em instantes." });
   });

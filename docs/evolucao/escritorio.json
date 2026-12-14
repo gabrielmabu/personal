@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T13:37:07.531Z",
+  "atualizado": "2026-12-14T13:46:30.038Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,14 +19,15 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-14-1046-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Painel do personal: cadastra o aluno pelo nome e recebe o link dele",
-        "data": "2026-12-14T13:36:58.714Z",
-        "pasta": "2026-12-14-1036-dev",
+        "titulo": "O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)",
+        "data": "2026-12-14T13:46:19.156Z",
+        "pasta": "2026-12-14-1046-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -34,9 +35,16 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-14-1046-dev"
+      ],
+      "ultima": {
+        "titulo": "O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)",
+        "data": "2026-12-14T13:46:19.156Z",
+        "pasta": "2026-12-14-1046-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {
