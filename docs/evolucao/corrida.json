@@ -301,6 +301,27 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar de novo e registrar a rodada (prints, saúde e design)",
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T14:42:19.784Z",
+   "tipo": "fim_rodada",
+   "texto": "A chave do personal num lugar só + juiz cego: 24 não atendem",
+   "commit": "4159f72",
+   "portao": "PASSA",
+   "tokens": 438690,
+   "uso": {
+    "input_tokens": 75919,
+    "output_tokens": 138266,
+    "cache_read_tokens": 17777868,
+    "cache_write_tokens": 492568
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -314,5 +335,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:37:15.651Z"
+ "atualizado": "2026-12-14T14:42:19.784Z"
 }
