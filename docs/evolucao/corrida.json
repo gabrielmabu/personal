@@ -130,9 +130,31 @@
    "tipo": "passo",
    "texto": "Passo 3: fechar — verificar, registrar com os prints novos do painel, portão, diário e commit",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T13:37:57.530Z",
+   "tipo": "fim_rodada",
+   "texto": "Painel do personal: cadastra aluno e gera o link dele",
+   "commit": "0c344bf",
+   "portao": "PASSA",
+   "pra_ver": "DEMO=1 npm start → /personal#k=personal-demo",
+   "tokens": 142234,
+   "uso": {
+    "input_tokens": 43886,
+    "output_tokens": 64911,
+    "cache_read_tokens": 6841240,
+    "cache_write_tokens": 256628
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 2
   }
  ],
  "anteriores": [],
  "id": "2026-12-14T13:23:56.218Z",
- "atualizado": "2026-12-14T13:36:28.835Z"
+ "atualizado": "2026-12-14T13:37:57.530Z"
 }

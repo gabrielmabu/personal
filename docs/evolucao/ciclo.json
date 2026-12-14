@@ -1,5 +1,5 @@
 {
-  "topo": "Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mand",
-  "rodadas": 1,
+  "topo": "O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1.",
+  "rodadas": 2,
   "vezes": 1
 }
