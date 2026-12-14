@@ -1,0 +1,292 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index c900c16..4499848 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (arquitetura) A chave do personal num lugar só: `painelDoPersonal()` em `public/comum.js` (a chave depois do `#`, o cabeçalho `X-Chave-Personal` e a frase de quando falta a chave), no lugar das 3 cópias em `personal.js`, `plano.js` e `atividades.js`. Pronto quando: `grep` acha 0 cópias fora do `comum.js`, `saude.linhas_total` cai de 1467 para 1461 ou menos, e o e2e confere "sem a chave: diz o que fazer" nas três telas (proposta `docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md`).
++- [x] (2026-12-14, commit desta rodada; 0 cópias fora do `comum.js`, 1467 → 1461 linhas, o e2e confere as três telas sem a chave) (arquitetura) A chave do personal num lugar só: `painelDoPersonal()` em `public/comum.js` (a chave depois do `#`, o cabeçalho `X-Chave-Personal` e a frase de quando falta a chave), no lugar das 3 cópias em `personal.js`, `plano.js` e `atividades.js`. Pronto quando: `grep` acha 0 cópias fora do `comum.js`, `saude.linhas_total` cai de 1467 para 1461 ou menos, e o e2e confere "sem a chave: diz o que fazer" nas três telas (proposta `docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md`).
+ - [x] (2026-12-14, `8bc8ade`; o 21 → 17 do juiz cego se confere na próxima medida do designer) (design) Ilustração vetorial no tema do personal no sucesso do check-in (Plano de treinos), no Ranking, na lista vazia do Painel do personal e no treino sem exercício (Montar o plano): SVGs feitos na rodada, no traço da página inicial. Serve: tarefas 1, 2 e 4. Pronto quando: as 4 telas mostram a ilustração nos prints (o vazio do Painel ganha um momento em `config.app.telas`), o e2e confere que cada SVG tem `role="img"` e um nome, e o juiz cego cai de 21 para 17 "não atende" (proposta `docs/decisoes/2026-12-14-1130-design-ilustracao-nas-telas.md`).
+ - [x] (2026-12-14, `0c344bf`) Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+ - [x] (2026-12-14, `b1798f4`) O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno. Dividido em 3 pedaços (este é o 1º: criar treinos, pôr e tirar exercícios, salvar; o aluno vê).
+diff --git a/public/aluno.js b/public/aluno.js
+index 695c664..38eff5f 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -96,13 +96,9 @@ document.addEventListener("click", async (ev) => {
+   }
+ });
+ 
+-(async () => {
+-  montarTopo("treinos");
+-  try {
+-    [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
+-    escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
+-    desenhar();
+-    document.getElementById("conteudo").hidden = false;
+-  } catch (e) { mostrarErro(e.message); }
+-  document.getElementById("carregando").remove();
+-})();
++montarTopo("treinos");
++abrirTela(async () => {
++  [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
++  escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
++  desenhar();
++});
+diff --git a/public/atividades.js b/public/atividades.js
+index fca972e..6dc764b 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -1,8 +1,7 @@
+ "use strict";
+ // Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
+ // local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
+-const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+-const cab = { "X-Chave-Personal": chavePersonal };
++const painel = painelDoPersonal();
+ const TETO = { titulo: 60, local: 100, descricao: 500 };
+ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+ 
+@@ -45,7 +44,7 @@ function desenhar() {
+     <div>
+       <h1>Atividades extras</h1>
+       <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
+-      <a class="link" id="voltar" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
++      <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
+     </div>
+     <form class="cartao" id="form-atividade" novalidate>
+       <h2>Marcar atividade</h2>
+@@ -77,9 +76,9 @@ document.addEventListener("submit", async (ev) => {
+   digitado = Object.fromEntries(["titulo", "local", "dia", "hora", "descricao"].map((k) => [k, form.elements[k].value]));
+   document.getElementById("marcar").disabled = true;
+   try {
+-    marcada = (await api("/api/personal/atividades", digitado, cab)).atividade;
++    marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
+     erro = ""; campoErrado = ""; digitado = {};
+-    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
++    atividades = (await painel.api("/api/personal/atividades")).atividades;
+   } catch (e) {
+     erro = e.message; marcada = null;
+     campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
+@@ -89,12 +88,7 @@ document.addEventListener("submit", async (ev) => {
+   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
+ });
+ 
+-(async () => {
+-  try {
+-    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
+-    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
+-    desenhar();
+-    document.getElementById("conteudo").hidden = false;
+-  } catch (e) { mostrarErro(e.message); }
+-  document.getElementById("carregando").remove();
+-})();
++painel.abrir(async () => {
++  atividades = (await painel.api("/api/personal/atividades")).atividades;
++  desenhar();
++});
+diff --git a/public/comum.js b/public/comum.js
+index dfa938b..cd3a6a9 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -112,3 +112,23 @@ function mostrarErro(msg) {
+   c.innerHTML = `<div class="cartao"><h1>Ops</h1><p class="aviso" role="alert">${esc(msg)}</p><a class="link" href="/">Voltar ao início</a></div>`;
+   c.hidden = false;
+ }
++
++// Abre a tela: carrega, mostra o conteúdo e tira o "carregando"; o que der errado vira a frase no lugar do conteúdo.
++async function abrirTela(carregar) {
++  try { await carregar(); document.getElementById("conteudo").hidden = false; }
++  catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++}
++
++// As telas do personal (painel, plano, atividades). A chave mora depois do # (/personal#k=<chave>): não vai pro
++// servidor no endereço nem pros registros. A leitura dela, o cabeçalho da API, o link entre as telas e a frase de
++// quando ela falta ficam aqui, num lugar só.
++const FALTA_CHAVE = "Falta a chave do painel no link. Abra o link do painel que você guardou.";
++function painelDoPersonal() {
++  const chave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
++  return {
++    api: (url, corpo) => api(url, corpo, { "X-Chave-Personal": chave }),
++    link: (caminho) => `${caminho}#k=${encodeURIComponent(chave)}`,
++    abrir: (carregar) => abrirTela(async () => { if (!chave) throw new Error(FALTA_CHAVE); await carregar(); }),
++  };
++}
+diff --git a/public/personal.js b/public/personal.js
+index 99e85fe..6cf539d 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -1,8 +1,7 @@
+ "use strict";
+ // Painel do personal: cadastra o aluno só com o nome e recebe o link dele pra copiar e mandar.
+-// A chave do painel mora depois do # (/personal#k=<chave>): não vai pro servidor no endereço nem pros registros.
+-const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+-const cab = { "X-Chave-Personal": chavePersonal };
++// A chave do painel mora depois do # (/personal#k=<chave>): ver painelDoPersonal() em comum.js.
++const painel = painelDoPersonal();
+ const NOME_MAX = 60;
+ let alunos = [], novo = null, erro = "", nomeDigitado = "";
+ 
+@@ -20,13 +19,13 @@ function cartaoNovo() {
+     <p id="copiado" class="suave" role="status"></p>
+     <a class="botao secundario largo" href="${esc(zap)}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
+     <a class="link" id="abrir-novo" href="${esc(novo.link)}">Abrir o link do aluno ${icone("seta")}</a>
+-    <a class="botao secundario largo" id="montar-novo" href="/personal/aluno/${novo.aluno.id}#k=${encodeURIComponent(chavePersonal)}">${icone("haltere")} Montar o plano de ${esc(novo.aluno.nome.split(" ")[0])}</a>
++    <a class="botao secundario largo" id="montar-novo" href="${painel.link(`/personal/aluno/${novo.aluno.id}`)}">${icone("haltere")} Montar o plano de ${esc(novo.aluno.nome.split(" ")[0])}</a>
+     <p class="suave">Guarde ou mande agora: por segurança, o link não aparece de novo aqui.</p>
+   </section>`;
+ }
+ 
+ function desenhar() {
+-  const montar = (a) => `/personal/aluno/${a.id}#k=${encodeURIComponent(chavePersonal)}`;
++  const montar = (a) => painel.link(`/personal/aluno/${a.id}`);
+   const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
+       <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
+   document.getElementById("conteudo").innerHTML = `
+@@ -34,7 +33,7 @@ function desenhar() {
+       <h1>Painel do personal</h1>
+       <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
+     </div>
+-    <a class="botao secundario largo" id="ir-atividades" href="/personal/atividades#k=${encodeURIComponent(chavePersonal)}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
++    <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+@@ -59,9 +58,9 @@ document.addEventListener("submit", async (ev) => {
+   if (!nome) { erro = "Escreva o nome do aluno."; novo = null; desenhar(); document.getElementById("nome").focus(); return; }
+   b.disabled = true;
+   try {
+-    novo = await api("/api/personal/alunos", { nome }, cab);
++    novo = await painel.api("/api/personal/alunos", { nome });
+     erro = ""; nomeDigitado = "";
+-    alunos = (await api("/api/personal/alunos", undefined, cab)).alunos;
++    alunos = (await painel.api("/api/personal/alunos")).alunos;
+   } catch (e) { erro = e.message; novo = null; }
+   desenhar();
+   if (novo) document.getElementById("novo").focus();
+@@ -76,12 +75,7 @@ document.addEventListener("click", async (ev) => {
+   catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
+ });
+ 
+-(async () => {
+-  try {
+-    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
+-    alunos = (await api("/api/personal/alunos", undefined, cab)).alunos;
+-    desenhar();
+-    document.getElementById("conteudo").hidden = false;
+-  } catch (e) { mostrarErro(e.message); }
+-  document.getElementById("carregando").remove();
+-})();
++painel.abrir(async () => {
++  alunos = (await painel.api("/api/personal/alunos")).alunos;
++  desenhar();
++});
+diff --git a/public/plano.js b/public/plano.js
+index e8fa336..9094922 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -1,8 +1,7 @@
+ "use strict";
+ // O personal monta o plano do aluno: cria os treinos (A, B, C…), põe e tira exercícios e salva. O aluno vê na hora.
+ // /personal/aluno/<número do aluno>#k=<chave do personal> — a chave mora depois do #, como no painel.
+-const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+-const cab = { "X-Chave-Personal": chavePersonal };
++const painel = painelDoPersonal();
+ const alunoId = decodeURIComponent(location.pathname.split("/")[3] || "");
+ const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
+ const LETRAS = "ABCDEFG";
+@@ -84,7 +83,7 @@ function blocoCopiar() {
+ 
+ function desenhar() {
+   document.getElementById("conteudo").innerHTML = `
+-    <a class="link" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
++    <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
+     <div>
+       <h1>Plano de ${esc(primeiro())}</h1>
+       <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
+@@ -196,7 +195,7 @@ document.addEventListener("click", async (ev) => {
+     if ((treinos.length || sujo) && !confirm(`Trocar o plano de ${aluno.nome} pelo de ${origem.nome}? ${perde}`)) return;
+     el("#copiar-plano").disabled = true;
+     try {
+-      const r = await api(`${url}/copiar`, { de: origem.id }, cab);
++      const r = await painel.api(`${url}/copiar`, { de: origem.id });
+       treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
+       salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
+       desenhar();
+@@ -210,7 +209,7 @@ document.addEventListener("click", async (ev) => {
+   if (el("#salvar")) {
+     el("#salvar").disabled = true;
+     try {
+-      const r = await api(url, { treinos }, cab);
++      const r = await painel.api(url, { treinos });
+       treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
+       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
+     } catch (e) { erroSalvar = e.message; salvo = ""; }
+@@ -221,14 +220,9 @@ document.addEventListener("click", async (ev) => {
+ 
+ addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
+ 
+-(async () => {
+-  try {
+-    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
+-    ({ aluno, teto, treinos } = await api(url, undefined, cab));
+-    // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
+-    try { outros = (await api("/api/personal/alunos", undefined, cab)).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
+-    desenhar();
+-    document.getElementById("conteudo").hidden = false;
+-  } catch (e) { mostrarErro(e.message); }
+-  document.getElementById("carregando").remove();
+-})();
++painel.abrir(async () => {
++  ({ aluno, teto, treinos } = await painel.api(url));
++  // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
++  try { outros = (await painel.api("/api/personal/alunos")).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
++  desenhar();
++});
+diff --git a/public/ranking.js b/public/ranking.js
+index 8eb5a85..fa6ceba 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -45,9 +45,5 @@ document.addEventListener("click", async (ev) => {
+   desenhar();
+ });
+ 
+-(async () => {
+-  montarTopo("ranking");
+-  try { r = await api(`${base}/ranking`); desenhar(); document.getElementById("conteudo").hidden = false; }
+-  catch (e) { mostrarErro(e.message); }
+-  document.getElementById("carregando").remove();
+-})();
++montarTopo("ranking");
++abrirTela(async () => { r = await api(`${base}/ranking`); desenhar(); });
+diff --git a/test/e2e.js b/test/e2e.js
+index 8f2d651..36ebb35 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -305,12 +305,17 @@ async function ilustracao(p, sel, tela) {
+     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
+-    await r.goto(srv.base + "/personal/atividades");
+-    await r.waitForSelector("#conteudo:not([hidden])");
+-    conferir("atividades sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+-    await r.goto(srv.base + "/personal");
+-    await r.waitForSelector("#conteudo:not([hidden])");
+-    conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
++    // as três telas do personal sem a chave no link: a mesma frase inteira, e nenhuma chamada à API sem a chave
++    const semChave = [];
++    const anotar = (req) => { if (req.url().includes("/api/")) semChave.push(req.url()); };
++    r.on("request", anotar);
++    for (const [tela, caminho] of [["atividades", "/personal/atividades"], ["painel", "/personal"], ["plano", "/personal/aluno/1"]]) {
++      await r.goto(srv.base + caminho);
++      await r.waitForSelector("#conteudo:not([hidden])");
++      conferir(`${tela} sem a chave: diz o que fazer`, (await texto(r, "#conteudo")).includes("Falta a chave do painel no link. Abra o link do painel que você guardou."));
++    }
++    r.off("request", anotar);
++    conferir("sem a chave: nenhuma tela do personal chama a API", semChave.length === 0);
+     await ctx3.close();
+ 
+     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer

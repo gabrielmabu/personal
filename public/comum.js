@@ -112,3 +112,23 @@ function mostrarErro(msg) {
   c.innerHTML = `<div class="cartao"><h1>Ops</h1><p class="aviso" role="alert">${esc(msg)}</p><a class="link" href="/">Voltar ao início</a></div>`;
   c.hidden = false;
 }
+
+// Abre a tela: carrega, mostra o conteúdo e tira o "carregando"; o que der errado vira a frase no lugar do conteúdo.
+async function abrirTela(carregar) {
+  try { await carregar(); document.getElementById("conteudo").hidden = false; }
+  catch (e) { mostrarErro(e.message); }
+  document.getElementById("carregando").remove();
+}
+
+// As telas do personal (painel, plano, atividades). A chave mora depois do # (/personal#k=<chave>): não vai pro
+// servidor no endereço nem pros registros. A leitura dela, o cabeçalho da API, o link entre as telas e a frase de
+// quando ela falta ficam aqui, num lugar só.
+const FALTA_CHAVE = "Falta a chave do painel no link. Abra o link do painel que você guardou.";
+function painelDoPersonal() {
+  const chave = new URLSearchParams(location.hash.slice(1)).get("k") || "";
+  return {
+    api: (url, corpo) => api(url, corpo, { "X-Chave-Personal": chave }),
+    link: (caminho) => `${caminho}#k=${encodeURIComponent(chave)}`,
+    abrir: (carregar) => abrirTela(async () => { if (!chave) throw new Error(FALTA_CHAVE); await carregar(); }),
+  };
+}

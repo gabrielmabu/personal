@@ -283,6 +283,24 @@
     "excedente": false
    },
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T14:35:06.269Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio as instruções e rodo o verificar pra ver se a main está verde",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T14:35:20.121Z",
+   "tipo": "passo",
+   "texto": "Passo 2: ponho a chave do personal num lugar só (painelDoPersonal no comum.js) e o e2e confere as três telas sem a chave",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T14:37:15.651Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar de novo e registrar a rodada (prints, saúde e design)",
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -296,5 +314,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:34:49.857Z"
+ "atualizado": "2026-12-14T14:37:15.651Z"
 }

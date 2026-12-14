@@ -305,12 +305,17 @@ async function ilustracao(p, sel, tela) {
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
-    await r.goto(srv.base + "/personal/atividades");
-    await r.waitForSelector("#conteudo:not([hidden])");
-    conferir("atividades sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
-    await r.goto(srv.base + "/personal");
-    await r.waitForSelector("#conteudo:not([hidden])");
-    conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+    // as três telas do personal sem a chave no link: a mesma frase inteira, e nenhuma chamada à API sem a chave
+    const semChave = [];
+    const anotar = (req) => { if (req.url().includes("/api/")) semChave.push(req.url()); };
+    r.on("request", anotar);
+    for (const [tela, caminho] of [["atividades", "/personal/atividades"], ["painel", "/personal"], ["plano", "/personal/aluno/1"]]) {
+      await r.goto(srv.base + caminho);
+      await r.waitForSelector("#conteudo:not([hidden])");
+      conferir(`${tela} sem a chave: diz o que fazer`, (await texto(r, "#conteudo")).includes("Falta a chave do painel no link. Abra o link do painel que você guardou."));
+    }
+    r.off("request", anotar);
+    conferir("sem a chave: nenhuma tela do personal chama a API", semChave.length === 0);
     await ctx3.close();
 
     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer

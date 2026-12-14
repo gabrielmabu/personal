@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:37 — Dev + Designer: A chave do personal num lugar só: painelDoPersonal() no comum.js
+
+Commit `67fa015 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- As três telas do personal (painel, plano, atividades) copiavam a leitura da chave depois do #, o cabeçalho X-Chave-Personal e a frase de quando falta a chave (3 cópias de cada)
+- O editor do plano não tinha conferência no e2e de quando abre sem a chave
+- Designer: as telas não mudam nesta rodada; a medida de design e o juiz cego dizem se a ilustração da rodada anterior cumpriu o 21 → 17
+
+**Implementado**
+
+- painelDoPersonal() em public/comum.js: lê a chave, chama a API com o cabeçalho, monta o link entre as telas e abre a tela com a frase única quando falta a chave (sem chamar a API)
+- abrirTela() em comum.js: carregar, mostrar e tirar o carregando, usada pelas 5 telas (aluno e ranking também)
+- grep da leitura da chave fora do comum.js: 3 → 0; frase: 3 → 1; linhas 1467 → 1461
+- e2e: as três telas sem a chave dizem a frase inteira e nenhuma chama a API (4 conferências; falham com a guarda da chave tirada)
+
+**Pra ver no app:** DEMO=1 npm start → /personal#k=personal-demo funciona igual (cadastrar, Montar o plano, Atividades extras) → abra /personal, /personal/aluno/1 e /personal/atividades sem o #k: as três dizem 'Falta a chave do painel no link. Abra o link do painel que você guardou.'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1461 linhas · maior arquivo public/plano.js (229) · 36 testes do servidor · 75 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +69 −70 em 8 arquivo(s) ([o que mudou](2026-12-14-1137-dev/mudancas.diff))
+
+<img src="2026-12-14-1137-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
 ## 2026-12-14 11:33 — Dev + Arquiteto: O personal marca a atividade extra e vê quem vai e quem não vai
 
 Commit `71cfd70 (a rodada sobe no commit seguinte)`

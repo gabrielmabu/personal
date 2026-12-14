@@ -1,8 +1,7 @@
 "use strict";
 // Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
 // local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
-const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
-const cab = { "X-Chave-Personal": chavePersonal };
+const painel = painelDoPersonal();
 const TETO = { titulo: 60, local: 100, descricao: 500 };
 let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
 
@@ -45,7 +44,7 @@ function desenhar() {
     <div>
       <h1>Atividades extras</h1>
       <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
-      <a class="link" id="voltar" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
+      <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
     </div>
     <form class="cartao" id="form-atividade" novalidate>
       <h2>Marcar atividade</h2>
@@ -77,9 +76,9 @@ document.addEventListener("submit", async (ev) => {
   digitado = Object.fromEntries(["titulo", "local", "dia", "hora", "descricao"].map((k) => [k, form.elements[k].value]));
   document.getElementById("marcar").disabled = true;
   try {
-    marcada = (await api("/api/personal/atividades", digitado, cab)).atividade;
+    marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
     erro = ""; campoErrado = ""; digitado = {};
-    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
+    atividades = (await painel.api("/api/personal/atividades")).atividades;
   } catch (e) {
     erro = e.message; marcada = null;
     campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
@@ -89,12 +88,7 @@ document.addEventListener("submit", async (ev) => {
   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
 });
 
-(async () => {
-  try {
-    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
-    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
-    desenhar();
-    document.getElementById("conteudo").hidden = false;
-  } catch (e) { mostrarErro(e.message); }
-  document.getElementById("carregando").remove();
-})();
+painel.abrir(async () => {
+  atividades = (await painel.api("/api/personal/atividades")).atividades;
+  desenhar();
+});

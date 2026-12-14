@@ -1,8 +1,7 @@
 "use strict";
 // O personal monta o plano do aluno: cria os treinos (A, B, C…), põe e tira exercícios e salva. O aluno vê na hora.
 // /personal/aluno/<número do aluno>#k=<chave do personal> — a chave mora depois do #, como no painel.
-const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
-const cab = { "X-Chave-Personal": chavePersonal };
+const painel = painelDoPersonal();
 const alunoId = decodeURIComponent(location.pathname.split("/")[3] || "");
 const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
 const LETRAS = "ABCDEFG";
@@ -84,7 +83,7 @@ function blocoCopiar() {
 
 function desenhar() {
   document.getElementById("conteudo").innerHTML = `
-    <a class="link" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
+    <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
     <div>
       <h1>Plano de ${esc(primeiro())}</h1>
       <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
@@ -196,7 +195,7 @@ document.addEventListener("click", async (ev) => {
     if ((treinos.length || sujo) && !confirm(`Trocar o plano de ${aluno.nome} pelo de ${origem.nome}? ${perde}`)) return;
     el("#copiar-plano").disabled = true;
     try {
-      const r = await api(`${url}/copiar`, { de: origem.id }, cab);
+      const r = await painel.api(`${url}/copiar`, { de: origem.id });
       treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
       salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
       desenhar();
@@ -210,7 +209,7 @@ document.addEventListener("click", async (ev) => {
   if (el("#salvar")) {
     el("#salvar").disabled = true;
     try {
-      const r = await api(url, { treinos }, cab);
+      const r = await painel.api(url, { treinos });
       treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
     } catch (e) { erroSalvar = e.message; salvo = ""; }
@@ -221,14 +220,9 @@ document.addEventListener("click", async (ev) => {
 
 addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
 
-(async () => {
-  try {
-    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
-    ({ aluno, teto, treinos } = await api(url, undefined, cab));
-    // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
-    try { outros = (await api("/api/personal/alunos", undefined, cab)).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
-    desenhar();
-    document.getElementById("conteudo").hidden = false;
-  } catch (e) { mostrarErro(e.message); }
-  document.getElementById("carregando").remove();
-})();
+painel.abrir(async () => {
+  ({ aluno, teto, treinos } = await painel.api(url));
+  // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
+  try { outros = (await painel.api("/api/personal/alunos")).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
+  desenhar();
+});

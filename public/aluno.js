@@ -96,13 +96,9 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
-(async () => {
-  montarTopo("treinos");
-  try {
-    [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
-    escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
-    desenhar();
-    document.getElementById("conteudo").hidden = false;
-  } catch (e) { mostrarErro(e.message); }
-  document.getElementById("carregando").remove();
-})();
+montarTopo("treinos");
+abrirTela(async () => {
+  [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
+  escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
+  desenhar();
+});

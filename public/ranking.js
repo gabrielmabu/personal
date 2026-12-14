@@ -45,9 +45,5 @@ document.addEventListener("click", async (ev) => {
   desenhar();
 });
 
-(async () => {
-  montarTopo("ranking");
-  try { r = await api(`${base}/ranking`); desenhar(); document.getElementById("conteudo").hidden = false; }
-  catch (e) { mostrarErro(e.message); }
-  document.getElementById("carregando").remove();
-})();
+montarTopo("ranking");
+abrirTela(async () => { r = await api(`${base}/ranking`); desenhar(); });
