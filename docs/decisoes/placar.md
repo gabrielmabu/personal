@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 0 |
-| propostas | 0 |
+| rodadas | 1 |
+| propostas | 1 |
 | nada a propor | 0 |
 | acertou | 0 |
 | cumpriu em parte | 0 |
@@ -18,6 +18,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
+| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 ou menos | a julgar |
 
 ## Designer
 

@@ -23,7 +23,8 @@
         "/a/demo",
         "/a/demo/ranking",
         "/personal#k=personal-demo",
-        "/personal/aluno/1#k=personal-demo"
+        "/personal/aluno/1#k=personal-demo",
+        "/personal/atividades#k=personal-demo"
       ],
       "evolucao": "/evolucao",
       "painel": "/corrida"
@@ -381,6 +382,70 @@
             "esperar": "#salvo .icone"
           }
         ]
+      },
+      {
+        "arquivo": "7-atividades.jpg",
+        "nome": "Atividades extras do personal",
+        "aparelho": "celular",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/personal/atividades#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          }
+        ]
+      },
+      {
+        "arquivo": "7a-atividade-marcada.jpg",
+        "nome": "Atividades extras do personal — depois de marcar a trilha",
+        "aparelho": "celular",
+        "momento_de": "Atividades extras do personal",
+        "passos": [
+          {
+            "ir": "/personal/atividades#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "preencher": [
+              "#at-titulo",
+              "Trilha do Morro"
+            ]
+          },
+          {
+            "preencher": [
+              "#at-local",
+              "Portão principal do parque"
+            ]
+          },
+          {
+            "preencher": [
+              "#at-dia",
+              "{dia+5}"
+            ]
+          },
+          {
+            "preencher": [
+              "#at-hora",
+              "07:00"
+            ]
+          },
+          {
+            "preencher": [
+              "#at-descricao",
+              "Uns 6 km de subida leve. Leve água e boné."
+            ]
+          },
+          {
+            "tocar": "#marcar"
+          },
+          {
+            "esperar": "#marcada"
+          }
+        ]
       }
     ],
     "fuso_horas": -3
@@ -446,7 +511,8 @@
       "Plano de treinos": "acompanhar-status",
       "Ranking de presença": "acompanhar-status",
       "Painel do personal": "painel-operador",
-      "Montar o plano do aluno": "formulario-curto"
+      "Montar o plano do aluno": "formulario-curto",
+      "Atividades extras do personal": "painel-operador"
     },
     "acabamento": "acabamento-visual"
   }

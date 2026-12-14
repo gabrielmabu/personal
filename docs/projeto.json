@@ -7,7 +7,8 @@
   "/a/demo",
   "/a/demo/ranking",
   "/personal#k=personal-demo",
-  "/personal/aluno/1#k=personal-demo"
+  "/personal/aluno/1#k=personal-demo",
+  "/personal/atividades#k=personal-demo"
  ],
  "repositorio": "gabrielmabu/personal",
  "ramo": "main",

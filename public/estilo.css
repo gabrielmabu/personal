@@ -98,3 +98,12 @@ label { font-weight: 600; }
 /* "Copiar o plano de outro aluno": o ícone ao lado do título, e a lista com a mesma altura dos campos */
 #titulo-copiar { display: flex; align-items: center; gap: 8px; }
 select.campo { overflow: hidden; text-overflow: ellipsis; }
+/* atividades extras do personal: quem vai e quem não vai, em listas curtas; a descrição longa quebra a linha */
+textarea.campo { min-height: 96px; resize: vertical; }
+.lista-atividades { display: grid; gap: 12px; }
+.lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
+.lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
+.lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
+.quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+.resumo { font-size: 14px; }
+.par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }

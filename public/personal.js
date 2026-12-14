@@ -34,6 +34,7 @@ function desenhar() {
       <h1>Painel do personal</h1>
       <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
     </div>
+    <a class="botao secundario largo" id="ir-atividades" href="/personal/atividades#k=${encodeURIComponent(chavePersonal)}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
     <form class="cartao" id="form-aluno" novalidate>
       <h2>Cadastrar aluno</h2>
       <label for="nome">Nome do aluno</label>

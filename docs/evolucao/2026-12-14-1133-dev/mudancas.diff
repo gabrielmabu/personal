@@ -1,0 +1,602 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index abefcda..cbe16ae 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,12 +9,14 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
++- [ ] (arquitetura) A chave do personal num lugar só: `painelDoPersonal()` em `public/comum.js` (a chave depois do `#`, o cabeçalho `X-Chave-Personal` e a frase de quando falta a chave), no lugar das 3 cópias em `personal.js`, `plano.js` e `atividades.js`. Pronto quando: `grep` acha 0 cópias fora do `comum.js`, `saude.linhas_total` cai 6 ou mais, e o e2e confere "sem a chave: diz o que fazer" nas três telas (proposta `docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md`).
+ - [x] (2026-12-14, `8bc8ade`; o 21 → 17 do juiz cego se confere na próxima medida do designer) (design) Ilustração vetorial no tema do personal no sucesso do check-in (Plano de treinos), no Ranking, na lista vazia do Painel do personal e no treino sem exercício (Montar o plano): SVGs feitos na rodada, no traço da página inicial. Serve: tarefas 1, 2 e 4. Pronto quando: as 4 telas mostram a ilustração nos prints (o vazio do Painel ganha um momento em `config.app.telas`), o e2e confere que cada SVG tem `role="img"` e um nome, e o juiz cego cai de 21 para 17 "não atende" (proposta `docs/decisoes/2026-12-14-1130-design-ilustracao-nas-telas.md`).
+ - [x] (2026-12-14, `0c344bf`) Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+ - [x] (2026-12-14, `b1798f4`) O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno. Dividido em 3 pedaços (este é o 1º: criar treinos, pôr e tirar exercícios, salvar; o aluno vê).
+ - [x] (2026-12-14, `243b8d6`) Plano, pedaço 2: o personal corrige um exercício já posto (toca nele, muda séries/carga/descanso) e muda a ordem (subir/descer), sem tirar e pôr de novo. Serve: tarefa 1. Pronto quando: teste do servidor guarda a ordem nova; o e2e corrige a carga de um exercício a 327px e a aluna vê a carga nova.
+ - [x] (2026-12-14, `8763c7f`) Plano, pedaço 3: "Copiar o plano de outro aluno" no editor, pra o personal não montar do zero a turma que treina igual. Serve: tarefas 1 e 4. Pronto quando: teste do servidor copia os treinos sem mexer no plano de origem; o e2e copia o plano da Marina pra um aluno novo e ele vê os treinos.
+-- [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
++- [~] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
++- [ ] Atividade extra, pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada, e quem tinha confirmado vê o aviso na tela dele ("Mudou: agora é domingo às 7h" / "Desmarcada pelo personal"). Serve: tarefa 3. Pronto quando: teste do servidor corrige e desmarca só com a chave do personal (recusa data passada também na correção) e a atividade desmarcada some da lista do aluno com o aviso; o e2e corrige a hora a 327px e a aluna vê a hora nova.
+ - [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
+ - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
+ - [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index ab91d5e..4aa3e57 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 0 |
+-| propostas | 0 |
++| rodadas | 1 |
++| propostas | 1 |
+ | nada a propor | 0 |
+ | acertou | 0 |
+ | cumpriu em parte | 0 |
+@@ -18,6 +18,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
++| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · a medida desta rodada | 0 · −6 ou mais | a julgar |
+ 
+ ## Designer
+ 
+diff --git a/loop.config.json b/loop.config.json
+index a1bbac2..2be061f 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -23,7 +23,8 @@
+         "/a/demo",
+         "/a/demo/ranking",
+         "/personal#k=personal-demo",
+-        "/personal/aluno/1#k=personal-demo"
++        "/personal/aluno/1#k=personal-demo",
++        "/personal/atividades#k=personal-demo"
+       ],
+       "evolucao": "/evolucao",
+       "painel": "/corrida"
+@@ -381,6 +382,70 @@
+             "esperar": "#salvo .icone"
+           }
+         ]
++      },
++      {
++        "arquivo": "7-atividades.jpg",
++        "nome": "Atividades extras do personal",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/personal/atividades#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      },
++      {
++        "arquivo": "7a-atividade-marcada.jpg",
++        "nome": "Atividades extras do personal — depois de marcar a trilha",
++        "aparelho": "celular",
++        "momento_de": "Atividades extras do personal",
++        "passos": [
++          {
++            "ir": "/personal/atividades#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "preencher": [
++              "#at-titulo",
++              "Trilha do Morro"
++            ]
++          },
++          {
++            "preencher": [
++              "#at-local",
++              "Portão principal do parque"
++            ]
++          },
++          {
++            "preencher": [
++              "#at-dia",
++              "{dia+5}"
++            ]
++          },
++          {
++            "preencher": [
++              "#at-hora",
++              "07:00"
++            ]
++          },
++          {
++            "preencher": [
++              "#at-descricao",
++              "Uns 6 km de subida leve. Leve água e boné."
++            ]
++          },
++          {
++            "tocar": "#marcar"
++          },
++          {
++            "esperar": "#marcada"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+@@ -446,7 +511,8 @@
+       "Plano de treinos": "acompanhar-status",
+       "Ranking de presença": "acompanhar-status",
+       "Painel do personal": "painel-operador",
+-      "Montar o plano do aluno": "formulario-curto"
++      "Montar o plano do aluno": "formulario-curto",
++      "Atividades extras do personal": "painel-operador"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/estilo.css b/public/estilo.css
+index f6733b7..a85c805 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -98,3 +98,12 @@ label { font-weight: 600; }
+ /* "Copiar o plano de outro aluno": o ícone ao lado do título, e a lista com a mesma altura dos campos */
+ #titulo-copiar { display: flex; align-items: center; gap: 8px; }
+ select.campo { overflow: hidden; text-overflow: ellipsis; }
++/* atividades extras do personal: quem vai e quem não vai, em listas curtas; a descrição longa quebra a linha */
++textarea.campo { min-height: 96px; resize: vertical; }
++.lista-atividades { display: grid; gap: 12px; }
++.lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
++.lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
++.lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
++.quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
++.resumo { font-size: 14px; }
++.par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+diff --git a/public/personal.js b/public/personal.js
+index fba9973..99e85fe 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -34,6 +34,7 @@ function desenhar() {
+       <h1>Painel do personal</h1>
+       <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
+     </div>
++    <a class="botao secundario largo" id="ir-atividades" href="/personal/atividades#k=${encodeURIComponent(chavePersonal)}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+diff --git a/server.js b/server.js
+index de1fe54..3f8a2d4 100644
+--- a/server.js
++++ b/server.js
+@@ -8,6 +8,7 @@ const { abrir } = require("./lib/banco");
+ const T = require("./lib/turma");
+ const P = require("./lib/personal");
+ const Plano = require("./lib/plano");
++const Atividades = require("./lib/atividades");
+ 
+ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
+   if (demo) require("./lib/demo").semear(db, agora());
+@@ -25,6 +26,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/a/:chave/ranking", pagina("ranking.html"));
+   app.get("/personal", pagina("personal.html"));
+   app.get("/personal/aluno/:id", pagina("plano.html"));
++  app.get("/personal/atividades", pagina("atividades.html"));
+   app.use(express.static(path.join(__dirname, "public"), { index: false }));
+ 
+   // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
+@@ -52,6 +54,9 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   };
+   app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
+   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
++  // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
++  app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
++  app.post("/api/personal/atividades", comPersonal((req) => Atividades.marcar(db, req.body, agora())));
+   // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
+   const comAlunoDoPersonal = (fn) => comPersonal((req) => {
+     const aluno = Plano.alunoPorId(db, req.params.id);
+diff --git a/test/e2e.js b/test/e2e.js
+index 2131980..8f2d651 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -265,6 +265,49 @@ async function ilustracao(p, sel, tela) {
+     await r.tap("#copiar-plano");
+     await r.waitForTimeout(200);
+     conferir("editor: copiar por cima pergunta antes e, desistindo, o plano fica", pergunta === "Trocar o plano de Rafaela Costa pelo de Marina Souza? O treino de agora sai." && (await r.locator("[data-treino]").count()) === 1 && (await r.inputValue("#treino-nome")) === "Pernas e glúteos");
++    // 13. o personal marca uma atividade extra, a aluna vê e confirma, e o personal vê quem vai e quem não vai
++    const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
++    await r.goto(srv.base + "/personal#k=personal-demo");
++    await r.waitForSelector("#ir-atividades");
++    await r.tap("#ir-atividades");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("atividades: diz que é a tela das atividades extras", (await texto(r, "h1")) === "Atividades extras");
++    const corridaP = r.locator("[data-atividade-personal]", { hasText: "Corrida na praia" });
++    const textoCorrida = await corridaP.innerText();
++    conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 3 sem resposta"));
++    conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
++    await regua(r, "atividades do personal");
++    await r.tap("#marcar");
++    conferir("atividades: sem título, diz o que fazer", (await texto(r, "#erro-atividade")) === "Escreva o título da atividade (ex.: Corrida na praia).");
++    await r.fill("#at-titulo", "Trilha do Morro");
++    await r.fill("#at-local", "Portão principal do parque, perto da guarita");
++    await r.fill("#at-dia", diaDaqui(-2));
++    await r.fill("#at-hora", "07:00");
++    await r.fill("#at-descricao", "Uns 6 km de subida leve. Leve água, boné e protetor.");
++    await r.tap("#marcar");
++    await r.waitForFunction(() => (document.getElementById("erro-atividade")?.textContent || "").includes("já passaram"), null, { timeout: 5000 }).catch(() => {});
++    conferir("atividades: dia que já passou dá frase e não perde o que foi digitado", (await texto(r, "#erro-atividade")) === "Esse dia e hora já passaram. Escolha uma data daqui pra frente." && (await r.inputValue("#at-titulo")) === "Trilha do Morro" && (await r.getAttribute("#at-dia", "aria-invalid")) === "true");
++    await regua(r, "atividades com erro");
++    await r.fill("#at-dia", diaDaqui(5));
++    await r.tap("#marcar");
++    await r.waitForSelector("#marcada");
++    conferir("atividades: confirma que marcou e que a turma já vê", (await texto(r, "#marcada")).includes("Trilha do Morro marcada") && (await texto(r, "#marcada")).includes("Já aparece na tela de cada aluno"));
++    const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
++    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta"));
++    conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
++    await regua(r, "atividades depois de marcar");
++    await r.goto(link);
++    await r.waitForSelector("#conteudo:not([hidden])");
++    const trilhaA = r.locator("[data-atividade]", { hasText: "Trilha do Morro" });
++    conferir("a aluna vê a atividade que o personal marcou, com local e descrição", (await trilhaA.count()) === 1 && (await trilhaA.innerText()).includes("Portão principal do parque") && (await trilhaA.innerText()).includes("Leve água, boné e protetor."));
++    await trilhaA.getByRole("button", { name: "Vou", exact: true }).tap();
++    await r.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
++    await r.goto(srv.base + "/personal/atividades#k=personal-demo");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
++    await r.goto(srv.base + "/personal/atividades");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("atividades sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+     await r.goto(srv.base + "/personal");
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index a6d3e7a..e786cf7 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -222,7 +222,7 @@ const comChave = (s, chave) => ({
+ 
+ async function subirComBase(opcoes) {
+   const db = opcoes.db || abrir(":memory:");
+-  const app = criarApp({ db, demo: opcoes.demo ?? true, chavePersonal: opcoes.chavePersonal });
++  const app = criarApp({ db, demo: opcoes.demo ?? true, chavePersonal: opcoes.chavePersonal, agora: opcoes.agora });
+   const srv = await new Promise((ok) => { const x = app.listen(0, "127.0.0.1", () => ok(x)); });
+   return { db, base: `http://127.0.0.1:${srv.address().port}`, fechar: () => new Promise((ok) => srv.close(ok)) };
+ }
+@@ -522,3 +522,103 @@ test("copiar plano: recusa com frase (sem a chave, origem que não existe, o pr
+   assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(vazio).n, 0, "nem no do aluno sem plano");
+   await s.fechar();
+ });
++
++// as atividades extras do lado do personal: GET e POST em /api/personal/atividades, com a chave do personal
++const extras = (s, chave) => ({
++  listar: () => fetch(`${s.base}/api/personal/atividades`, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++  marcar: (corpo) => fetch(`${s.base}/api/personal/atividades`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++});
++// meio-dia de 10/03/2026 no Brasil (15h em UTC): "hoje" é 2026-03-10 e "agora" é 12:00
++const AGORA_FIXO = Date.parse("2026-03-10T15:00:00Z");
++const trilha = (over = {}) => ({ titulo: "Trilha do Morro", local: "Portão do parque", dia: "2026-03-14", hora: "07:00", descricao: "Leve água.", ...over });
++
++test("atividades do personal: marca a atividade, ela aparece pro aluno e o personal vê quem vai e quem não vai", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo");
++  const r = await p.marcar(trilha({ titulo: "  Trilha   do Morro ", descricao: "Leve água." }));
++  assert.equal(r.status, 201);
++  assert.deepEqual(r.corpo.atividade, { id: r.corpo.atividade.id, titulo: "Trilha do Morro", local: "Portão do parque", quando: "2026-03-14T07:00", descricao: "Leve água." });
++  const id = r.corpo.atividade.id;
++  // o aluno vê e responde
++  const doAluno = await fetch(`${s.base}/api/aluno/demo/atividades`).then((x) => x.json());
++  assert.ok(doAluno.some((a) => a.id === id && a.titulo === "Trilha do Morro" && a.vao === 0), "a atividade nova aparece pra aluna");
++  const responder = (chave, vai) => fetch(`${s.base}/api/aluno/${chave}/atividades/${id}/presenca`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vai }) });
++  await responder("demo", true);
++  await responder("pedro-demo", true);
++  await responder("bianca-demo", false);
++  const lista = (await p.listar()).corpo.atividades;
++  const nova = lista.find((a) => a.id === id);
++  assert.deepEqual(nova.vao, ["Marina Souza", "Pedro Lima"], "o personal vê o nome inteiro de quem vai, em ordem");
++  assert.deepEqual(nova.nao_vao, ["Bianca Alves"]);
++  assert.equal(nova.sem_resposta, 3, "6 alunos: 2 vão, 1 não vai, 3 sem resposta");
++  const corrida = lista.find((a) => a.titulo === "Corrida na praia");
++  assert.deepEqual(corrida.vao, ["Carlos Mendes", "Júlia Rocha", "Pedro Lima"]);
++  assert.deepEqual(corrida.nao_vao, ["Bianca Alves"]);
++  assert.deepEqual(lista.map((a) => a.quando), [...lista.map((a) => a.quando)].sort(), "em ordem de data");
++  await s.fechar();
++});
++
++test("atividades do personal: recusa data e hora que já passaram (e data impossível), com frase, e nada é gravado", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo");
++  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM atividades").get().n;
++  for (const [over, frase] of [
++    [{ dia: "2026-03-09" }, /já passaram/],
++    [{ dia: "2026-03-10", hora: "11:59" }, /já passaram/],
++    [{ dia: "2026-02-30" }, /Escolha o dia/],
++    [{ dia: "14/03/2026" }, /Escolha o dia/],
++    [{ dia: undefined }, /Escolha o dia/],
++    [{ hora: "24:00" }, /Escolha a hora/],
++    [{ hora: "" }, /Escolha a hora/],
++    [{ dia: "2027-03-12" }, /um ano/],
++  ]) {
++    const r = await p.marcar(trilha(over));
++    assert.equal(r.status, 400, JSON.stringify(over));
++    assert.match(r.corpo.erro, frase, JSON.stringify(over));
++  }
++  assert.equal((await p.marcar(trilha({ dia: "2026-03-10", hora: "12:00" }))).status, 201, "hoje, na hora de agora, ainda vale");
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM atividades").get().n, antes + 1);
++  await s.fechar();
++});
++
++test("atividades do personal: título e local obrigatórios, teto dos textos, sempre com frase", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo");
++  for (const [over, frase] of [
++    [{ titulo: "   " }, "Escreva o título da atividade (ex.: Corrida na praia)."],
++    [{ titulo: 42 }, "Escreva o título da atividade (ex.: Corrida na praia)."],
++    [{ titulo: "T".repeat(61) }, "O título pode ter até 60 letras."],
++    [{ local: "" }, "Escreva onde vai ser a atividade."],
++    [{ local: "L".repeat(101) }, "O local pode ter até 100 letras."],
++    [{ descricao: "D".repeat(501) }, "A descrição pode ter até 500 letras."],
++  ]) {
++    const r = await p.marcar(trilha(over));
++    assert.equal(r.status, 400, JSON.stringify(over).slice(0, 40));
++    assert.equal(r.corpo.erro, frase);
++  }
++  const sem = await p.marcar(trilha({ descricao: undefined, titulo: "É".repeat(60) }));
++  assert.equal(sem.status, 201, "a descrição é opcional, e 60 letras com acento ainda cabem");
++  assert.equal(sem.corpo.atividade.descricao, "");
++  await s.fechar();
++});
++
++test("atividades do personal: sem a chave do personal (ou com a do aluno) recusa marcar e ver quem vai", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM atividades").get().n;
++  for (const chave of [undefined, "errada", "demo", hashDaChave("personal-demo")]) {
++    const p = extras(s, chave);
++    for (const r of [await p.marcar(trilha()), await p.listar()]) {
++      assert.equal(r.status, 403, `chave ${chave}`);
++      assert.match(r.corpo.erro, /link do painel/);
++      assert.ok(!JSON.stringify(r.corpo).includes("Pedro Lima"), "quem vai não vaza sem a chave");
++    }
++  }
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM atividades").get().n, antes, "nada foi marcado");
++  await s.fechar();
++});
++
++test("atividades do personal: a página /personal/atividades é servida", async () => {
++  const s = await subir();
++  assert.match((await s.pedir("/personal/atividades")).corpo, /atividades\.js/);
++  await s.fechar();
++});
+diff --git a/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md b/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md
+@@ -0,0 +1,49 @@
++# Proposta de arquitetura: a chave do personal num lugar só (`public/comum.js`)
++
++**Papel:** Arquiteto, como apoio da rodada `dev` das atividades extras do personal (2026-12-14). É a única proposta
++desta rodada.
++
++## O sinal, com números
++
++**Regra duplicada.** Com a tela nova das atividades extras, as três telas do personal (`public/personal.js`,
++`public/plano.js` e `public/atividades.js`) repetem as mesmas três coisas:
++
++- a leitura da chave depois do `#`: `new URLSearchParams(location.hash.slice(1)).get("k")`;
++- o cabeçalho `{ "X-Chave-Personal": chavePersonal }`;
++- a frase de quando falta a chave: "Falta a chave do painel no link. Abra o link do painel que você guardou."
++
++`grep -c 'location.hash.slice(1)).get("k")' public/*.js` dá **3**, e a frase aparece **3** vezes. Cada tela nova do
++personal (o backlog já tem o pedaço 2 das atividades e o "link novo pro aluno") faria a quarta cópia. Se a regra
++mudar (a chave ir para outro cabeçalho, ou a frase ser corrigida), alguém vai lembrar de duas e esquecer a terceira.
++
++A saúde de agora (`2026-12-14-1123-dev`): `linhas_total` 1284, `maior_arquivo` `public/plano.js (235)`,
++`arquivos_acima_600` nenhum, `rotas_sem_teste_aparente` 0. Arquivo grande e rota sem teste **não** são o problema.
++
++## As opções
++
++1. **Deixar como está.** Custo zero agora, e a quarta cópia vem no pedaço 2 das atividades.
++2. **Um `painelDoPersonal()` em `public/comum.js`**, que devolve `{ chave, cab, link(caminho) }` e lança a frase
++   quando falta a chave. As três telas passam a chamar a função. É pequeno e se vê no teste que já existe: o e2e
++   "painel sem a chave", e o novo "atividades sem a chave", continuam verdes.
++3. Um módulo de página com roteador no cliente para as telas do personal. É grande demais para o sinal que existe.
++
++**Recomendada: a 2.**
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** Criar `painelDoPersonal()` em `public/comum.js` e trocar as 3 cópias por ela, com a frase num
++   lugar só. Prova: `loop verificar` verde, e as conferências "sem a chave: diz o que fazer" do e2e continuam
++   passando nas três telas. O e2e ganha a conferência que falta, a do editor do plano sem a chave.
++
++## O número que vai mudar
++
++- As cópias da leitura da chave em `public/` (`grep -c 'location.hash.slice(1)).get("k")' public/*.js`) caem de
++  **3 para 0** fora do `comum.js`. A frase "Falta a chave do painel" cai de 3 para **1**.
++- `saude.linhas_total` cai em pelo menos **6 linhas** em relação à medida desta rodada, mesmo com a função nova.
++
++## Também visto (não é a proposta)
++
++Quando um teste de `test/servidor.test.js` falha, o `s.fechar()` do fim não roda e o servidor fica aberto. Com isso o
++`npm test` **não termina**: nesta rodada ele ficou parado até eu matar o processo, em 120 s. O `loop verificar` só
++acusa no prazo dele, e sem dizer qual teste caiu. O conserto de uma linha seria pôr `--test-force-exit` no
++`npm test`, ou um `t.after(fechar)` no `subir()`. Fica registrado aqui para uma rodada de teste.
+diff --git a/lib/atividades.js b/lib/atividades.js
+new file
+--- /dev/null
++++ b/lib/atividades.js
+@@ -0,0 +1,47 @@
++"use strict";
++// As atividades extras do lado do personal: marcar uma (título, local, dia e hora, descrição) e ver quem vai,
++// quem disse que não vai e quantos ainda não responderam. O aluno vê e responde em lib/turma.js.
++const { agoraTexto, diaMais, hoje } = require("./datas");
++
++const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
++
++const limpar = (v) => (typeof v === "string" ? v.trim().replace(/[ \t]+/g, " ") : "");
++const letras = (s) => [...s].length;
++
++// dia "AAAA-MM-DD" que existe no calendário (31/02 não passa) e hora "HH:MM" de 00:00 a 23:59
++function diaValido(dia) {
++  if (typeof dia !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return false;
++  const d = new Date(dia + "T12:00:00Z");
++  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === dia;
++}
++const horaValida = (hora) => typeof hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora);
++
++function marcar(db, corpo, agora) {
++  const c = corpo && typeof corpo === "object" ? corpo : {};
++  const titulo = limpar(c.titulo), local = limpar(c.local), descricao = limpar(c.descricao);
++  if (!titulo) return { erro: "Escreva o título da atividade (ex.: Corrida na praia).", status: 400 };
++  if (letras(titulo) > TITULO_MAX) return { erro: `O título pode ter até ${TITULO_MAX} letras.`, status: 400 };
++  if (!local) return { erro: "Escreva onde vai ser a atividade.", status: 400 };
++  if (letras(local) > LOCAL_MAX) return { erro: `O local pode ter até ${LOCAL_MAX} letras.`, status: 400 };
++  if (letras(descricao) > DESCRICAO_MAX) return { erro: `A descrição pode ter até ${DESCRICAO_MAX} letras.`, status: 400 };
++  if (!diaValido(c.dia)) return { erro: "Escolha o dia da atividade.", status: 400 };
++  if (!horaValida(c.hora)) return { erro: "Escolha a hora da atividade.", status: 400 };
++  const quando = `${c.dia}T${c.hora}`;
++  if (quando < agoraTexto(agora)) return { erro: "Esse dia e hora já passaram. Escolha uma data daqui pra frente.", status: 400 };
++  if (c.dia > diaMais(hoje(agora), DIAS_A_FRENTE)) return { erro: "Marque com no máximo um ano de antecedência.", status: 400 };
++  const id = Number(db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)").run(titulo, local, quando, descricao).lastInsertRowid);
++  return { ok: true, atividade: { id, titulo, local, quando, descricao } };
++}
++
++// as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
++function listar(db, agora) {
++  const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
++  const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
++  const atividades = db.prepare("SELECT id, titulo, local, quando, descricao FROM atividades WHERE quando >= ? ORDER BY quando, id").all(agoraTexto(agora)).map((a) => {
++    const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
++    return { ...a, vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
++  });
++  return { atividades };
++}
++
++module.exports = { marcar, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+diff --git a/public/atividades.html b/public/atividades.html
+new file
+--- /dev/null
++++ b/public/atividades.html
+@@ -0,0 +1,18 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<meta name="referrer" content="no-referrer">
++<title>Atividades extras — Treino em Dia</title>
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<header class="topo"><a class="marca" href="/"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> Treino em Dia</a></header>
++<main id="conteudo" hidden></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando as atividades…</p>
++<script src="/comum.js"></script>
++<script src="/atividades.js"></script>
++</body>
++</html>
+diff --git a/public/atividades.js b/public/atividades.js
+new file
+--- /dev/null
++++ b/public/atividades.js
+@@ -0,0 +1,100 @@
++"use strict";
++// Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
++// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
++const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
++const cab = { "X-Chave-Personal": chavePersonal };
++const TETO = { titulo: 60, local: 100, descricao: 500 };
++let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
++
++// "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
++const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
++const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
++
++function campo(id, rotulo, extra = "") {
++  const errado = campoErrado === id;
++  return `<label for="at-${id}">${rotulo}</label>
++    <input class="campo" id="at-${id}" name="${id}" ${extra} value="${esc(digitado[id] || "")}" ${errado ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""}>`;
++}
++
++function cartaoMarcada() {
++  if (!marcada) return "";
++  return `<section class="cartao feito" id="marcada" aria-labelledby="titulo-marcada" tabindex="-1">
++    <p class="etiqueta" id="titulo-marcada">${icone("check")} ${esc(marcada.titulo)} marcada</p>
++    <p>${esc(quandoBonito(marcada.quando))}, em ${esc(marcada.local)}. Já aparece na tela de cada aluno, com os botões Vou e Não vou.</p>
++  </section>`;
++}
++
++function nomes(lista, vazio) {
++  return lista.length ? `<ul class="quem">${lista.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="suave">${vazio}</p>`;
++}
++
++function cartaoAtividade(a) {
++  return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
++    <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
++    <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
++    <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++    ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
++    <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
++    <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
++    <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++  </article>`;
++}
++
++function desenhar() {
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Atividades extras</h1>
++      <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
++      <a class="link" id="voltar" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
++    </div>
++    <form class="cartao" id="form-atividade" novalidate>
++      <h2>Marcar atividade</h2>
++      ${campo("titulo", "Título", `maxlength="${TETO.titulo}" autocomplete="off" placeholder="Ex.: Corrida na praia"`)}
++      ${campo("local", "Local", `maxlength="${TETO.local}" autocomplete="off" placeholder="Ex.: Praia de Boa Viagem, posto 8"`)}
++      <div class="par dia-hora">
++        <div class="pilha">${campo("dia", "Dia", `type="date" min="${hojeLocal()}"`)}</div>
++        <div class="pilha">${campo("hora", "Hora", 'type="time"')}</div>
++      </div>
++      <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
++      <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
++      ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
++      <button class="botao largo" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
++    </form>
++    ${cartaoMarcada()}
++    <section aria-labelledby="titulo-proximas" class="lista-atividades">
++      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
++      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
++    </section>`;
++}
++
++// o campo que a frase do servidor aponta, pra o foco ir nele
++const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descrição/, "descricao"], [/dia|data|antecedência/, "dia"], [/hora/, "hora"]];
++
++document.addEventListener("submit", async (ev) => {
++  if (ev.target.id !== "form-atividade") return;
++  ev.preventDefault();
++  const form = ev.target;
++  digitado = Object.fromEntries(["titulo", "local", "dia", "hora", "descricao"].map((k) => [k, form.elements[k].value]));
++  document.getElementById("marcar").disabled = true;
++  try {
++    marcada = (await api("/api/personal/atividades", digitado, cab)).atividade;
++    erro = ""; campoErrado = ""; digitado = {};
++    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
++  } catch (e) {
++    erro = e.message; marcada = null;
++    campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
++  }
++  desenhar();
++  if (marcada) document.getElementById("marcada").focus();
++  else document.getElementById("at-" + (campoErrado || "titulo")).focus();
++});
++
++(async () => {
++  try {
++    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
++    atividades = (await api("/api/personal/atividades", undefined, cab)).atividades;
++    desenhar();
++    document.getElementById("conteudo").hidden = false;
++  } catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++})();

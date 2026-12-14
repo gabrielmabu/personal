@@ -224,6 +224,24 @@
    "tipo": "passo",
    "texto": "Passo 1: sanidade, rodando o verificar na main",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T14:25:35.341Z",
+   "tipo": "passo",
+   "texto": "Passo 2: o personal marca a atividade extra e vê quem vai e quem não vai (página /personal/atividades)",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T14:32:11.619Z",
+   "tipo": "passo",
+   "texto": "Apoio arquiteto: julgar propostas, medir a saúde do código e decidir se há proposta",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T14:33:06.495Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário e commit",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -237,5 +255,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:25:02.914Z"
+ "atualizado": "2026-12-14T14:33:06.495Z"
 }

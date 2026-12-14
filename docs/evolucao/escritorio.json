@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T14:23:36.703Z",
+  "atualizado": "2026-12-14T14:33:36.684Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 5,
+      "rodadas": 6,
       "pastas": [
+        "2026-12-14-1133-dev",
         "2026-12-14-1123-dev",
         "2026-12-14-1116-dev",
         "2026-12-14-1106-dev",
@@ -28,9 +29,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Plano, pedaço 3: copiar o plano de outro aluno no editor",
-        "data": "2026-12-14T14:23:23.130Z",
-        "pasta": "2026-12-14-1123-dev",
+        "titulo": "O personal marca a atividade extra e vê quem vai e quem não vai",
+        "data": "2026-12-14T14:33:21.426Z",
+        "pasta": "2026-12-14-1133-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -70,12 +71,19 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-14-1133-dev"
+      ],
+      "ultima": {
+        "titulo": "O personal marca a atividade extra e vê quem vai e quem não vai",
+        "data": "2026-12-14T14:33:21.426Z",
+        "pasta": "2026-12-14-1133-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": {
-        "rodadas": 0,
-        "propostas": 0,
+        "rodadas": 1,
+        "propostas": 1,
         "nada_a_propor": 0,
         "acertou": 0,
         "em_parte": 0,

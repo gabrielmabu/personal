@@ -8,6 +8,7 @@ const { abrir } = require("./lib/banco");
 const T = require("./lib/turma");
 const P = require("./lib/personal");
 const Plano = require("./lib/plano");
+const Atividades = require("./lib/atividades");
 
 function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
   if (demo) require("./lib/demo").semear(db, agora());
@@ -25,6 +26,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.get("/a/:chave/ranking", pagina("ranking.html"));
   app.get("/personal", pagina("personal.html"));
   app.get("/personal/aluno/:id", pagina("plano.html"));
+  app.get("/personal/atividades", pagina("atividades.html"));
   app.use(express.static(path.join(__dirname, "public"), { index: false }));
 
   // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
@@ -52,6 +54,9 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   };
   app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
+  // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
+  app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
+  app.post("/api/personal/atividades", comPersonal((req) => Atividades.marcar(db, req.body, agora())));
   // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
   const comAlunoDoPersonal = (fn) => comPersonal((req) => {
     const aluno = Plano.alunoPorId(db, req.params.id);

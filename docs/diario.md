@@ -2,6 +2,34 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:35 — Atividade extra: o personal marca e vê quem vai e quem não vai (pedaço 1)
+
+- **O que entrou:** a tela `/personal/atividades#k=<chave do personal>`, aberta pelo botão "Atividades extras: marcar e
+  ver quem vai" no painel. O personal marca a atividade com título, local, dia, hora e descrição (opcional). As
+  recusas vêm em frase e põem o foco no campo errado, sem perder o que foi digitado. São recusados: data ou hora que
+  já passou, data impossível, data a mais de um ano, título acima de 60 letras, local acima de 100 e descrição acima
+  de 500. Cada próxima atividade mostra "4 vão · 1 não vai · 2 sem resposta", com o nome inteiro de quem confirmou e
+  de quem disse que não vai. A atividade nova aparece na hora na tela do aluno, com Vou e Não vou. API
+  `GET/POST /api/personal/atividades`, só com a chave do personal: sem ela, 403 com frase e nenhum nome vaza. Telas
+  novas nos prints: `7-atividades.jpg` e o momento `7a-atividade-marcada.jpg`, que usa `{dia+5}` e fica no fim da
+  lista, porque escreve no banco (armadilha 1).
+- **Item dividido:** o pedaço 2 entrou no backlog logo abaixo. Nele o personal corrige ou desmarca a atividade, e
+  quem confirmou vê o aviso.
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/personal#k=personal-demo` → "Atividades extras: marcar e
+  ver quem vai" → veja quem confirmou a Corrida na praia → marque uma trilha → abra `/a/demo` e toque em "Vou" nela →
+  volte e veja Marina Souza em "Confirmaram".
+- **Apoio (arquiteto):** saúde medida: 1467 linhas, maior arquivo `public/plano.js (235)`, nenhum acima de 600 e 0
+  rota sem teste. Não havia proposta de arquiteto pra julgar, e a do designer espera o juiz cego. Uma proposta: a
+  chave do personal num lugar só (`docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md`). A leitura da
+  chave, o cabeçalho e a frase de quando ela falta estão copiados em 3 telas. O número prometido: 3 cópias pra 0 e
+  `linhas_total` de 1467 pra 1461 ou menos. O primeiro passo está no topo da Prioridade alta, e o placar foi
+  atualizado. Também visto: um teste do servidor que falha deixa o servidor aberto, e o `npm test` não termina.
+  Ficou escrito na proposta, pra uma rodada de teste.
+- **Prova:** os 4 testes novos da API falhavam sem a rota (`not ok 32..35`, `# fail 4`), e o da página falhava sem
+  o `atividades.html`. `node loop/cli.js verificar` → `tudo certo` · `tudo verde` (testes do servidor 31 → 36,
+  conferências no navegador 64 → 75). Portão: `PASSA — 2026-12-14-1133-dev: nada piorou em relação a
+  2026-12-14-1123-dev`. Commit da entrega: commit desta entrada.
+
 ## 2026-12-14 11:23 — Plano, pedaço 3: copiar o plano de outro aluno no editor
 
 - **O que entrou:** no editor do plano, o cartão "Copiar o plano de outro aluno". A lista "Copiar de" traz quem já

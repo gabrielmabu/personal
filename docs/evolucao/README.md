@@ -3,6 +3,34 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:33 — Dev + Arquiteto: O personal marca a atividade extra e vê quem vai e quem não vai
+
+Commit `71cfd70 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O personal não tinha como marcar atividade extra: só a corrida e o aulão da demonstração existiam, e ninguém via quem confirmou
+- Arquiteto: a leitura da chave do personal e a frase de quando ela falta estão copiadas em 3 telas (personal.js, plano.js, atividades.js); saúde sem arquivo acima de 600 linhas e sem rota sem teste
+- Arquiteto: um teste vermelho no servidor deixa o npm test parado (o servidor do teste não fecha)
+
+**Implementado**
+
+- Tela /personal/atividades#k=<chave>: marcar a atividade (título, local, dia, hora, descrição) com frase em cada recusa (data passada, data impossível, mais de um ano, textos longos) e o foco no campo errado
+- Em cada próxima atividade: quantos vão, não vão e não responderam, com o nome de quem confirmou e de quem disse que não vai; a atividade nova já aparece pro aluno com Vou e Não vou
+- API GET/POST /api/personal/atividades só com a chave do personal; 5 testes novos do servidor (4 falhavam sem a rota) e 17 conferências no e2e a 327px
+- Botão Atividades extras no painel do personal; item dividido (pedaço 2: corrigir ou desmarcar)
+- Arquiteto: proposta de pôr a chave do personal num lugar só (3 cópias para 0, linhas_total menos 6), no topo da Prioridade alta
+
+**Pra ver no app:** DEMO=1 npm start → /personal#k=personal-demo → Atividades extras: marcar e ver quem vai → veja quem confirmou a Corrida na praia → marque uma trilha → abra /a/demo e toque em Vou nela → volte e veja Marina Souza em Confirmaram
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1467 linhas · maior arquivo public/plano.js (235) · 36 testes do servidor · 75 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +447 −6 em 12 arquivo(s) ([o que mudou](2026-12-14-1133-dev/mudancas.diff))
+
+<img src="2026-12-14-1133-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-1133-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1133-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-1133-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha">
+
 ## 2026-12-14 11:23 — Dev + Produto: Plano, pedaço 3: copiar o plano de outro aluno no editor
 
 Commit `a3ccf53 (a rodada sobe no commit seguinte)`
