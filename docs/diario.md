@@ -31,7 +31,7 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
   pergunta não troca a chave. **Nenhum defeito**; os caminhos viraram conferências no e2e.
 - **Portão:** `PASSA — 2026-12-14-1640-dev: nada piorou em relação a 2026-12-14-1634-dev` (rotas sem teste 0, textos
   cortados 0; testes do servidor 53 → 54, conferências no navegador 156 → 168).
-- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da entrega: commit desta entrada.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da entrega: `6cc8461`.
 - **Atritos novos do loop:** 1.
 
 ## 2026-12-14 16:35 — Resumo no topo e lista compacta nas telas do personal
