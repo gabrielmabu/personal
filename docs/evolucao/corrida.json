@@ -70,9 +70,31 @@
    "tipo": "passo",
    "texto": "Portão PASSA: diário, armadilha nova, commit e push",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:34:19.587Z",
+   "tipo": "fim_rodada",
+   "texto": "Montagem: Treino em Dia — plano de treinos, ranking de presença com check-in, Vou/Não vou na corrida na praia",
+   "commit": "d2ec3a6",
+   "portao": "PASSA",
+   "pra_ver": "DEMO=1 npm start → /a/demo",
+   "tokens": 183778,
+   "uso": {
+    "input_tokens": 43886,
+    "output_tokens": 64911,
+    "cache_read_tokens": 6841240,
+    "cache_write_tokens": 256628
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 1
   }
  ],
  "anteriores": [],
  "id": "2026-12-14T13:23:56.218Z",
- "atualizado": "2026-12-14T13:33:30.588Z"
+ "atualizado": "2026-12-14T13:34:19.587Z"
 }

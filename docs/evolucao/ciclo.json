@@ -1,5 +1,5 @@
 {
-  "topo": null,
-  "rodadas": 0,
+  "topo": "Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mand",
+  "rodadas": 1,
   "vezes": 1
 }
