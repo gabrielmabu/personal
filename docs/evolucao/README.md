@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 20:42 — Dev + Teste: Meus treinos do mês na tela da aluna
+
+Commit `aa76d5f (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O histórico de presença com o treino já estava no banco e não aparecia em lugar nenhum (reclamação de 2026 contra app do ramo: perder o histórico de treinos)
+- Teste: com o Treino B tirado do plano pelo personal, os dias de B do histórico da aluna perdiam a letra (a presença soltava o treino); presença marcada pelo ranking, sem treino, entra com o visto; aluna nova lê frase inteira
+
+**Implementado**
+
+- Cartão 'Meus treinos do mês' no plano da aluna: calendário do mês (no fuso do Brasil) com a letra do treino em cada dia treinado, hoje com contorno, e '6 treinos em dezembro'
+- A presença guarda a letra do treino (coluna nova, com o banco de antes preenchido ao abrir), então o histórico não perde a letra quando o treino sai do plano
+- 2 testes novos do servidor (56 → 58) e 11 conferências no e2e a 327px, também na demonstração do Pages
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → role até 'Meus treinos do mês' e toque em Treinei hoje — Treino B: o dia de hoje ganha o B e o total sobe um
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2495 linhas · maior arquivo public/plano.js (283) · 58 testes do servidor · 191 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +139 −5 em 10 arquivo(s) ([o que mudou](2026-12-14-2042-dev/mudancas.diff))
+
+<img src="2026-12-14-2042-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-2042-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-2042-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-2042-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2042-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 20:34 — Dev + Produto: O teste do servidor em pedaços, passo 1: as atividades do personal no arquivo delas
 
 Commit `531e92f (a rodada sobe no commit seguinte)`

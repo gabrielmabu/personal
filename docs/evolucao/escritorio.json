@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T23:34:31.053Z",
+  "atualizado": "2026-12-14T23:43:14.147Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 21,
+      "rodadas": 22,
       "pastas": [
+        "2026-12-14-2042-dev",
         "2026-12-14-2034-dev",
         "2026-12-14-2029-dev",
         "2026-12-14-1649-dev",
@@ -44,9 +45,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O teste do servidor em pedaços, passo 1: as atividades do personal no arquivo delas",
-        "data": "2026-12-14T23:34:10.963Z",
-        "pasta": "2026-12-14-2034-dev",
+        "titulo": "Meus treinos do mês na tela da aluna",
+        "data": "2026-12-14T23:42:53.655Z",
+        "pasta": "2026-12-14-2042-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -54,8 +55,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-14-2042-dev",
         "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
         "2026-12-14-1632-dev",
@@ -67,9 +69,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Link novo pro aluno que perdeu o dele",
-        "data": "2026-12-14T19:40:17.845Z",
-        "pasta": "2026-12-14-1640-dev",
+        "titulo": "Meus treinos do mês na tela da aluna",
+        "data": "2026-12-14T23:42:53.655Z",
+        "pasta": "2026-12-14-2042-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

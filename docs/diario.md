@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 23:59 — "Meus treinos do mês" na tela da aluna
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta.
+  - No plano da aluna (`/a/<chave>`), entre o treino e as atividades extras, o cartão **"Meus treinos do mês"**: o
+    calendário do mês de hoje (no fuso do Brasil), 7 colunas que cabem em 327px, com a letra do treino (A, B, C) em
+    verde em cada dia em que ela marcou presença, o dia de hoje com contorno, e o total em cima ("5 treinos em
+    dezembro"; sem nenhum, a frase "Nenhum treino em dezembro ainda. Quando você marcar presença, o dia aparece aqui
+    com a letra do treino."). Presença marcada pelo ranking, sem treino, entra com o visto. O calendário é só visual
+    (`aria-hidden`); o leitor de tela ouve a lista dos dias por extenso ("14 de dezembro (hoje): Treino B").
+  - Sem rota nova: o plano da aluna (`GET /api/aluno/:chave`) ganha `mes` (`lib/turma.js` → `doMes`), e por isso a
+    demonstração do Pages e o `demo.test` já respondem igual. Os dados de demonstração não mudaram: a Marina já tem
+    5 treinos em dezembro (6 depois do check-in); presenças, sequências e recorde ficam como estavam.
+  - Testes: um do servidor (só os dias da Marina, não os do Pedro; a letra e o total; o check-in de hoje às 22h entra
+    como 14/12; 22h de 30/11 ainda é novembro; presença sem treino vem sem letra), que falha sem a entrega; o e2e a
+    327px (o total bate com os dias pintados, só letras A/B/C, hoje sem letra antes e com o B depois, total +1, o
+    calendário cabe na tela, o leitor de tela ouve o dia), e a demonstração estática faz o mesmo.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → role até **Meus treinos do mês** e toque em
+  **Treinei hoje — Treino B**: o dia de hoje ganha o B e o total sobe um.
+- **Apoio (teste):** persona: a aluna que treina com personal que refaz o plano. Caminho vizinho: o personal tira o
+  Treino B do plano depois de a aluna ter feito B — **defeito**: a presença soltava o treino (`treino_id = NULL`) e o
+  histórico dela perdia a letra, justo o "perdi o histórico" que o item quer evitar. **Consertado na rodada**: a
+  presença guarda a letra (`checkins.letra`; o banco de antes ganha a coluna ao abrir, preenchida com a letra dos
+  treinos que ainda existem), com dois testes que falhavam antes (no de `servidor.test.js` e o novo
+  `test/banco.test.js`). Seguraram também: a presença pelo ranking (Bianca) entra com o visto, sem letra inventada;
+  a aluna nova lê a frase inteira. Viraram conferências no e2e. Sem issue aberta: o conserto entrou nesta rodada.
+- **Portão:** `PASSA — 2026-12-14-2042-dev: nada piorou em relação a 2026-12-14-2034-dev` (testes do servidor
+  56 → 58; conferências no navegador 180 → 191; rotas sem teste 0; textos cortados 0; rolagem lateral 0).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# tests 58`, `# fail 0`; o e2e termina em `tudo certo`).
+  Commit da entrega: `f8ae684`; o registro, o backlog e o diário no commit desta entrada. `test/servidor.test.js`
+  ficou com 799 linhas: o próximo teste do aluno não cabe nele sem o passo 2/3 do teste em pedaços.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 23:59 — O teste do servidor em pedaços, passo 1 (as atividades do personal no arquivo delas)
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, o passo 1 da proposta

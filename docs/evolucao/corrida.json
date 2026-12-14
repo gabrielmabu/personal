@@ -521,6 +521,24 @@
    "tipo": "passo",
    "texto": "Lendo backlog, diário e papéis pra começar o item 'Meus treinos do mês'",
    "rodada": 13
+  },
+  {
+   "hora": "2026-12-14T23:35:50.927Z",
+   "tipo": "passo",
+   "texto": "Passo 1: loop verificar pra conferir que a main está verde",
+   "rodada": 13
+  },
+  {
+   "hora": "2026-12-14T23:37:05.254Z",
+   "tipo": "passo",
+   "texto": "Passo 2: teste do servidor do mês (antes), depois o mês no plano da aluna e na tela",
+   "rodada": 13
+  },
+  {
+   "hora": "2026-12-14T23:42:24.491Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar com os prints, portão, demonstração, diário e commit",
+   "rodada": 13
   }
  ],
  "anteriores": [
@@ -541,5 +559,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:35:43.596Z"
+ "atualizado": "2026-12-14T23:42:24.491Z"
 }

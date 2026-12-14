@@ -1,0 +1,294 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 69964a7..0adc32a 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -10,7 +10,7 @@ enquanto a visão do dono não vier.
+ ## Prioridade alta
+ 
+ - [x] (2026-12-14, `a41a429`; os 10 testes das atividades do personal em `test/atividades.test.js` e os ajudantes em `test/ajuda.js`, `test/servidor.test.js` 1010 → 768 linhas, testes do servidor 56 → 56, e as linhas dos três arquivos juntas são as de antes mais só os cabeçalhos — nenhuma asserção mexida) (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+-- [ ] "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
++- [~] "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
+ - [ ] Quem sumiu, no Painel do personal: "há 8 dias sem treinar" na linha do aluno que não marca presença há 7 dias ou mais (e "ainda não treinou" pro que nunca marcou), e esses no alto da lista. Serve: tarefas 2 e 4. Por quê: o sinal de "cliente esfriando" pela frequência é o alerta de retenção dos softwares de personal (Virtuagym, Wellyx; pedido de "ferramentas de retenção" no fórum de ideias do Trainerize, 2026), e aqui a presença já está no banco. Pronto quando: o teste do servidor devolve na lista do personal os dias desde a última presença (só com a chave do personal), conta no fuso do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego (último treino há 8 dias na demonstração) acima de quem treinou hoje.
+ - [ ] (arquitetura) O teste do servidor em pedaços, passo 2: os testes do plano, da cópia do plano e da carga no editor (o bloco de `plano`, `ex`, `copiar` e `fotoDoPlano` em `test/servidor.test.js`) vão pra `test/plano.test.js`, usando o `test/ajuda.js`. Serve: todas as tarefas (toda rodada de dev escreve o teste do critério antes, neste arquivo). Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 768 para 520 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [ ] (arquitetura) O teste do servidor em pedaços, passo 3: os testes do painel do personal e do link novo vão pra `test/personal.test.js`; o `test/servidor.test.js` fica só com o aluno. Serve: todas as tarefas (idem). Pronto quando: `saude.testes_servidor` continua 56, nenhum arquivo de `test/` com `.test.js` passa de 600 linhas, `loop verificar` verde e nenhuma asserção muda (só de lugar) (mesma proposta).
+diff --git a/lib/banco.js b/lib/banco.js
+index 7486d5c..1ce98f5 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -41,6 +41,8 @@ CREATE TABLE IF NOT EXISTS checkins (
+   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+   dia TEXT NOT NULL,
+   treino_id INTEGER REFERENCES treinos(id),
++  -- a letra do treino feito, guardada na presença: o treino pode sair do plano depois, e o histórico continua dizendo "B"
++  letra TEXT,
+   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+   UNIQUE (aluno_id, dia)
+ );
+@@ -82,6 +84,11 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
+   for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"]]) {
+     if (!colunas.includes(nome)) db.exec(`ALTER TABLE atividades ADD COLUMN ${nome} ${tipo}`);
+   }
++  // banco de antes da letra na presença: acrescenta a coluna e preenche com a letra dos treinos que ainda existem
++  if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "letra")) {
++    db.exec("ALTER TABLE checkins ADD COLUMN letra TEXT");
++    db.exec("UPDATE checkins SET letra = (SELECT t.letra FROM treinos t WHERE t.id = checkins.treino_id) WHERE treino_id IS NOT NULL");
++  }
+   return db;
+ }
+ 
+diff --git a/lib/demo.js b/lib/demo.js
+index 9d03276..a05c946 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -46,7 +46,7 @@ function semear(db, agora) {
+   const insAluno = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
+   const insTreino = db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)");
+   const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+-  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)");
++  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id, letra) VALUES (?, ?, ?, ?)");
+   // o personal da demonstração: painel em /personal#k=personal-demo
+   db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
+   const ids = {};
+@@ -59,7 +59,7 @@ function semear(db, agora) {
+       return tid;
+     });
+     // as presenças, girando A → B → C (a mais antiga no A)
+-    dias.forEach((atras, k) => insCk.run(alunoId, diaMais(dia, -atras), treinoIds[(dias.length - 1 - k) % treinoIds.length]));
++    dias.forEach((atras, k) => { const i = (dias.length - 1 - k) % treinoIds.length; insCk.run(alunoId, diaMais(dia, -atras), treinoIds[i], PLANO[i][0]); });
+   }
+   // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
+   // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
+diff --git a/lib/turma.js b/lib/turma.js
+index b92ec8c..7ffe851 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -30,7 +30,24 @@ function plano(db, aluno, agora) {
+     const i = treinos.findIndex((t) => t.letra === ck.letra);
+     sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
+   }
+-  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos };
++  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
++}
++
++const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
++
++// "Meus treinos do mês": os dias do mês de hoje (no fuso do Brasil) em que a aluna marcou presença, cada um com a
++// letra do treino feito (a guardada na presença, que fica mesmo se o treino sair do plano; null = presença sem
++// treino), e o total. comeca_em: o dia da semana do dia 1º (0 = domingo).
++function doMes(db, aluno, dia) {
++  const ano = Number(dia.slice(0, 4)), numero = Number(dia.slice(5, 7));
++  const dias = db.prepare("SELECT c.dia, COALESCE(c.letra, t.letra) AS treino FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? AND substr(c.dia, 1, 7) = ? ORDER BY c.dia")
++    .all(aluno.id, dia.slice(0, 7)).map((d) => ({ dia: d.dia, treino: d.treino ?? null }));
++  return {
++    ano, numero, nome: MESES[numero - 1], hoje: dia,
++    dias_no_mes: new Date(Date.UTC(ano, numero, 0)).getUTCDate(),
++    comeca_em: new Date(Date.UTC(ano, numero - 1, 1)).getUTCDay(),
++    total: dias.length, dias,
++  };
+ }
+ 
+ // Presença de hoje: uma por dia. Se já marcou, não marca de novo (e diz isso).
+@@ -41,7 +58,7 @@ function marcarPresenca(db, aluno, treinoId, agora) {
+     treino = db.prepare("SELECT id, letra FROM treinos WHERE id = ? AND aluno_id = ?").get(Number(treinoId), aluno.id);
+     if (!treino) return { erro: "Esse treino não é do seu plano. Atualize a página e tente de novo.", status: 400 };
+   }
+-  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null);
++  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id, letra) VALUES (?, ?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null, treino ? treino.letra : null);
+   return { ok: true, dia, ja: r.changes === 0 };
+ }
+ 
+diff --git a/public/aluno.js b/public/aluno.js
+index c1dbe51..5149689 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -71,6 +71,29 @@ function blocoTreino() {
+   </section>`;
+ }
+ 
++// "Meus treinos do mês": o mês de hoje em calendário, com a letra do treino em cada dia em que a aluna marcou
++// presença, e o total. O calendário é só pra ver (aria-hidden); o leitor de tela ouve a lista dos dias, por extenso.
++function blocoMes() {
++  const m = dados.mes, feitos = new Map(m.dias.map((d) => [d.dia, d.treino]));
++  const doDia = (n) => `${m.ano}-${String(m.numero).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
++  const celulas = Array.from({ length: m.dias_no_mes }, (_, i) => {
++    const dia = doDia(i + 1), treinou = feitos.has(dia), letra = feitos.get(dia);
++    const classe = [treinou ? "treinou" : "", dia === m.hoje ? "hoje" : ""].filter(Boolean).join(" ");
++    return `<li data-dia="${dia}"${classe ? ` class="${classe}"` : ""}${i === 0 && m.comeca_em ? ` style="grid-column-start:${m.comeca_em + 1}"` : ""}><span class="n">${i + 1}</span>${treinou ? `<span class="letra">${letra ? esc(letra) : icone("check")}</span>` : ""}</li>`;
++  }).join("");
++  const porExtenso = m.dias.map((d) => `<li>${Number(d.dia.slice(8))} de ${esc(m.nome)}${d.dia === m.hoje ? " (hoje)" : ""}: ${d.treino ? `Treino ${esc(d.treino)}` : "presença marcada"}</li>`).join("");
++  const total = m.total ? `<strong>${plural(m.total, "treino", "treinos")} em ${esc(m.nome)}</strong>` : `Nenhum treino em ${esc(m.nome)} ainda. Quando você marcar presença, o dia aparece aqui com a letra do treino.`;
++  return `<section class="cartao" id="meu-mes" aria-labelledby="titulo-mes">
++    <h2 id="titulo-mes">Meus treinos do mês</h2>
++    <p id="total-mes">${total}</p>
++    <div aria-hidden="true">
++      <div class="mes semana">${["D", "S", "T", "Q", "Q", "S", "S"].map((d) => `<span>${d}</span>`).join("")}</div>
++      <ol class="mes">${celulas}</ol>
++    </div>
++    ${porExtenso ? `<ul class="so-leitor">${porExtenso}</ul>` : ""}
++  </section>`;
++}
++
+ // o que o personal mudou desde que a aluna confirmou: a frase inteira, com o dia, a hora ou o local novos
+ function fraseMudou(a) {
+   if (!a.mudou) return "";
+@@ -119,6 +142,7 @@ function desenhar() {
+     </div>
+     ${cartaoPresenca()}
+     ${blocoTreino()}
++    ${blocoMes()}
+     ${blocoAtividades()}`;
+ }
+ 
+diff --git a/public/estilo.css b/public/estilo.css
+index f6c910d..5c2ece3 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -164,3 +164,12 @@ main:has(.barra-polegar) { padding-bottom: calc(104px + env(safe-area-inset-bott
+ html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+ /* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
+ .acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
++
++/* "Meus treinos do mês": o calendário do mês, 7 colunas que cabem em 327px; o dia treinado em verde com a letra */
++.mes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
++.mes.semana { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--suave); }
++.mes li { min-height: 44px; display: grid; align-content: center; justify-items: center; border-radius: var(--raio-toque); border: 1px solid transparent; font-size: 12px; color: var(--suave); }
++.mes li.treinou { background: var(--ok-claro); border-color: var(--ok); color: var(--ok); }
++.mes li.hoje { border: 2px solid var(--texto); }
++.mes .letra { font-size: 16px; font-weight: 700; line-height: 1.2; }
++.mes .letra .icone { width: 16px; height: 16px; }
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index e1eb977..b98da0d 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -58,9 +58,13 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+ 
+     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
+     conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
++    const noMes = async () => Number(((await texto("#total-mes")).match(/^(\d+) treinos? em /) || [0, 0])[1]);
++    const antesNoMes = await noMes();
++    conferir("demonstração estática: \"Meus treinos do mês\" mostra os dias da Marina com a letra do treino", antesNoMes >= 1 && (await p.locator("#meu-mes li.treinou .letra").count()) === antesNoMes);
+     await p.tap("#treinei");
+     await p.waitForSelector("#presenca.feito");
+     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
++    conferir("demonstração estática: depois de marcar, hoje entra no mês com o B e o total sobe um", (await texto("#meu-mes li.hoje .letra")) === "B" && (await noMes()) === antesNoMes + 1);
+     await regua(p, "demonstração estática: plano depois do check-in");
+     // marcou por engano: desfaz (sem servidor) e marca de novo
+     await p.tap("#desfazer");
+diff --git a/test/e2e.js b/test/e2e.js
+index 4e114ce..3832199 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -162,10 +162,24 @@ async function ilustracao(p, sel, tela) {
+     await p.tap('[data-letra="B"]');
+     conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
+ 
++    // 2c. "Meus treinos do mês": o calendário do mês com a letra de cada treino feito e o total
++    const totalDoMes = async () => { const m = (await texto(p, "#total-mes")).match(/^(\d+) treinos? em (\S+)$/); return m ? { n: Number(m[1]), mes: m[2] } : { n: 0, mes: "" }; };
++    const hojeNoMes = p.locator("#meu-mes li.hoje");
++    const antesDoMes = await totalDoMes();
++    conferir(`meu mês: diz quantos treinos a Marina fez no mês (${antesDoMes.n} em ${antesDoMes.mes})`, antesDoMes.n >= 1 && antesDoMes.n === (await p.locator("#meu-mes li.treinou").count()));
++    conferir("meu mês: cada dia treinado mostra a letra do treino (A, B ou C)", (await p.locator("#meu-mes li.treinou .letra").allInnerTexts()).every((l) => /^[ABC]$/.test(l)));
++    conferir("meu mês: o dia de hoje aparece marcado, ainda sem treino", (await hojeNoMes.count()) === 1 && (await hojeNoMes.locator(".letra").count()) === 0);
++    const cal = await p.locator("#meu-mes ol.mes").boundingBox();
++    conferir(`meu mês: o calendário cabe a ${LARGURA}px (de ${Math.round(cal.x)} a ${Math.round(cal.x + cal.width)})`, cal.x >= 0 && cal.x + cal.width <= LARGURA);
++
+     // 3. marcar presença pelo plano
+     await p.tap("#treinei");
+     await p.waitForSelector("#presenca.feito");
+     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
++    const depoisDoMes = await totalDoMes();
++    conferir(`meu mês: depois do check-in, hoje aparece com a letra B e o total sobe um (${antesDoMes.n} → ${depoisDoMes.n})`, (await hojeNoMes.locator(".letra").innerText()) === "B" && depoisDoMes.n === antesDoMes.n + 1 && depoisDoMes.mes === antesDoMes.mes);
++    conferir("meu mês: o leitor de tela ouve o dia de hoje por extenso", (await texto(p, "#meu-mes .so-leitor li:last-child").catch(() => "")).endsWith("(hoje): Treino B"));
++    await regua(p, "plano com os treinos do mês");
+     await ilustracao(p, "#presenca", "plano depois do check-in");
+ 
+     // 4. confirmar a corrida na praia
+@@ -210,6 +224,12 @@ async function ilustracao(p, sel, tela) {
+     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
+     conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
+     await regua(q, "ranking depois do check-in");
++    // teste (persona: a aluna que marca pelo ranking, sem escolher treino): no mês dela, hoje entra sem letra, com o visto
++    await q.goto(srv.base + "/a/bianca-demo");
++    await q.waitForSelector("#meu-mes");
++    conferir("meu mês: presença marcada pelo ranking (sem treino) entra no mês com o visto, sem letra inventada", (await q.locator("#meu-mes li.hoje .letra svg").count()) === 1 && (await texto(q, "#meu-mes li.hoje .letra")) === "");
++    conferir("meu mês: o leitor de tela ouve \"presença marcada\" no dia sem treino", (await texto(q, "#meu-mes .so-leitor li:last-child")).endsWith("(hoje): presença marcada"));
++    await regua(q, "plano da Bianca com a presença sem treino no mês");
+ 
+     // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)
+     await q.goto(srv.base + "/a/julia-demo");
+@@ -329,6 +349,7 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
+     conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
++    conferir("meu mês: a aluna nova, sem nenhuma presença, lê uma frase inteira e nenhum dia treinado", /^Nenhum treino em \S+ ainda\. Quando você marcar presença, o dia aparece aqui com a letra do treino\.$/.test(await texto(r, "#total-mes")) && (await r.locator("#meu-mes li.treinou").count()) === 0 && (await r.locator("#meu-mes .so-leitor").count()) === 0);
+     await regua(r, "aluna nova");
+     // 9. o personal monta o plano da aluna nova (Treino A com dois exercícios) e ela vê na tela dela
+     await r.goto(srv.base + "/personal#k=personal-demo");
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 9ca968d..3147a02 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -293,6 +293,37 @@ test("'hoje' é no fuso do Brasil: 22h de um dia não vira o dia seguinte", asyn
+   await s.fechar();
+ });
+ 
++test("meus treinos do mês: só os dias da própria aluna no mês corrente (fuso do Brasil), com a letra e o total", async () => {
++  let agora = Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 no Brasil (em UTC já é 15/12)
++  const s = await subir({ agora: () => agora });
++  const mes = async (chave = "demo") => (await s.pedir(`/api/aluno/${chave}`)).corpo.mes;
++  // a Marina treinou em 13, 12, 11, 9 e 1º/12 (e em 27 e 23/11, que não contam); o Pedro, outros dias
++  const dez = { ano: 2026, numero: 12, nome: "dezembro", dias_no_mes: 31, comeca_em: 2, hoje: "2026-12-14" };
++  const diasDela = [["2026-12-01", "C"], ["2026-12-09", "A"], ["2026-12-11", "B"], ["2026-12-12", "C"], ["2026-12-13", "A"]];
++  assert.deepEqual(await mes(), { ...dez, total: 5, dias: diasDela.map(([dia, treino]) => ({ dia, treino })) });
++  assert.equal((await mes("pedro-demo")).total, 7, "cada aluno vê só os dias dele");
++  // marca o B hoje (às 22h, ainda 14/12): o dia de hoje entra com a letra, e o total sobe um
++  await s.pedir("/api/aluno/demo/checkin", { treino_id: (await s.pedir("/api/aluno/demo")).corpo.treinos[1].id });
++  const depois = await mes();
++  assert.equal(depois.total, 6);
++  assert.deepEqual(depois.dias.at(-1), { dia: "2026-12-14", treino: "B" });
++  // o personal tira o Treino B do plano: o histórico da aluna continua dizendo B (achado do teste desta rodada)
++  const Plano = require("../lib/plano"), { treinos } = Plano.ver(s.db, { id: 1 });
++  Plano.salvar(s.db, { id: 1 }, { treinos: treinos.filter((t) => t.letra !== "B") });
++  assert.deepEqual((await mes()).dias.map((d) => d.treino), ["C", "A", "B", "C", "A", "B"], "o treino que saiu do plano não apaga a letra do histórico");
++  // presença sem treino (marcada pelo ranking) entra sem letra
++  s.db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (1, '2026-12-02')").run();
++  assert.deepEqual((await mes()).dias[1], { dia: "2026-12-02", treino: null });
++  await s.fechar();
++  // 22h de 30/11 no Brasil (em UTC já é 1º/12): o mês ainda é novembro, com os 7 dias da Marina
++  agora = Date.parse("2026-12-01T01:00:00Z");
++  const s2 = await subir({ agora: () => agora });
++  const nov = (await s2.pedir("/api/aluno/demo")).corpo.mes;
++  assert.deepEqual([nov.nome, nov.numero, nov.dias_no_mes, nov.comeca_em, nov.total], ["novembro", 11, 30, 0, 7]);
++  assert.ok(nov.dias.every((d) => d.dia.startsWith("2026-11-")));
++  await s2.fechar();
++});
++
+ test("atividades extras: a corrida na praia aparece e a confirmação conta", async () => {
+   const s = await subir();
+   let lista = (await s.pedir("/api/aluno/demo/atividades")).corpo;
+diff --git a/test/banco.test.js b/test/banco.test.js
+new file
+--- /dev/null
++++ b/test/banco.test.js
+@@ -0,0 +1,21 @@
++"use strict";
++// O banco: o que já existe num banco de antes (dados.db de quem usa) continua valendo depois de uma mudança no esquema.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
++const { DatabaseSync } = require("node:sqlite");
++const { abrir } = require("../lib/banco");
++
++test("banco de antes da letra na presença: ganha a coluna ao abrir, com a letra dos treinos que ainda existem", () => {
++  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
++  const velho = new DatabaseSync(arq);
++  velho.exec(`CREATE TABLE treinos (id INTEGER PRIMARY KEY, aluno_id INTEGER NOT NULL, letra TEXT NOT NULL, nome TEXT NOT NULL, foco TEXT NOT NULL DEFAULT '', ordem INTEGER NOT NULL DEFAULT 0);
++    CREATE TABLE checkins (id INTEGER PRIMARY KEY, aluno_id INTEGER NOT NULL, dia TEXT NOT NULL, treino_id INTEGER REFERENCES treinos(id), criado_em TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE (aluno_id, dia));
++    INSERT INTO treinos (id, aluno_id, letra, nome) VALUES (7, 1, 'B', 'Peito');
++    INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (1, '2026-12-01', 7), (1, '2026-12-02', NULL);`);
++  velho.close();
++  const db = abrir(arq);
++  assert.deepEqual(db.prepare("SELECT dia, letra FROM checkins ORDER BY dia").all().map((r) => ({ ...r })), [{ dia: "2026-12-01", letra: "B" }, { dia: "2026-12-02", letra: null }]);
++  db.close();
++  assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
++});
