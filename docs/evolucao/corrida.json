@@ -243,6 +243,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 154835,
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T19:09:55.316Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Carga, pedaço 2: o personal vê a última carga anotada",
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -263,5 +271,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:09:50.252Z"
+ "atualizado": "2026-12-14T19:09:55.316Z"
 }
