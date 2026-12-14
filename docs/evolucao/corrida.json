@@ -455,6 +455,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar os prints e rodar o portão",
    "rodada": 11
+  },
+  {
+   "hora": "2026-12-14T23:31:06.983Z",
+   "tipo": "fim_rodada",
+   "texto": "Botão principal fixo no rodapé do Painel e das Atividades; arquiteto: npm test acertou, propõe dividir o teste do servidor",
+   "commit": "0215934",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 169913,
+   "rodada": 11
   }
  ],
  "anteriores": [
@@ -475,5 +485,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:28:05.230Z"
+ "atualizado": "2026-12-14T23:31:06.983Z"
 }
