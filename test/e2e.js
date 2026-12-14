@@ -106,6 +106,39 @@ const texto = (p, sel) => p.locator(sel).innerText();
     await q.waitForSelector("#conteudo:not([hidden])");
     conferir("link errado: diz o que fazer", (await texto(q, "#conteudo")).includes("Peça ao seu personal o link de novo."));
     await ctx2.close();
+
+    // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
+    const ctx3 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
+    const r = await ctx3.newPage();
+    await r.goto(srv.base + "/");
+    await r.waitForSelector("#ver-personal");
+    await r.tap("#ver-personal");
+    await r.waitForSelector("#conteudo:not([hidden])");
+    conferir("painel: diz que é o painel do personal", (await texto(r, "h1")) === "Painel do personal");
+    conferir("painel: lista os 6 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (6)");
+    await regua(r, "painel do personal");
+    await r.tap("#cadastrar");
+    conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
+    await r.fill("#nome", "Rafaela Costa");
+    await r.tap("#cadastrar");
+    await r.waitForSelector("#novo");
+    conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
+    const link = await r.inputValue("#link-novo");
+    conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
+    conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
+    await r.tap("#copiar");
+    await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
+    conferir("painel: copiar põe o link na área de transferência", (await r.evaluate(() => navigator.clipboard.readText())) === link);
+    await regua(r, "painel depois de cadastrar");
+    await r.goto(link);
+    await r.waitForSelector("#conteudo:not([hidden])");
+    conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
+    conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
+    await regua(r, "aluna nova");
+    await r.goto(srv.base + "/personal");
+    await r.waitForSelector("#conteudo:not([hidden])");
+    conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+    await ctx3.close();
   } catch (e) {
     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
   } finally {

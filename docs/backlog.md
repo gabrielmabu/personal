@@ -9,11 +9,12 @@ enquanto a visão do dono não vier.
 
 ## Prioridade alta
 
-- [ ] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+- [x] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
 - [ ] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno.
 - [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
 - [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
 - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
+- [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
 
 ## Prioridade média
 
@@ -28,4 +29,5 @@ enquanto a visão do dono não vier.
 
 ## Ideias pra pesquisar (a rotina de produto preenche)
 
+- Quem sumiu: na lista do painel, "há 9 dias sem marcar presença" ao lado do aluno, os mais sumidos primeiro — o personal chama antes de perder o aluno. Serve: tarefas 2 e 4. Deu certo se: o personal vê sem procurar quem não aparece há uma semana ou mais (o e2e acha a frase do aluno da demonstração com menos presença). Fonte: alertas de retenção de clube e de personal (ClubRight "Smart Retention Tool", lista com "risco" por queda de frequência em apps de treinador), 14/12/2026.
 - Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual.

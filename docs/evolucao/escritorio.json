@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T13:33:22.034Z",
+  "atualizado": "2026-12-14T13:37:07.531Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,9 +19,16 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-14-1036-dev"
+      ],
+      "ultima": {
+        "titulo": "Painel do personal: cadastra o aluno pelo nome e recebe o link dele",
+        "data": "2026-12-14T13:36:58.714Z",
+        "pasta": "2026-12-14-1036-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {
@@ -35,9 +42,16 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-14-1036-dev"
+      ],
+      "ultima": {
+        "titulo": "Painel do personal: cadastra o aluno pelo nome e recebe o link dele",
+        "data": "2026-12-14T13:36:58.714Z",
+        "pasta": "2026-12-14-1036-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": null
     },
     {

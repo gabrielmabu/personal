@@ -213,3 +213,95 @@ test("o painel do loop está montado (/evolucao)", async () => {
   assert.equal((await s.pedir("/evolucao")).status, 200);
   await s.fechar();
 });
+
+// o painel do personal: cadastra o aluno só com o nome e devolve o link dele
+const comChave = (s, chave) => ({
+  listar: () => fetch(s.base + "/api/personal/alunos", { headers: chave === undefined ? {} : { "X-Chave-Personal": chave } }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
+  cadastrar: (corpo) => fetch(s.base + "/api/personal/alunos", { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
+});
+
+async function subirComBase(opcoes) {
+  const db = opcoes.db || abrir(":memory:");
+  const app = criarApp({ db, demo: opcoes.demo ?? true, chavePersonal: opcoes.chavePersonal });
+  const srv = await new Promise((ok) => { const x = app.listen(0, "127.0.0.1", () => ok(x)); });
+  return { db, base: `http://127.0.0.1:${srv.address().port}`, fechar: () => new Promise((ok) => srv.close(ok)) };
+}
+
+test("painel do personal: a página /personal é servida", async () => {
+  const s = await subir();
+  assert.match((await s.pedir("/personal")).corpo, /personal\.js/);
+  await s.fechar();
+});
+
+test("painel do personal: cadastra o aluno só com o nome, e o link novo abre o plano dele", async () => {
+  const s = await subirComBase({});
+  const p = comChave(s, "personal-demo");
+  const antes = (await p.listar()).corpo.alunos.length;
+  const r = await p.cadastrar({ nome: "  Rafaela   Costa " });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.aluno.nome, "Rafaela Costa", "espaços sobrando saem");
+  assert.match(r.corpo.chave, /^[A-Za-z0-9_-]{12}$/);
+  assert.equal(r.corpo.link, "/a/" + r.corpo.chave);
+  const aluno = await fetch(s.base + "/api/aluno/" + r.corpo.chave).then((x) => x.json());
+  assert.equal(aluno.aluno.primeiro_nome, "Rafaela");
+  assert.equal(aluno.treinos.length, 0, "aluno novo começa com o plano vazio");
+  const lista = (await p.listar()).corpo.alunos;
+  assert.equal(lista.length, antes + 1);
+  assert.ok(lista.some((a) => a.nome === "Rafaela Costa"));
+  assert.ok(!JSON.stringify(lista).includes(r.corpo.chave), "a lista não devolve chave de ninguém");
+  const outro = await p.cadastrar({ nome: "Rafaela Costa" });
+  assert.notEqual(outro.corpo.chave, r.corpo.chave, "cada aluno ganha uma chave dele");
+  await s.fechar();
+});
+
+test("painel do personal: a chave do aluno novo fica só com hash no banco", async () => {
+  const s = await subirComBase({});
+  const r = await comChave(s, "personal-demo").cadastrar({ nome: "Tiago Nunes" });
+  const linha = s.db.prepare("SELECT * FROM alunos WHERE nome = 'Tiago Nunes'").get();
+  assert.equal(linha.chave_hash, hashDaChave(r.corpo.chave));
+  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM alunos").all()).includes(r.corpo.chave), "a chave pura não está no banco");
+  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM personais").all()).includes("personal-demo"), "nem a chave do personal");
+  await s.fechar();
+});
+
+test("painel do personal: recusa nome vazio e com mais de 60 letras, com frase", async () => {
+  const s = await subirComBase({});
+  const p = comChave(s, "personal-demo");
+  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+  for (const nome of ["", "   ", undefined, 42]) {
+    const r = await p.cadastrar({ nome });
+    assert.equal(r.status, 400, `nome ${JSON.stringify(nome)}`);
+    assert.equal(r.corpo.erro, "Escreva o nome do aluno.");
+  }
+  const longo = await p.cadastrar({ nome: "A".repeat(61) });
+  assert.equal(longo.status, 400);
+  assert.match(longo.corpo.erro, /até 60 letras/);
+  assert.equal((await p.cadastrar({ nome: "É".repeat(60) })).status, 201, "60 letras (com acento) ainda cabe");
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, antes + 1);
+  await s.fechar();
+});
+
+test("painel do personal: sem a chave do personal (ou com a errada, ou com a do aluno) recusa com frase", async () => {
+  const s = await subirComBase({});
+  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+  for (const chave of [undefined, "", "errada", "demo", hashDaChave("personal-demo")]) {
+    const p = comChave(s, chave);
+    for (const r of [await p.cadastrar({ nome: "Intruso" }), await p.listar()]) {
+      assert.equal(r.status, 403, `chave ${chave}`);
+      assert.match(r.corpo.erro, /link do painel/);
+    }
+  }
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, antes, "ninguém foi cadastrado");
+  await s.fechar();
+});
+
+test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
+  const sem = await subirComBase({ demo: false });
+  assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");
+  await sem.fechar();
+  const com = await subirComBase({ demo: false, chavePersonal: "minha-chave-do-painel" });
+  const p = comChave(com, "minha-chave-do-painel");
+  assert.deepEqual((await p.listar()).corpo, { alunos: [] });
+  assert.equal((await p.cadastrar({ nome: "Primeira Aluna" })).status, 201);
+  await com.fechar();
+});

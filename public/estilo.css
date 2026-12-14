@@ -60,3 +60,12 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
 .ilustracao { width: 100%; height: auto; display: block; }
 .par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
+
+label { font-weight: 600; }
+.campo { width: 100%; min-height: 48px; padding: 12px; border: 2px solid var(--borda); border-radius: 12px; font: inherit; color: var(--texto); background: var(--superficie); }
+.campo:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; border-color: var(--marca); }
+.campo[aria-invalid="true"] { border-color: #991b1b; }
+.campo[readonly] { background: var(--fundo); font-size: 14px; }
+.alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.alunos li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
+.cartao:focus { outline: none; }

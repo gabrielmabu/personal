@@ -92,9 +92,47 @@
     "excedente": false
    },
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T13:34:25.440Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "produto",
+   "item": "Painel do personal: cadastra o aluno e recebe o link dele",
+   "uso": {
+    "input_tokens": 43886,
+    "output_tokens": 64911,
+    "cache_read_tokens": 6841240,
+    "cache_write_tokens": 256628
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T13:34:40.092Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — rodo o loop verificar na main",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T13:35:01.674Z",
+   "tipo": "passo",
+   "texto": "Passo 2: dev — painel do personal (/personal#k=…) que cadastra o aluno pelo nome e devolve o link /a/<chave>, com teste do servidor e e2e a 327px",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T13:36:28.835Z",
+   "tipo": "passo",
+   "texto": "Passo 3: fechar — verificar, registrar com os prints novos do painel, portão, diário e commit",
+   "rodada": 2
   }
  ],
  "anteriores": [],
  "id": "2026-12-14T13:23:56.218Z",
- "atualizado": "2026-12-14T13:34:19.587Z"
+ "atualizado": "2026-12-14T13:36:28.835Z"
 }

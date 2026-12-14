@@ -1,0 +1,529 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index b188231..da951f8 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,11 +9,12 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
++- [~] Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+ - [ ] O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno.
+ - [ ] O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
+ - [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
+ - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
++- [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+ 
+ ## Prioridade média
+ 
+@@ -28,4 +29,5 @@ enquanto a visão do dono não vier.
+ 
+ ## Ideias pra pesquisar (a rotina de produto preenche)
+ 
++- Quem sumiu: na lista do painel, "há 9 dias sem marcar presença" ao lado do aluno, os mais sumidos primeiro — o personal chama antes de perder o aluno. Serve: tarefas 2 e 4. Deu certo se: o personal vê sem procurar quem não aparece há uma semana ou mais (o e2e acha a frase do aluno da demonstração com menos presença). Fonte: alertas de retenção de clube e de personal (ClubRight "Smart Retention Tool", lista com "risco" por queda de frequência em apps de treinador), 14/12/2026.
+ - Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual.
+diff --git a/lib/banco.js b/lib/banco.js
+index 900d711..55094d5 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -12,6 +12,11 @@ CREATE TABLE IF NOT EXISTS alunos (
+   nome TEXT NOT NULL,
+   chave_hash TEXT NOT NULL UNIQUE
+ );
++-- o personal: a chave do painel dele (/personal#k=<chave>) também só com hash
++CREATE TABLE IF NOT EXISTS personais (
++  id INTEGER PRIMARY KEY,
++  chave_hash TEXT NOT NULL UNIQUE
++);
+ CREATE TABLE IF NOT EXISTS treinos (
+   id INTEGER PRIMARY KEY,
+   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+diff --git a/lib/demo.js b/lib/demo.js
+index eed3900..ece7977 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -36,6 +36,8 @@ const TURMA = [
+   ["Diego Ramos", "diego-demo", 2],
+ ];
+ 
++const CHAVE_PERSONAL = "personal-demo";
++
+ function semear(db, agora) {
+   if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
+   const dia = hoje(agora);
+@@ -43,6 +45,8 @@ function semear(db, agora) {
+   const insTreino = db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)");
+   const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+   const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)");
++  // o personal da demonstração: painel em /personal#k=personal-demo
++  db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
+   const ids = {};
+   for (const [nome, chave, presencas] of TURMA) {
+     const alunoId = Number(insAluno.run(nome, hashDaChave(chave)).lastInsertRowid);
+@@ -68,4 +72,4 @@ function semear(db, agora) {
+   insConf.run(aulao, ids["pedro-demo"], 1);
+ }
+ 
+-module.exports = { semear, TURMA };
++module.exports = { semear, TURMA, CHAVE_PERSONAL };
+diff --git a/loop.config.json b/loop.config.json
+index 1d8016f..35e96ac 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -21,7 +21,8 @@
+       "ver": [
+         "/",
+         "/a/demo",
+-        "/a/demo/ranking"
++        "/a/demo/ranking",
++        "/personal#k=personal-demo"
+       ],
+       "evolucao": "/evolucao",
+       "painel": "/corrida"
+@@ -221,6 +222,46 @@
+             "esperar": "#conteudo:not([hidden])"
+           }
+         ]
++      },
++      {
++        "arquivo": "5-personal.jpg",
++        "nome": "Painel do personal",
++        "aparelho": "celular",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/personal#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          }
++        ]
++      },
++      {
++        "arquivo": "5a-personal-cadastrou.jpg",
++        "nome": "Painel do personal — depois de cadastrar o aluno",
++        "aparelho": "celular",
++        "momento_de": "Painel do personal",
++        "passos": [
++          {
++            "ir": "/personal#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "preencher": [
++              "#nome",
++              "Rafaela Costa"
++            ]
++          },
++          {
++            "tocar": "#cadastrar"
++          },
++          {
++            "esperar": "#novo"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+@@ -284,7 +325,8 @@
+     "telas": {
+       "Início": "pagina-inicial",
+       "Plano de treinos": "acompanhar-status",
+-      "Ranking de presença": "acompanhar-status"
++      "Ranking de presença": "acompanhar-status",
++      "Painel do personal": "painel-operador"
+     },
+     "acabamento": "acabamento-visual"
+   }
+diff --git a/public/comum.js b/public/comum.js
+index 8d149cf..be6fd9a 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -11,15 +11,17 @@ const ICONES = {
+   onda: '<path d="M2 12c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2M2 18c2 0 2-2 4-2s2 2 4 2 2-2 4-2 2 2 4 2 2-2 4-2"/>',
+   relogio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+   seta: '<path d="M5 12h14M13 6l6 6-6 6"/>',
++  copiar: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
++  mais: '<path d="M12 5v14M5 12h14"/>',
+ };
+ const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+ 
+ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+ 
+-async function api(url, corpo) {
++async function api(url, corpo, cabecalhos = {}) {
+   let r;
+   try {
+-    r = await fetch(url, corpo === undefined ? {} : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
++    r = await fetch(url, corpo === undefined ? { headers: cabecalhos } : { method: "POST", headers: { "Content-Type": "application/json", ...cabecalhos }, body: JSON.stringify(corpo) });
+   } catch {
+     throw new Error("Sem conexão agora. Confira a internet e tente de novo.");
+   }
+diff --git a/public/estilo.css b/public/estilo.css
+index 13a327f..b17ecb5 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -60,3 +60,12 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .ilustracao { width: 100%; height: auto; display: block; }
+ .par { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+ a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
++
++label { font-weight: 600; }
++.campo { width: 100%; min-height: 48px; padding: 12px; border: 2px solid var(--borda); border-radius: 12px; font: inherit; color: var(--texto); background: var(--superficie); }
++.campo:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; border-color: var(--marca); }
++.campo[aria-invalid="true"] { border-color: #991b1b; }
++.campo[readonly] { background: var(--fundo); font-size: 14px; }
++.alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
++.alunos li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: 12px; background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
++.cartao:focus { outline: none; }
+diff --git a/public/index.html b/public/index.html
+index 66c5e60..ec1ecbe 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -41,7 +41,7 @@
+ <script>
+ fetch("/api/inicio").then((r) => r.json()).then((j) => {
+   if (!j.demo) return;
+-  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p>';
++  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p><a class="link" id="ver-personal" href="/personal#k=personal-demo">É personal? Veja o painel de demonstração</a>';
+ }).catch(() => {});
+ </script>
+ </body>
+diff --git a/server.js b/server.js
+index 63174c8..d711529 100644
+--- a/server.js
++++ b/server.js
+@@ -1,13 +1,16 @@
+ "use strict";
+ // Treino em Dia: o plano de treinos do aluno, a presença da turma valendo ranking e as atividades extras do personal.
+ // npm start · PORT (padrão 3000) · DB_PATH (padrão dados.db; ":memory:" nos testes) · DEMO=1 semeia a turma de exemplo
++// PERSONAL_CHAVE: a chave do painel do personal (/personal#k=<chave>); na demonstração é "personal-demo"
+ const path = require("node:path");
+ const express = require("express");
+ const { abrir } = require("./lib/banco");
+ const T = require("./lib/turma");
++const P = require("./lib/personal");
+ 
+-function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now() } = {}) {
++function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
+   if (demo) require("./lib/demo").semear(db, agora());
++  P.garantirPersonal(db, chavePersonal);
+   const app = express();
+   app.disable("x-powered-by");
+   require("./loop/painel").montar(app, { raiz: __dirname });
+@@ -17,6 +20,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/", pagina("index.html"));
+   app.get("/a/:chave", pagina("aluno.html"));
+   app.get("/a/:chave/ranking", pagina("ranking.html"));
++  app.get("/personal", pagina("personal.html"));
+   app.use(express.static(path.join(__dirname, "public"), { index: false }));
+ 
+   // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
+@@ -35,6 +39,16 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
+   app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));
+ 
++  // o painel do personal: a chave vem no cabeçalho (na página ela mora depois do #, que não vai pros registros do servidor)
++  const comPersonal = (fn) => (req, res) => {
++    if (!P.personalPorChave(db, req.get("X-Chave-Personal"))) return res.status(403).json({ erro: "Esse link do painel não vale. Abra o link do painel que você guardou." });
++    const r = fn(req);
++    if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
++    res.status(r.ok ? 201 : 200).json(r);
++  };
++  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
++  app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
++
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
+   app.use((err, req, res, next) => {
+     if (err.type === "entity.parse.failed") return res.status(400).json({ erro: "Não entendi o que foi enviado. Tente de novo." });
+diff --git a/test/e2e.js b/test/e2e.js
+index d139d92..77d7d63 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -106,6 +106,39 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     await q.waitForSelector("#conteudo:not([hidden])");
+     conferir("link errado: diz o que fazer", (await texto(q, "#conteudo")).includes("Peça ao seu personal o link de novo."));
+     await ctx2.close();
++
++    // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
++    const ctx3 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
++    const r = await ctx3.newPage();
++    await r.goto(srv.base + "/");
++    await r.waitForSelector("#ver-personal");
++    await r.tap("#ver-personal");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("painel: diz que é o painel do personal", (await texto(r, "h1")) === "Painel do personal");
++    conferir("painel: lista os 6 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (6)");
++    await regua(r, "painel do personal");
++    await r.tap("#cadastrar");
++    conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
++    await r.fill("#nome", "Rafaela Costa");
++    await r.tap("#cadastrar");
++    await r.waitForSelector("#novo");
++    conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
++    const link = await r.inputValue("#link-novo");
++    conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
++    conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
++    await r.tap("#copiar");
++    await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
++    conferir("painel: copiar põe o link na área de transferência", (await r.evaluate(() => navigator.clipboard.readText())) === link);
++    await regua(r, "painel depois de cadastrar");
++    await r.goto(link);
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
++    conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
++    await regua(r, "aluna nova");
++    await r.goto(srv.base + "/personal");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
++    await ctx3.close();
+   } catch (e) {
+     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
+   } finally {
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 9beb330..8d6c6c2 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -213,3 +213,95 @@ test("o painel do loop está montado (/evolucao)", async () => {
+   assert.equal((await s.pedir("/evolucao")).status, 200);
+   await s.fechar();
+ });
++
++// o painel do personal: cadastra o aluno só com o nome e devolve o link dele
++const comChave = (s, chave) => ({
++  listar: () => fetch(s.base + "/api/personal/alunos", { headers: chave === undefined ? {} : { "X-Chave-Personal": chave } }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++  cadastrar: (corpo) => fetch(s.base + "/api/personal/alunos", { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++});
++
++async function subirComBase(opcoes) {
++  const db = opcoes.db || abrir(":memory:");
++  const app = criarApp({ db, demo: opcoes.demo ?? true, chavePersonal: opcoes.chavePersonal });
++  const srv = await new Promise((ok) => { const x = app.listen(0, "127.0.0.1", () => ok(x)); });
++  return { db, base: `http://127.0.0.1:${srv.address().port}`, fechar: () => new Promise((ok) => srv.close(ok)) };
++}
++
++test("painel do personal: a página /personal é servida", async () => {
++  const s = await subir();
++  assert.match((await s.pedir("/personal")).corpo, /personal\.js/);
++  await s.fechar();
++});
++
++test("painel do personal: cadastra o aluno só com o nome, e o link novo abre o plano dele", async () => {
++  const s = await subirComBase({});
++  const p = comChave(s, "personal-demo");
++  const antes = (await p.listar()).corpo.alunos.length;
++  const r = await p.cadastrar({ nome: "  Rafaela   Costa " });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.aluno.nome, "Rafaela Costa", "espaços sobrando saem");
++  assert.match(r.corpo.chave, /^[A-Za-z0-9_-]{12}$/);
++  assert.equal(r.corpo.link, "/a/" + r.corpo.chave);
++  const aluno = await fetch(s.base + "/api/aluno/" + r.corpo.chave).then((x) => x.json());
++  assert.equal(aluno.aluno.primeiro_nome, "Rafaela");
++  assert.equal(aluno.treinos.length, 0, "aluno novo começa com o plano vazio");
++  const lista = (await p.listar()).corpo.alunos;
++  assert.equal(lista.length, antes + 1);
++  assert.ok(lista.some((a) => a.nome === "Rafaela Costa"));
++  assert.ok(!JSON.stringify(lista).includes(r.corpo.chave), "a lista não devolve chave de ninguém");
++  const outro = await p.cadastrar({ nome: "Rafaela Costa" });
++  assert.notEqual(outro.corpo.chave, r.corpo.chave, "cada aluno ganha uma chave dele");
++  await s.fechar();
++});
++
++test("painel do personal: a chave do aluno novo fica só com hash no banco", async () => {
++  const s = await subirComBase({});
++  const r = await comChave(s, "personal-demo").cadastrar({ nome: "Tiago Nunes" });
++  const linha = s.db.prepare("SELECT * FROM alunos WHERE nome = 'Tiago Nunes'").get();
++  assert.equal(linha.chave_hash, hashDaChave(r.corpo.chave));
++  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM alunos").all()).includes(r.corpo.chave), "a chave pura não está no banco");
++  assert.ok(!JSON.stringify(s.db.prepare("SELECT * FROM personais").all()).includes("personal-demo"), "nem a chave do personal");
++  await s.fechar();
++});
++
++test("painel do personal: recusa nome vazio e com mais de 60 letras, com frase", async () => {
++  const s = await subirComBase({});
++  const p = comChave(s, "personal-demo");
++  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
++  for (const nome of ["", "   ", undefined, 42]) {
++    const r = await p.cadastrar({ nome });
++    assert.equal(r.status, 400, `nome ${JSON.stringify(nome)}`);
++    assert.equal(r.corpo.erro, "Escreva o nome do aluno.");
++  }
++  const longo = await p.cadastrar({ nome: "A".repeat(61) });
++  assert.equal(longo.status, 400);
++  assert.match(longo.corpo.erro, /até 60 letras/);
++  assert.equal((await p.cadastrar({ nome: "É".repeat(60) })).status, 201, "60 letras (com acento) ainda cabe");
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, antes + 1);
++  await s.fechar();
++});
++
++test("painel do personal: sem a chave do personal (ou com a errada, ou com a do aluno) recusa com frase", async () => {
++  const s = await subirComBase({});
++  const antes = s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
++  for (const chave of [undefined, "", "errada", "demo", hashDaChave("personal-demo")]) {
++    const p = comChave(s, chave);
++    for (const r of [await p.cadastrar({ nome: "Intruso" }), await p.listar()]) {
++      assert.equal(r.status, 403, `chave ${chave}`);
++      assert.match(r.corpo.erro, /link do painel/);
++    }
++  }
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, antes, "ninguém foi cadastrado");
++  await s.fechar();
++});
++
++test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
++  const sem = await subirComBase({ demo: false });
++  assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");
++  await sem.fechar();
++  const com = await subirComBase({ demo: false, chavePersonal: "minha-chave-do-painel" });
++  const p = comChave(com, "minha-chave-do-painel");
++  assert.deepEqual((await p.listar()).corpo, { alunos: [] });
++  assert.equal((await p.cadastrar({ nome: "Primeira Aluna" })).status, 201);
++  await com.fechar();
++});
+diff --git a/lib/personal.js b/lib/personal.js
+new file
+--- /dev/null
++++ b/lib/personal.js
+@@ -0,0 +1,30 @@
++"use strict";
++// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
++const crypto = require("node:crypto");
++const { hashDaChave } = require("./banco");
++
++const NOME_MAX = 60;
++
++const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
++
++// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
++function garantirPersonal(db, chave) {
++  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
++}
++
++// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
++const novaChave = () => crypto.randomBytes(9).toString("base64url");
++
++function cadastrarAluno(db, nomeBruto) {
++  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
++  const nome = nomeBruto.trim().replace(/\s+/g, " ");
++  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
++  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
++  const chave = novaChave();
++  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
++  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
++}
++
++const listarAlunos = (db) => ({ alunos: db.prepare("SELECT id, nome FROM alunos ORDER BY nome COLLATE NOCASE, id").all().map((a) => ({ ...a })) });
++
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+diff --git a/public/personal.html b/public/personal.html
+new file
+--- /dev/null
++++ b/public/personal.html
+@@ -0,0 +1,18 @@
++<!doctype html>
++<html lang="pt-BR">
++<head>
++<meta charset="utf-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<meta name="theme-color" content="#c2410c">
++<meta name="referrer" content="no-referrer">
++<title>Painel do personal — Treino em Dia</title>
++<link rel="stylesheet" href="/estilo.css">
++</head>
++<body>
++<header class="topo"><a class="marca" href="/"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/></svg> Treino em Dia</a></header>
++<main id="conteudo" hidden></main>
++<p id="carregando" class="suave" style="padding:16px">Carregando o painel…</p>
++<script src="/comum.js"></script>
++<script src="/personal.js"></script>
++</body>
++</html>
+diff --git a/public/personal.js b/public/personal.js
+new file
+--- /dev/null
++++ b/public/personal.js
+@@ -0,0 +1,82 @@
++"use strict";
++// Painel do personal: cadastra o aluno só com o nome e recebe o link dele pra copiar e mandar.
++// A chave do painel mora depois do # (/personal#k=<chave>): não vai pro servidor no endereço nem pros registros.
++const chavePersonal = new URLSearchParams(location.hash.slice(1)).get("k") || "";
++const cab = { "X-Chave-Personal": chavePersonal };
++const NOME_MAX = 60;
++let alunos = [], novo = null, erro = "", nomeDigitado = "";
++
++function cartaoNovo() {
++  if (!novo) return "";
++  const link = location.origin + novo.link;
++  const zap = "https://wa.me/?text=" + encodeURIComponent(`Oi, ${novo.aluno.nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
++  return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
++    <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
++    <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
++    <label class="suave" for="link-novo">Link do aluno</label>
++    <input class="campo" id="link-novo" readonly value="${esc(link)}">
++    <button class="botao largo" id="copiar" type="button">${icone("copiar")} Copiar link</button>
++    <p id="copiado" class="suave" role="status"></p>
++    <a class="botao secundario largo" href="${esc(zap)}" target="_blank" rel="noopener">Mandar pelo WhatsApp</a>
++    <a class="link" id="abrir-novo" href="${esc(novo.link)}">Abrir o link do aluno ${icone("seta")}</a>
++    <p class="suave">Guarde ou mande agora: por segurança, o link não aparece de novo aqui.</p>
++  </section>`;
++}
++
++function desenhar() {
++  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span>${esc(a.nome)}</span></li>`).join("");
++  document.getElementById("conteudo").innerHTML = `
++    <div>
++      <h1>Painel do personal</h1>
++      <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
++    </div>
++    <form class="cartao" id="form-aluno" novalidate>
++      <h2>Cadastrar aluno</h2>
++      <label for="nome">Nome do aluno</label>
++      <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
++      <p class="suave" id="nome-ajuda">Só o nome basta. No ranking a turma vê o primeiro nome e a inicial.</p>
++      ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
++      <button class="botao largo" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
++    </form>
++    ${cartaoNovo()}
++    <section class="cartao" aria-labelledby="titulo-alunos">
++      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
++      ${lista ? `<ul class="alunos">${lista}</ul>` : `<p class="suave">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
++    </section>`;
++}
++
++document.addEventListener("submit", async (ev) => {
++  if (ev.target.id !== "form-aluno") return;
++  ev.preventDefault();
++  const b = document.getElementById("cadastrar");
++  nomeDigitado = document.getElementById("nome").value;
++  const nome = nomeDigitado.trim();
++  if (!nome) { erro = "Escreva o nome do aluno."; novo = null; desenhar(); document.getElementById("nome").focus(); return; }
++  b.disabled = true;
++  try {
++    novo = await api("/api/personal/alunos", { nome }, cab);
++    erro = ""; nomeDigitado = "";
++    alunos = (await api("/api/personal/alunos", undefined, cab)).alunos;
++  } catch (e) { erro = e.message; novo = null; }
++  desenhar();
++  if (novo) document.getElementById("novo").focus();
++  else document.getElementById("nome").focus();
++});
++
++document.addEventListener("click", async (ev) => {
++  if (!ev.target.closest("#copiar")) return;
++  const campo = document.getElementById("link-novo");
++  const aviso = document.getElementById("copiado");
++  try { await navigator.clipboard.writeText(campo.value); aviso.textContent = "Link copiado. Agora é só colar na conversa com o aluno."; }
++  catch { campo.select(); aviso.textContent = "Não consegui copiar sozinho: o link ficou marcado, toque e segure pra copiar."; }
++});
++
++(async () => {
++  try {
++    if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
++    alunos = (await api("/api/personal/alunos", undefined, cab)).alunos;
++    desenhar();
++    document.getElementById("conteudo").hidden = false;
++  } catch (e) { mostrarErro(e.message); }
++  document.getElementById("carregando").remove();
++})();

@@ -41,7 +41,7 @@
 <script>
 fetch("/api/inicio").then((r) => r.json()).then((j) => {
   if (!j.demo) return;
-  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p>';
+  document.getElementById("acao").innerHTML = '<a class="botao largo" id="ver-demo" href="/a/demo">Ver como a aluna de demonstração</a><p class="suave">A Marina já tem plano, presenças e uma corrida na praia marcada.</p><a class="link" id="ver-personal" href="/personal#k=personal-demo">É personal? Veja o painel de demonstração</a>';
 }).catch(() => {});
 </script>
 </body>
