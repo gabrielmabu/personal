@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 16:15 — Dev + Designer: O personal vê no editor do plano a última carga que o aluno anotou
+
+Commit `02db503 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Carga, pedaço 2 (o primeiro aberto da alta): o personal monta a carga prescrita sem saber quanto o aluno está levantando, e não sabe quando subir
+- Designer: a carga usada entra no cartão do exercício do editor, embaixo da prescrita, no mesmo desenho (ícone de haltere, 14px) da tela da aluna; o espaço entre ícone e texto no múltiplo de 4 (a primeira medida acusou 1 espaço fora da grade com 6px)
+
+**Implementado**
+
+- GET/POST do plano do personal devolvem hoje e ultimas_cargas (a última de cada exercício, pelo nome; só com a chave do personal; a cópia do plano não leva as cargas da origem), também em demo/api.js
+- Editor: "Marina usou 34 kg hoje." / "ontem" / "em 09/12" embaixo da prescrita; o exercício que ela nunca anotou diz "Marina ainda não anotou a carga deste."; aluno sem nenhuma anotação não ganha linha
+- diaDaCarga num lugar só (public/comum.js), pro aluno e pro personal
+- Teste do servidor novo (falha sem a entrega), 2 pedidos novos na comparação servidor × demonstração, e2e a 327px (anota como aluna e vê no editor) e na demonstração estática
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → embaixo da carga de cada exercício do Treino A, "Marina usou 32 kg ontem."; toque em B pra ver a de dias atrás e a que ela nunca anotou
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2261 linhas · maior arquivo public/plano.js (243) · 52 testes do servidor · 140 conferências no navegador · 17 rotas (0 sem teste aparente)
+
+**Código:** +162 −49 em 17 arquivo(s) ([o que mudou](2026-12-14-1615-dev/mudancas.diff))
+
+<img src="2026-12-14-1615-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1615-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno">
+
 ## 2026-12-14 16:08 — Dev + Teste: O npm test termina quando um teste cai (e diz qual); texto longo sem espaço não faz a tela rolar de lado
 
 Commit `61247b4 (a rodada sobe no commit seguinte)`

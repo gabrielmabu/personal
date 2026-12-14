@@ -1,0 +1,555 @@
+diff --git a/demo/api.js b/demo/api.js
+index f1ef315..d738871 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -30,9 +30,9 @@ const ROTAS = [
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+-  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
+-  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
+-  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+ ];
+ 
+ function casar(molde, caminho) {
+diff --git a/docs/app/aluno.js b/docs/app/aluno.js
+index 4353a9e..c1dbe51 100644
+--- a/docs/app/aluno.js
++++ b/docs/app/aluno.js
+@@ -26,15 +26,6 @@ function cartaoPresenca() {
+   </section>`;
+ }
+ 
+-// "hoje", "ontem" ou "em 09/12": o dia da última carga anotada, contado a partir do hoje do servidor
+-function diaDaCarga(dia) {
+-  const dias = Math.round((Date.parse(dados.hoje) - Date.parse(dia)) / 86400e3);
+-  if (dias === 0) return "hoje";
+-  if (dias === 1) return "ontem";
+-  const [, m, d] = dia.split("-");
+-  return `em ${d}/${m}`;
+-}
+-
+ // a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
+ // (só no exercício que tem carga: prancha e corda naval, sem carga prescrita nem anotada, ficam sem o botão)
+ function blocoCarga(e, i) {
+@@ -42,7 +33,7 @@ function blocoCarga(e, i) {
+   if (!e.carga && !u) return "";
+   // acabou de guardar: a frase de feito fica no lugar do "Você usou", que diria o mesmo
+   const ultima = anotada === i ? "" : u
+-    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
++    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia, dados.hoje)}.</span></p>`
+     : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
+   const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" data-ultima role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
+   if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
+diff --git a/docs/app/comum.js b/docs/app/comum.js
+index 9b1512d..37aaf7d 100644
+--- a/docs/app/comum.js
++++ b/docs/app/comum.js
+@@ -95,6 +95,15 @@ function quandoBonito(quando) {
+   return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
+ }
+ 
++// o dia de uma carga anotada, perto de hoje: "hoje", "ontem" ou "em 09/12" (os dois "AAAA-MM-DD", hoje vem do servidor)
++function diaDaCarga(dia, hoje) {
++  const dias = Math.round((Date.parse(hoje) - Date.parse(dia)) / 86400e3);
++  if (dias === 0) return "hoje";
++  if (dias === 1) return "ontem";
++  const [, m, d] = dia.split("-");
++  return `em ${d}/${m}`;
++}
++
+ // o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
+ const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
+ const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index 0ccde93..d766d27 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -116,9 +116,9 @@ const ROTAS = [
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+-  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
+-  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
+-  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+ ];
+ 
+ function casar(molde, caminho) {
+@@ -625,10 +625,11 @@ function anotar(db, aluno, corpo, agora) {
+ module.exports = { ultimas, anotar, chaveDoNome };
+ 
+ }],
+-"lib/plano.js": [{}, function (module, exports, require) {
++"lib/plano.js": [{"./datas":"lib/datas.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
+ "use strict";
+ // O plano que o personal monta pro aluno: os treinos (A, B, C…) e, em cada um, os exercícios com séries, repetições,
+ // carga, descanso e dica. Salvar troca o plano inteiro; a letra sai da posição (o 1º é o A), nunca do que veio.
++const { hoje } = require("./datas");
+ const LETRAS = "ABCDEFG";
+ const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
+ // o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
+@@ -636,13 +637,19 @@ const LIMITE_CORPO = "64kb";
+ 
+ const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
+ 
+-function ver(db, aluno) {
++// ver(): o plano e, ao lado, a última carga que o aluno anotou em cada exercício (pelo nome normalizado, como em
++// lib/cargas.js) e o dia de hoje — o editor do personal mostra "usou 34 kg ontem" sem mudar o exercício em si.
++function ver(db, aluno, agora = Date.now()) {
++  // lib/cargas.js lê o TETO daqui: pedido na hora, pra não virar um require em círculo
++  const { ultimas } = require("./cargas");
+   const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
+   const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
+   return {
+     aluno: { id: aluno.id, nome: aluno.nome },
+     teto: TETO,
+     treinos: treinos.map((t) => ({ letra: t.letra, nome: t.nome, foco: t.foco, exercicios: exs.all(t.id).map((e) => ({ ...e })) })),
++    hoje: hoje(agora),
++    ultimas_cargas: Object.fromEntries(ultimas(db, aluno)),
+   };
+ }
+ 
+@@ -688,7 +695,7 @@ function conferir(corpo) {
+ 
+ // troca o plano inteiro, numa transação. O treino que continua com a mesma letra fica com o mesmo id (as presenças
+ // antigas continuam dizendo "Treino B"); o que saiu do plano solta as presenças antes de sumir.
+-function salvar(db, aluno, corpo) {
++function salvar(db, aluno, corpo, agora) {
+   const c = conferir(corpo);
+   if (c.erro) return { erro: c.erro, status: 400 };
+   const existentes = new Map(db.prepare("SELECT id, letra FROM treinos WHERE aluno_id = ?").all(aluno.id).map((t) => [t.letra, t.id]));
+@@ -713,18 +720,18 @@ function salvar(db, aluno, corpo) {
+     db.exec("ROLLBACK");
+     throw e;
+   }
+-  return { salvo: true, ...ver(db, aluno) };
++  return { salvo: true, ...ver(db, aluno, agora) };
+ }
+ 
+ // copia o plano de outro aluno (a origem) pro aluno do editor (o destino): troca o plano do destino pelo da origem,
+ // pelo mesmo caminho do salvar (confere, guarda numa transação, mantém as presenças). A origem só é lida, nunca muda.
+-function copiar(db, destino, deId) {
++function copiar(db, destino, deId, agora) {
+   const origem = alunoPorId(db, deId);
+   if (!origem) return { erro: "Não achei o aluno de onde copiar. Escolha de novo na lista.", status: 404 };
+   if (origem.id === destino.id) return { erro: `Escolha outro aluno: este já é o plano de ${destino.nome}.`, status: 400 };
+   const { treinos } = ver(db, origem);
+   if (!treinos.length) return { erro: `O plano de ${origem.nome} ainda está vazio. Escolha um aluno que já tem treinos.`, status: 400 };
+-  const r = salvar(db, destino, { treinos });
++  const r = salvar(db, destino, { treinos }, agora);
+   return r.erro ? r : { ...r, copiado_de: { id: origem.id, nome: origem.nome } };
+ }
+ 
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index 553fa9a..1c2e7c0 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -101,6 +101,9 @@ label { font-weight: 600; }
+ .exercicios .corrigir:focus-visible { outline: 4px solid #fdba74; outline-offset: 4px; }
+ .exercicios .ex-nome { font-weight: 700; overflow-wrap: anywhere; }
+ .exercicios .corrigir .meta, .exercicios .corrigir .dica { overflow-wrap: anywhere; }
++/* no editor, a carga que o aluno usou da última vez, embaixo da prescrita */
++.exercicios .usou { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
++.exercicios .usou .icone { width: 16px; height: 16px; flex: none; }
+ .exercicios .toque { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--marca-escura); }
+ .exercicios .toque .icone { width: 16px; height: 16px; }
+ .exercicios li.editando { border: 2px solid var(--marca); background: var(--marca-clara); }
+diff --git a/docs/app/plano.js b/docs/app/plano.js
+index f4c4464..3e21495 100644
+--- a/docs/app/plano.js
++++ b/docs/app/plano.js
+@@ -11,8 +11,19 @@ let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), err
+ let editando = null, avisoLista = "";
+ // "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
+ let outros = [], copiarDe = "", erroCopiar = "";
++// a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
++let ultimas = {}, hoje = "";
+ 
+ const primeiro = () => aluno.nome.split(" ")[0];
++const chaveDoNome = (nome) => String(nome).trim().replace(/\s+/g, " ").toLowerCase();
++
++// ao lado da prescrita, a carga que o aluno usou da última vez: é por ela que o personal sabe quando subir.
++// Sem nenhuma anotação do aluno (o aluno novo), nada aparece; com alguma, o exercício que ficou sem diz isso.
++function cargaUsada(e) {
++  const u = ultimas[chaveDoNome(e.nome)];
++  if (u) return `<span class="usou" data-usou>${icone("haltere")} <span>${esc(primeiro())} usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia, hoje)}.</span></span>`;
++  return e.carga && Object.keys(ultimas).length ? `<span class="usou suave" data-usou>${esc(primeiro())} ainda não anotou a carga deste.</span>` : "";
++}
+ 
+ // cada exercício posto: tocar nele abre a correção no formulário de baixo; as setas mudam a ordem, "Tirar" tira
+ function linhaExercicio(e, j, todos) {
+@@ -22,7 +33,7 @@ function linhaExercicio(e, j, todos) {
+   const nome = esc(e.nome);
+   return `<li${editando === j ? ' class="editando"' : ""}><span class="num" aria-hidden="true">${j + 1}</span>
+     <button class="corrigir" type="button" data-corrigir="${j}"${editando === j ? ' aria-current="true"' : ""}>
+-      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
++      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${cargaUsada(e)}${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
+       <span class="toque">${icone("lapis")} ${editando === j ? "Corrigindo aqui embaixo" : "Toque pra corrigir"}</span>
+     </button>
+     <div class="acoes">
+@@ -199,7 +210,7 @@ document.addEventListener("click", async (ev) => {
+     el("#copiar-plano").disabled = true;
+     try {
+       const r = await painel.api(`${url}/copiar`, { de: origem.id });
+-      treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
++      ({ treinos, ultimas_cargas: ultimas, hoje } = r); atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
+       salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
+       desenhar();
+       document.getElementById("salvo").scrollIntoView({ block: "center" });
+@@ -213,7 +224,7 @@ document.addEventListener("click", async (ev) => {
+     el("#salvar").disabled = true;
+     try {
+       const r = await painel.api(url, { treinos });
+-      treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
++      ({ treinos, ultimas_cargas: ultimas, hoje } = r); sujo = false; erroSalvar = ""; avisoLista = "";
+       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
+     } catch (e) { erroSalvar = e.message; salvo = ""; }
+     desenhar();
+@@ -224,7 +235,7 @@ document.addEventListener("click", async (ev) => {
+ addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
+ 
+ painel.abrir(async () => {
+-  ({ aluno, teto, treinos } = await painel.api(url));
++  ({ aluno, teto, treinos, ultimas_cargas: ultimas, hoje } = await painel.api(url));
+   // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
+   try { outros = (await painel.api("/api/personal/alunos")).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
+   desenhar();
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 1a8162a..f4ecb33 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -23,7 +23,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-14, `16ea0d0`; 5 testes novos do servidor, o e2e corrige a hora a 327px e a aluna vê "Mudou: agora é … às 8h30", desmarca e ela vê "Desmarcada pelo personal") Atividade extra, pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada, e quem tinha confirmado vê o aviso na tela dele ("Mudou: agora é domingo às 7h" / "Desmarcada pelo personal"). Serve: tarefa 3. Pronto quando: teste do servidor corrige e desmarca só com a chave do personal (recusa data passada também na correção) e a atividade desmarcada some da lista do aluno com o aviso; o e2e corrige a hora a 327px e a aluna vê a hora nova.
+ - [x] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px. Feito em 14/12/2026, `16ea0d0`: "Não treinei hoje, desfazer" no plano e no ranking, rota `POST /api/aluno/:chave/checkin/desfazer` (também na demonstração estática).
+ - [x] (2026-12-14, `6adfc97`; o teste do servidor guarda uma carga por exercício e por dia com teto de 30 letras e falha sem a entrega; o e2e anota 34 kg a 327px e vê "Você usou 34 kg hoje." depois de recarregar; também na demonstração do Pages) A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar. Dividido em 2 pedaços (este é o 1º: a aluna anota e vê a última).
+-- [ ] Carga, pedaço 2: no editor do plano, o personal vê ao lado da carga prescrita a última que o aluno anotou ("usou 34 kg em 14/12"), pra saber quando subir a carga. Serve: tarefa 1. Pronto quando: teste do servidor devolve a última carga de cada exercício no plano do personal (só com a chave do personal); o e2e anota como aluna e vê a carga no editor a 327px.
++- [x] (2026-12-14, commit desta rodada; o teste do servidor devolve `hoje` e `ultimas_cargas` no plano do personal só com a chave dele (403 sem ela, sem vazar a carga), cada aluno com a dele e a cópia do plano sem as cargas da origem, e falha sem a entrega; o e2e anota 34 kg como aluna e vê "Marina usou 34 kg hoje." no editor a 327px; também na demonstração do Pages) Carga, pedaço 2: no editor do plano, o personal vê ao lado da carga prescrita a última que o aluno anotou ("usou 34 kg em 14/12"), pra saber quando subir a carga. Serve: tarefa 1. Pronto quando: teste do servidor devolve a última carga de cada exercício no plano do personal (só com a chave do personal); o e2e anota como aluna e vê a carga no editor a 327px.
+ - [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+ 
+ ## Prioridade média
+diff --git a/lib/plano.js b/lib/plano.js
+index 6bac5d9..748a89f 100644
+--- a/lib/plano.js
++++ b/lib/plano.js
+@@ -1,6 +1,7 @@
+ "use strict";
+ // O plano que o personal monta pro aluno: os treinos (A, B, C…) e, em cada um, os exercícios com séries, repetições,
+ // carga, descanso e dica. Salvar troca o plano inteiro; a letra sai da posição (o 1º é o A), nunca do que veio.
++const { hoje } = require("./datas");
+ const LETRAS = "ABCDEFG";
+ const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
+ // o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
+@@ -8,13 +9,19 @@ const LIMITE_CORPO = "64kb";
+ 
+ const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
+ 
+-function ver(db, aluno) {
++// ver(): o plano e, ao lado, a última carga que o aluno anotou em cada exercício (pelo nome normalizado, como em
++// lib/cargas.js) e o dia de hoje — o editor do personal mostra "usou 34 kg ontem" sem mudar o exercício em si.
++function ver(db, aluno, agora = Date.now()) {
++  // lib/cargas.js lê o TETO daqui: pedido na hora, pra não virar um require em círculo
++  const { ultimas } = require("./cargas");
+   const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
+   const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
+   return {
+     aluno: { id: aluno.id, nome: aluno.nome },
+     teto: TETO,
+     treinos: treinos.map((t) => ({ letra: t.letra, nome: t.nome, foco: t.foco, exercicios: exs.all(t.id).map((e) => ({ ...e })) })),
++    hoje: hoje(agora),
++    ultimas_cargas: Object.fromEntries(ultimas(db, aluno)),
+   };
+ }
+ 
+@@ -60,7 +67,7 @@ function conferir(corpo) {
+ 
+ // troca o plano inteiro, numa transação. O treino que continua com a mesma letra fica com o mesmo id (as presenças
+ // antigas continuam dizendo "Treino B"); o que saiu do plano solta as presenças antes de sumir.
+-function salvar(db, aluno, corpo) {
++function salvar(db, aluno, corpo, agora) {
+   const c = conferir(corpo);
+   if (c.erro) return { erro: c.erro, status: 400 };
+   const existentes = new Map(db.prepare("SELECT id, letra FROM treinos WHERE aluno_id = ?").all(aluno.id).map((t) => [t.letra, t.id]));
+@@ -85,18 +92,18 @@ function salvar(db, aluno, corpo) {
+     db.exec("ROLLBACK");
+     throw e;
+   }
+-  return { salvo: true, ...ver(db, aluno) };
++  return { salvo: true, ...ver(db, aluno, agora) };
+ }
+ 
+ // copia o plano de outro aluno (a origem) pro aluno do editor (o destino): troca o plano do destino pelo da origem,
+ // pelo mesmo caminho do salvar (confere, guarda numa transação, mantém as presenças). A origem só é lida, nunca muda.
+-function copiar(db, destino, deId) {
++function copiar(db, destino, deId, agora) {
+   const origem = alunoPorId(db, deId);
+   if (!origem) return { erro: "Não achei o aluno de onde copiar. Escolha de novo na lista.", status: 404 };
+   if (origem.id === destino.id) return { erro: `Escolha outro aluno: este já é o plano de ${destino.nome}.`, status: 400 };
+   const { treinos } = ver(db, origem);
+   if (!treinos.length) return { erro: `O plano de ${origem.nome} ainda está vazio. Escolha um aluno que já tem treinos.`, status: 400 };
+-  const r = salvar(db, destino, { treinos });
++  const r = salvar(db, destino, { treinos }, agora);
+   return r.erro ? r : { ...r, copiado_de: { id: origem.id, nome: origem.nome } };
+ }
+ 
+diff --git a/public/aluno.js b/public/aluno.js
+index 4353a9e..c1dbe51 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -26,15 +26,6 @@ function cartaoPresenca() {
+   </section>`;
+ }
+ 
+-// "hoje", "ontem" ou "em 09/12": o dia da última carga anotada, contado a partir do hoje do servidor
+-function diaDaCarga(dia) {
+-  const dias = Math.round((Date.parse(dados.hoje) - Date.parse(dia)) / 86400e3);
+-  if (dias === 0) return "hoje";
+-  if (dias === 1) return "ontem";
+-  const [, m, d] = dia.split("-");
+-  return `em ${d}/${m}`;
+-}
+-
+ // a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
+ // (só no exercício que tem carga: prancha e corda naval, sem carga prescrita nem anotada, ficam sem o botão)
+ function blocoCarga(e, i) {
+@@ -42,7 +33,7 @@ function blocoCarga(e, i) {
+   if (!e.carga && !u) return "";
+   // acabou de guardar: a frase de feito fica no lugar do "Você usou", que diria o mesmo
+   const ultima = anotada === i ? "" : u
+-    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
++    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia, dados.hoje)}.</span></p>`
+     : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
+   const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" data-ultima role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
+   if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
+diff --git a/public/comum.js b/public/comum.js
+index 9b1512d..37aaf7d 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -95,6 +95,15 @@ function quandoBonito(quando) {
+   return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
+ }
+ 
++// o dia de uma carga anotada, perto de hoje: "hoje", "ontem" ou "em 09/12" (os dois "AAAA-MM-DD", hoje vem do servidor)
++function diaDaCarga(dia, hoje) {
++  const dias = Math.round((Date.parse(hoje) - Date.parse(dia)) / 86400e3);
++  if (dias === 0) return "hoje";
++  if (dias === 1) return "ontem";
++  const [, m, d] = dia.split("-");
++  return `em ${d}/${m}`;
++}
++
+ // o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
+ const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
+ const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");
+diff --git a/public/estilo.css b/public/estilo.css
+index 553fa9a..e51977a 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -101,6 +101,9 @@ label { font-weight: 600; }
+ .exercicios .corrigir:focus-visible { outline: 4px solid #fdba74; outline-offset: 4px; }
+ .exercicios .ex-nome { font-weight: 700; overflow-wrap: anywhere; }
+ .exercicios .corrigir .meta, .exercicios .corrigir .dica { overflow-wrap: anywhere; }
++/* no editor, a carga que o aluno usou da última vez, embaixo da prescrita */
++.exercicios .usou { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
++.exercicios .usou .icone { width: 16px; height: 16px; flex: none; }
+ .exercicios .toque { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--marca-escura); }
+ .exercicios .toque .icone { width: 16px; height: 16px; }
+ .exercicios li.editando { border: 2px solid var(--marca); background: var(--marca-clara); }
+diff --git a/public/plano.js b/public/plano.js
+index f4c4464..3e21495 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -11,8 +11,19 @@ let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), err
+ let editando = null, avisoLista = "";
+ // "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
+ let outros = [], copiarDe = "", erroCopiar = "";
++// a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
++let ultimas = {}, hoje = "";
+ 
+ const primeiro = () => aluno.nome.split(" ")[0];
++const chaveDoNome = (nome) => String(nome).trim().replace(/\s+/g, " ").toLowerCase();
++
++// ao lado da prescrita, a carga que o aluno usou da última vez: é por ela que o personal sabe quando subir.
++// Sem nenhuma anotação do aluno (o aluno novo), nada aparece; com alguma, o exercício que ficou sem diz isso.
++function cargaUsada(e) {
++  const u = ultimas[chaveDoNome(e.nome)];
++  if (u) return `<span class="usou" data-usou>${icone("haltere")} <span>${esc(primeiro())} usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia, hoje)}.</span></span>`;
++  return e.carga && Object.keys(ultimas).length ? `<span class="usou suave" data-usou>${esc(primeiro())} ainda não anotou a carga deste.</span>` : "";
++}
+ 
+ // cada exercício posto: tocar nele abre a correção no formulário de baixo; as setas mudam a ordem, "Tirar" tira
+ function linhaExercicio(e, j, todos) {
+@@ -22,7 +33,7 @@ function linhaExercicio(e, j, todos) {
+   const nome = esc(e.nome);
+   return `<li${editando === j ? ' class="editando"' : ""}><span class="num" aria-hidden="true">${j + 1}</span>
+     <button class="corrigir" type="button" data-corrigir="${j}"${editando === j ? ' aria-current="true"' : ""}>
+-      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
++      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${cargaUsada(e)}${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
+       <span class="toque">${icone("lapis")} ${editando === j ? "Corrigindo aqui embaixo" : "Toque pra corrigir"}</span>
+     </button>
+     <div class="acoes">
+@@ -199,7 +210,7 @@ document.addEventListener("click", async (ev) => {
+     el("#copiar-plano").disabled = true;
+     try {
+       const r = await painel.api(`${url}/copiar`, { de: origem.id });
+-      treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
++      ({ treinos, ultimas_cargas: ultimas, hoje } = r); atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
+       salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
+       desenhar();
+       document.getElementById("salvo").scrollIntoView({ block: "center" });
+@@ -213,7 +224,7 @@ document.addEventListener("click", async (ev) => {
+     el("#salvar").disabled = true;
+     try {
+       const r = await painel.api(url, { treinos });
+-      treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
++      ({ treinos, ultimas_cargas: ultimas, hoje } = r); sujo = false; erroSalvar = ""; avisoLista = "";
+       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
+     } catch (e) { erroSalvar = e.message; salvo = ""; }
+     desenhar();
+@@ -224,7 +235,7 @@ document.addEventListener("click", async (ev) => {
+ addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
+ 
+ painel.abrir(async () => {
+-  ({ aluno, teto, treinos } = await painel.api(url));
++  ({ aluno, teto, treinos, ultimas_cargas: ultimas, hoje } = await painel.api(url));
+   // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
+   try { outros = (await painel.api("/api/personal/alunos")).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
+   desenhar();
+diff --git a/server.js b/server.js
+index be97249..111b95a 100644
+--- a/server.js
++++ b/server.js
+@@ -69,10 +69,10 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+     const aluno = Plano.alunoPorId(db, req.params.id);
+     return aluno ? fn(aluno, req) : { erro: "Não achei esse aluno. Volte ao painel e escolha de novo.", status: 404 };
+   });
+-  app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a)));
+-  app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body)));
++  app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a, agora())));
++  app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body, agora())));
+   // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
+-  app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de)));
++  app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de, agora())));
+ 
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
+   app.use((err, req, res, next) => {
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index dbe2eec..e56cb14 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -84,6 +84,13 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
+     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
+     await regua(p, "demonstração estática: ranking");
++    // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino
++    await p.goto(app + "/personal/aluno/1#k=personal-demo");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    await p.tap('[data-treino="1"]');
++    conferir("demonstração estática: o editor do personal mostra a carga que a Marina anotou hoje", (await p.locator("#lista-ex li", { hasText: "Supino reto" }).locator("[data-usou]").innerText()) === "Marina usou 16 kg cada hoje.");
++    await p.goto(app + "/a/demo/ranking/");
++    await p.waitForSelector("#conteudo:not([hidden])");
+     await p.reload();
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: recarregar volta ao começo (7 presenças)", (await texto("#minha-posicao")).includes("7 presenças"));
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 9b5c481..1bfe35c 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -66,6 +66,9 @@ const PEDIDOS = [
+   ["POST", "/api/aluno/demo/carga", '{"exercicio":"Rosca direta","carga":"10 kg"}'],
+   ["POST", "/api/aluno/link-errado/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
+   ["GET", "/api/aluno/demo"],
++  // o editor do personal vê a carga que a aluna acabou de anotar (pedaço 2), e sem a chave não vê
++  ["GET", "/api/personal/alunos/1/plano", null, true],
++  ["GET", "/api/personal/alunos/1/plano"],
+   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
+   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+   ["GET", "/api/aluno/demo/ranking"],
+diff --git a/test/e2e.js b/test/e2e.js
+index 47e5c80..c39021f 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -145,6 +145,19 @@ async function ilustracao(p, sel, tela) {
+     await p.waitForSelector("#form-carga");
+     await p.tap("#cancelar-carga");
+     conferir("carga: Cancelar fecha o campo sem anotar (o leg press continua com 130 kg, ontem)", (await p.locator("#form-carga").count()) === 0 && (await texto(p, '[data-exercicio="1"] [data-ultima]')) === "Você usou 130 kg ontem.");
++    // 2b. o personal abre o editor do plano da Marina e vê, ao lado da prescrita, a carga que ela acabou de anotar
++    const ed = await ctx.newPage();
++    await ed.goto(srv.base + "/personal/aluno/1#k=personal-demo");
++    await ed.waitForSelector("#conteudo:not([hidden])");
++    const exDoEditor = (nome) => ed.locator("#lista-ex li", { hasText: nome });
++    const usou = (nome) => exDoEditor(nome).locator("[data-usou]").innerText();
++    conferir("editor: ao lado da prescrita (30 kg), o personal vê a carga que a Marina anotou hoje", (await exDoEditor("Agachamento livre").locator(".meta").innerText()).includes("30 kg") && (await usou("Agachamento livre")) === "Marina usou 34 kg hoje.");
++    conferir("editor: a carga de ontem diz ontem (leg press, 130 kg)", (await usou("Leg press")) === "Marina usou 130 kg ontem.");
++    await regua(ed, "editor com a carga que a aluna usou");
++    await ed.tap('[data-treino="1"]');
++    conferir("editor: a carga de dias atrás vem com a data (supino, 14 kg cada)", /^Marina usou 14 kg cada em \d\d\/\d\d\.$/.test(await usou("Supino reto")));
++    conferir("editor: o exercício que a Marina nunca anotou diz isso", (await usou("Desenvolvimento com halteres")) === "Marina ainda não anotou a carga deste.");
++    await ed.close();
+     await p.tap('[data-letra="B"]');
+     conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
+ 
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 56b447e..162fe17 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -555,6 +555,54 @@ const fotoDoPlano = (db, alunoId) => JSON.stringify({
+   exercicios: db.prepare("SELECT e.* FROM exercicios e JOIN treinos t ON t.id = e.treino_id WHERE t.aluno_id = ? ORDER BY e.id").all(alunoId),
+ });
+ 
++test("carga no editor: o personal vê a última carga que cada aluno anotou, só com a chave do personal", async () => {
++  let agora = Date.parse("2026-12-14T15:00:00Z"); // meio-dia de 14/12 no Brasil
++  const s = await subirComBase({ agora: () => agora });
++  const id = (nome) => s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get(nome).id;
++  const [marina, carlos] = [id("Marina Souza"), id("Carlos Mendes")];
++  const anotar = (chave, corpo) => fetch(`${s.base}/api/aluno/${chave}/carga`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }).then((r) => r.json());
++
++  // a demonstração: a Marina anotou o agachamento (30 kg há 13 dias, 32 kg ontem) e nunca o desenvolvimento
++  const antes = (await plano(s, marina).ver()).corpo;
++  assert.equal(antes.hoje, "2026-12-14", "o editor sabe que dia é hoje (pra dizer \"ontem\")");
++  assert.deepEqual(antes.ultimas_cargas["agachamento livre"], { carga: "32 kg", dia: "2026-12-13" }, "a última, não a primeira");
++  assert.equal(antes.treinos[0].exercicios[0].carga, "30 kg", "a prescrita continua no exercício");
++  assert.equal(antes.ultimas_cargas["desenvolvimento com halteres"], undefined);
++
++  // a aluna anota hoje: o editor do personal mostra a de hoje
++  assert.equal((await anotar("demo", { exercicio: "Agachamento livre", carga: "34 kg" })).ok, true);
++  assert.deepEqual((await plano(s, marina).ver()).corpo.ultimas_cargas["agachamento livre"], { carga: "34 kg", dia: "2026-12-14" });
++
++  // cada aluno com a dele: o Carlos tem o mesmo plano e nenhuma anotação
++  assert.deepEqual((await plano(s, carlos).ver()).corpo.ultimas_cargas, {});
++
++  // sem a chave do personal (ou com a da aluna): recusa, e nada da carga sai
++  for (const chave of [null, "errada", "demo"]) {
++    const r = await plano(s, marina, chave).ver();
++    assert.equal(r.status, 403, `chave ${chave}`);
++    assert.ok(!JSON.stringify(r.corpo).includes("34 kg"), "a carga não vaza sem a chave");
++  }
++
++  // o editor manda o plano de volta com o que recebeu: salvar continua valendo, e a anotação segue o exercício pelo nome
++  const { treinos } = (await plano(s, marina).ver()).corpo;
++  treinos[0].exercicios.reverse();
++  const salvo = await plano(s, marina).salvar({ treinos });
++  assert.equal(salvo.status, 200);
++  assert.deepEqual(salvo.corpo.ultimas_cargas["agachamento livre"], { carga: "34 kg", dia: "2026-12-14" }, "a resposta do salvar já traz as cargas");
++
++  // copiar o plano da Marina pro Carlos traz os treinos, nunca as cargas dela
++  const copia = await copiar(s, carlos, { de: marina });
++  assert.equal(copia.status, 200);
++  assert.deepEqual(copia.corpo.ultimas_cargas, {}, "a carga anotada é de quem anotou");
++
++  // no dia seguinte, o hoje anda e a anotação fica com o dia em que foi feita
++  agora += 86400e3;
++  const amanha = (await plano(s, marina).ver()).corpo;
++  assert.equal(amanha.hoje, "2026-12-15");
++  assert.equal(amanha.ultimas_cargas["agachamento livre"].dia, "2026-12-14");
++  await s.fechar();
++});
++
+ test("copiar plano: o aluno novo recebe os treinos da Marina, o plano dela não muda e os dois ficam independentes", async () => {
+   const s = await subirComBase({});
+   const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;

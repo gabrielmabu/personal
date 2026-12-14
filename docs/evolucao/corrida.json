@@ -251,6 +251,24 @@
    "apoio": "designer",
    "item": "Carga, pedaço 2: o personal vê a última carga anotada",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-14T19:10:10.445Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main antes de mexer",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-14T19:10:44.074Z",
+   "tipo": "passo",
+   "texto": "Passo 2: o personal vê no editor do plano a última carga que o aluno anotou (servidor, demonstração, tela e testes)",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-14T19:14:56.969Z",
+   "tipo": "passo",
+   "texto": "Passo 3: fechar a rodada — backlog, registrar (prints e números) e olhar os prints como designer",
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -271,5 +289,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:09:55.316Z"
+ "atualizado": "2026-12-14T19:14:56.969Z"
 }

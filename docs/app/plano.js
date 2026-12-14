@@ -11,8 +11,19 @@ let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), err
 let editando = null, avisoLista = "";
 // "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
 let outros = [], copiarDe = "", erroCopiar = "";
+// a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
+let ultimas = {}, hoje = "";
 
 const primeiro = () => aluno.nome.split(" ")[0];
+const chaveDoNome = (nome) => String(nome).trim().replace(/\s+/g, " ").toLowerCase();
+
+// ao lado da prescrita, a carga que o aluno usou da última vez: é por ela que o personal sabe quando subir.
+// Sem nenhuma anotação do aluno (o aluno novo), nada aparece; com alguma, o exercício que ficou sem diz isso.
+function cargaUsada(e) {
+  const u = ultimas[chaveDoNome(e.nome)];
+  if (u) return `<span class="usou" data-usou>${icone("haltere")} <span>${esc(primeiro())} usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia, hoje)}.</span></span>`;
+  return e.carga && Object.keys(ultimas).length ? `<span class="usou suave" data-usou>${esc(primeiro())} ainda não anotou a carga deste.</span>` : "";
+}
 
 // cada exercício posto: tocar nele abre a correção no formulário de baixo; as setas mudam a ordem, "Tirar" tira
 function linhaExercicio(e, j, todos) {
@@ -22,7 +33,7 @@ function linhaExercicio(e, j, todos) {
   const nome = esc(e.nome);
   return `<li${editando === j ? ' class="editando"' : ""}><span class="num" aria-hidden="true">${j + 1}</span>
     <button class="corrigir" type="button" data-corrigir="${j}"${editando === j ? ' aria-current="true"' : ""}>
-      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
+      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${cargaUsada(e)}${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
       <span class="toque">${icone("lapis")} ${editando === j ? "Corrigindo aqui embaixo" : "Toque pra corrigir"}</span>
     </button>
     <div class="acoes">
@@ -199,7 +210,7 @@ document.addEventListener("click", async (ev) => {
     el("#copiar-plano").disabled = true;
     try {
       const r = await painel.api(`${url}/copiar`, { de: origem.id });
-      treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
+      ({ treinos, ultimas_cargas: ultimas, hoje } = r); atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
       salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
       desenhar();
       document.getElementById("salvo").scrollIntoView({ block: "center" });
@@ -213,7 +224,7 @@ document.addEventListener("click", async (ev) => {
     el("#salvar").disabled = true;
     try {
       const r = await painel.api(url, { treinos });
-      treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
+      ({ treinos, ultimas_cargas: ultimas, hoje } = r); sujo = false; erroSalvar = ""; avisoLista = "";
       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
     } catch (e) { erroSalvar = e.message; salvo = ""; }
     desenhar();
@@ -224,7 +235,7 @@ document.addEventListener("click", async (ev) => {
 addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
 
 painel.abrir(async () => {
-  ({ aluno, teto, treinos } = await painel.api(url));
+  ({ aluno, teto, treinos, ultimas_cargas: ultimas, hoje } = await painel.api(url));
   // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
   try { outros = (await painel.api("/api/personal/alunos")).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
   desenhar();

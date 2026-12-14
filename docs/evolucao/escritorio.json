@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T19:08:23.737Z",
+  "atualizado": "2026-12-14T19:16:30.532Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 14,
+      "rodadas": 15,
       "pastas": [
+        "2026-12-14-1615-dev",
         "2026-12-14-1608-dev",
         "2026-12-14-1556-dev",
         "2026-12-14-1543-dev",
@@ -37,9 +38,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O npm test termina quando um teste cai (e diz qual); texto longo sem espaço não faz a tela rolar de lado",
-        "data": "2026-12-14T19:08:04.204Z",
-        "pasta": "2026-12-14-1608-dev",
+        "titulo": "O personal vê no editor do plano a última carga que o aluno anotou",
+        "data": "2026-12-14T19:15:07.055Z",
+        "pasta": "2026-12-14-1615-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -143,16 +144,17 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-14-1615-dev",
         "2026-12-14-1535-dev",
         "2026-12-14-1137-dev",
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "Desfazer a presença marcada por engano hoje",
-        "data": "2026-12-14T18:35:06.709Z",
-        "pasta": "2026-12-14-1535-dev",
+        "titulo": "O personal vê no editor do plano a última carga que o aluno anotou",
+        "data": "2026-12-14T19:15:07.055Z",
+        "pasta": "2026-12-14-1615-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

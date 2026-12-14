@@ -116,9 +116,9 @@ const ROTAS = [
   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
   ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
   ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
-  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
-  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
-  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
+  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
+  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
 ];
 
 function casar(molde, caminho) {
@@ -625,10 +625,11 @@ function anotar(db, aluno, corpo, agora) {
 module.exports = { ultimas, anotar, chaveDoNome };
 
 }],
-"lib/plano.js": [{}, function (module, exports, require) {
+"lib/plano.js": [{"./datas":"lib/datas.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
 "use strict";
 // O plano que o personal monta pro aluno: os treinos (A, B, C…) e, em cada um, os exercícios com séries, repetições,
 // carga, descanso e dica. Salvar troca o plano inteiro; a letra sai da posição (o 1º é o A), nunca do que veio.
+const { hoje } = require("./datas");
 const LETRAS = "ABCDEFG";
 const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
 // o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
@@ -636,13 +637,19 @@ const LIMITE_CORPO = "64kb";
 
 const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
 
-function ver(db, aluno) {
+// ver(): o plano e, ao lado, a última carga que o aluno anotou em cada exercício (pelo nome normalizado, como em
+// lib/cargas.js) e o dia de hoje — o editor do personal mostra "usou 34 kg ontem" sem mudar o exercício em si.
+function ver(db, aluno, agora = Date.now()) {
+  // lib/cargas.js lê o TETO daqui: pedido na hora, pra não virar um require em círculo
+  const { ultimas } = require("./cargas");
   const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
   const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
   return {
     aluno: { id: aluno.id, nome: aluno.nome },
     teto: TETO,
     treinos: treinos.map((t) => ({ letra: t.letra, nome: t.nome, foco: t.foco, exercicios: exs.all(t.id).map((e) => ({ ...e })) })),
+    hoje: hoje(agora),
+    ultimas_cargas: Object.fromEntries(ultimas(db, aluno)),
   };
 }
 
@@ -688,7 +695,7 @@ function conferir(corpo) {
 
 // troca o plano inteiro, numa transação. O treino que continua com a mesma letra fica com o mesmo id (as presenças
 // antigas continuam dizendo "Treino B"); o que saiu do plano solta as presenças antes de sumir.
-function salvar(db, aluno, corpo) {
+function salvar(db, aluno, corpo, agora) {
   const c = conferir(corpo);
   if (c.erro) return { erro: c.erro, status: 400 };
   const existentes = new Map(db.prepare("SELECT id, letra FROM treinos WHERE aluno_id = ?").all(aluno.id).map((t) => [t.letra, t.id]));
@@ -713,18 +720,18 @@ function salvar(db, aluno, corpo) {
     db.exec("ROLLBACK");
     throw e;
   }
-  return { salvo: true, ...ver(db, aluno) };
+  return { salvo: true, ...ver(db, aluno, agora) };
 }
 
 // copia o plano de outro aluno (a origem) pro aluno do editor (o destino): troca o plano do destino pelo da origem,
 // pelo mesmo caminho do salvar (confere, guarda numa transação, mantém as presenças). A origem só é lida, nunca muda.
-function copiar(db, destino, deId) {
+function copiar(db, destino, deId, agora) {
   const origem = alunoPorId(db, deId);
   if (!origem) return { erro: "Não achei o aluno de onde copiar. Escolha de novo na lista.", status: 404 };
   if (origem.id === destino.id) return { erro: `Escolha outro aluno: este já é o plano de ${destino.nome}.`, status: 400 };
   const { treinos } = ver(db, origem);
   if (!treinos.length) return { erro: `O plano de ${origem.nome} ainda está vazio. Escolha um aluno que já tem treinos.`, status: 400 };
-  const r = salvar(db, destino, { treinos });
+  const r = salvar(db, destino, { treinos }, agora);
   return r.erro ? r : { ...r, copiado_de: { id: origem.id, nome: origem.nome } };
 }
 

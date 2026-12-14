@@ -145,6 +145,19 @@ async function ilustracao(p, sel, tela) {
     await p.waitForSelector("#form-carga");
     await p.tap("#cancelar-carga");
     conferir("carga: Cancelar fecha o campo sem anotar (o leg press continua com 130 kg, ontem)", (await p.locator("#form-carga").count()) === 0 && (await texto(p, '[data-exercicio="1"] [data-ultima]')) === "Você usou 130 kg ontem.");
+    // 2b. o personal abre o editor do plano da Marina e vê, ao lado da prescrita, a carga que ela acabou de anotar
+    const ed = await ctx.newPage();
+    await ed.goto(srv.base + "/personal/aluno/1#k=personal-demo");
+    await ed.waitForSelector("#conteudo:not([hidden])");
+    const exDoEditor = (nome) => ed.locator("#lista-ex li", { hasText: nome });
+    const usou = (nome) => exDoEditor(nome).locator("[data-usou]").innerText();
+    conferir("editor: ao lado da prescrita (30 kg), o personal vê a carga que a Marina anotou hoje", (await exDoEditor("Agachamento livre").locator(".meta").innerText()).includes("30 kg") && (await usou("Agachamento livre")) === "Marina usou 34 kg hoje.");
+    conferir("editor: a carga de ontem diz ontem (leg press, 130 kg)", (await usou("Leg press")) === "Marina usou 130 kg ontem.");
+    await regua(ed, "editor com a carga que a aluna usou");
+    await ed.tap('[data-treino="1"]');
+    conferir("editor: a carga de dias atrás vem com a data (supino, 14 kg cada)", /^Marina usou 14 kg cada em \d\d\/\d\d\.$/.test(await usou("Supino reto")));
+    conferir("editor: o exercício que a Marina nunca anotou diz isso", (await usou("Desenvolvimento com halteres")) === "Marina ainda não anotou a carga deste.");
+    await ed.close();
     await p.tap('[data-letra="B"]');
     conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
 

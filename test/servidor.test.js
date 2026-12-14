@@ -555,6 +555,54 @@ const fotoDoPlano = (db, alunoId) => JSON.stringify({
   exercicios: db.prepare("SELECT e.* FROM exercicios e JOIN treinos t ON t.id = e.treino_id WHERE t.aluno_id = ? ORDER BY e.id").all(alunoId),
 });
 
+test("carga no editor: o personal vê a última carga que cada aluno anotou, só com a chave do personal", async () => {
+  let agora = Date.parse("2026-12-14T15:00:00Z"); // meio-dia de 14/12 no Brasil
+  const s = await subirComBase({ agora: () => agora });
+  const id = (nome) => s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get(nome).id;
+  const [marina, carlos] = [id("Marina Souza"), id("Carlos Mendes")];
+  const anotar = (chave, corpo) => fetch(`${s.base}/api/aluno/${chave}/carga`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) }).then((r) => r.json());
+
+  // a demonstração: a Marina anotou o agachamento (30 kg há 13 dias, 32 kg ontem) e nunca o desenvolvimento
+  const antes = (await plano(s, marina).ver()).corpo;
+  assert.equal(antes.hoje, "2026-12-14", "o editor sabe que dia é hoje (pra dizer \"ontem\")");
+  assert.deepEqual(antes.ultimas_cargas["agachamento livre"], { carga: "32 kg", dia: "2026-12-13" }, "a última, não a primeira");
+  assert.equal(antes.treinos[0].exercicios[0].carga, "30 kg", "a prescrita continua no exercício");
+  assert.equal(antes.ultimas_cargas["desenvolvimento com halteres"], undefined);
+
+  // a aluna anota hoje: o editor do personal mostra a de hoje
+  assert.equal((await anotar("demo", { exercicio: "Agachamento livre", carga: "34 kg" })).ok, true);
+  assert.deepEqual((await plano(s, marina).ver()).corpo.ultimas_cargas["agachamento livre"], { carga: "34 kg", dia: "2026-12-14" });
+
+  // cada aluno com a dele: o Carlos tem o mesmo plano e nenhuma anotação
+  assert.deepEqual((await plano(s, carlos).ver()).corpo.ultimas_cargas, {});
+
+  // sem a chave do personal (ou com a da aluna): recusa, e nada da carga sai
+  for (const chave of [null, "errada", "demo"]) {
+    const r = await plano(s, marina, chave).ver();
+    assert.equal(r.status, 403, `chave ${chave}`);
+    assert.ok(!JSON.stringify(r.corpo).includes("34 kg"), "a carga não vaza sem a chave");
+  }
+
+  // o editor manda o plano de volta com o que recebeu: salvar continua valendo, e a anotação segue o exercício pelo nome
+  const { treinos } = (await plano(s, marina).ver()).corpo;
+  treinos[0].exercicios.reverse();
+  const salvo = await plano(s, marina).salvar({ treinos });
+  assert.equal(salvo.status, 200);
+  assert.deepEqual(salvo.corpo.ultimas_cargas["agachamento livre"], { carga: "34 kg", dia: "2026-12-14" }, "a resposta do salvar já traz as cargas");
+
+  // copiar o plano da Marina pro Carlos traz os treinos, nunca as cargas dela
+  const copia = await copiar(s, carlos, { de: marina });
+  assert.equal(copia.status, 200);
+  assert.deepEqual(copia.corpo.ultimas_cargas, {}, "a carga anotada é de quem anotou");
+
+  // no dia seguinte, o hoje anda e a anotação fica com o dia em que foi feita
+  agora += 86400e3;
+  const amanha = (await plano(s, marina).ver()).corpo;
+  assert.equal(amanha.hoje, "2026-12-15");
+  assert.equal(amanha.ultimas_cargas["agachamento livre"].dia, "2026-12-14");
+  await s.fechar();
+});
+
 test("copiar plano: o aluno novo recebe os treinos da Marina, o plano dela não muda e os dois ficam independentes", async () => {
   const s = await subirComBase({});
   const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;

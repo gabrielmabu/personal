@@ -84,6 +84,13 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
     await regua(p, "demonstração estática: ranking");
+    // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino
+    await p.goto(app + "/personal/aluno/1#k=personal-demo");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    await p.tap('[data-treino="1"]');
+    conferir("demonstração estática: o editor do personal mostra a carga que a Marina anotou hoje", (await p.locator("#lista-ex li", { hasText: "Supino reto" }).locator("[data-usou]").innerText()) === "Marina usou 16 kg cada hoje.");
+    await p.goto(app + "/a/demo/ranking/");
+    await p.waitForSelector("#conteudo:not([hidden])");
     await p.reload();
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: recarregar volta ao começo (7 presenças)", (await texto("#minha-posicao")).includes("7 presenças"));

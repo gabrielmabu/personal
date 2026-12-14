@@ -95,6 +95,15 @@ function quandoBonito(quando) {
   return `${sem}, ${String(d).padStart(2, "0")}/${String(m).padStart(2, "0")} às ${Number(h)}h${min === "00" ? "" : min}`;
 }
 
+// o dia de uma carga anotada, perto de hoje: "hoje", "ontem" ou "em 09/12" (os dois "AAAA-MM-DD", hoje vem do servidor)
+function diaDaCarga(dia, hoje) {
+  const dias = Math.round((Date.parse(hoje) - Date.parse(dia)) / 86400e3);
+  if (dias === 0) return "hoje";
+  if (dias === 1) return "ontem";
+  const [, m, d] = dia.split("-");
+  return `em ${d}/${m}`;
+}
+
 // o caminho da tela ("/a/demo"): o do endereço; na demonstração do Pages, sem o começo do site (demo/navegador.js)
 const caminhoDaTela = () => window.DEMO_ROTA || location.pathname;
 const chaveDaPagina = () => decodeURIComponent(caminhoDaTela().split("/")[2] || "");

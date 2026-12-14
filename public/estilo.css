@@ -101,6 +101,9 @@ label { font-weight: 600; }
 .exercicios .corrigir:focus-visible { outline: 4px solid #fdba74; outline-offset: 4px; }
 .exercicios .ex-nome { font-weight: 700; overflow-wrap: anywhere; }
 .exercicios .corrigir .meta, .exercicios .corrigir .dica { overflow-wrap: anywhere; }
+/* no editor, a carga que o aluno usou da última vez, embaixo da prescrita */
+.exercicios .usou { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.exercicios .usou .icone { width: 16px; height: 16px; flex: none; }
 .exercicios .toque { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--marca-escura); }
 .exercicios .toque .icone { width: 16px; height: 16px; }
 .exercicios li.editando { border: 2px solid var(--marca); background: var(--marca-clara); }

@@ -66,6 +66,9 @@ const PEDIDOS = [
   ["POST", "/api/aluno/demo/carga", '{"exercicio":"Rosca direta","carga":"10 kg"}'],
   ["POST", "/api/aluno/link-errado/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
   ["GET", "/api/aluno/demo"],
+  // o editor do personal vê a carga que a aluna acabou de anotar (pedaço 2), e sem a chave não vê
+  ["GET", "/api/personal/alunos/1/plano", null, true],
+  ["GET", "/api/personal/alunos/1/plano"],
   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
   ["GET", "/api/aluno/demo/ranking"],
