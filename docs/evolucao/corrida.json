@@ -159,6 +159,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo",
    "tokens": 120680,
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T18:45:55.706Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "A aluna anota a carga que usou em cada exercício",
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -179,5 +187,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:45:50.996Z"
+ "atualizado": "2026-12-14T18:45:55.706Z"
 }
