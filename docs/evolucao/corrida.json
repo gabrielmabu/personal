@@ -53,6 +53,30 @@
    "apoio": "teste",
    "item": "Atividade extra, pedaço 2: corrigir ou desmarcar",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:21:57.232Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade (loop verificar) e leitura do código das atividades extras",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:22:58.708Z",
+   "tipo": "passo",
+   "texto": "Passo 2: o personal corrige ou desmarca a atividade; o aluno que confirmou vê o aviso (teste do servidor primeiro)",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:26:54.630Z",
+   "tipo": "passo",
+   "texto": "Apoio teste: o personal com pressa corrige o local com um texto longo sem espaço; a 327px nada pode rolar de lado",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:27:44.491Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário e commit",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -73,5 +97,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:21:40.412Z"
+ "atualizado": "2026-12-14T18:27:44.491Z"
 }

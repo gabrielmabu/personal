@@ -207,6 +207,21 @@
         "pagina_inteira": true
       },
       {
+        "arquivo": "2c-plano-avisos.jpg",
+        "nome": "Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "pagina_inteira": true,
+        "passos": [
+          {
+            "ir": "/a/pedro-demo"
+          },
+          {
+            "esperar": "[data-desmarcada]"
+          }
+        ]
+      },
+      {
         "arquivo": "3-ranking.jpg",
         "nome": "Ranking de presença",
         "aparelho": "celular",
@@ -473,6 +488,26 @@
           },
           {
             "esperar": "#marcada"
+          }
+        ]
+      },
+      {
+        "arquivo": "7b-corrigir-atividade.jpg",
+        "nome": "Atividades extras do personal — corrigindo o dia, a hora ou o local",
+        "aparelho": "celular",
+        "momento_de": "Atividades extras do personal",
+        "passos": [
+          {
+            "ir": "/personal/atividades#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "[data-corrigir-atividade]"
+          },
+          {
+            "esperar": "#form-correcao"
           }
         ]
       }

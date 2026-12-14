@@ -334,6 +334,43 @@ async function ilustracao(p, sel, tela) {
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
+    // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
+    await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
+    await r.waitForSelector("#form-correcao");
+    conferir("corrigir: o formulário vem com o dia, a hora e o local de agora", (await r.inputValue("#cor-hora")) === "07:00" && (await r.inputValue("#cor-dia")) === diaDaqui(5) && (await r.inputValue("#cor-local")) === "Portão principal do parque, perto da guarita");
+    await regua(r, "atividades corrigindo uma");
+    await r.fill("#cor-dia", diaDaqui(-1));
+    await r.tap("#guardar-correcao");
+    await r.waitForSelector("#erro-correcao");
+    conferir("corrigir: dia que já passou dá frase e o campo fica marcado", (await texto(r, "#erro-correcao")) === "Esse dia e hora já passaram. Escolha uma data daqui pra frente." && (await r.getAttribute("#cor-dia", "aria-invalid")) === "true");
+    await r.fill("#cor-dia", diaDaqui(5));
+    await r.fill("#cor-hora", "08:30");
+    await r.tap("#guardar-correcao");
+    await r.waitForSelector("#mexida");
+    conferir("corrigir: diz o que ficou e que quem confirmou vê o aviso", (await texto(r, "#mexida")).includes("Trilha do Morro corrigida") && (await texto(r, "#mexida")).includes("às 8h30") && (await texto(r, "#mexida")).includes("A pessoa que confirmou vê o aviso na tela dela."));
+    conferir("corrigir: a trilha na lista já mostra a hora nova", (await trilhaP().innerText()).includes("às 8h30") && (await trilhaP().innerText()).includes("Mudou depois de marcada"));
+    await regua(r, "atividades depois de corrigir");
+    await r.goto(link);
+    await r.waitForSelector("#conteudo:not([hidden])");
+    const trilhaMudou = await r.locator("[data-atividade]", { hasText: "Trilha do Morro" }).innerText();
+    conferir("a aluna que confirmou vê a hora nova e o aviso de que mudou", /Mudou: agora é .+ às 8h30\./.test(trilhaMudou) && !trilhaMudou.includes("às 7h"));
+    await regua(r, "aluna com o aviso de que mudou");
+    // 15. o personal desmarca a trilha: some da lista dele e da aluna, que vê o aviso no lugar
+    await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+    await r.waitForSelector("#conteudo:not([hidden])");
+    let perguntaDesmarcar = "";
+    r.once("dialog", (d) => { perguntaDesmarcar = d.message(); d.accept(); });
+    await trilhaP().getByRole("button", { name: "Desmarcar Trilha do Morro" }).tap();
+    await r.waitForSelector("#mexida");
+    conferir("desmarcar: pergunta antes, com o nome e o dia", perguntaDesmarcar.startsWith("Desmarcar Trilha do Morro (") && perguntaDesmarcar.includes("quem confirmou vê o aviso"));
+    conferir("desmarcar: diz que saiu e que quem confirmou vê o aviso", (await texto(r, "#mexida")).includes("Trilha do Morro desmarcada") && (await texto(r, "#mexida")).includes("A pessoa que confirmou vê o aviso na tela dela."));
+    conferir("desmarcar: a trilha sai da lista do personal", (await trilhaP().count()) === 0 && (await texto(r, "#titulo-proximas")) === "Próximas atividades (2)");
+    await regua(r, "atividades depois de desmarcar");
+    await r.goto(link);
+    await r.waitForSelector("#conteudo:not([hidden])");
+    const desm = r.locator("[data-desmarcada]", { hasText: "Trilha do Morro" });
+    conferir("a aluna que confirmou vê 'Desmarcada pelo personal', sem os botões de responder", (await r.locator("[data-atividade]", { hasText: "Trilha do Morro" }).count()) === 0 && (await desm.count()) === 1 && (await desm.innerText()).includes("Desmarcada pelo personal.") && (await desm.locator("button").count()) === 0);
+    await regua(r, "aluna com o aviso de desmarcada");
     // as três telas do personal sem a chave no link: a mesma frase inteira, e nenhuma chamada à API sem a chave
     const semChave = [];
     const anotar = (req) => { if (req.url().includes("/api/")) semChave.push(req.url()); };
@@ -346,6 +383,33 @@ async function ilustracao(p, sel, tela) {
     r.off("request", anotar);
     conferir("sem a chave: nenhuma tela do personal chama a API", semChave.length === 0);
     await ctx3.close();
+
+    // 16. a demonstração: o Pedro, que tinha confirmado, vê que o aulão mudou de hora e que o pedal foi desmarcado
+    const ctx5 = await browser.newContext(celular);
+    const pd = await ctx5.newPage();
+    await pd.goto(srv.base + "/a/pedro-demo");
+    await pd.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração: o Pedro vê que o aulão mudou pras 8h", /Mudou: agora é .+ às 8h\./.test(await pd.locator("[data-atividade]", { hasText: "Aulão funcional" }).innerText()));
+    conferir("demonstração: o Pedro vê o pedal desmarcado", (await pd.locator("[data-desmarcada]", { hasText: "Pedal na orla" }).count()) === 1);
+    await regua(pd, "aluno com os avisos da demonstração");
+    await pd.goto(srv.base + "/a/carlos-demo");
+    await pd.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração: quem não confirmou o aulão não vê aviso nem o pedal desmarcado", (await pd.locator("[data-mudou], [data-desmarcada]").count()) === 0);
+    // apoio de teste: o personal cola um local longo sem espaço (100 letras, o teto) — a 327px nada rola de lado,
+    // nem o aviso do aluno nem o cartão do personal
+    const longo = "Rua" + "X".repeat(97);
+    const cor = await fetch(srv.base + "/api/personal/atividades/2", { method: "POST", headers: { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" }, body: JSON.stringify({ dia: diaDaqui(20), hora: "08:00", local: longo }) });
+    conferir("apoio: a correção com o local no teto (100 letras) é aceita", cor.status === 201);
+    await pd.goto(srv.base + "/a/pedro-demo");
+    await pd.waitForSelector("[data-mudou]");
+    conferir("apoio: o Pedro vê o local novo no aviso", (await texto(pd, "[data-mudou]")).includes(longo));
+    await regua(pd, "aluno com o aviso de local longo sem espaço");
+    await pd.goto(srv.base + "/personal/atividades#k=personal-demo");
+    await pd.waitForSelector("#conteudo:not([hidden])");
+    await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
+    await pd.waitForSelector("#form-correcao");
+    await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
+    await ctx5.close();
 
     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
     // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)

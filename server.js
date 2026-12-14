@@ -57,6 +57,9 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
   app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
   app.post("/api/personal/atividades", comPersonal((req) => Atividades.marcar(db, req.body, agora())));
+  // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
+  app.post("/api/personal/atividades/:id", comPersonal((req) => Atividades.corrigir(db, req.params.id, req.body, agora())));
+  app.post("/api/personal/atividades/:id/desmarcar", comPersonal((req) => Atividades.desmarcar(db, req.params.id, agora())));
   // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
   const comAlunoDoPersonal = (fn) => comPersonal((req) => {
     const aluno = Plano.alunoPorId(db, req.params.id);

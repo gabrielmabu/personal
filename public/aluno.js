@@ -43,13 +43,30 @@ function blocoTreino() {
   </section>`;
 }
 
+// o que o personal mudou desde que a aluna confirmou: a frase inteira, com o dia, a hora ou o local novos
+function fraseMudou(a) {
+  if (!a.mudou) return "";
+  const { quando, local } = a.mudou;
+  const frase = quando && local ? `Mudou: agora é ${quandoBonito(a.quando)}, em ${a.local}.` : quando ? `Mudou: agora é ${quandoBonito(a.quando)}.` : `Mudou o local: agora é em ${a.local}.`;
+  return `<p class="novidade" data-mudou>${icone("relogio")} <span>${esc(frase)}</span></p>`;
+}
+
+// a atividade que o personal desmarcou e que a aluna tinha confirmado: só o aviso, sem os botões de responder
+const cartaoDesmarcada = (a) => `
+    <article class="cartao" data-desmarcada="${a.id}" aria-labelledby="desm-${a.id}">
+      <div class="linha">${icone("onda")}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
+      <p class="novidade"><span>Desmarcada pelo personal. Era ${esc(quandoBonito(a.quando))}, em ${esc(a.local)}: não precisa ir.</span></p>
+    </article>`;
+
 function blocoAtividades() {
-  const itens = atividades.map((a) => `
+  const desmarcadas = atividades.filter((a) => a.desmarcada).map(cartaoDesmarcada).join("");
+  const itens = atividades.filter((a) => !a.desmarcada).map((a) => `
     <article class="cartao" data-atividade="${a.id}">
       <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
+      ${fraseMudou(a)}
       <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
       <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
-      ${a.descricao ? `<p>${esc(a.descricao)}</p>` : ""}
+      ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
       <p class="linha suave">${icone("pessoas")} <span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span></p>
       <div class="par" role="group" aria-label="Você vai em ${esc(a.titulo)}?">
         <button class="botao secundario" type="button" data-vai="1" aria-pressed="${a.minha === true}">Vou</button>
@@ -58,8 +75,9 @@ function blocoAtividades() {
       ${a.minha === null ? `<p class="suave">Confirme pra o seu personal saber quantos vão.</p>` : `<p class="etiqueta">${icone("check")} ${a.minha ? "Você confirmou que vai." : "Você avisou que não vai."}</p>`}
       ${erroAtividade[a.id] ? `<p class="aviso" role="alert">${esc(erroAtividade[a.id])}</p>` : ""}
     </article>`).join("");
-  return `<section aria-labelledby="titulo-extras" style="display:grid;gap:12px">
+  return `<section aria-labelledby="titulo-extras" class="lista-atividades">
     <h2 id="titulo-extras">Atividades extras</h2>
+    ${desmarcadas}
     ${itens || `<p class="cartao suave">Nenhuma atividade extra marcada por enquanto. Quando o seu personal marcar uma, ela aparece aqui pra você confirmar.</p>`}
   </section>`;
 }

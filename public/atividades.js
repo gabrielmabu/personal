@@ -4,6 +4,9 @@
 const painel = painelDoPersonal();
 const TETO = { titulo: 60, local: 100, descricao: 500 };
 let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+// a correção (dia, hora, local) de uma já marcada: qual está aberta, o que foi digitado e a frase de erro;
+// mexida: a frase do que acabou de mudar (corrigida ou desmarcada)
+let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
 
 // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
 const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
@@ -27,11 +30,49 @@ function nomes(lista, vazio) {
   return lista.length ? `<ul class="quem">${lista.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="suave">${vazio}</p>`;
 }
 
+function cartaoMexida() {
+  if (!mexida) return "";
+  if (mexida.erro) return `<section class="cartao" id="mexida" aria-labelledby="titulo-mexida" tabindex="-1">
+    <h3 id="titulo-mexida">${esc(mexida.titulo)}</h3>
+    <p class="aviso" role="alert">${esc(mexida.texto)}</p>
+  </section>`;
+  return `<section class="cartao feito" id="mexida" aria-labelledby="titulo-mexida" tabindex="-1">
+    <p class="etiqueta" id="titulo-mexida">${icone("check")} ${esc(mexida.titulo)}</p>
+    <p>${esc(mexida.texto)}</p>
+  </section>`;
+}
+
+const avisados = (n) => (n === 0 ? "Ninguém tinha confirmado." : n === 1 ? "A pessoa que confirmou vê o aviso na tela dela." : `As ${n} pessoas que confirmaram veem o aviso na tela delas.`);
+
+// o formulário de correção, dentro do cartão: só o que muda (dia, hora, local), já com o de agora
+function formCorrecao(a) {
+  const c = (id, rotulo, extra) => `<label for="cor-${id}">${rotulo}</label>
+    <input class="campo" id="cor-${id}" name="${id}" ${extra} value="${esc(correcao[id] ?? "")}" ${campoCorrecao === id ? 'aria-invalid="true" aria-describedby="erro-correcao"' : ""}>`;
+  return `<form class="pilha" id="form-correcao" data-id="${a.id}" novalidate aria-label="Corrigir ${esc(a.titulo)}">
+    <div class="par dia-hora">
+      <div class="pilha">${c("dia", "Dia novo", `type="date" min="${hojeLocal()}"`)}</div>
+      <div class="pilha">${c("hora", "Hora nova", 'type="time"')}</div>
+    </div>
+    ${c("local", "Local", `maxlength="${TETO.local}" autocomplete="off"`)}
+    ${erroCorrecao ? `<p class="aviso" id="erro-correcao" role="alert">${esc(erroCorrecao)}</p>` : ""}
+    <div class="acoes-atividade">
+      <button class="botao secundario" id="cancelar-correcao" type="button">Cancelar</button>
+      <button class="botao" id="guardar-correcao" type="submit">Guardar a correção</button>
+    </div>
+  </form>`;
+}
+
 function cartaoAtividade(a) {
+  const aberto = corrigindo === a.id;
   return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
     <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
     <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
     <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+    ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
+    ${aberto ? formCorrecao(a) : `<div class="acoes-atividade">
+      <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+      <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+    </div>`}
     ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
     <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
     <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
@@ -57,9 +98,10 @@ function desenhar() {
       <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
-      <button class="botao largo" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
+      <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
     </form>
     ${cartaoMarcada()}
+    ${cartaoMexida()}
     <section aria-labelledby="titulo-proximas" class="lista-atividades">
       <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
       ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
@@ -70,6 +112,7 @@ function desenhar() {
 const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descrição/, "descricao"], [/dia|data|antecedência/, "dia"], [/hora/, "hora"]];
 
 document.addEventListener("submit", async (ev) => {
+  if (ev.target.id === "form-correcao") return guardarCorrecao(ev);
   if (ev.target.id !== "form-atividade") return;
   ev.preventDefault();
   const form = ev.target;
@@ -77,7 +120,7 @@ document.addEventListener("submit", async (ev) => {
   document.getElementById("marcar").disabled = true;
   try {
     marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
-    erro = ""; campoErrado = ""; digitado = {};
+    erro = ""; campoErrado = ""; digitado = {}; mexida = null; corrigindo = null;
     atividades = (await painel.api("/api/personal/atividades")).atividades;
   } catch (e) {
     erro = e.message; marcada = null;
@@ -86,6 +129,63 @@ document.addEventListener("submit", async (ev) => {
   desenhar();
   if (marcada) document.getElementById("marcada").focus();
   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
+});
+
+async function guardarCorrecao(ev) {
+  ev.preventDefault();
+  const form = ev.target, id = Number(form.dataset.id);
+  correcao = Object.fromEntries(["dia", "hora", "local"].map((k) => [k, form.elements[k].value]));
+  document.getElementById("guardar-correcao").disabled = true;
+  try {
+    const { atividade } = await painel.api(`/api/personal/atividades/${id}`, correcao);
+    const antes = atividades.find((a) => a.id === id);
+    mexida = { titulo: `${atividade.titulo} corrigida`, texto: `Agora é ${quandoBonito(atividade.quando)}, em ${atividade.local}. ${atividade.mudou ? avisados(antes ? antes.vao.length : 0) : "Ficou como era antes: ninguém recebe aviso."}` };
+    corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; marcada = null;
+    atividades = (await painel.api("/api/personal/atividades")).atividades;
+  } catch (e) {
+    erroCorrecao = e.message;
+    campoCorrecao = (CAMPO_DO_ERRO.find(([re]) => re.test(erroCorrecao)) || [])[1] || "";
+    if (!["dia", "hora", "local"].includes(campoCorrecao)) campoCorrecao = "";
+  }
+  desenhar();
+  if (mexida && !corrigindo) document.getElementById("mexida").focus();
+  else document.getElementById("cor-" + (campoCorrecao || "dia")).focus();
+}
+
+document.addEventListener("click", async (ev) => {
+  const corrigir = ev.target.closest("[data-corrigir-atividade]");
+  if (corrigir) {
+    const a = atividades.find((x) => x.id === Number(corrigir.dataset.corrigirAtividade));
+    const [dia, hora] = a.quando.split("T");
+    corrigindo = a.id; correcao = { dia, hora, local: a.local }; erroCorrecao = ""; campoCorrecao = "";
+    desenhar();
+    document.getElementById("cor-dia").focus();
+    return;
+  }
+  if (ev.target.closest("#cancelar-correcao")) {
+    const id = corrigindo;
+    corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = "";
+    desenhar();
+    document.querySelector(`[data-corrigir-atividade="${id}"]`)?.focus();
+    return;
+  }
+  const desmarcar = ev.target.closest("[data-desmarcar]");
+  if (desmarcar) {
+    const a = atividades.find((x) => x.id === Number(desmarcar.dataset.desmarcar));
+    if (!confirm(`Desmarcar ${a.titulo} (${quandoBonito(a.quando)})? Ela sai da tela dos alunos, e quem confirmou vê o aviso.`)) return;
+    desmarcar.disabled = true;
+    try {
+      const r = await painel.api(`/api/personal/atividades/${a.id}/desmarcar`, {});
+      mexida = { titulo: `${a.titulo} desmarcada`, texto: `Saiu da tela dos alunos. ${avisados(r.avisados)}` };
+      if (corrigindo === a.id) corrigindo = null;
+      marcada = null;
+      atividades = (await painel.api("/api/personal/atividades")).atividades;
+    } catch (e) {
+      mexida = { titulo: `Não deu pra desmarcar ${a.titulo}`, texto: e.message, erro: true };
+    }
+    desenhar();
+    document.getElementById("mexida").focus();
+  }
 });
 
 painel.abrir(async () => {

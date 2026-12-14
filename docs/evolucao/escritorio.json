@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T18:20:26.122Z",
+  "atualizado": "2026-12-14T18:28:22.733Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-14-1528-dev",
         "2026-12-14-1520-dev",
         "2026-12-14-1155-dev",
         "2026-12-14-1137-dev",
@@ -32,9 +33,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O laranja só na ação principal de cada tela",
-        "data": "2026-12-14T18:20:09.706Z",
-        "pasta": "2026-12-14-1520-dev",
+        "titulo": "O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso",
+        "data": "2026-12-14T18:28:05.380Z",
+        "pasta": "2026-12-14-1528-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -42,16 +43,17 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-14-1528-dev",
         "2026-12-14-1155-dev",
         "2026-12-14-1116-dev",
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O app no celular, sem servidor e sem conta: a demonstração estática no Pages",
-        "data": "2026-12-14T14:55:13.149Z",
-        "pasta": "2026-12-14-1155-dev",
+        "titulo": "O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso",
+        "data": "2026-12-14T18:28:05.380Z",
+        "pasta": "2026-12-14-1528-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

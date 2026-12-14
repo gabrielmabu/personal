@@ -622,3 +622,120 @@ test("atividades do personal: a página /personal/atividades é servida", async 
   assert.match((await s.pedir("/personal/atividades")).corpo, /atividades\.js/);
   await s.fechar();
 });
+
+// pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada
+const mexer = (s, chave) => (caminho, corpo) => fetch(`${s.base}/api/personal/atividades/${caminho}`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: JSON.stringify(corpo ?? {}) }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+const doAluno = (s, chave) => fetch(`${s.base}/api/aluno/${chave}/atividades`).then((x) => x.json());
+
+test("atividades do personal: corrige dia, hora e local; quem confirmou vê que mudou, quem não confirmou não", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
+  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
+  assert.equal(corrida.mudou, null, "antes de corrigir, nada mudou");
+  const r = await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: "  Praia do Pina " });
+  assert.equal(r.status, 201);
+  assert.deepEqual(r.corpo.atividade, { id: corrida.id, titulo: "Corrida na praia", local: "Praia do Pina", quando: "2026-03-15T07:00", descricao: corrida.descricao, mudou: { quando: true, local: true } });
+  // Pedro tinha confirmado: vê o dia e a hora novos e o aviso
+  const doPedro = (await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id);
+  assert.equal(doPedro.quando, "2026-03-15T07:00");
+  assert.equal(doPedro.local, "Praia do Pina");
+  assert.deepEqual(doPedro.mudou, { quando: true, local: true });
+  // Bianca disse que não vai e Marina não respondeu: veem o dia novo, sem o aviso
+  for (const chave of ["bianca-demo", "demo"]) assert.equal((await doAluno(s, chave)).find((a) => a.id === corrida.id).mudou, null, chave);
+  // as confirmações continuam (o personal ainda vê quem vai)
+  assert.deepEqual((await p.listar()).corpo.atividades.find((a) => a.id === corrida.id).vao, ["Carlos Mendes", "Júlia Rocha", "Pedro Lima"]);
+  // corrigir de novo guarda o de ANTES da primeira correção: voltar ao local de antes tira o "mudou" do local
+  await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: corrida.local });
+  assert.deepEqual((await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id).mudou, { quando: true, local: false });
+  await m(String(corrida.id), { dia: "2026-03-14", hora: "06:30", local: corrida.local });
+  assert.equal((await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id).mudou, null, "de volta ao que era, nada mudou");
+  await s.fechar();
+});
+
+test("atividades do personal: a correção recusa data passada, campo vazio e atividade que não existe, e nada muda", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
+  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
+  const certo = { dia: "2026-03-15", hora: "07:00", local: "Praia do Pina" };
+  for (const [over, frase] of [
+    [{ dia: "2026-03-09" }, "Esse dia e hora já passaram. Escolha uma data daqui pra frente."],
+    [{ dia: "2026-03-10", hora: "11:00" }, "Esse dia e hora já passaram. Escolha uma data daqui pra frente."],
+    [{ dia: "2026-02-30" }, "Escolha o dia da atividade."],
+    [{ hora: "7h" }, "Escolha a hora da atividade."],
+    [{ local: "  " }, "Escreva onde vai ser a atividade."],
+    [{ local: "L".repeat(101) }, "O local pode ter até 100 letras."],
+  ]) {
+    const r = await m(String(corrida.id), { ...certo, ...over });
+    assert.equal(r.status, 400, JSON.stringify(over).slice(0, 40));
+    assert.equal(r.corpo.erro, frase);
+  }
+  let r = await m("999", certo);
+  assert.equal(r.status, 404);
+  assert.equal(r.corpo.erro, "Essa atividade não existe mais. Atualize a página.");
+  const depois = (await p.listar()).corpo.atividades.find((a) => a.id === corrida.id);
+  assert.equal(depois.quando, corrida.quando, "nenhuma recusa mudou o dia");
+  assert.equal(depois.local, corrida.local);
+  // a que já aconteceu não se corrige nem se desmarca
+  s.db.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Trilha', 'Serra', '2026-03-08T07:00')").run();
+  const passada = Number(s.db.prepare("SELECT MAX(id) AS id FROM atividades").get().id);
+  for (const caminho of [String(passada), `${passada}/desmarcar`]) {
+    r = await m(caminho, certo);
+    assert.equal(r.status, 409, caminho);
+    assert.equal(r.corpo.erro, "Essa atividade já aconteceu: não dá mais pra mudar.");
+  }
+  await s.fechar();
+});
+
+test("atividades do personal: desmarcar tira a atividade das listas e só quem confirmou vê o aviso", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
+  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
+  const r = await m(`${corrida.id}/desmarcar`);
+  assert.equal(r.status, 201);
+  assert.deepEqual(r.corpo, { ok: true, atividade: { id: corrida.id, titulo: "Corrida na praia", quando: corrida.quando }, avisados: 3 });
+  assert.ok(!(await p.listar()).corpo.atividades.some((a) => a.id === corrida.id), "some da lista do personal");
+  // Pedro tinha confirmado: no lugar da atividade, o aviso (sem os botões de responder)
+  const doPedro = (await doAluno(s, "pedro-demo")).filter((a) => a.id === corrida.id);
+  assert.deepEqual(doPedro, [{ id: corrida.id, titulo: "Corrida na praia", local: corrida.local, quando: corrida.quando, desmarcada: true }]);
+  // Bianca (não vai) e Marina (sem resposta): a atividade some, sem aviso
+  for (const chave of ["bianca-demo", "demo"]) assert.ok(!(await doAluno(s, chave)).some((a) => a.id === corrida.id), chave);
+  // ninguém confirma mais a desmarcada, e ela não se corrige nem se desmarca de novo
+  const resp = await fetch(`${s.base}/api/aluno/demo/atividades/${corrida.id}/presenca`, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"vai":true}' });
+  assert.equal(resp.status, 409);
+  assert.equal((await resp.json()).erro, "Essa atividade foi desmarcada pelo personal: não dá mais pra confirmar.");
+  for (const caminho of [String(corrida.id), `${corrida.id}/desmarcar`]) {
+    const x = await m(caminho, { dia: "2026-03-15", hora: "07:00", local: "Praia" });
+    assert.equal(x.status, 409, caminho);
+    assert.equal(x.corpo.erro, "Essa atividade já foi desmarcada.");
+  }
+  await s.fechar();
+});
+
+test("atividades do personal: sem a chave do personal (ou com a do aluno) não corrige nem desmarca", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const corrida = (await extras(s, "personal-demo").listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
+  for (const chave of [undefined, "errada", "demo", hashDaChave("personal-demo")]) {
+    const m = mexer(s, chave);
+    for (const r of [await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: "Praia" }), await m(`${corrida.id}/desmarcar`)]) {
+      assert.equal(r.status, 403, `chave ${chave}`);
+      assert.match(r.corpo.erro, /link do painel/);
+    }
+  }
+  const igual = s.db.prepare("SELECT quando, local, quando_antes, local_antes, desmarcada FROM atividades WHERE id = ?").get(corrida.id);
+  assert.deepEqual({ ...igual }, { quando: corrida.quando, local: corrida.local, quando_antes: null, local_antes: null, desmarcada: 0 }, "nada mudou");
+  await s.fechar();
+});
+
+test("banco de antes da correção de atividades ganha as colunas novas ao abrir, sem perder a atividade", () => {
+  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
+  const { DatabaseSync } = require("node:sqlite");
+  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
+  const velho = new DatabaseSync(arq);
+  velho.exec("CREATE TABLE atividades (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, local TEXT NOT NULL, quando TEXT NOT NULL, descricao TEXT NOT NULL DEFAULT '')");
+  velho.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Trilha', 'Serra', '2026-03-14T07:00')").run();
+  velho.close();
+  const db = abrir(arq);
+  assert.deepEqual({ ...db.prepare("SELECT titulo, quando_antes, local_antes, desmarcada FROM atividades").get() }, { titulo: "Trilha", quando_antes: null, local_antes: null, desmarcada: 0 });
+  db.close();
+  assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
+});

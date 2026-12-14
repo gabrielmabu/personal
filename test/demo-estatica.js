@@ -93,6 +93,18 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: link errado diz o que fazer", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
 
+    // 5a. a correção da atividade, sem servidor: o personal passa a corrida pras 9h e o Pedro (que confirmou) vê o aviso
+    await p.goto(app + "/personal/atividades/#k=personal-demo");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
+    await p.fill("#cor-hora", "09:00");
+    await p.tap("#guardar-correcao");
+    await p.waitForSelector("#mexida");
+    conferir("demonstração estática: o personal corrige a hora da corrida", (await texto("#mexida")).includes("Corrida na praia corrigida") && (await texto("#mexida")).includes("às 9h"));
+    await p.goto(app + "/a/pedro-demo/");
+    await p.waitForSelector("#conteudo:not([hidden])");
+    conferir("demonstração estática: o Pedro, que confirmou, vê a corrida às 9h com o aviso", /Mudou: agora é .+ às 9h\./.test(await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText()));
+
     // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
     const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;
     const quebrados = [];

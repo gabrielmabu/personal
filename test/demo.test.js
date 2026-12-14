@@ -48,6 +48,17 @@ const PEDIDOS = [
   ["POST", "/api/personal/atividades", JSON.stringify({ titulo: "Trilha", local: "Parque", dia: "2026-12-20", hora: "07:00" }), true],
   ["POST", "/api/personal/atividades", JSON.stringify({ titulo: "Trilha", local: "Parque", dia: "2026-12-01", hora: "07:00" }), true],
   ["GET", "/api/personal/atividades", null, true],
+  // corrigir e desmarcar (pedaço 2): o aviso pra quem confirmou sai igual nos dois
+  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque da Jaqueira" }), true],
+  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-01", hora: "09:00", local: "Parque" }), true],
+  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque" })],
+  ["POST", "/api/personal/atividades/1/desmarcar", "{}", true],
+  ["POST", "/api/personal/atividades/1/desmarcar", "{}", true],
+  ["POST", "/api/personal/atividades/99", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque" }), true],
+  ["GET", "/api/aluno/pedro-demo/atividades"],
+  ["GET", "/api/aluno/demo/atividades"],
+  ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
+  ["GET", "/api/personal/atividades", null, true],
   ["GET", "/api/nada"],
 ];
 

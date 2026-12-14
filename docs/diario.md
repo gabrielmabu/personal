@@ -2,6 +2,39 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 15:30 — Atividade extra, pedaço 2: o personal corrige ou desmarca, e quem confirmou vê o aviso
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta.
+  - Cada atividade no painel do personal (`/personal/atividades`) ganhou "Corrigir" e "Desmarcar" (contorno neutro).
+    "Corrigir" abre, no próprio cartão, o dia, a hora e o local de agora. "Guardar a correção" é o único botão cheio
+    nesse momento: "Marcar a atividade" vira contorno enquanto a correção está aberta. "Desmarcar" pergunta antes.
+    Depois de cada um, um cartão diz o que ficou e quantos que confirmaram veem o aviso.
+  - Rotas novas, só com a chave do personal: `POST /api/personal/atividades/:id` (corrigir, com as mesmas regras de
+    marcar, recusa data passada) e `POST /api/personal/atividades/:id/desmarcar`. As duas recusam a atividade que já
+    aconteceu ou que já foi desmarcada. Também em `demo/api.js`, e o `test/demo.test.js` confere que as respostas são
+    iguais às do servidor.
+  - O aluno que tinha confirmado vê "Mudou: agora é dom., 27/12 às 8h." (ou "Mudou o local: agora é em …"). A
+    desmarcada some da lista, e no lugar dela quem tinha confirmado vê "Desmarcada pelo personal. Era …: não precisa
+    ir.", sem botões. Quem não confirmou não recebe aviso. O banco guarda o dia e o local de antes da PRIMEIRA
+    correção: voltar ao que era tira o aviso.
+  - O banco ganhou 3 colunas em `atividades` (`quando_antes`, `local_antes`, `desmarcada`). Um `dados.db` de antes
+    recebe as colunas ao abrir (`ALTER TABLE`), com teste de banco velho.
+  - Demonstração: o aulão passou das 7h pras 8h, e o "Pedal na orla" de domingo foi desmarcado. O Pedro (`/a/pedro-demo`)
+    vê os dois avisos. Print novo `2c-plano-avisos` e momento `7b-corrigir-atividade`; os dois só leem, não escrevem
+    (armadilha 1).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → toque em "Corrigir"
+  na Corrida na praia, mude a hora e toque em "Guardar a correção". Depois abra
+  https://gabrielmabu.github.io/personal/app/a/pedro-demo/: "Mudou: agora é …" na corrida, e o Pedal na orla desmarcado.
+- **Apoio (teste):** sem persona no config (`personas_de_teste` vazio, atrito já anotado), fiz "o personal com pressa
+  que cola um local longo". O local de 100 letras sem espaço fazia a tela do ALUNO rolar de lado a 327px (largura
+  1037): só a lista do personal quebrava a linha do local. Teste que falhava no e2e, issue #1 (`defeito`), consertado:
+  a lista do aluno usa `.lista-atividades`. O defeito já existia ao marcar; a correção só o deixou mais fácil de ver.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (testes do servidor 43 → 48, conferências no navegador 96 →
+  112, `tudo certo`). Portão: `PASSA — 2026-12-14-1528-dev: nada piorou em relação a 2026-12-14-1520-dev`. Commit: o
+  desta entrada.
+- **Atritos novos do loop:** 2. O primeiro: `gh issue` falha na nuvem (GraphQL 403), e a issue só sai pelo `gh api`.
+  O segundo: nada fala de migração do esquema de um banco que já existe.
+
 ## 2026-12-14 15:25 — Design: o laranja só na ação principal de cada tela
 
 - **O que entrou:** o item de design da Prioridade alta, da proposta `docs/decisoes/2026-12-14-1150-design-uma-cor-de-destaque.md`.

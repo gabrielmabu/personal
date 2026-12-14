@@ -1,0 +1,756 @@
+diff --git a/demo/api.js b/demo/api.js
+index 7e99b68..e8ef49d 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -25,6 +25,8 @@ const ROTAS = [
+   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
++  ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
++  ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+   ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno)],
+   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo), 64 * KB],
+   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de)],
+diff --git a/docs/backlog.md b/docs/backlog.md
+index b588f5a..64da38c 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -18,7 +18,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-14, `243b8d6`) Plano, pedaço 2: o personal corrige um exercício já posto (toca nele, muda séries/carga/descanso) e muda a ordem (subir/descer), sem tirar e pôr de novo. Serve: tarefa 1. Pronto quando: teste do servidor guarda a ordem nova; o e2e corrige a carga de um exercício a 327px e a aluna vê a carga nova.
+ - [x] (2026-12-14, `8763c7f`) Plano, pedaço 3: "Copiar o plano de outro aluno" no editor, pra o personal não montar do zero a turma que treina igual. Serve: tarefas 1 e 4. Pronto quando: teste do servidor copia os treinos sem mexer no plano de origem; o e2e copia o plano da Marina pra um aluno novo e ele vê os treinos.
+ - [x] (2026-12-14, `f1c10bd`) O personal marca uma atividade extra (título, local, dia e hora, descrição) e vê quem confirmou e quem disse que não vai. Serve: tarefa 3. Pronto quando: teste do servidor recusa data passada e mostra a lista de confirmados só com a chave do personal; o e2e marca a atividade e ela aparece pra o aluno.
+-- [ ] Atividade extra, pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada, e quem tinha confirmado vê o aviso na tela dele ("Mudou: agora é domingo às 7h" / "Desmarcada pelo personal"). Serve: tarefa 3. Pronto quando: teste do servidor corrige e desmarca só com a chave do personal (recusa data passada também na correção) e a atividade desmarcada some da lista do aluno com o aviso; o e2e corrige a hora a 327px e a aluna vê a hora nova.
++- [~] Atividade extra, pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada, e quem tinha confirmado vê o aviso na tela dele ("Mudou: agora é domingo às 7h" / "Desmarcada pelo personal"). Serve: tarefa 3. Pronto quando: teste do servidor corrige e desmarca só com a chave do personal (recusa data passada também na correção) e a atividade desmarcada some da lista do aluno com o aviso; o e2e corrige a hora a 327px e a aluna vê a hora nova.
+ - [ ] Desfazer a presença marcada por engano hoje ("Não treinei hoje, desfazer"). Serve: tarefa 2. Pronto quando: teste do servidor desfaz só a de hoje (nunca a de ontem) e o ranking volta; o e2e marca e desfaz a 327px.
+ - [ ] A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar.
+ - [ ] Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+diff --git a/lib/atividades.js b/lib/atividades.js
+index 21b09c9..3ee724e 100644
+--- a/lib/atividades.js
++++ b/lib/atividades.js
+@@ -16,32 +16,77 @@ function diaValido(dia) {
+ }
+ const horaValida = (hora) => typeof hora === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(hora);
+ 
+-function marcar(db, corpo, agora) {
+-  const c = corpo && typeof corpo === "object" ? corpo : {};
+-  const titulo = limpar(c.titulo), local = limpar(c.local), descricao = limpar(c.descricao);
+-  if (!titulo) return { erro: "Escreva o título da atividade (ex.: Corrida na praia).", status: 400 };
+-  if (letras(titulo) > TITULO_MAX) return { erro: `O título pode ter até ${TITULO_MAX} letras.`, status: 400 };
++// o local, o dia e a hora: as mesmas regras pra marcar e pra corrigir
++function validarQuandoOnde(c, agora) {
++  const local = limpar(c.local);
+   if (!local) return { erro: "Escreva onde vai ser a atividade.", status: 400 };
+   if (letras(local) > LOCAL_MAX) return { erro: `O local pode ter até ${LOCAL_MAX} letras.`, status: 400 };
+-  if (letras(descricao) > DESCRICAO_MAX) return { erro: `A descrição pode ter até ${DESCRICAO_MAX} letras.`, status: 400 };
+   if (!diaValido(c.dia)) return { erro: "Escolha o dia da atividade.", status: 400 };
+   if (!horaValida(c.hora)) return { erro: "Escolha a hora da atividade.", status: 400 };
+   const quando = `${c.dia}T${c.hora}`;
+   if (quando < agoraTexto(agora)) return { erro: "Esse dia e hora já passaram. Escolha uma data daqui pra frente.", status: 400 };
+   if (c.dia > diaMais(hoje(agora), DIAS_A_FRENTE)) return { erro: "Marque com no máximo um ano de antecedência.", status: 400 };
++  return { local, quando };
++}
++
++function marcar(db, corpo, agora) {
++  const c = corpo && typeof corpo === "object" ? corpo : {};
++  const titulo = limpar(c.titulo), descricao = limpar(c.descricao);
++  if (!titulo) return { erro: "Escreva o título da atividade (ex.: Corrida na praia).", status: 400 };
++  if (letras(titulo) > TITULO_MAX) return { erro: `O título pode ter até ${TITULO_MAX} letras.`, status: 400 };
++  if (!limpar(c.local)) return { erro: "Escreva onde vai ser a atividade.", status: 400 };
++  if (letras(limpar(c.local)) > LOCAL_MAX) return { erro: `O local pode ter até ${LOCAL_MAX} letras.`, status: 400 };
++  if (letras(descricao) > DESCRICAO_MAX) return { erro: `A descrição pode ter até ${DESCRICAO_MAX} letras.`, status: 400 };
++  const v = validarQuandoOnde(c, agora);
++  if (v.erro) return v;
++  const { local, quando } = v;
+   const id = Number(db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)").run(titulo, local, quando, descricao).lastInsertRowid);
+   return { ok: true, atividade: { id, titulo, local, quando, descricao } };
+ }
+ 
++// a atividade que o personal ainda pode mexer: existe, não foi desmarcada e não aconteceu
++function aberta(db, id, agora) {
++  const at = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes, desmarcada FROM atividades WHERE id = ?").get(Number(id));
++  if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
++  if (at.desmarcada) return { erro: "Essa atividade já foi desmarcada.", status: 409 };
++  if (at.quando < agoraTexto(agora)) return { erro: "Essa atividade já aconteceu: não dá mais pra mudar.", status: 409 };
++  return { at };
++}
++
++// Corrigir o dia, a hora ou o local. Guarda o de antes da PRIMEIRA correção (é o que a turma confirmou), pra quem
++// confirmou ver "Mudou"; voltar ao de antes apaga o aviso.
++function corrigir(db, id, corpo, agora) {
++  const { at, erro, status } = aberta(db, id, agora);
++  if (erro) return { erro, status };
++  const v = validarQuandoOnde(corpo && typeof corpo === "object" ? corpo : {}, agora);
++  if (v.erro) return v;
++  const quandoAntes = at.quando_antes ?? at.quando, localAntes = at.local_antes ?? at.local;
++  db.prepare("UPDATE atividades SET quando = ?, local = ?, quando_antes = ?, local_antes = ? WHERE id = ?").run(
++    v.quando, v.local, quandoAntes === v.quando ? null : quandoAntes, localAntes === v.local ? null : localAntes, at.id);
++  return { ok: true, atividade: { id: at.id, titulo: at.titulo, local: v.local, quando: v.quando, descricao: at.descricao, mudou: mudou({ quando: v.quando, local: v.local, quando_antes: quandoAntes === v.quando ? null : quandoAntes, local_antes: localAntes === v.local ? null : localAntes }) } };
++}
++
++// Desmarcar: a atividade some das listas; quem tinha confirmado vê "Desmarcada pelo personal" até o dia dela passar.
++function desmarcar(db, id, agora) {
++  const { at, erro, status } = aberta(db, id, agora);
++  if (erro) return { erro, status };
++  db.prepare("UPDATE atividades SET desmarcada = 1 WHERE id = ?").run(at.id);
++  const { avisados } = db.prepare("SELECT COUNT(*) AS avisados FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
++  return { ok: true, atividade: { id: at.id, titulo: at.titulo, quando: at.quando }, avisados };
++}
++
++// o que mudou desde o que a turma confirmou: null quando nada mudou
++const mudou = (a) => (a.quando_antes || a.local_antes ? { quando: !!a.quando_antes, local: !!a.local_antes } : null);
++
+ // as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
+ function listar(db, agora) {
+   const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+   const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
+-  const atividades = db.prepare("SELECT id, titulo, local, quando, descricao FROM atividades WHERE quando >= ? ORDER BY quando, id").all(agoraTexto(agora)).map((a) => {
++  const atividades = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes FROM atividades WHERE quando >= ? AND desmarcada = 0 ORDER BY quando, id").all(agoraTexto(agora)).map(({ quando_antes, local_antes, ...a }) => {
+     const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
+-    return { ...a, vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
++    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
+   });
+   return { atividades };
+ }
+ 
+-module.exports = { marcar, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
++module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+diff --git a/lib/banco.js b/lib/banco.js
+index c09962c..71dad59 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -49,7 +49,12 @@ CREATE TABLE IF NOT EXISTS atividades (
+   titulo TEXT NOT NULL,
+   local TEXT NOT NULL,
+   quando TEXT NOT NULL,
+-  descricao TEXT NOT NULL DEFAULT ''
++  descricao TEXT NOT NULL DEFAULT '',
++  -- a correção do personal: o dia/hora e o local de antes da primeira correção (null = nunca mudou), pra quem
++  -- confirmou ver "Mudou"; desmarcada = o personal desmarcou (some da lista, e quem tinha confirmado vê o aviso)
++  quando_antes TEXT,
++  local_antes TEXT,
++  desmarcada INTEGER NOT NULL DEFAULT 0
+ );
+ CREATE TABLE IF NOT EXISTS confirmacoes (
+   atividade_id INTEGER NOT NULL REFERENCES atividades(id),
+@@ -64,6 +69,11 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
+   const db = new Banco(caminho);
+   db.exec("PRAGMA foreign_keys = ON;");
+   db.exec(ESQUEMA);
++  // banco de antes da correção de atividades (CREATE TABLE IF NOT EXISTS não acrescenta coluna): acrescenta aqui
++  const colunas = db.prepare("PRAGMA table_info(atividades)").all().map((c) => c.name);
++  for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"]]) {
++    if (!colunas.includes(nome)) db.exec(`ALTER TABLE atividades ADD COLUMN ${nome} ${tipo}`);
++  }
+   return db;
+ }
+ 
+diff --git a/lib/demo.js b/lib/demo.js
+index ece7977..36bff14 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -66,10 +66,16 @@ function semear(db, agora) {
+   const insAt = db.prepare("INSERT INTO atividades (titulo, local, quando, descricao) VALUES (?, ?, ?, ?)");
+   const corrida = Number(insAt.run("Corrida na praia", "Praia de Boa Viagem, em frente ao posto 8", `${sabado}T06:30`, "5 km no ritmo de cada um, com alongamento no fim. Leve água e protetor.").lastInsertRowid);
+   const aulao = Number(insAt.run("Aulão funcional no parque", "Parque da Jaqueira, perto do parquinho", `${diaMais(sabado, 8)}T08:00`, "Circuito em dupla, 50 minutos. Traga uma toalha.").lastInsertRowid);
++  // o aulão era às 7h e o personal passou pras 8h: o Pedro, que confirmou, vê "Mudou" na tela dele
++  db.prepare("UPDATE atividades SET quando_antes = ? WHERE id = ?").run(`${diaMais(sabado, 8)}T07:00`, aulao);
++  // o pedal de domingo foi desmarcado: o Pedro e a Júlia, que tinham confirmado, veem o aviso
++  const pedal = Number(insAt.run("Pedal na orla", "Orla de Boa Viagem, em frente ao posto 5", `${diaMais(sabado, 1)}T06:00`, "20 km em ritmo leve.").lastInsertRowid);
++  db.prepare("UPDATE atividades SET desmarcada = 1 WHERE id = ?").run(pedal);
+   const insConf = db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?)");
+   for (const c of ["pedro-demo", "julia-demo", "carlos-demo"]) insConf.run(corrida, ids[c], 1);
+   insConf.run(corrida, ids["bianca-demo"], 0);
+   insConf.run(aulao, ids["pedro-demo"], 1);
++  for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
+ }
+ 
+ module.exports = { semear, TURMA, CHAVE_PERSONAL };
+diff --git a/lib/turma.js b/lib/turma.js
+index b279698..8b9352d 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -2,6 +2,7 @@
+ // O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
+ const { hoje, diaMais, agoraTexto } = require("./datas");
+ const { hashDaChave } = require("./banco");
++const Atividades = require("./atividades");
+ 
+ const DIAS_DO_RANKING = 30;
+ 
+@@ -62,19 +63,26 @@ function ranking(db, aluno, agora) {
+   return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+ }
+ 
++// As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
++// recebe "mudou"; a desmarcada some da lista, e quem tinha confirmado recebe ela no fim, com desmarcada: true (o aviso).
+ function atividades(db, aluno, agora) {
+   const lista = db.prepare(`
+-    SELECT at.id, at.titulo, at.local, at.quando, at.descricao,
++    SELECT at.id, at.titulo, at.local, at.quando, at.descricao, at.quando_antes, at.local_antes, at.desmarcada,
+       (SELECT COUNT(*) FROM confirmacoes c WHERE c.atividade_id = at.id AND c.vai = 1) AS vao,
+       (SELECT vai FROM confirmacoes c WHERE c.atividade_id = at.id AND c.aluno_id = ?) AS minha
+-    FROM atividades at WHERE at.quando >= ? ORDER BY at.quando`).all(aluno.id, agoraTexto(agora));
+-  return lista.map((a) => ({ ...a, minha: a.minha == null ? null : a.minha === 1 }));
++    FROM atividades at WHERE at.quando >= ? ORDER BY at.desmarcada, at.quando, at.id`).all(aluno.id, agoraTexto(agora));
++  return lista.filter((a) => !a.desmarcada || a.minha === 1).map(({ quando_antes, local_antes, desmarcada, ...a }) => {
++    if (desmarcada) return { id: a.id, titulo: a.titulo, local: a.local, quando: a.quando, desmarcada: true };
++    const minha = a.minha == null ? null : a.minha === 1;
++    return { ...a, minha, mudou: minha ? Atividades.mudou({ quando_antes, local_antes }) : null };
++  });
+ }
+ 
+ function responderAtividade(db, aluno, atividadeId, vai, agora) {
+   if (typeof vai !== "boolean") return { erro: "Diga se você vai ou não vai.", status: 400 };
+-  const at = db.prepare("SELECT id, quando FROM atividades WHERE id = ?").get(Number(atividadeId));
++  const at = db.prepare("SELECT id, quando, desmarcada FROM atividades WHERE id = ?").get(Number(atividadeId));
+   if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
++  if (at.desmarcada) return { erro: "Essa atividade foi desmarcada pelo personal: não dá mais pra confirmar.", status: 409 };
+   if (at.quando < agoraTexto(agora)) return { erro: "Essa atividade já aconteceu: não dá mais pra confirmar.", status: 409 };
+   db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?) ON CONFLICT(atividade_id, aluno_id) DO UPDATE SET vai = excluded.vai").run(at.id, aluno.id, vai ? 1 : 0);
+   const { vao } = db.prepare("SELECT COUNT(*) AS vao FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
+diff --git a/loop.config.json b/loop.config.json
+index 7cd3f68..b9ce2f2 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -206,6 +206,21 @@
+         ],
+         "pagina_inteira": true
+       },
++      {
++        "arquivo": "2c-plano-avisos.jpg",
++        "nome": "Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/a/pedro-demo"
++          },
++          {
++            "esperar": "[data-desmarcada]"
++          }
++        ]
++      },
+       {
+         "arquivo": "3-ranking.jpg",
+         "nome": "Ranking de presença",
+@@ -475,6 +490,26 @@
+             "esperar": "#marcada"
+           }
+         ]
++      },
++      {
++        "arquivo": "7b-corrigir-atividade.jpg",
++        "nome": "Atividades extras do personal — corrigindo o dia, a hora ou o local",
++        "aparelho": "celular",
++        "momento_de": "Atividades extras do personal",
++        "passos": [
++          {
++            "ir": "/personal/atividades#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "[data-corrigir-atividade]"
++          },
++          {
++            "esperar": "#form-correcao"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+diff --git a/public/aluno.js b/public/aluno.js
+index 38eff5f..feec4f1 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -43,13 +43,30 @@ function blocoTreino() {
+   </section>`;
+ }
+ 
++// o que o personal mudou desde que a aluna confirmou: a frase inteira, com o dia, a hora ou o local novos
++function fraseMudou(a) {
++  if (!a.mudou) return "";
++  const { quando, local } = a.mudou;
++  const frase = quando && local ? `Mudou: agora é ${quandoBonito(a.quando)}, em ${a.local}.` : quando ? `Mudou: agora é ${quandoBonito(a.quando)}.` : `Mudou o local: agora é em ${a.local}.`;
++  return `<p class="novidade" data-mudou>${icone("relogio")} <span>${esc(frase)}</span></p>`;
++}
++
++// a atividade que o personal desmarcou e que a aluna tinha confirmado: só o aviso, sem os botões de responder
++const cartaoDesmarcada = (a) => `
++    <article class="cartao" data-desmarcada="${a.id}" aria-labelledby="desm-${a.id}">
++      <div class="linha">${icone("onda")}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
++      <p class="novidade"><span>Desmarcada pelo personal. Era ${esc(quandoBonito(a.quando))}, em ${esc(a.local)}: não precisa ir.</span></p>
++    </article>`;
++
+ function blocoAtividades() {
+-  const itens = atividades.map((a) => `
++  const desmarcadas = atividades.filter((a) => a.desmarcada).map(cartaoDesmarcada).join("");
++  const itens = atividades.filter((a) => !a.desmarcada).map((a) => `
+     <article class="cartao" data-atividade="${a.id}">
+       <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
++      ${fraseMudou(a)}
+       <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
+       <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+-      ${a.descricao ? `<p>${esc(a.descricao)}</p>` : ""}
++      ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
+       <p class="linha suave">${icone("pessoas")} <span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span></p>
+       <div class="par" role="group" aria-label="Você vai em ${esc(a.titulo)}?">
+         <button class="botao secundario" type="button" data-vai="1" aria-pressed="${a.minha === true}">Vou</button>
+@@ -58,8 +75,9 @@ function blocoAtividades() {
+       ${a.minha === null ? `<p class="suave">Confirme pra o seu personal saber quantos vão.</p>` : `<p class="etiqueta">${icone("check")} ${a.minha ? "Você confirmou que vai." : "Você avisou que não vai."}</p>`}
+       ${erroAtividade[a.id] ? `<p class="aviso" role="alert">${esc(erroAtividade[a.id])}</p>` : ""}
+     </article>`).join("");
+-  return `<section aria-labelledby="titulo-extras" style="display:grid;gap:12px">
++  return `<section aria-labelledby="titulo-extras" class="lista-atividades">
+     <h2 id="titulo-extras">Atividades extras</h2>
++    ${desmarcadas}
+     ${itens || `<p class="cartao suave">Nenhuma atividade extra marcada por enquanto. Quando o seu personal marcar uma, ela aparece aqui pra você confirmar.</p>`}
+   </section>`;
+ }
+diff --git a/public/atividades.js b/public/atividades.js
+index 6dc764b..bd2329f 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -4,6 +4,9 @@
+ const painel = painelDoPersonal();
+ const TETO = { titulo: 60, local: 100, descricao: 500 };
+ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
++// a correção (dia, hora, local) de uma já marcada: qual está aberta, o que foi digitado e a frase de erro;
++// mexida: a frase do que acabou de mudar (corrigida ou desmarcada)
++let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
+ 
+ // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
+ const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
+@@ -27,11 +30,49 @@ function nomes(lista, vazio) {
+   return lista.length ? `<ul class="quem">${lista.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : `<p class="suave">${vazio}</p>`;
+ }
+ 
++function cartaoMexida() {
++  if (!mexida) return "";
++  if (mexida.erro) return `<section class="cartao" id="mexida" aria-labelledby="titulo-mexida" tabindex="-1">
++    <h3 id="titulo-mexida">${esc(mexida.titulo)}</h3>
++    <p class="aviso" role="alert">${esc(mexida.texto)}</p>
++  </section>`;
++  return `<section class="cartao feito" id="mexida" aria-labelledby="titulo-mexida" tabindex="-1">
++    <p class="etiqueta" id="titulo-mexida">${icone("check")} ${esc(mexida.titulo)}</p>
++    <p>${esc(mexida.texto)}</p>
++  </section>`;
++}
++
++const avisados = (n) => (n === 0 ? "Ninguém tinha confirmado." : n === 1 ? "A pessoa que confirmou vê o aviso na tela dela." : `As ${n} pessoas que confirmaram veem o aviso na tela delas.`);
++
++// o formulário de correção, dentro do cartão: só o que muda (dia, hora, local), já com o de agora
++function formCorrecao(a) {
++  const c = (id, rotulo, extra) => `<label for="cor-${id}">${rotulo}</label>
++    <input class="campo" id="cor-${id}" name="${id}" ${extra} value="${esc(correcao[id] ?? "")}" ${campoCorrecao === id ? 'aria-invalid="true" aria-describedby="erro-correcao"' : ""}>`;
++  return `<form class="pilha" id="form-correcao" data-id="${a.id}" novalidate aria-label="Corrigir ${esc(a.titulo)}">
++    <div class="par dia-hora">
++      <div class="pilha">${c("dia", "Dia novo", `type="date" min="${hojeLocal()}"`)}</div>
++      <div class="pilha">${c("hora", "Hora nova", 'type="time"')}</div>
++    </div>
++    ${c("local", "Local", `maxlength="${TETO.local}" autocomplete="off"`)}
++    ${erroCorrecao ? `<p class="aviso" id="erro-correcao" role="alert">${esc(erroCorrecao)}</p>` : ""}
++    <div class="acoes-atividade">
++      <button class="botao secundario" id="cancelar-correcao" type="button">Cancelar</button>
++      <button class="botao" id="guardar-correcao" type="submit">Guardar a correção</button>
++    </div>
++  </form>`;
++}
++
+ function cartaoAtividade(a) {
++  const aberto = corrigindo === a.id;
+   return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
+     <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
+     <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
+     <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++    ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
++    ${aberto ? formCorrecao(a) : `<div class="acoes-atividade">
++      <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
++      <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
++    </div>`}
+     ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
+     <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+     <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+@@ -57,9 +98,10 @@ function desenhar() {
+       <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
+       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
+       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
+-      <button class="botao largo" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
++      <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
+     </form>
+     ${cartaoMarcada()}
++    ${cartaoMexida()}
+     <section aria-labelledby="titulo-proximas" class="lista-atividades">
+       <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
+       ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
+@@ -70,6 +112,7 @@ function desenhar() {
+ const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descrição/, "descricao"], [/dia|data|antecedência/, "dia"], [/hora/, "hora"]];
+ 
+ document.addEventListener("submit", async (ev) => {
++  if (ev.target.id === "form-correcao") return guardarCorrecao(ev);
+   if (ev.target.id !== "form-atividade") return;
+   ev.preventDefault();
+   const form = ev.target;
+@@ -77,7 +120,7 @@ document.addEventListener("submit", async (ev) => {
+   document.getElementById("marcar").disabled = true;
+   try {
+     marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
+-    erro = ""; campoErrado = ""; digitado = {};
++    erro = ""; campoErrado = ""; digitado = {}; mexida = null; corrigindo = null;
+     atividades = (await painel.api("/api/personal/atividades")).atividades;
+   } catch (e) {
+     erro = e.message; marcada = null;
+@@ -88,6 +131,63 @@ document.addEventListener("submit", async (ev) => {
+   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
+ });
+ 
++async function guardarCorrecao(ev) {
++  ev.preventDefault();
++  const form = ev.target, id = Number(form.dataset.id);
++  correcao = Object.fromEntries(["dia", "hora", "local"].map((k) => [k, form.elements[k].value]));
++  document.getElementById("guardar-correcao").disabled = true;
++  try {
++    const { atividade } = await painel.api(`/api/personal/atividades/${id}`, correcao);
++    const antes = atividades.find((a) => a.id === id);
++    mexida = { titulo: `${atividade.titulo} corrigida`, texto: `Agora é ${quandoBonito(atividade.quando)}, em ${atividade.local}. ${atividade.mudou ? avisados(antes ? antes.vao.length : 0) : "Ficou como era antes: ninguém recebe aviso."}` };
++    corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; marcada = null;
++    atividades = (await painel.api("/api/personal/atividades")).atividades;
++  } catch (e) {
++    erroCorrecao = e.message;
++    campoCorrecao = (CAMPO_DO_ERRO.find(([re]) => re.test(erroCorrecao)) || [])[1] || "";
++    if (!["dia", "hora", "local"].includes(campoCorrecao)) campoCorrecao = "";
++  }
++  desenhar();
++  if (mexida && !corrigindo) document.getElementById("mexida").focus();
++  else document.getElementById("cor-" + (campoCorrecao || "dia")).focus();
++}
++
++document.addEventListener("click", async (ev) => {
++  const corrigir = ev.target.closest("[data-corrigir-atividade]");
++  if (corrigir) {
++    const a = atividades.find((x) => x.id === Number(corrigir.dataset.corrigirAtividade));
++    const [dia, hora] = a.quando.split("T");
++    corrigindo = a.id; correcao = { dia, hora, local: a.local }; erroCorrecao = ""; campoCorrecao = "";
++    desenhar();
++    document.getElementById("cor-dia").focus();
++    return;
++  }
++  if (ev.target.closest("#cancelar-correcao")) {
++    const id = corrigindo;
++    corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = "";
++    desenhar();
++    document.querySelector(`[data-corrigir-atividade="${id}"]`)?.focus();
++    return;
++  }
++  const desmarcar = ev.target.closest("[data-desmarcar]");
++  if (desmarcar) {
++    const a = atividades.find((x) => x.id === Number(desmarcar.dataset.desmarcar));
++    if (!confirm(`Desmarcar ${a.titulo} (${quandoBonito(a.quando)})? Ela sai da tela dos alunos, e quem confirmou vê o aviso.`)) return;
++    desmarcar.disabled = true;
++    try {
++      const r = await painel.api(`/api/personal/atividades/${a.id}/desmarcar`, {});
++      mexida = { titulo: `${a.titulo} desmarcada`, texto: `Saiu da tela dos alunos. ${avisados(r.avisados)}` };
++      if (corrigindo === a.id) corrigindo = null;
++      marcada = null;
++      atividades = (await painel.api("/api/personal/atividades")).atividades;
++    } catch (e) {
++      mexida = { titulo: `Não deu pra desmarcar ${a.titulo}`, texto: e.message, erro: true };
++    }
++    desenhar();
++    document.getElementById("mexida").focus();
++  }
++});
++
+ painel.abrir(async () => {
+   atividades = (await painel.api("/api/personal/atividades")).atividades;
+   desenhar();
+diff --git a/public/estilo.css b/public/estilo.css
+index fad2198..3400524 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -103,7 +103,7 @@ label { font-weight: 600; }
+ /* "Copiar o plano de outro aluno": o ícone ao lado do título, e a lista com a mesma altura dos campos */
+ #titulo-copiar { display: flex; align-items: center; gap: 8px; }
+ select.campo { overflow: hidden; text-overflow: ellipsis; }
+-/* atividades extras do personal: quem vai e quem não vai, em listas curtas; a descrição longa quebra a linha */
++/* atividades extras (do personal e do aluno): quem vai e quem não vai, em listas curtas; a descrição longa quebra a linha */
+ textarea.campo { min-height: 96px; resize: vertical; }
+ .lista-atividades { display: grid; gap: 12px; }
+ .lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
+@@ -112,3 +112,7 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+ .resumo { font-size: 14px; }
+ .par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
++/* o aviso de que o personal mudou ou desmarcou a atividade: neutro, com a faixa da cor de destaque do lado */
++.novidade { display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--fundo); border-left: 4px solid var(--marca); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
++.novidade span { min-width: 0; }
++.acoes-atividade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+diff --git a/server.js b/server.js
+index 3f8a2d4..400a61f 100644
+--- a/server.js
++++ b/server.js
+@@ -57,6 +57,9 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
+   app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
+   app.post("/api/personal/atividades", comPersonal((req) => Atividades.marcar(db, req.body, agora())));
++  // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
++  app.post("/api/personal/atividades/:id", comPersonal((req) => Atividades.corrigir(db, req.params.id, req.body, agora())));
++  app.post("/api/personal/atividades/:id/desmarcar", comPersonal((req) => Atividades.desmarcar(db, req.params.id, agora())));
+   // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
+   const comAlunoDoPersonal = (fn) => comPersonal((req) => {
+     const aluno = Plano.alunoPorId(db, req.params.id);
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index a4b34b6..ca1abc2 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -93,6 +93,18 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: link errado diz o que fazer", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
+ 
++    // 5a. a correção da atividade, sem servidor: o personal passa a corrida pras 9h e o Pedro (que confirmou) vê o aviso
++    await p.goto(app + "/personal/atividades/#k=personal-demo");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
++    await p.fill("#cor-hora", "09:00");
++    await p.tap("#guardar-correcao");
++    await p.waitForSelector("#mexida");
++    conferir("demonstração estática: o personal corrige a hora da corrida", (await texto("#mexida")).includes("Corrida na praia corrigida") && (await texto("#mexida")).includes("às 9h"));
++    await p.goto(app + "/a/pedro-demo/");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    conferir("demonstração estática: o Pedro, que confirmou, vê a corrida às 9h com o aviso", /Mudou: agora é .+ às 9h\./.test(await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText()));
++
+     // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
+     const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;
+     const quebrados = [];
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 80880c7..b2f51ca 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -48,6 +48,17 @@ const PEDIDOS = [
+   ["POST", "/api/personal/atividades", JSON.stringify({ titulo: "Trilha", local: "Parque", dia: "2026-12-20", hora: "07:00" }), true],
+   ["POST", "/api/personal/atividades", JSON.stringify({ titulo: "Trilha", local: "Parque", dia: "2026-12-01", hora: "07:00" }), true],
+   ["GET", "/api/personal/atividades", null, true],
++  // corrigir e desmarcar (pedaço 2): o aviso pra quem confirmou sai igual nos dois
++  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque da Jaqueira" }), true],
++  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-01", hora: "09:00", local: "Parque" }), true],
++  ["POST", "/api/personal/atividades/2", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque" })],
++  ["POST", "/api/personal/atividades/1/desmarcar", "{}", true],
++  ["POST", "/api/personal/atividades/1/desmarcar", "{}", true],
++  ["POST", "/api/personal/atividades/99", JSON.stringify({ dia: "2026-12-28", hora: "09:00", local: "Parque" }), true],
++  ["GET", "/api/aluno/pedro-demo/atividades"],
++  ["GET", "/api/aluno/demo/atividades"],
++  ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
++  ["GET", "/api/personal/atividades", null, true],
+   ["GET", "/api/nada"],
+ ];
+ 
+diff --git a/test/e2e.js b/test/e2e.js
+index b5cb9e4..f5a4c3c 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -334,6 +334,43 @@ async function ilustracao(p, sel, tela) {
+     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
++    // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
++    await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
++    await r.waitForSelector("#form-correcao");
++    conferir("corrigir: o formulário vem com o dia, a hora e o local de agora", (await r.inputValue("#cor-hora")) === "07:00" && (await r.inputValue("#cor-dia")) === diaDaqui(5) && (await r.inputValue("#cor-local")) === "Portão principal do parque, perto da guarita");
++    await regua(r, "atividades corrigindo uma");
++    await r.fill("#cor-dia", diaDaqui(-1));
++    await r.tap("#guardar-correcao");
++    await r.waitForSelector("#erro-correcao");
++    conferir("corrigir: dia que já passou dá frase e o campo fica marcado", (await texto(r, "#erro-correcao")) === "Esse dia e hora já passaram. Escolha uma data daqui pra frente." && (await r.getAttribute("#cor-dia", "aria-invalid")) === "true");
++    await r.fill("#cor-dia", diaDaqui(5));
++    await r.fill("#cor-hora", "08:30");
++    await r.tap("#guardar-correcao");
++    await r.waitForSelector("#mexida");
++    conferir("corrigir: diz o que ficou e que quem confirmou vê o aviso", (await texto(r, "#mexida")).includes("Trilha do Morro corrigida") && (await texto(r, "#mexida")).includes("às 8h30") && (await texto(r, "#mexida")).includes("A pessoa que confirmou vê o aviso na tela dela."));
++    conferir("corrigir: a trilha na lista já mostra a hora nova", (await trilhaP().innerText()).includes("às 8h30") && (await trilhaP().innerText()).includes("Mudou depois de marcada"));
++    await regua(r, "atividades depois de corrigir");
++    await r.goto(link);
++    await r.waitForSelector("#conteudo:not([hidden])");
++    const trilhaMudou = await r.locator("[data-atividade]", { hasText: "Trilha do Morro" }).innerText();
++    conferir("a aluna que confirmou vê a hora nova e o aviso de que mudou", /Mudou: agora é .+ às 8h30\./.test(trilhaMudou) && !trilhaMudou.includes("às 7h"));
++    await regua(r, "aluna com o aviso de que mudou");
++    // 15. o personal desmarca a trilha: some da lista dele e da aluna, que vê o aviso no lugar
++    await r.goto(srv.base + "/personal/atividades#k=personal-demo");
++    await r.waitForSelector("#conteudo:not([hidden])");
++    let perguntaDesmarcar = "";
++    r.once("dialog", (d) => { perguntaDesmarcar = d.message(); d.accept(); });
++    await trilhaP().getByRole("button", { name: "Desmarcar Trilha do Morro" }).tap();
++    await r.waitForSelector("#mexida");
++    conferir("desmarcar: pergunta antes, com o nome e o dia", perguntaDesmarcar.startsWith("Desmarcar Trilha do Morro (") && perguntaDesmarcar.includes("quem confirmou vê o aviso"));
++    conferir("desmarcar: diz que saiu e que quem confirmou vê o aviso", (await texto(r, "#mexida")).includes("Trilha do Morro desmarcada") && (await texto(r, "#mexida")).includes("A pessoa que confirmou vê o aviso na tela dela."));
++    conferir("desmarcar: a trilha sai da lista do personal", (await trilhaP().count()) === 0 && (await texto(r, "#titulo-proximas")) === "Próximas atividades (2)");
++    await regua(r, "atividades depois de desmarcar");
++    await r.goto(link);
++    await r.waitForSelector("#conteudo:not([hidden])");
++    const desm = r.locator("[data-desmarcada]", { hasText: "Trilha do Morro" });
++    conferir("a aluna que confirmou vê 'Desmarcada pelo personal', sem os botões de responder", (await r.locator("[data-atividade]", { hasText: "Trilha do Morro" }).count()) === 0 && (await desm.count()) === 1 && (await desm.innerText()).includes("Desmarcada pelo personal.") && (await desm.locator("button").count()) === 0);
++    await regua(r, "aluna com o aviso de desmarcada");
+     // as três telas do personal sem a chave no link: a mesma frase inteira, e nenhuma chamada à API sem a chave
+     const semChave = [];
+     const anotar = (req) => { if (req.url().includes("/api/")) semChave.push(req.url()); };
+@@ -347,6 +384,33 @@ async function ilustracao(p, sel, tela) {
+     conferir("sem a chave: nenhuma tela do personal chama a API", semChave.length === 0);
+     await ctx3.close();
+ 
++    // 16. a demonstração: o Pedro, que tinha confirmado, vê que o aulão mudou de hora e que o pedal foi desmarcado
++    const ctx5 = await browser.newContext(celular);
++    const pd = await ctx5.newPage();
++    await pd.goto(srv.base + "/a/pedro-demo");
++    await pd.waitForSelector("#conteudo:not([hidden])");
++    conferir("demonstração: o Pedro vê que o aulão mudou pras 8h", /Mudou: agora é .+ às 8h\./.test(await pd.locator("[data-atividade]", { hasText: "Aulão funcional" }).innerText()));
++    conferir("demonstração: o Pedro vê o pedal desmarcado", (await pd.locator("[data-desmarcada]", { hasText: "Pedal na orla" }).count()) === 1);
++    await regua(pd, "aluno com os avisos da demonstração");
++    await pd.goto(srv.base + "/a/carlos-demo");
++    await pd.waitForSelector("#conteudo:not([hidden])");
++    conferir("demonstração: quem não confirmou o aulão não vê aviso nem o pedal desmarcado", (await pd.locator("[data-mudou], [data-desmarcada]").count()) === 0);
++    // apoio de teste: o personal cola um local longo sem espaço (100 letras, o teto) — a 327px nada rola de lado,
++    // nem o aviso do aluno nem o cartão do personal
++    const longo = "Rua" + "X".repeat(97);
++    const cor = await fetch(srv.base + "/api/personal/atividades/2", { method: "POST", headers: { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" }, body: JSON.stringify({ dia: diaDaqui(20), hora: "08:00", local: longo }) });
++    conferir("apoio: a correção com o local no teto (100 letras) é aceita", cor.status === 201);
++    await pd.goto(srv.base + "/a/pedro-demo");
++    await pd.waitForSelector("[data-mudou]");
++    conferir("apoio: o Pedro vê o local novo no aviso", (await texto(pd, "[data-mudou]")).includes(longo));
++    await regua(pd, "aluno com o aviso de local longo sem espaço");
++    await pd.goto(srv.base + "/personal/atividades#k=personal-demo");
++    await pd.waitForSelector("#conteudo:not([hidden])");
++    await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
++    await pd.waitForSelector("#form-correcao");
++    await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
++    await ctx5.close();
++
+     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
+     // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
+     const ctx4 = await browser.newContext(celular);
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index e786cf7..7b34036 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -622,3 +622,120 @@ test("atividades do personal: a página /personal/atividades é servida", async
+   assert.match((await s.pedir("/personal/atividades")).corpo, /atividades\.js/);
+   await s.fechar();
+ });
++
++// pedaço 2: o personal corrige (dia, hora, local) ou desmarca uma atividade já marcada
++const mexer = (s, chave) => (caminho, corpo) => fetch(`${s.base}/api/personal/atividades/${caminho}`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: JSON.stringify(corpo ?? {}) }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
++const doAluno = (s, chave) => fetch(`${s.base}/api/aluno/${chave}/atividades`).then((x) => x.json());
++
++test("atividades do personal: corrige dia, hora e local; quem confirmou vê que mudou, quem não confirmou não", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
++  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
++  assert.equal(corrida.mudou, null, "antes de corrigir, nada mudou");
++  const r = await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: "  Praia do Pina " });
++  assert.equal(r.status, 201);
++  assert.deepEqual(r.corpo.atividade, { id: corrida.id, titulo: "Corrida na praia", local: "Praia do Pina", quando: "2026-03-15T07:00", descricao: corrida.descricao, mudou: { quando: true, local: true } });
++  // Pedro tinha confirmado: vê o dia e a hora novos e o aviso
++  const doPedro = (await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id);
++  assert.equal(doPedro.quando, "2026-03-15T07:00");
++  assert.equal(doPedro.local, "Praia do Pina");
++  assert.deepEqual(doPedro.mudou, { quando: true, local: true });
++  // Bianca disse que não vai e Marina não respondeu: veem o dia novo, sem o aviso
++  for (const chave of ["bianca-demo", "demo"]) assert.equal((await doAluno(s, chave)).find((a) => a.id === corrida.id).mudou, null, chave);
++  // as confirmações continuam (o personal ainda vê quem vai)
++  assert.deepEqual((await p.listar()).corpo.atividades.find((a) => a.id === corrida.id).vao, ["Carlos Mendes", "Júlia Rocha", "Pedro Lima"]);
++  // corrigir de novo guarda o de ANTES da primeira correção: voltar ao local de antes tira o "mudou" do local
++  await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: corrida.local });
++  assert.deepEqual((await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id).mudou, { quando: true, local: false });
++  await m(String(corrida.id), { dia: "2026-03-14", hora: "06:30", local: corrida.local });
++  assert.equal((await doAluno(s, "pedro-demo")).find((a) => a.id === corrida.id).mudou, null, "de volta ao que era, nada mudou");
++  await s.fechar();
++});
++
++test("atividades do personal: a correção recusa data passada, campo vazio e atividade que não existe, e nada muda", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
++  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
++  const certo = { dia: "2026-03-15", hora: "07:00", local: "Praia do Pina" };
++  for (const [over, frase] of [
++    [{ dia: "2026-03-09" }, "Esse dia e hora já passaram. Escolha uma data daqui pra frente."],
++    [{ dia: "2026-03-10", hora: "11:00" }, "Esse dia e hora já passaram. Escolha uma data daqui pra frente."],
++    [{ dia: "2026-02-30" }, "Escolha o dia da atividade."],
++    [{ hora: "7h" }, "Escolha a hora da atividade."],
++    [{ local: "  " }, "Escreva onde vai ser a atividade."],
++    [{ local: "L".repeat(101) }, "O local pode ter até 100 letras."],
++  ]) {
++    const r = await m(String(corrida.id), { ...certo, ...over });
++    assert.equal(r.status, 400, JSON.stringify(over).slice(0, 40));
++    assert.equal(r.corpo.erro, frase);
++  }
++  let r = await m("999", certo);
++  assert.equal(r.status, 404);
++  assert.equal(r.corpo.erro, "Essa atividade não existe mais. Atualize a página.");
++  const depois = (await p.listar()).corpo.atividades.find((a) => a.id === corrida.id);
++  assert.equal(depois.quando, corrida.quando, "nenhuma recusa mudou o dia");
++  assert.equal(depois.local, corrida.local);
++  // a que já aconteceu não se corrige nem se desmarca
++  s.db.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Trilha', 'Serra', '2026-03-08T07:00')").run();
++  const passada = Number(s.db.prepare("SELECT MAX(id) AS id FROM atividades").get().id);
++  for (const caminho of [String(passada), `${passada}/desmarcar`]) {
++    r = await m(caminho, certo);
++    assert.equal(r.status, 409, caminho);
++    assert.equal(r.corpo.erro, "Essa atividade já aconteceu: não dá mais pra mudar.");
++  }
++  await s.fechar();
++});
++
++test("atividades do personal: desmarcar tira a atividade das listas e só quem confirmou vê o aviso", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo"), m = mexer(s, "personal-demo");
++  const corrida = (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
++  const r = await m(`${corrida.id}/desmarcar`);
++  assert.equal(r.status, 201);
++  assert.deepEqual(r.corpo, { ok: true, atividade: { id: corrida.id, titulo: "Corrida na praia", quando: corrida.quando }, avisados: 3 });
++  assert.ok(!(await p.listar()).corpo.atividades.some((a) => a.id === corrida.id), "some da lista do personal");
++  // Pedro tinha confirmado: no lugar da atividade, o aviso (sem os botões de responder)
++  const doPedro = (await doAluno(s, "pedro-demo")).filter((a) => a.id === corrida.id);
++  assert.deepEqual(doPedro, [{ id: corrida.id, titulo: "Corrida na praia", local: corrida.local, quando: corrida.quando, desmarcada: true }]);
++  // Bianca (não vai) e Marina (sem resposta): a atividade some, sem aviso
++  for (const chave of ["bianca-demo", "demo"]) assert.ok(!(await doAluno(s, chave)).some((a) => a.id === corrida.id), chave);
++  // ninguém confirma mais a desmarcada, e ela não se corrige nem se desmarca de novo
++  const resp = await fetch(`${s.base}/api/aluno/demo/atividades/${corrida.id}/presenca`, { method: "POST", headers: { "Content-Type": "application/json" }, body: '{"vai":true}' });
++  assert.equal(resp.status, 409);
++  assert.equal((await resp.json()).erro, "Essa atividade foi desmarcada pelo personal: não dá mais pra confirmar.");
++  for (const caminho of [String(corrida.id), `${corrida.id}/desmarcar`]) {
++    const x = await m(caminho, { dia: "2026-03-15", hora: "07:00", local: "Praia" });
++    assert.equal(x.status, 409, caminho);
++    assert.equal(x.corpo.erro, "Essa atividade já foi desmarcada.");
++  }
++  await s.fechar();
++});
++
++test("atividades do personal: sem a chave do personal (ou com a do aluno) não corrige nem desmarca", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const corrida = (await extras(s, "personal-demo").listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
++  for (const chave of [undefined, "errada", "demo", hashDaChave("personal-demo")]) {
++    const m = mexer(s, chave);
++    for (const r of [await m(String(corrida.id), { dia: "2026-03-15", hora: "07:00", local: "Praia" }), await m(`${corrida.id}/desmarcar`)]) {
++      assert.equal(r.status, 403, `chave ${chave}`);
++      assert.match(r.corpo.erro, /link do painel/);
++    }
++  }
++  const igual = s.db.prepare("SELECT quando, local, quando_antes, local_antes, desmarcada FROM atividades WHERE id = ?").get(corrida.id);
++  assert.deepEqual({ ...igual }, { quando: corrida.quando, local: corrida.local, quando_antes: null, local_antes: null, desmarcada: 0 }, "nada mudou");
++  await s.fechar();
++});
++
++test("banco de antes da correção de atividades ganha as colunas novas ao abrir, sem perder a atividade", () => {
++  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
++  const { DatabaseSync } = require("node:sqlite");
++  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
++  const velho = new DatabaseSync(arq);
++  velho.exec("CREATE TABLE atividades (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, local TEXT NOT NULL, quando TEXT NOT NULL, descricao TEXT NOT NULL DEFAULT '')");
++  velho.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Trilha', 'Serra', '2026-03-14T07:00')").run();
++  velho.close();
++  const db = abrir(arq);
++  assert.deepEqual({ ...db.prepare("SELECT titulo, quando_antes, local_antes, desmarcada FROM atividades").get() }, { titulo: "Trilha", quando_antes: null, local_antes: null, desmarcada: 0 });
++  db.close();
++  assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
++});

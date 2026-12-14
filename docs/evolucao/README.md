@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 15:28 — Dev + Teste: O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso
+
+Commit `871e663 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Atividade extra, pedaço 2: o personal não tinha como mudar a hora nem desmarcar a corrida já marcada, e quem confirmou não ficava sabendo
+- Teste: o personal com pressa cola um local de 100 letras sem espaço; a tela do aluno rolava de lado a 327px (largura 1037) — a lista do aluno não quebrava a linha do local; teste que falhava + issue #1, consertado
+
+**Implementado**
+
+- POST /api/personal/atividades/:id corrige dia, hora e local (as mesmas regras de marcar, recusa data passada) e POST /api/personal/atividades/:id/desmarcar, só com a chave do personal, no servidor e na demonstração estática
+- 'Corrigir' e 'Desmarcar' em cada atividade do painel; o aluno que confirmou vê 'Mudou: agora é …' ou 'Desmarcada pelo personal', e a desmarcada some da lista
+- demonstração: o aulão mudou pras 8h e o pedal de domingo foi desmarcado (o Pedro vê os dois avisos)
+- a lista do aluno quebra a linha de local, título e descrição longos
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → toque em Corrigir na Corrida na praia, mude a hora e Guardar; depois abra https://gabrielmabu.github.io/personal/app/a/pedro-demo/ e veja 'Mudou: agora é…' (e o Pedal na orla desmarcado)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 2089 linhas · maior arquivo public/plano.js (232) · 48 testes do servidor · 112 conferências no navegador · 15 rotas (0 sem teste aparente)
+
+**Código:** +456 −21 em 15 arquivo(s) ([o que mudou](2026-12-14-1528-dev/mudancas.diff))
+
+<img src="2026-12-14-1528-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-1528-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1528-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-1528-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-14-1528-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 15:20 — Dev + Produto: O laranja só na ação principal de cada tela
 
 Commit `4d05e37 (a rodada sobe no commit seguinte)`
