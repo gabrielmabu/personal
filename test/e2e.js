@@ -44,6 +44,13 @@ async function regua(p, tela) {
 
 const texto = (p, sel) => p.locator(sel).innerText();
 
+// a ilustração da tela (SVG feito no projeto): aparece, é uma imagem pra o leitor de tela e tem um nome que diz o que mostra
+async function ilustracao(p, sel, tela) {
+  const svg = p.locator(`${sel} svg[data-ilustracao]`);
+  const info = (await svg.count()) === 1 && await svg.evaluate((el) => ({ role: el.getAttribute("role"), nome: el.getAttribute("aria-label") || "", alto: el.getBoundingClientRect().height }));
+  conferir(`${tela}: mostra a ilustração, com role="img" e um nome${info ? ` ("${info.nome}")` : " (não achei)"}`, !!info && info.role === "img" && /^Ilustração: .{10,}/.test(info.nome) && info.alto > 40);
+}
+
 (async () => {
   const srv = await subir();
   const browser = await chromium.launch();
@@ -75,6 +82,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
+    await ilustracao(p, "#presenca", "plano depois do check-in");
 
     // 4. confirmar a corrida na praia
     const corrida = p.locator("[data-atividade]", { hasText: "Corrida na praia" });
@@ -93,6 +101,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
     conferir("ranking: não oferece marcar de novo", (await p.locator("#checkin").count()) === 0);
     conferir("ranking: a turma aparece em ordem, só com nome e inicial", (await texto(p, ".ranking li:first-child")).includes("Pedro L."));
     conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
+    await ilustracao(p, "#conteudo", "ranking");
     await regua(p, "ranking");
     await ctx.close();
 
@@ -131,6 +140,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
     conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
     const link = await r.inputValue("#link-novo");
     conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
+    await ilustracao(r, "#novo", "painel depois de cadastrar");
     conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
     await r.tap("#copiar");
     await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
@@ -148,7 +158,11 @@ const texto = (p, sel) => p.locator(sel).innerText();
     await r.getByRole("link", { name: "Montar o plano de Rafaela Costa" }).tap();
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("editor: diz de quem é o plano", (await texto(r, "h1")) === "Plano de Rafaela");
+    await ilustracao(r, "#conteudo", "editor sem nenhum treino");
     await r.tap("#novo-treino");
+    await ilustracao(r, "#conteudo", "editor com o treino sem exercício");
+    conferir("editor: o treino sem exercício diz o que fazer", (await texto(r, "#sem-exercicio")) === "Nenhum exercício ainda. Ponha o primeiro aqui embaixo.");
+    await regua(r, "editor com o treino sem exercício");
     await r.fill("#treino-nome", "Pernas e glúteos");
     await r.fill("#ex-nome", "Agachamento livre");
     await r.fill("#ex-series", "25");
@@ -218,6 +232,18 @@ const texto = (p, sel) => p.locator(sel).innerText();
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
     await ctx3.close();
+
+    // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
+    // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
+    const ctx4 = await browser.newContext(celular);
+    const v = await ctx4.newPage();
+    await v.route("**/api/personal/alunos", (rota) => rota.request().method() === "GET" ? rota.fulfill({ json: { alunos: [] } }) : rota.continue());
+    await v.goto(srv.base + "/personal#k=personal-demo");
+    await v.waitForSelector("#conteudo:not([hidden])");
+    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro acima.");
+    await ilustracao(v, "#conteudo", "painel sem aluno");
+    await regua(v, "painel sem aluno");
+    await ctx4.close();
   } catch (e) {
     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
   } finally {

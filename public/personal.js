@@ -11,6 +11,7 @@ function cartaoNovo() {
   const link = location.origin + novo.link;
   const zap = "https://wa.me/?text=" + encodeURIComponent(`Oi, ${novo.aluno.nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
+    ${ilustracao("prancheta", "pequena")}
     <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
     <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
     <label class="suave" for="link-novo">Link do aluno</label>
@@ -44,7 +45,7 @@ function desenhar() {
     ${cartaoNovo()}
     <section class="cartao" aria-labelledby="titulo-alunos">
       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
-      ${lista ? `<ul class="alunos">${lista}</ul>` : `<p class="suave">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
+      ${lista ? `<ul class="alunos">${lista}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
     </section>`;
 }
 

@@ -36,7 +36,7 @@ function campo(id, rotulo, valor, extra = "", ajuda = "") {
 }
 
 function blocoTreino() {
-  if (!treinos.length) return `<p>Nenhum treino ainda. Comece pelo Treino A: dê um nome e ponha os exercícios.</p>
+  if (!treinos.length) return `${ilustracao("ficha", "pequena")}<p>Nenhum treino ainda. Comece pelo Treino A: dê um nome e ponha os exercícios.</p>
     <button class="botao largo" id="novo-treino" type="button">${icone("mais")} Criar o Treino A</button>`;
   const t = treinos[atual], letra = LETRAS[atual];
   const botoes = treinos.map((x, i) => `<button type="button" data-treino="${i}" aria-pressed="${i === atual}" aria-label="Treino ${LETRAS[i]}${x.nome ? ": " + esc(x.nome) : ""}">${LETRAS[i]}</button>`).join("");
@@ -46,7 +46,7 @@ function blocoTreino() {
     ${campo("treino-nome", "Nome do treino", t.nome, `maxlength="${teto.nome_treino}" placeholder="Ex.: Pernas e glúteos"`)}
     ${campo("treino-foco", "Foco (opcional)", t.foco, `maxlength="${teto.foco}" placeholder="Ex.: Força de membros inferiores"`)}
     <h3>Exercícios do Treino ${letra} (${t.exercicios.length})</h3>
-    ${t.exercicios.length ? `<ol class="exercicios editor" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `<p class="suave">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
+    ${t.exercicios.length ? `<ol class="exercicios editor" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `${ilustracao("ficha", "pequena")}<p class="suave" id="sem-exercicio">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
     <p class="suave" id="aviso-lista" role="status">${esc(avisoLista)}</p>
     <form class="cartao destaque" id="form-ex" novalidate aria-labelledby="titulo-add">
       <h3 id="titulo-add">${editando === null ? `Pôr exercício no Treino ${letra}` : `Corrigir o exercício ${editando + 1} do Treino ${letra}`}</h3>

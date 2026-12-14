@@ -19,6 +19,59 @@ const ICONES = {
 };
 const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
 
+// As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
+// #fff1e8, laranjas #fdba74/#fed7aa/#fb923c, traço #9a3412 de 7px com ponta redonda). Feitas no projeto, sem arte de fora.
+const TRACO = 'stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const ILUSTRACOES = {
+  // sucesso do check-in: halter no chão e a marca de feito no sol
+  checkin: ["Ilustração: um halter no chão e um sol com a marca de feito", "0 0 320 140", `
+    <rect width="320" height="140" rx="16" fill="#fff1e8"/>
+    <circle cx="232" cy="58" r="34" fill="#fdba74"/>
+    <path d="M0 112c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v28H0z" fill="#fed7aa"/>
+    <g ${TRACO}>
+      <path d="M216 58l11 11 21-22"/>
+      <path d="M84 70v40M140 70v40M68 80v20M156 80v20M84 90h56"/>
+      <path d="M48 40l6 6M60 30v8M38 54h8"/>
+    </g>`],
+  // ranking: o pódio, com a aluna de braços pra cima no lugar mais alto
+  podio: ["Ilustração: uma aluna comemorando no alto do pódio", "0 0 320 150", `
+    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
+    <circle cx="262" cy="38" r="18" fill="#fed7aa"/>
+    <rect x="125" y="74" width="70" height="76" fill="#fdba74"/>
+    <rect x="55" y="98" width="70" height="52" fill="#fed7aa"/>
+    <rect x="195" y="112" width="70" height="38" fill="#fb923c" opacity=".55"/>
+    <g ${TRACO}>
+      <circle cx="160" cy="28" r="9" fill="#9a3412" stroke="none"/>
+      <path d="M160 40v18M160 46l-13-12M160 46l13-12M160 58l-6 13M160 58l6 13"/>
+      <path d="M124 26l-8-6M196 26l8-6M132 10l-4-6M188 10l4-6" stroke="#fb923c" stroke-width="5"/>
+    </g>`],
+  // painel (lista vazia e aluno recém-cadastrado): a prancheta do personal e um aluno chegando, acenando
+  prancheta: ["Ilustração: a prancheta do personal e um aluno chegando, acenando", "0 0 320 160", `
+    <rect width="320" height="160" rx="16" fill="#fff1e8"/>
+    <path d="M0 136c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v24H0z" fill="#fed7aa"/>
+    <g ${TRACO}>
+      <rect x="66" y="28" width="104" height="112" rx="10" fill="#fff"/>
+      <rect x="96" y="18" width="44" height="20" rx="6" fill="#fdba74"/>
+      <path d="M88 70h60M88 92h60M88 114h34" stroke="#fb923c"/>
+      <circle cx="236" cy="50" r="11" fill="#9a3412" stroke="none"/>
+      <path d="M232 66l-4 34M230 74l20-12M230 74l-16 12M228 100l10 26M228 100l-10 26"/>
+    </g>`],
+  // treino sem exercício: a ficha em branco, um lápis pronto pra escrever e o halter no topo
+  ficha: ["Ilustração: uma ficha de treino em branco e um lápis", "0 0 320 150", `
+    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
+    <circle cx="64" cy="44" r="24" fill="#fed7aa"/>
+    <g ${TRACO}>
+      <rect x="104" y="18" width="112" height="118" rx="10" fill="#fff"/>
+      <path d="M138 42v14M182 42v14M138 49h44"/>
+      <path d="M124 78h72M124 98h72M124 118h40" stroke="#fdba74" stroke-dasharray="1 14"/>
+      <path d="M238 124l40-40 12 12-40 40h-12z" fill="#fdba74"/>
+    </g>`],
+};
+const ilustracao = (n, classe = "") => {
+  const [nome, caixa, desenho] = ILUSTRACOES[n];
+  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" role="img" aria-label="${nome}">${desenho}</svg>`;
+};
+
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 async function api(url, corpo, cabecalhos = {}) {

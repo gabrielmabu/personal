@@ -107,6 +107,18 @@
    "tipo": "passo",
    "texto": "Passo 1: lendo backlog, diário e a proposta de ilustração e rodando verificar",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T14:14:26.797Z",
+   "tipo": "passo",
+   "texto": "Passo 2: desenhando os 4 SVGs (check-in, pódio, prancheta, ficha em branco) e pondo nas telas",
+   "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T14:16:33.997Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar os prints, portão, diário e commit",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -120,5 +132,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:13:28.808Z"
+ "atualizado": "2026-12-14T14:16:33.997Z"
 }

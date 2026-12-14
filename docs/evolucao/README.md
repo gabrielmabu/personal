@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:16 — Dev + Teste: Ilustrações no tema do personal em 4 telas: check-in, ranking, painel e plano sem exercício
+
+Commit `ed8b45a (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O acabamento visual falhava em 4 das 5 telas no juiz cego: só a página inicial tinha ilustração
+- Teste: a lista vazia do Painel não aparece na demonstração (a lista de alunos é uma só); o e2e abre o painel com a API respondendo lista vazia (page.route) e confere a prancheta, a frase e a régua a 327px — sem defeito
+
+**Implementado**
+
+- 4 SVGs feitos na rodada, no traço e na paleta da praia da página inicial (comum.js → ilustracao()): halter e sol com marca de feito no check-in, pódio no Ranking, prancheta com aluno acenando no Painel (lista vazia e aluno recém-cadastrado), ficha em branco com lápis no Montar o plano (sem treino e treino sem exercício)
+- role=img e nome em cada um; e2e confere os 6 lugares (falhava antes)
+- momento novo nos prints: treino novo ainda sem exercício
+
+**Pra ver no app:** /a/carlos-demo → toque em "Treinei hoje"; /a/demo/ranking (o pódio acima da turma); /personal#k=personal-demo → cadastre um aluno; /personal/aluno/2#k=personal-demo → toque em "+" (treino sem exercício) — com DEMO=1 npm start
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1227 linhas · maior arquivo public/plano.js (195) · 28 testes do servidor · 56 conferências no navegador · 10 rotas (0 sem teste aparente)
+
+**Código:** +108 −4 em 9 arquivo(s) ([o que mudou](2026-12-14-1116-dev/mudancas.diff))
+
+<img src="2026-12-14-1116-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-1116-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-1116-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-1116-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1116-dev/6c-treino-sem-exercicio.jpg" width="160" alt="Montar o plano do aluno — treino novo, ainda sem exercício">
+
 ## 2026-12-14 11:06 — Dev + Designer: O personal corrige um exercício já posto e muda a ordem (plano, pedaço 2)
 
 Commit `c915443 (a rodada sobe no commit seguinte)`

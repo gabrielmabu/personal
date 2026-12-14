@@ -299,6 +299,26 @@
         ]
       },
       {
+        "arquivo": "6c-treino-sem-exercicio.jpg",
+        "nome": "Montar o plano do aluno — treino novo, ainda sem exercício",
+        "aparelho": "celular",
+        "momento_de": "Montar o plano do aluno",
+        "passos": [
+          {
+            "ir": "/personal/aluno/2#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "#novo-treino"
+          },
+          {
+            "esperar": "#sem-exercicio"
+          }
+        ]
+      },
+      {
         "arquivo": "6a-plano-salvo.jpg",
         "nome": "Montar o plano do aluno — depois de pôr um exercício e salvar",
         "aparelho": "celular",

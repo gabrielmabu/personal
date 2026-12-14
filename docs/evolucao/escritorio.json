@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T14:12:30.067Z",
+  "atualizado": "2026-12-14T14:16:58.483Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,16 +19,17 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 3,
+      "rodadas": 4,
       "pastas": [
+        "2026-12-14-1116-dev",
         "2026-12-14-1106-dev",
         "2026-12-14-1046-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O personal corrige um exercício já posto e muda a ordem (plano, pedaço 2)",
-        "data": "2026-12-14T14:06:59.706Z",
-        "pasta": "2026-12-14-1106-dev",
+        "titulo": "Ilustrações no tema do personal em 4 telas: check-in, ranking, painel e plano sem exercício",
+        "data": "2026-12-14T14:16:45.584Z",
+        "pasta": "2026-12-14-1116-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -36,14 +37,15 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-14-1116-dev",
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)",
-        "data": "2026-12-14T13:46:19.156Z",
-        "pasta": "2026-12-14-1046-dev",
+        "titulo": "Ilustrações no tema do personal em 4 telas: check-in, ranking, painel e plano sem exercício",
+        "data": "2026-12-14T14:16:45.584Z",
+        "pasta": "2026-12-14-1116-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -116,8 +118,8 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 0,
-        "propostas": 0,
+        "rodadas": 1,
+        "propostas": 1,
         "nada_a_propor": 0,
         "acertou": 0,
         "em_parte": 0,

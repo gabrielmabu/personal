@@ -9,6 +9,7 @@ function cartaoPresenca() {
   if (dados.checkin_hoje) {
     const qual = dados.checkin_hoje.treino ? ` (Treino ${esc(dados.checkin_hoje.treino)})` : "";
     return `<section class="cartao feito" id="presenca" aria-label="Presença de hoje">
+      ${ilustracao("checkin", "pequena")}
       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
       <p>Ela já conta no ranking da turma.</p>
       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>

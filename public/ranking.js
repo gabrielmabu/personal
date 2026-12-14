@@ -31,6 +31,7 @@ function desenhar() {
     </section>
     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
       <h2 id="titulo-turma">A turma</h2>
+      ${ilustracao("podio", "pequena")}
       <ol class="ranking">${lista}</ol>
     </section>`;
 }

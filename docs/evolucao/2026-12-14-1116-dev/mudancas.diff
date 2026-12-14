@@ -1,0 +1,261 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 25d07bc..482e2c8 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) Ilustração vetorial no tema do personal no sucesso do check-in (Plano de treinos), no Ranking, na lista vazia do Painel do personal e no treino sem exercício (Montar o plano): SVGs feitos na rodada, no traço da página inicial. Serve: tarefas 1, 2 e 4. Pronto quando: as 4 telas mostram a ilustração nos prints (o vazio do Painel ganha um momento em `config.app.telas`), o e2e confere que cada SVG tem `role="img"` e um nome, e o juiz cego cai de 21 para 17 "não atende" (proposta `docs/decisoes/2026-12-14-1130-design-ilustracao-nas-telas.md`).
++- [~] (design) Ilustração vetorial no tema do personal no sucesso do check-in (Plano de treinos), no Ranking, na lista vazia do Painel do personal e no treino sem exercício (Montar o plano): SVGs feitos na rodada, no traço da página inicial. Serve: tarefas 1, 2 e 4. Pronto quando: as 4 telas mostram a ilustração nos prints (o vazio do Painel ganha um momento em `config.app.telas`), o e2e confere que cada SVG tem `role="img"` e um nome, e o juiz cego cai de 21 para 17 "não atende" (proposta `docs/decisoes/2026-12-14-1130-design-ilustracao-nas-telas.md`).
+ - [x] (2026-12-14, `0c344bf`) Painel do personal (`/personal#k=<chave do personal>`): cadastra o aluno só com o nome e recebe o link dele (`/a/<chave>`) pra copiar e mandar. Serve: tarefa 4. Pronto quando: teste do servidor cria o aluno (recusa nome vazio e com mais de 60 letras, recusa sem a chave do personal) e a chave do aluno fica só com hash no banco (como já é hoje); o e2e cria um aluno a 327px e abre o link dele.
+ - [x] (2026-12-14, `b1798f4`) O personal monta o plano do aluno: cria os treinos (A, B, C…) e põe os exercícios com séries, repetições, carga e descanso. Serve: tarefa 1. Pronto quando: teste do servidor guarda e devolve o plano (com teto de tamanho e recusa de séries fora de 1 a 20), e o e2e monta um treino a 327px e ele aparece na tela do aluno. Dividido em 3 pedaços (este é o 1º: criar treinos, pôr e tirar exercícios, salvar; o aluno vê).
+ - [x] (2026-12-14, `243b8d6`) Plano, pedaço 2: o personal corrige um exercício já posto (toca nele, muda séries/carga/descanso) e muda a ordem (subir/descer), sem tirar e pôr de novo. Serve: tarefa 1. Pronto quando: teste do servidor guarda a ordem nova; o e2e corrige a carga de um exercício a 327px e a aluna vê a carga nova.
+diff --git a/loop.config.json b/loop.config.json
+index 4047c1b..7882515 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -298,6 +298,26 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "6c-treino-sem-exercicio.jpg",
++        "nome": "Montar o plano do aluno — treino novo, ainda sem exercício",
++        "aparelho": "celular",
++        "momento_de": "Montar o plano do aluno",
++        "passos": [
++          {
++            "ir": "/personal/aluno/2#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "#novo-treino"
++          },
++          {
++            "esperar": "#sem-exercicio"
++          }
++        ]
++      },
+       {
+         "arquivo": "6a-plano-salvo.jpg",
+         "nome": "Montar o plano do aluno — depois de pôr um exercício e salvar",
+diff --git a/public/aluno.js b/public/aluno.js
+index 95dc901..695c664 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -9,6 +9,7 @@ function cartaoPresenca() {
+   if (dados.checkin_hoje) {
+     const qual = dados.checkin_hoje.treino ? ` (Treino ${esc(dados.checkin_hoje.treino)})` : "";
+     return `<section class="cartao feito" id="presenca" aria-label="Presença de hoje">
++      ${ilustracao("checkin", "pequena")}
+       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
+       <p>Ela já conta no ranking da turma.</p>
+       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
+diff --git a/public/comum.js b/public/comum.js
+index dac4eb7..dfa938b 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -19,6 +19,59 @@ const ICONES = {
+ };
+ const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+ 
++// As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
++// #fff1e8, laranjas #fdba74/#fed7aa/#fb923c, traço #9a3412 de 7px com ponta redonda). Feitas no projeto, sem arte de fora.
++const TRACO = 'stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
++const ILUSTRACOES = {
++  // sucesso do check-in: halter no chão e a marca de feito no sol
++  checkin: ["Ilustração: um halter no chão e um sol com a marca de feito", "0 0 320 140", `
++    <rect width="320" height="140" rx="16" fill="#fff1e8"/>
++    <circle cx="232" cy="58" r="34" fill="#fdba74"/>
++    <path d="M0 112c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v28H0z" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <path d="M216 58l11 11 21-22"/>
++      <path d="M84 70v40M140 70v40M68 80v20M156 80v20M84 90h56"/>
++      <path d="M48 40l6 6M60 30v8M38 54h8"/>
++    </g>`],
++  // ranking: o pódio, com a aluna de braços pra cima no lugar mais alto
++  podio: ["Ilustração: uma aluna comemorando no alto do pódio", "0 0 320 150", `
++    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
++    <circle cx="262" cy="38" r="18" fill="#fed7aa"/>
++    <rect x="125" y="74" width="70" height="76" fill="#fdba74"/>
++    <rect x="55" y="98" width="70" height="52" fill="#fed7aa"/>
++    <rect x="195" y="112" width="70" height="38" fill="#fb923c" opacity=".55"/>
++    <g ${TRACO}>
++      <circle cx="160" cy="28" r="9" fill="#9a3412" stroke="none"/>
++      <path d="M160 40v18M160 46l-13-12M160 46l13-12M160 58l-6 13M160 58l6 13"/>
++      <path d="M124 26l-8-6M196 26l8-6M132 10l-4-6M188 10l4-6" stroke="#fb923c" stroke-width="5"/>
++    </g>`],
++  // painel (lista vazia e aluno recém-cadastrado): a prancheta do personal e um aluno chegando, acenando
++  prancheta: ["Ilustração: a prancheta do personal e um aluno chegando, acenando", "0 0 320 160", `
++    <rect width="320" height="160" rx="16" fill="#fff1e8"/>
++    <path d="M0 136c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v24H0z" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <rect x="66" y="28" width="104" height="112" rx="10" fill="#fff"/>
++      <rect x="96" y="18" width="44" height="20" rx="6" fill="#fdba74"/>
++      <path d="M88 70h60M88 92h60M88 114h34" stroke="#fb923c"/>
++      <circle cx="236" cy="50" r="11" fill="#9a3412" stroke="none"/>
++      <path d="M232 66l-4 34M230 74l20-12M230 74l-16 12M228 100l10 26M228 100l-10 26"/>
++    </g>`],
++  // treino sem exercício: a ficha em branco, um lápis pronto pra escrever e o halter no topo
++  ficha: ["Ilustração: uma ficha de treino em branco e um lápis", "0 0 320 150", `
++    <rect width="320" height="150" rx="16" fill="#fff1e8"/>
++    <circle cx="64" cy="44" r="24" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <rect x="104" y="18" width="112" height="118" rx="10" fill="#fff"/>
++      <path d="M138 42v14M182 42v14M138 49h44"/>
++      <path d="M124 78h72M124 98h72M124 118h40" stroke="#fdba74" stroke-dasharray="1 14"/>
++      <path d="M238 124l40-40 12 12-40 40h-12z" fill="#fdba74"/>
++    </g>`],
++};
++const ilustracao = (n, classe = "") => {
++  const [nome, caixa, desenho] = ILUSTRACOES[n];
++  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" role="img" aria-label="${nome}">${desenho}</svg>`;
++};
++
+ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+ 
+ async function api(url, corpo, cabecalhos = {}) {
+diff --git a/public/estilo.css b/public/estilo.css
+index 7c70f02..d16a547 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -58,6 +58,8 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .etiqueta { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--ok); }
+ .aviso { padding: 12px 16px; border-radius: 12px; background: #fef2f2; color: #991b1b; font-size: 14px; }
+ .ilustracao { width: 100%; height: auto; display: block; }
++/* dentro de um cartão: a ilustração não passa de 240px nem empurra o conteúdo pra baixo da dobra */
++.ilustracao.pequena { max-width: 240px; margin: 0 auto; clip-path: inset(0 round 12px); }
+ .par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+ a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
+ 
+diff --git a/public/personal.js b/public/personal.js
+index 7314a60..fba9973 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -11,6 +11,7 @@ function cartaoNovo() {
+   const link = location.origin + novo.link;
+   const zap = "https://wa.me/?text=" + encodeURIComponent(`Oi, ${novo.aluno.nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
+   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
++    ${ilustracao("prancheta", "pequena")}
+     <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
+     <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
+     <label class="suave" for="link-novo">Link do aluno</label>
+@@ -44,7 +45,7 @@ function desenhar() {
+     ${cartaoNovo()}
+     <section class="cartao" aria-labelledby="titulo-alunos">
+       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+-      ${lista ? `<ul class="alunos">${lista}</ul>` : `<p class="suave">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
++      ${lista ? `<ul class="alunos">${lista}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
+     </section>`;
+ }
+ 
+diff --git a/public/plano.js b/public/plano.js
+index 6783678..e6f5ca4 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -36,7 +36,7 @@ function campo(id, rotulo, valor, extra = "", ajuda = "") {
+ }
+ 
+ function blocoTreino() {
+-  if (!treinos.length) return `<p>Nenhum treino ainda. Comece pelo Treino A: dê um nome e ponha os exercícios.</p>
++  if (!treinos.length) return `${ilustracao("ficha", "pequena")}<p>Nenhum treino ainda. Comece pelo Treino A: dê um nome e ponha os exercícios.</p>
+     <button class="botao largo" id="novo-treino" type="button">${icone("mais")} Criar o Treino A</button>`;
+   const t = treinos[atual], letra = LETRAS[atual];
+   const botoes = treinos.map((x, i) => `<button type="button" data-treino="${i}" aria-pressed="${i === atual}" aria-label="Treino ${LETRAS[i]}${x.nome ? ": " + esc(x.nome) : ""}">${LETRAS[i]}</button>`).join("");
+@@ -46,7 +46,7 @@ function blocoTreino() {
+     ${campo("treino-nome", "Nome do treino", t.nome, `maxlength="${teto.nome_treino}" placeholder="Ex.: Pernas e glúteos"`)}
+     ${campo("treino-foco", "Foco (opcional)", t.foco, `maxlength="${teto.foco}" placeholder="Ex.: Força de membros inferiores"`)}
+     <h3>Exercícios do Treino ${letra} (${t.exercicios.length})</h3>
+-    ${t.exercicios.length ? `<ol class="exercicios editor" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `<p class="suave">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
++    ${t.exercicios.length ? `<ol class="exercicios editor" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `${ilustracao("ficha", "pequena")}<p class="suave" id="sem-exercicio">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
+     <p class="suave" id="aviso-lista" role="status">${esc(avisoLista)}</p>
+     <form class="cartao destaque" id="form-ex" novalidate aria-labelledby="titulo-add">
+       <h3 id="titulo-add">${editando === null ? `Pôr exercício no Treino ${letra}` : `Corrigir o exercício ${editando + 1} do Treino ${letra}`}</h3>
+diff --git a/public/ranking.js b/public/ranking.js
+index 2d198ad..8eb5a85 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -31,6 +31,7 @@ function desenhar() {
+     </section>
+     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+       <h2 id="titulo-turma">A turma</h2>
++      ${ilustracao("podio", "pequena")}
+       <ol class="ranking">${lista}</ol>
+     </section>`;
+ }
+diff --git a/test/e2e.js b/test/e2e.js
+index 1734035..3682074 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -44,6 +44,13 @@ async function regua(p, tela) {
+ 
+ const texto = (p, sel) => p.locator(sel).innerText();
+ 
++// a ilustração da tela (SVG feito no projeto): aparece, é uma imagem pra o leitor de tela e tem um nome que diz o que mostra
++async function ilustracao(p, sel, tela) {
++  const svg = p.locator(`${sel} svg[data-ilustracao]`);
++  const info = (await svg.count()) === 1 && await svg.evaluate((el) => ({ role: el.getAttribute("role"), nome: el.getAttribute("aria-label") || "", alto: el.getBoundingClientRect().height }));
++  conferir(`${tela}: mostra a ilustração, com role="img" e um nome${info ? ` ("${info.nome}")` : " (não achei)"}`, !!info && info.role === "img" && /^Ilustração: .{10,}/.test(info.nome) && info.alto > 40);
++}
++
+ (async () => {
+   const srv = await subir();
+   const browser = await chromium.launch();
+@@ -75,6 +82,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     await p.tap("#treinei");
+     await p.waitForSelector("#presenca.feito");
+     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
++    await ilustracao(p, "#presenca", "plano depois do check-in");
+ 
+     // 4. confirmar a corrida na praia
+     const corrida = p.locator("[data-atividade]", { hasText: "Corrida na praia" });
+@@ -93,6 +101,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     conferir("ranking: não oferece marcar de novo", (await p.locator("#checkin").count()) === 0);
+     conferir("ranking: a turma aparece em ordem, só com nome e inicial", (await texto(p, ".ranking li:first-child")).includes("Pedro L."));
+     conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
++    await ilustracao(p, "#conteudo", "ranking");
+     await regua(p, "ranking");
+     await ctx.close();
+ 
+@@ -131,6 +140,7 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
+     const link = await r.inputValue("#link-novo");
+     conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
++    await ilustracao(r, "#novo", "painel depois de cadastrar");
+     conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
+     await r.tap("#copiar");
+     await r.waitForFunction(() => document.getElementById("copiado").textContent.length > 0);
+@@ -148,7 +158,11 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     await r.getByRole("link", { name: "Montar o plano de Rafaela Costa" }).tap();
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("editor: diz de quem é o plano", (await texto(r, "h1")) === "Plano de Rafaela");
++    await ilustracao(r, "#conteudo", "editor sem nenhum treino");
+     await r.tap("#novo-treino");
++    await ilustracao(r, "#conteudo", "editor com o treino sem exercício");
++    conferir("editor: o treino sem exercício diz o que fazer", (await texto(r, "#sem-exercicio")) === "Nenhum exercício ainda. Ponha o primeiro aqui embaixo.");
++    await regua(r, "editor com o treino sem exercício");
+     await r.fill("#treino-nome", "Pernas e glúteos");
+     await r.fill("#ex-nome", "Agachamento livre");
+     await r.fill("#ex-series", "25");
+@@ -218,6 +232,18 @@ const texto = (p, sel) => p.locator(sel).innerText();
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("painel sem a chave: diz o que fazer", (await texto(r, "#conteudo")).includes("Abra o link do painel que você guardou."));
+     await ctx3.close();
++
++    // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
++    // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
++    const ctx4 = await browser.newContext(celular);
++    const v = await ctx4.newPage();
++    await v.route("**/api/personal/alunos", (rota) => rota.request().method() === "GET" ? rota.fulfill({ json: { alunos: [] } }) : rota.continue());
++    await v.goto(srv.base + "/personal#k=personal-demo");
++    await v.waitForSelector("#conteudo:not([hidden])");
++    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro acima.");
++    await ilustracao(v, "#conteudo", "painel sem aluno");
++    await regua(v, "painel sem aluno");
++    await ctx4.close();
+   } catch (e) {
+     conferir(`o caminho rodou até o fim (${e.message.split("\n")[0]})`, false);
+   } finally {
