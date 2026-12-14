@@ -123,6 +123,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 480000,
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T18:40:09.564Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "(design) Um arredondamento só",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -143,5 +151,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:40:03.225Z"
+ "atualizado": "2026-12-14T18:40:09.564Z"
 }
