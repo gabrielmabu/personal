@@ -66,7 +66,6 @@
    "texto": "Plano, pedaço 2 (corrigir e reordenar exercício) + primeira medida do juiz cego: 21 não atendem",
    "commit": "243b8d6",
    "portao": "PASSA",
-   "pra_ver": "DEMO=1 npm start → /personal/aluno/1#k=personal-demo",
    "tokens": 436723,
    "uso": {
     "input_tokens": 75919,
@@ -126,7 +125,6 @@
    "texto": "Ilustrações no tema nas 4 telas de uso",
    "commit": "8bc8ade",
    "portao": "PASSA",
-   "pra_ver": "/a/carlos-demo → Treinei hoje (DEMO=1 npm start)",
    "tokens": 149359,
    "uso": {
     "input_tokens": 75919,
@@ -161,6 +159,18 @@
     "excedente": false
    },
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T14:18:21.052Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main antes de mexer",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T14:18:32.188Z",
+   "tipo": "passo",
+   "texto": "Passo 2: dev implementa copiar o plano de outro aluno no editor (servidor, tela, testes)",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -174,5 +184,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:18:06.360Z"
+ "atualizado": "2026-12-14T14:18:32.188Z"
 }
