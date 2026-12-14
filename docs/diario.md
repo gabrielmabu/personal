@@ -2,6 +2,21 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 23:30 — Sequência no ranking + quinta medida do juiz cego
+
+- **O que entrou:** no ranking, "N dias seguidos" embaixo do nome de quem não falhou (a partir de 2 dias; hoje sem
+  marcar ainda não quebra) e "Recorde da turma: 6 dias seguidos, de Júlia R." embaixo de "A turma". Os dados de
+  demonstração mostram Pedro com 5 e Marina com 3 (4 depois do check-in).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ranking/ → role até "A turma"; toque em **Marcar
+  presença de hoje** e a Marina vai a "4 dias seguidos".
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 6 divergências) contou **15 não atendem**,
+  contra 13. A proposta do resumo no topo **piorou**: os itens visados passaram, mas o botão principal foi pro fim da
+  página. Proposta nova: a ação principal fixa no rodapé, de 15 para 11
+  (`docs/decisoes/2026-12-14-2330-design-acao-principal-no-polegar.md`).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (56 testes do servidor, 175 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-1640-dev`. Commit da entrega: `690a791`. O agente da rodada
+  parou no limite de uso e foi retomado de onde estava.
+
 ## 2026-12-14 16:40 — Link novo pro aluno que perdeu o dele
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta.

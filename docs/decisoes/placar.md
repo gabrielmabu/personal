@@ -25,18 +25,19 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 4 |
-| propostas | 4 |
+| rodadas | 5 |
+| propostas | 5 |
 | nada a propor | 0 |
 | acertou | 2 |
 | cumpriu em parte | 1 |
 | não mexeu | 0 |
-| piorou | 0 |
-| rodadas de entrega gastas | 3 |
+| piorou | 1 |
+| rodadas de entrega gastas | 4 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
 | [Ilustração no tema nas telas de uso](2026-12-14-1130-design-ilustracao-nas-telas.md) | juiz: não atende | 21 | 18 nas mesmas telas (24 com a tela nova) | cumpriu em parte (prometeu 17) |
 | [O laranja só nas ações principais](2026-12-14-1150-design-uma-cor-de-destaque.md) | juiz: não atende | 24 | 18 | acertou (prometeu 21) |
 | [Um arredondamento só](2026-12-14-1545-design-um-arredondamento.md) | juiz: não atende | 18 | 13 | acertou (prometeu 15) |
-| [Resumo no topo e lista compacta](2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md) | juiz: não atende | 13 | — | a julgar |
+| [Resumo no topo e lista compacta](2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md) | juiz: não atende | 13 | 15 | piorou (prometeu 9: os itens visados passaram, mas a ação principal foi pro fim da página) |
+| [A ação principal no alcance do polegar](2026-12-14-2330-design-acao-principal-no-polegar.md) | juiz: não atende | 15 | — | a julgar |

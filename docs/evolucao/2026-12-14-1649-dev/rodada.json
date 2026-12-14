@@ -398,7 +398,7 @@
       "fontes_fora_da_escala": 0,
       "espacos_fora_da_grade": 1,
       "cores_fora_da_paleta": 0,
-      "padroes_nao_atende_juiz": 9
+      "padroes_nao_atende_juiz": 15
     },
     "padroes": {
       "Início": {
@@ -731,7 +731,7 @@
     "referencias_visuais": [],
     "juiz": {
       "cego": true,
-      "juizes": 2,
+      "juizes": 3,
       "quando": "2026-12-14T23:20:27.064Z",
       "por_tela": {
         "Início": {
@@ -792,9 +792,9 @@
           ]
         },
         "Plano de treinos": {
-          "nao_atende": 2,
+          "nao_atende": 3,
           "nao_se_ve": 1,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -818,12 +818,17 @@
             },
             {
               "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Depois de marcar presença, só o cartão do topo muda (fica verde, com ilustração e o botão de desfazer) e a frase do topo troca; a lista do treino abaixo continua igual, então a tela inteira não muda. / juiz 2: true — Ao marcar presença o cartão do topo muda de rosado para verde, ganha ilustração de haltere com o check, a frase de baixo do nome muda e o botão vira 'desfazer' — não é só um texto.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Ao marcar presença (tela-2) só o cartão do topo muda: fica verde, ganha a ilustração do haltere com o visto e o subtítulo vira 'Treino de hoje feito. Bom descanso!'. Cabeçalho, abas e lista de exercícios continuam iguais à tela-1. Ao confirmar a corrida (tela-5), muda só o botão 'Vou', que fica laranja-claro, e aparece uma linha 'Você confirmou que vai.'. Na mudança da atividade (tela-6) aparece só uma faixa dentro do cartão. A mudança fica restrita a um cartão, não toma a tela inteira."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
@@ -863,9 +868,9 @@
           ]
         },
         "Ranking de presença": {
-          "nao_atende": 1,
+          "nao_atende": 4,
           "nao_se_ve": 1,
-          "divergentes": 3,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -889,21 +894,31 @@
             },
             {
               "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Depois do check-in só o cartão do topo muda (fica verde, aparece 'Presença marcada! Você ganhou mais um ponto.' e o botão de desfazer); o título, a turma e a ilustração continuam iguais. / juiz 2: true — Depois do check-in o cartão da posição muda de rosado para verde, com 'Presença marcada! Você ganhou mais um ponto.' e o botão trocado por desfazer.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Depois do check-in (tela-9) só o cartão 'Você está em' muda: o fundo passa de laranja-claro a verde, o botão 'Marcar presença de hoje' vira 'Não treinei hoje, desfazer' e aparece a linha 'Presença marcada! Você ganhou mais um ponto.'. Título, a seção 'A turma', a ilustração do pódio e a lista continuam iguais. A mudança fica restrita a um cartão."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Além do laranja do botão, da aba ativa e da linha 'você', o verde também é usado como destaque informativo nas sequências '5 dias seguidos' e '3 dias seguidos', ou seja, há uma segunda cor de destaque na lista. / juiz 2: true — Laranja só na aba ativa, no número da posição, no botão principal e na linha 'Marina S. (você)'; o verde fica para sucesso e sequência; o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "O laranja é o destaque (cabeçalho, aba ativa, botão principal, '3º lugar', linha 'você'), mas o verde aparece como segunda cor de destaque: nos textos '5 dias seguidos' e '3 dias seguidos', que não são ação nem estado ativo, e no cartão inteiro verde depois do check-in."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -912,12 +927,17 @@
             },
             {
               "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — As etiquetas de posição não seguem a mesma borda: '1º', '2º' e '3º' têm fundo cinza e borda escura, '5º' e '6º' têm fundo claro e borda clara, e '3º' da Marina é laranja cheio; os cartões da lista são iguais entre si. / juiz 2: true — Linhas do ranking com o mesmo arredondamento, borda fina e recuo; os selos de posição têm o mesmo formato.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "As etiquetas de posição não seguem um padrão: 1º, 2º e 3º (Carlos) têm fundo cinza e borda escura, 5º e 6º têm fundo branco e borda clara, e o 3º da Marina é laranja cheio sem borda. Os cartões têm borda fina e clara, enquanto o botão 'Não treinei hoje, desfazer' tem borda grossa e escura."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
@@ -942,9 +962,9 @@
           ]
         },
         "Painel do personal": {
-          "nao_atende": 2,
+          "nao_atende": 3,
           "nao_se_ve": 2,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -983,12 +1003,17 @@
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Além do laranja do cabeçalho e do botão principal, o verde também é usado como destaque informativo na lista ('treinou hoje'), então há duas cores de destaque. / juiz 2: true — Laranja só no topo e nos botões principais ('Cadastrar e gerar o link', 'Copiar link'); 'treinou hoje' em verde de status; o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Além do laranja (cabeçalho, 'Cadastrar e gerar o link', 'Copiar link', link 'Abrir o link do aluno'), o verde é usado como segundo destaque: no texto 'treinou hoje' da lista de alunos e no cartão de sucesso com fundo e borda verdes depois do cadastro."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -1023,9 +1048,9 @@
           ]
         },
         "Montar o plano do aluno": {
-          "nao_atende": 0,
+          "nao_atende": 1,
           "nao_se_ve": 3,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1079,12 +1104,17 @@
             },
             {
               "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — O treino vazio (tela-15) tem uma ilustração no tema; já os momentos de sucesso 'Plano salvo...' (tela-16), 'Plano de Marina copiado e salvo' (tela-17) e 'Link novo de Bianca pronto' (tela-18) só têm um visto e texto, sem ilustração. / juiz 2: true — No treino vazio aparece ilustração vetorial de ficha com haltere e lápis, nas cores da marca, com 'Nenhum exercício ainda'.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Só o estado vazio (tela-14, 'Nenhum exercício ainda') tem ilustração no tema, uma ficha de treino com haltere e lápis nas cores da marca. Os pontos de sucesso não têm ilustração nenhuma, só um visto verde e texto: 'Plano salvo' (tela-15), 'Plano de Marina copiado e salvo' (tela-16) e 'Link novo de Bianca pronto' (tela-17). A tela parada (tela-12) também não tem ilustração de boas-vindas."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
@@ -1171,9 +1201,12 @@
           ]
         }
       },
-      "nao_atende": 9,
+      "nao_atende": 15,
       "nao_se_ve": 10,
-      "divergentes": 6
+      "divergentes": 0,
+      "desempatados": 6,
+      "desempate_quando": "2026-12-14T23:21:18.012Z"
     }
-  }
+  },
+  "portao": "PASSA"
 }
