@@ -2,6 +2,21 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:50 — Arquitetura: a chave do personal num lugar só + segunda medida do juiz cego
+
+- **O que entrou:** `painelDoPersonal()` e `abrirTela()` em `public/comum.js`. As três telas do personal leem a chave,
+  chamam a API e mostram a frase de quando falta a chave por um lugar só. As cinco telas usam a mesma abertura. Cópias da
+  leitura da chave fora do `comum.js`: de 3 para 0. Linhas: de 1467 para 1461. O e2e confere as três telas sem a chave,
+  e falhava com a guarda tirada.
+- **Pra ver:** `DEMO=1 npm start` → abra `/personal`, `/personal/aluno/1` e `/personal/atividades` sem o `#k` → as três
+  dizem "Falta a chave do painel no link. Abra o link do painel que você guardou."
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 6 divergências) contou **24 não atendem**.
+  Nas 5 telas de antes são 18, contra 21: a proposta de ilustração **cumpriu em parte**, porque prometia 17. A tela nova,
+  Atividades extras, soma 6. Proposta nova: o laranja só nas ações principais, de 24 para 21
+  (`docs/decisoes/2026-12-14-1150-design-uma-cor-de-destaque.md`).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (36 testes do servidor, 75 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-1133-dev`. Commit da entrega: `4159f72`.
+
 ## 2026-12-14 11:35 — Atividade extra: o personal marca e vê quem vai e quem não vai (pedaço 1)
 
 - **O que entrou:** a tela `/personal/atividades#k=<chave do personal>`, aberta pelo botão "Atividades extras: marcar e
