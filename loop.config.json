@@ -355,6 +355,32 @@
             "esperar": "#salvo .icone"
           }
         ]
+      },
+      {
+        "arquivo": "6d-copiar-plano.jpg",
+        "nome": "Montar o plano do aluno — depois de copiar o plano de outro aluno",
+        "aparelho": "celular",
+        "momento_de": "Montar o plano do aluno",
+        "passos": [
+          {
+            "ir": "/personal/aluno/7#k=personal-demo"
+          },
+          {
+            "esperar": "#copiar-de"
+          },
+          {
+            "escolher": [
+              "#copiar-de",
+              5
+            ]
+          },
+          {
+            "tocar": "#copiar-plano"
+          },
+          {
+            "esperar": "#salvo .icone"
+          }
+        ]
       }
     ],
     "fuso_horas": -3

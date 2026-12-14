@@ -171,6 +171,12 @@
    "tipo": "passo",
    "texto": "Passo 2: dev implementa copiar o plano de outro aluno no editor (servidor, tela, testes)",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T14:23:10.821Z",
+   "tipo": "passo",
+   "texto": "Passo 3: fechar a rodada (verificar, registrar, portão, diário, commit)",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -184,5 +190,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:18:32.188Z"
+ "atualizado": "2026-12-14T14:23:10.821Z"
 }

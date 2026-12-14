@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T14:16:58.483Z",
+  "atualizado": "2026-12-14T14:23:36.703Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,17 +19,18 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 4,
+      "rodadas": 5,
       "pastas": [
+        "2026-12-14-1123-dev",
         "2026-12-14-1116-dev",
         "2026-12-14-1106-dev",
         "2026-12-14-1046-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Ilustrações no tema do personal em 4 telas: check-in, ranking, painel e plano sem exercício",
-        "data": "2026-12-14T14:16:45.584Z",
-        "pasta": "2026-12-14-1116-dev",
+        "titulo": "Plano, pedaço 3: copiar o plano de outro aluno no editor",
+        "data": "2026-12-14T14:23:23.130Z",
+        "pasta": "2026-12-14-1123-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -53,14 +54,15 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-14-1123-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Painel do personal: cadastra o aluno pelo nome e recebe o link dele",
-        "data": "2026-12-14T13:36:58.714Z",
-        "pasta": "2026-12-14-1036-dev",
+        "titulo": "Plano, pedaço 3: copiar o plano de outro aluno no editor",
+        "data": "2026-12-14T14:23:23.130Z",
+        "pasta": "2026-12-14-1123-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

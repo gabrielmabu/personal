@@ -10,6 +10,8 @@ const RASCUNHO = () => ({ nome: "", series: "3", repeticoes: "12", carga: "", de
 let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), erroEx = "", erroSalvar = "", salvo = "", sujo = false;
 // editando: a posição do exercício que está sendo corrigido no formulário (null = o formulário põe um novo)
 let editando = null, avisoLista = "";
+// "Copiar o plano de outro aluno": os outros alunos que já têm treinos (do painel) e o que foi escolhido na lista
+let outros = [], copiarDe = "", erroCopiar = "";
 
 const primeiro = () => aluno.nome.split(" ")[0];
 
@@ -66,6 +68,20 @@ function blocoTreino() {
     <button class="botao secundario largo" id="tirar-treino" type="button">Tirar o Treino ${letra} do plano</button>`;
 }
 
+// pra o personal não montar do zero a turma que treina igual: escolhe o aluno e o plano dele vem inteiro (e salvo)
+function blocoCopiar() {
+  if (!outros.length) return "";
+  const opcoes = outros.map((o) => `<option value="${o.id}"${String(o.id) === copiarDe ? " selected" : ""}>${esc(o.nome)} (${o.treinos} ${o.treinos === 1 ? "treino" : "treinos"})</option>`).join("");
+  return `<section class="cartao" id="bloco-copiar" aria-labelledby="titulo-copiar">
+      <h2 id="titulo-copiar">${icone("copiar")} Copiar o plano de outro aluno</h2>
+      <p class="suave">Pra quem treina igual: os treinos vêm prontos e você ajusta o que for diferente.${treinos.length ? ` O plano de agora de ${esc(primeiro())} sai.` : ""}</p>
+      <label for="copiar-de">Copiar de</label>
+      <select class="campo" id="copiar-de"${erroCopiar ? ' aria-describedby="erro-copiar" aria-invalid="true"' : ""}><option value="">Escolha o aluno</option>${opcoes}</select>
+      ${erroCopiar ? `<p class="aviso" id="erro-copiar" role="alert">${esc(erroCopiar)}</p>` : ""}
+      <button class="botao secundario largo" id="copiar-plano" type="button">${icone("copiar")} Copiar pra ${esc(primeiro())}</button>
+    </section>`;
+}
+
 function desenhar() {
   document.getElementById("conteudo").innerHTML = `
     <a class="link" href="/personal#k=${encodeURIComponent(chavePersonal)}">Voltar ao painel</a>
@@ -74,12 +90,14 @@ function desenhar() {
       <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
     </div>
     <section class="cartao" aria-label="Treinos do plano">${blocoTreino()}</section>
+    ${treinos.length ? "" : blocoCopiar()}
     <section class="cartao" aria-label="Salvar">
       ${sujo ? `<p class="suave" id="sujo">Tem mudança ainda não salva.</p>` : ""}
       <button class="botao largo" id="salvar" type="button" ${treinos.length || sujo ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
-    </section>`;
+    </section>
+    ${treinos.length ? blocoCopiar() : ""}`;
 }
 
 const mudou = () => { sujo = true; salvo = ""; };
@@ -90,6 +108,8 @@ document.addEventListener("input", (ev) => {
   const chaves = { "ex-nome": "nome", "ex-series": "series", "ex-repeticoes": "repeticoes", "ex-carga": "carga", "ex-descanso": "descanso_s", "ex-dica": "dica" };
   if (chaves[id]) rascunho[chaves[id]] = v;
 });
+
+document.addEventListener("change", (ev) => { if (ev.target.id === "copiar-de") copiarDe = ev.target.value; });
 
 document.addEventListener("submit", (ev) => {
   if (ev.target.id !== "form-ex") return;
@@ -169,6 +189,24 @@ document.addEventListener("click", async (ev) => {
     if (t.exercicios.length && !confirm(`Tirar o Treino ${LETRAS[atual]} e os ${t.exercicios.length} exercícios dele? Só vale depois de salvar.`)) return;
     treinos.splice(atual, 1); atual = Math.max(0, atual - 1); parouDeCorrigir(); avisoLista = ""; mudou(); desenhar(); return;
   }
+  if (el("#copiar-plano")) {
+    const origem = outros.find((o) => String(o.id) === copiarDe);
+    if (!origem) { erroCopiar = "Escolha na lista de qual aluno copiar o plano."; desenhar(); document.getElementById("copiar-de").focus(); return; }
+    const perde = treinos.length === 1 ? "O treino de agora sai." : treinos.length ? `Os ${treinos.length} treinos de agora saem.` : "As mudanças não salvas saem.";
+    if ((treinos.length || sujo) && !confirm(`Trocar o plano de ${aluno.nome} pelo de ${origem.nome}? ${perde}`)) return;
+    el("#copiar-plano").disabled = true;
+    try {
+      const r = await api(`${url}/copiar`, { de: origem.id }, cab);
+      treinos = r.treinos; atual = 0; sujo = false; erroSalvar = ""; erroCopiar = ""; avisoLista = ""; copiarDe = ""; parouDeCorrigir();
+      salvo = `Plano de ${origem.nome.split(" ")[0]} copiado e salvo: ${treinos.length === 1 ? "o treino já aparece" : `os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}. Ajuste o que for diferente e salve de novo.`;
+      desenhar();
+      document.getElementById("salvo").scrollIntoView({ block: "center" });
+    } catch (e) {
+      erroCopiar = e.message; desenhar();
+      document.getElementById("erro-copiar").scrollIntoView({ block: "center" });
+    }
+    return;
+  }
   if (el("#salvar")) {
     el("#salvar").disabled = true;
     try {
@@ -187,6 +225,8 @@ addEventListener("beforeunload", (ev) => { if (sujo) ev.preventDefault(); });
   try {
     if (!chavePersonal) throw new Error("Falta a chave do painel no link. Abra o link do painel que você guardou.");
     ({ aluno, teto, treinos } = await api(url, undefined, cab));
+    // a lista pra copiar: sem ela o editor funciona igual (só não oferece a cópia)
+    try { outros = (await api("/api/personal/alunos", undefined, cab)).alunos.filter((o) => o.treinos > 0 && o.id !== aluno.id); } catch { outros = []; }
     desenhar();
     document.getElementById("conteudo").hidden = false;
   } catch (e) { mostrarErro(e.message); }

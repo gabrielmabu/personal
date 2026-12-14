@@ -59,6 +59,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   });
   app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a)));
   app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body)));
+  // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
+  app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de)));
 
   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
   app.use((err, req, res, next) => {

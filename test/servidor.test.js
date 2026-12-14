@@ -448,3 +448,77 @@ test("plano: corrigir um exercício e mudar a ordem guarda o plano novo, o aluno
   assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ? AND treino_id = ?").get(marina, idA).n, presencas, "as presenças do Treino A ficam");
   await s.fechar();
 });
+
+// "Copiar o plano de outro aluno": POST /api/personal/alunos/:id/plano/copiar com { de: <número da origem> }
+const copiar = (s, id, corpo, chave = "personal-demo") => fetch(`${s.base}/api/personal/alunos/${id}/plano/copiar`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+const fotoDoPlano = (db, alunoId) => JSON.stringify({
+  treinos: db.prepare("SELECT id, letra, nome, foco, ordem FROM treinos WHERE aluno_id = ? ORDER BY id").all(alunoId),
+  exercicios: db.prepare("SELECT e.* FROM exercicios e JOIN treinos t ON t.id = e.treino_id WHERE t.aluno_id = ? ORDER BY e.id").all(alunoId),
+});
+
+test("copiar plano: o aluno novo recebe os treinos da Marina, o plano dela não muda e os dois ficam independentes", async () => {
+  const s = await subirComBase({});
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;
+  const antesMarina = fotoDoPlano(s.db, marina);
+  const planoMarina = (await plano(s, marina).ver()).corpo.treinos;
+  const novo = (await comChave(s, "personal-demo").cadastrar({ nome: "Rafaela Costa" })).corpo;
+  const r = await copiar(s, novo.aluno.id, { de: marina });
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.salvo, true);
+  assert.deepEqual(r.corpo.copiado_de, { id: marina, nome: "Marina Souza" });
+  assert.deepEqual(r.corpo.treinos, planoMarina, "os treinos e exercícios vêm iguais aos da Marina");
+  assert.equal(fotoDoPlano(s.db, marina), antesMarina, "o plano de origem não mudou (mesmos ids, mesmas linhas)");
+  // a aluna nova vê os treinos na tela dela
+  const aluna = await fetch(s.base + "/api/aluno/" + novo.chave).then((x) => x.json());
+  assert.deepEqual(aluna.treinos.map((t) => `${t.letra} ${t.nome}`), planoMarina.map((t) => `${t.letra} ${t.nome}`));
+  assert.equal(aluna.treinos[0].exercicios[0].nome, planoMarina[0].exercicios[0].nome);
+  // cópia, não ligação: mudar o plano da aluna nova não mexe no da Marina
+  assert.equal((await plano(s, novo.aluno.id).salvar({ treinos: [{ nome: "Só dela", exercicios: [ex()] }] })).status, 200);
+  assert.equal(fotoDoPlano(s.db, marina), antesMarina, "editar a cópia não muda a origem");
+  assert.equal((await comChave(s, "personal-demo").listar()).corpo.alunos.find((a) => a.id === novo.aluno.id).treinos, 1);
+  await s.fechar();
+});
+
+test("copiar plano: por cima de um plano que já existe, troca os treinos e mantém as presenças do aluno", async () => {
+  const s = await subirComBase({});
+  const id = (nome) => s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get(nome).id;
+  const [diego, marina] = [id("Diego Ramos"), id("Marina Souza")];
+  assert.equal((await plano(s, marina).salvar({ treinos: [{ nome: "Corrida", foco: "Fôlego", exercicios: [ex({ nome: "Tiro de 400 m", series: 6, repeticoes: "1", carga: "" })] }] })).status, 200);
+  const presencas = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(diego).n;
+  const r = await copiar(s, diego, { de: String(marina) });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo.treinos.map((t) => `${t.letra} ${t.nome}`), ["A Corrida"], "o plano antigo do Diego saiu todo");
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(diego).n, presencas, "nenhuma presença do Diego sumiu");
+  const rk = await fetch(s.base + "/api/aluno/diego-demo/ranking").then((x) => x.json());
+  assert.equal(rk.eu.presencas, 2, "o ranking do Diego não mudou");
+  await s.fechar();
+});
+
+test("copiar plano: recusa com frase (sem a chave, origem que não existe, o próprio aluno, origem sem plano) e nada muda", async () => {
+  const s = await subirComBase({});
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;
+  const vazio = (await comChave(s, "personal-demo").cadastrar({ nome: "Aluno Sem Plano" })).corpo.aluno.id;
+  const antes = fotoDoPlano(s.db, marina);
+  for (const chave of ["", "errada", "demo"]) {
+    const r = await copiar(s, vazio, { de: marina }, chave);
+    assert.equal(r.status, 403, `chave ${chave}`);
+    assert.match(r.corpo.erro, /link do painel/);
+  }
+  for (const de of [999, "abc", "1.5", undefined, null, true]) {
+    const r = await copiar(s, vazio, { de });
+    assert.equal(r.status, 404, `de ${JSON.stringify(de)}`);
+    assert.equal(r.corpo.erro, "Não achei o aluno de onde copiar. Escolha de novo na lista.");
+  }
+  const proprio = await copiar(s, marina, { de: marina });
+  assert.equal(proprio.status, 400);
+  assert.equal(proprio.corpo.erro, "Escolha outro aluno: este já é o plano de Marina Souza.");
+  const semPlano = await copiar(s, marina, { de: vazio });
+  assert.equal(semPlano.status, 400);
+  assert.equal(semPlano.corpo.erro, "O plano de Aluno Sem Plano ainda está vazio. Escolha um aluno que já tem treinos.");
+  const destino = await copiar(s, 999, { de: marina });
+  assert.equal(destino.status, 404);
+  assert.equal(destino.corpo.erro, "Não achei esse aluno. Volte ao painel e escolha de novo.");
+  assert.equal(fotoDoPlano(s.db, marina), antes, "nenhuma recusa mexeu no plano da Marina");
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(vazio).n, 0, "nem no do aluno sem plano");
+  await s.fechar();
+});

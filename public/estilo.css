@@ -95,3 +95,6 @@ label { font-weight: 600; }
 .exercicios .acoes .botao:disabled { opacity: 0.4; cursor: default; }
 #aviso-lista:empty { display: none; }
 .exercicios.editor .num { grid-row: auto; }
+/* "Copiar o plano de outro aluno": o ícone ao lado do título, e a lista com a mesma altura dos campos */
+#titulo-copiar { display: flex; align-items: center; gap: 8px; }
+select.campo { overflow: hidden; text-overflow: ellipsis; }

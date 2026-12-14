@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:23 — Dev + Produto: Plano, pedaço 3: copiar o plano de outro aluno no editor
+
+Commit `a3ccf53 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O personal montava do zero o plano de cada aluno da turma que treina igual
+- Produto: escala curta de esforço depois do treino (Leve, Na medida, Pesado demais) pra o personal ajustar a carga antes do aluno desistir — vai pras Ideias pra pesquisar
+
+**Implementado**
+
+- No editor do plano, o cartão 'Copiar o plano de outro aluno': escolhe na lista quem já tem treinos e o plano vem inteiro e salvo (pergunta antes se for trocar um plano que já existe)
+- POST /api/personal/alunos/:id/plano/copiar, só com a chave do personal: copia sem mexer na origem, mantém as presenças do destino, recusa com frase origem que não existe, o próprio aluno e origem sem plano
+
+**Pra ver no app:** /personal#k=personal-demo → cadastre um aluno → 'Montar o plano de …' → em 'Copiar de' escolha Marina Souza → 'Copiar pra …' → abra o link do aluno e veja os treinos A, B e C (DEMO=1 npm start)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1284 linhas · maior arquivo public/plano.js (235) · 31 testes do servidor · 64 conferências no navegador · 11 rotas (0 sem teste aparente)
+
+**Código:** +198 −3 em 8 arquivo(s) ([o que mudou](2026-12-14-1123-dev/mudancas.diff))
+
+<img src="2026-12-14-1123-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1123-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1123-dev/6a-plano-salvo.jpg" width="160" alt="Montar o plano do aluno — depois de pôr um exercício e salvar"> <img src="2026-12-14-1123-dev/6d-copiar-plano.jpg" width="160" alt="Montar o plano do aluno — depois de copiar o plano de outro aluno">
+
 ## 2026-12-14 11:16 — Dev + Teste: Ilustrações no tema do personal em 4 telas: check-in, ranking, painel e plano sem exercício
 
 Commit `ed8b45a (a rodada sobe no commit seguinte)`
