@@ -21,8 +21,8 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
 - **Juiz cego:** o "18 → 15 não atende" da proposta se confere na próxima rodada de designer (a rodada dev + teste não
   roda o juiz).
 - **Prova:** `node loop/cli.js verificar` → `tudo verde` (49 testes do servidor, conferências no navegador 118 → 121,
-  `tudo certo`). Portão: `PASSA — 2026-12-14-1543-dev: nada piorou em relação a 2026-12-14-1535-dev`. Commit: o desta
-  entrada.
+  `tudo certo`). Portão: `PASSA — 2026-12-14-1543-dev: nada piorou em relação a 2026-12-14-1535-dev`. Commit da entrega:
+  `33fb0b5`.
 - **Atritos novos do loop:** 2 (o `registrar --textos` com o caminho da pasta, e o arredondamento sem medida no
   `registrar`).
 
