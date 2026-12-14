@@ -2,6 +2,28 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:17 — Ilustrações no tema do personal em 4 telas
+
+- **O que entrou:** quatro ilustrações em SVG, feitas na rodada (sem arte de fora), no traço e na paleta do boneco
+  correndo na praia da página inicial (fundo `#fff1e8`, laranjas, traço `#9a3412` de 7px). Halter e sol com a marca
+  de feito no sucesso do check-in (Plano de treinos); pódio com a aluna comemorando acima da turma (Ranking); prancheta
+  com um aluno acenando no Painel do personal (lista vazia e aluno recém-cadastrado); ficha em branco com lápis no
+  Montar o plano (sem treino nenhum e treino sem exercício). Moram em `public/comum.js` (`ilustracao()`), cada uma com
+  `role="img"` e um nome que diz o que mostra. Momento novo nos prints: "treino novo, ainda sem exercício".
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/a/carlos-demo` → "Treinei hoje"; `/a/demo/ranking` (o
+  pódio acima da turma); `/personal#k=personal-demo` → cadastre um aluno; `/personal/aluno/2#k=personal-demo` → "+".
+- **Desvio do "Pronto quando":** o vazio do Painel não ganhou momento nos prints — a demonstração tem 6 alunos e a
+  lista é uma só pra todo personal, e os passos dos prints não têm como trocar a resposta da API. A prancheta aparece
+  no print do momento "depois de cadastrar" (5a), e o vazio é conferido no e2e. O juiz cego não roda numa rodada de
+  dev: o 21 → 17 se confere na próxima medida do designer.
+- **Apoio (teste):** sem persona configurada; o personal novo, sem aluno, a 327px — caminho que os testes não
+  cobriam. O e2e abre o painel com a API respondendo lista vazia (`page.route`) e confere a frase, a prancheta, os
+  48px e o axe. Não achou defeito. As 5 conferências de ilustração falhavam antes (`FALHOU — ranking: mostra a
+  ilustração, com role="img" e um nome (não achei)`).
+- **Prova:** `node loop/cli.js verificar` → `tudo certo` · `tudo verde` (28 testes do servidor, conferências no
+  navegador 53 → 56 no contador). Portão: `PASSA — 2026-12-14-1116-dev: nada piorou em relação a 2026-12-14-1106-dev`.
+  Commit da entrega: `8bc8ade`.
+
 ## 2026-12-14 11:30 — Plano, pedaço 2: corrigir e reordenar exercício + primeira rodada do Designer e do juiz cego
 
 - **O que entrou:** no editor do plano, tocar num exercício já posto abre a correção já preenchida. "Guardar a
