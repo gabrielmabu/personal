@@ -365,6 +365,28 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, gerar o site com o app e registrar",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T14:57:27.777Z",
+   "tipo": "fim_rodada",
+   "texto": "O app roda no Pages: demonstração no navegador, e O app agora com um botão por tela",
+   "commit": "f8b9430",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/",
+   "tokens": 192829,
+   "uso": {
+    "input_tokens": 75919,
+    "output_tokens": 138266,
+    "cache_read_tokens": 17777868,
+    "cache_write_tokens": 492568
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -378,5 +400,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:54:31.892Z"
+ "atualizado": "2026-12-14T14:57:27.777Z"
 }
