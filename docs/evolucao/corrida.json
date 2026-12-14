@@ -339,6 +339,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 197405,
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:35:45.466Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "Link novo pro aluno que perdeu o dele",
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -359,5 +367,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:35:39.079Z"
+ "atualizado": "2026-12-14T19:35:45.466Z"
 }
