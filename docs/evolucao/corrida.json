@@ -497,6 +497,16 @@
    "tipo": "passo",
    "texto": "Passo 3: fechar — verificar, registrar, portão, diário e commit",
    "rodada": 12
+  },
+  {
+   "hora": "2026-12-14T23:35:22.283Z",
+   "tipo": "fim_rodada",
+   "texto": "Testes das atividades num arquivo próprio (servidor.test.js 1010 → 768 linhas); produto: histórico do mês e quem sumiu",
+   "commit": "a41a429",
+   "portao": "PASSA",
+   "pra_ver": "https://github.com/gabrielmabu/personal/blob/main/test/atividades.test.js",
+   "tokens": 121692,
+   "rodada": 12
   }
  ],
  "anteriores": [
@@ -517,5 +527,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:33:43.897Z"
+ "atualizado": "2026-12-14T23:35:22.283Z"
 }
