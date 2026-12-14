@@ -36,6 +36,21 @@ async function regua(p, tela) {
   const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
     .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
   conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+  // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
+  const { cheios, laranjaNoSecundario } = await p.evaluate(() => {
+    const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+    const laranjas = [cor("--marca"), cor("--marca-escura")];
+    const nome = (el) => el.textContent.trim() || el.getAttribute("aria-label");
+    const visiveis = [...document.querySelectorAll("button, a.botao")].filter((el) => el.offsetParent);
+    return {
+      cheios: visiveis.filter((el) => laranjas.includes(getComputedStyle(el).backgroundColor)).map(nome),
+      // o secundário que não está escolhido: contorno e letra neutros, nada de laranja
+      laranjaNoSecundario: visiveis.filter((el) => el.matches(".secundario:not([aria-pressed='true'])"))
+        .filter((el) => { const s = getComputedStyle(el); return laranjas.includes(s.borderTopColor) || laranjas.includes(s.color); }).map(nome),
+    };
+  });
+  conferir(`${tela}: no máximo um botão cheio de laranja${cheios.length > 1 ? ` (cheios: ${cheios.join(" | ")})` : ""}`, cheios.length <= 1);
+  conferir(`${tela}: botão secundário com contorno neutro${laranjaNoSecundario.length ? ` (laranja em: ${laranjaNoSecundario.join(" | ")})` : ""}`, laranjaNoSecundario.length === 0);
   // acessibilidade (axe-core): nada grave nem crítico (achado desta rodada: o nome falado do botão tem que conter o texto visível)
   if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
   const graves = await p.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations
@@ -44,6 +59,16 @@ async function regua(p, tela) {
 }
 
 const texto = (p, sel) => p.locator(sel).innerText();
+
+// algum elemento do seletor tem laranja (a cor de destaque, em qualquer tom: --marca, --marca-escura, --marca-clara)
+// no fundo ou na letra?
+const algumLaranja = (p, sel) => p.evaluate((sel) => {
+  const laranjas = ["--marca", "--marca-escura", "--marca-clara"].map((v) => {
+    const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el);
+    const c = getComputedStyle(el).color; el.remove(); return c;
+  });
+  return [...document.querySelectorAll(sel)].some((x) => { const s = getComputedStyle(x); return laranjas.includes(s.backgroundColor) || laranjas.includes(s.color); });
+}, sel);
 
 // a ilustração da tela (SVG feito no projeto): aparece, é uma imagem pra o leitor de tela e tem um nome que diz o que mostra
 async function ilustracao(p, sel, tela) {
@@ -73,6 +98,7 @@ async function ilustracao(p, sel, tela) {
     conferir("plano: diz qual é o treino de hoje", (await texto(p, "#conteudo")).includes("Hoje é dia do Treino B"));
     conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
     await regua(p, "plano de treinos");
+    conferir("plano: os números dos exercícios são cinza, não laranja", !(await algumLaranja(p, ".exercicios .num")));
     await p.tap('[data-letra="A"]');
     conferir("plano: tocar no A mostra o agachamento", (await texto(p, ".exercicios")).includes("Agachamento livre"));
     conferir("plano: cada exercício diz séries, carga e descanso", /4 séries × 10 · 30 kg · descanso 90 s/.test(await texto(p, ".exercicios")));
@@ -102,6 +128,8 @@ async function ilustracao(p, sel, tela) {
     conferir("ranking: não oferece marcar de novo", (await p.locator("#checkin").count()) === 0);
     conferir("ranking: a turma aparece em ordem, só com nome e inicial", (await texto(p, ".ranking li:first-child")).includes("Pedro L."));
     conferir("ranking: a minha linha está destacada", (await texto(p, ".ranking li.eu")).includes("Marina S. (você)"));
+    conferir("ranking: as medalhas dos outros (1º e 2º) são cinza", (await p.locator(".ranking li:not(.eu) .pos.podio").count()) === 2 && !(await algumLaranja(p, ".ranking li:not(.eu) .pos")));
+    conferir("ranking: o laranja fica só na minha posição", await algumLaranja(p, ".ranking li.eu .pos"));
     await ilustracao(p, "#conteudo", "ranking");
     await regua(p, "ranking");
     await ctx.close();

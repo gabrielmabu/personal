@@ -34,13 +34,14 @@ function desenhar() {
       <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
     </div>
     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+    <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
     <form class="cartao" id="form-aluno" novalidate>
       <h2>Cadastrar aluno</h2>
       <label for="nome">Nome do aluno</label>
       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
       <p class="suave" id="nome-ajuda">Só o nome basta. No ranking a turma vê o primeiro nome e a inicial.</p>
       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
-      <button class="botao largo" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
+      <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
     </form>
     ${cartaoNovo()}
     <section class="cartao" aria-labelledby="titulo-alunos">

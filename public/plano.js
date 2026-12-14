@@ -82,6 +82,9 @@ function blocoCopiar() {
 }
 
 function desenhar() {
+  // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
+  // manda) ou no meio de uma correção ("Guardar a correção" manda)
+  const podeSalvar = treinos.length > 0 || sujo;
   document.getElementById("conteudo").innerHTML = `
     <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
     <div>
@@ -92,7 +95,7 @@ function desenhar() {
     ${treinos.length ? "" : blocoCopiar()}
     <section class="cartao" aria-label="Salvar">
       ${sujo ? `<p class="suave" id="sujo">Tem mudança ainda não salva.</p>` : ""}
-      <button class="botao largo" id="salvar" type="button" ${treinos.length || sujo ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
+      <button class="botao largo${podeSalvar && editando === null ? "" : " secundario"}" id="salvar" type="button" ${podeSalvar ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
     </section>
