@@ -162,10 +162,24 @@ async function ilustracao(p, sel, tela) {
     await p.tap('[data-letra="B"]');
     conferir("plano: o botão diz que treino vai contar", (await texto(p, "#treinei")).includes("Treino B"));
 
+    // 2c. "Meus treinos do mês": o calendário do mês com a letra de cada treino feito e o total
+    const totalDoMes = async () => { const m = (await texto(p, "#total-mes")).match(/^(\d+) treinos? em (\S+)$/); return m ? { n: Number(m[1]), mes: m[2] } : { n: 0, mes: "" }; };
+    const hojeNoMes = p.locator("#meu-mes li.hoje");
+    const antesDoMes = await totalDoMes();
+    conferir(`meu mês: diz quantos treinos a Marina fez no mês (${antesDoMes.n} em ${antesDoMes.mes})`, antesDoMes.n >= 1 && antesDoMes.n === (await p.locator("#meu-mes li.treinou").count()));
+    conferir("meu mês: cada dia treinado mostra a letra do treino (A, B ou C)", (await p.locator("#meu-mes li.treinou .letra").allInnerTexts()).every((l) => /^[ABC]$/.test(l)));
+    conferir("meu mês: o dia de hoje aparece marcado, ainda sem treino", (await hojeNoMes.count()) === 1 && (await hojeNoMes.locator(".letra").count()) === 0);
+    const cal = await p.locator("#meu-mes ol.mes").boundingBox();
+    conferir(`meu mês: o calendário cabe a ${LARGURA}px (de ${Math.round(cal.x)} a ${Math.round(cal.x + cal.width)})`, cal.x >= 0 && cal.x + cal.width <= LARGURA);
+
     // 3. marcar presença pelo plano
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
+    const depoisDoMes = await totalDoMes();
+    conferir(`meu mês: depois do check-in, hoje aparece com a letra B e o total sobe um (${antesDoMes.n} → ${depoisDoMes.n})`, (await hojeNoMes.locator(".letra").innerText()) === "B" && depoisDoMes.n === antesDoMes.n + 1 && depoisDoMes.mes === antesDoMes.mes);
+    conferir("meu mês: o leitor de tela ouve o dia de hoje por extenso", (await texto(p, "#meu-mes .so-leitor li:last-child").catch(() => "")).endsWith("(hoje): Treino B"));
+    await regua(p, "plano com os treinos do mês");
     await ilustracao(p, "#presenca", "plano depois do check-in");
 
     // 4. confirmar a corrida na praia
@@ -210,6 +224,12 @@ async function ilustracao(p, sel, tela) {
     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
     conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
     await regua(q, "ranking depois do check-in");
+    // teste (persona: a aluna que marca pelo ranking, sem escolher treino): no mês dela, hoje entra sem letra, com o visto
+    await q.goto(srv.base + "/a/bianca-demo");
+    await q.waitForSelector("#meu-mes");
+    conferir("meu mês: presença marcada pelo ranking (sem treino) entra no mês com o visto, sem letra inventada", (await q.locator("#meu-mes li.hoje .letra svg").count()) === 1 && (await texto(q, "#meu-mes li.hoje .letra")) === "");
+    conferir("meu mês: o leitor de tela ouve \"presença marcada\" no dia sem treino", (await texto(q, "#meu-mes .so-leitor li:last-child")).endsWith("(hoje): presença marcada"));
+    await regua(q, "plano da Bianca com a presença sem treino no mês");
 
     // 6a. marcou por engano: "Não treinei hoje, desfazer" tira só a de hoje, pelo plano e pelo ranking (a Júlia)
     await q.goto(srv.base + "/a/julia-demo");
@@ -329,6 +349,7 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
     conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
+    conferir("meu mês: a aluna nova, sem nenhuma presença, lê uma frase inteira e nenhum dia treinado", /^Nenhum treino em \S+ ainda\. Quando você marcar presença, o dia aparece aqui com a letra do treino\.$/.test(await texto(r, "#total-mes")) && (await r.locator("#meu-mes li.treinou").count()) === 0 && (await r.locator("#meu-mes .so-leitor").count()) === 0);
     await regua(r, "aluna nova");
     // 9. o personal monta o plano da aluna nova (Treino A com dois exercícios) e ela vê na tela dela
     await r.goto(srv.base + "/personal#k=personal-demo");

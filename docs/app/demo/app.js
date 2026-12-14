@@ -205,7 +205,24 @@ function plano(db, aluno, agora) {
     const i = treinos.findIndex((t) => t.letra === ck.letra);
     sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
   }
-  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos };
+  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
+}
+
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+
+// "Meus treinos do mês": os dias do mês de hoje (no fuso do Brasil) em que a aluna marcou presença, cada um com a
+// letra do treino feito (a guardada na presença, que fica mesmo se o treino sair do plano; null = presença sem
+// treino), e o total. comeca_em: o dia da semana do dia 1º (0 = domingo).
+function doMes(db, aluno, dia) {
+  const ano = Number(dia.slice(0, 4)), numero = Number(dia.slice(5, 7));
+  const dias = db.prepare("SELECT c.dia, COALESCE(c.letra, t.letra) AS treino FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? AND substr(c.dia, 1, 7) = ? ORDER BY c.dia")
+    .all(aluno.id, dia.slice(0, 7)).map((d) => ({ dia: d.dia, treino: d.treino ?? null }));
+  return {
+    ano, numero, nome: MESES[numero - 1], hoje: dia,
+    dias_no_mes: new Date(Date.UTC(ano, numero, 0)).getUTCDate(),
+    comeca_em: new Date(Date.UTC(ano, numero - 1, 1)).getUTCDay(),
+    total: dias.length, dias,
+  };
 }
 
 // Presença de hoje: uma por dia. Se já marcou, não marca de novo (e diz isso).
@@ -216,7 +233,7 @@ function marcarPresenca(db, aluno, treinoId, agora) {
     treino = db.prepare("SELECT id, letra FROM treinos WHERE id = ? AND aluno_id = ?").get(Number(treinoId), aluno.id);
     if (!treino) return { erro: "Esse treino não é do seu plano. Atualize a página e tente de novo.", status: 400 };
   }
-  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null);
+  const r = db.prepare("INSERT OR IGNORE INTO checkins (aluno_id, dia, treino_id, letra) VALUES (?, ?, ?, ?)").run(aluno.id, dia, treino ? treino.id : null, treino ? treino.letra : null);
   return { ok: true, dia, ja: r.changes === 0 };
 }
 
@@ -360,6 +377,8 @@ CREATE TABLE IF NOT EXISTS checkins (
   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
   dia TEXT NOT NULL,
   treino_id INTEGER REFERENCES treinos(id),
+  -- a letra do treino feito, guardada na presença: o treino pode sair do plano depois, e o histórico continua dizendo "B"
+  letra TEXT,
   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (aluno_id, dia)
 );
@@ -400,6 +419,11 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
   const colunas = db.prepare("PRAGMA table_info(atividades)").all().map((c) => c.name);
   for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"]]) {
     if (!colunas.includes(nome)) db.exec(`ALTER TABLE atividades ADD COLUMN ${nome} ${tipo}`);
+  }
+  // banco de antes da letra na presença: acrescenta a coluna e preenche com a letra dos treinos que ainda existem
+  if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "letra")) {
+    db.exec("ALTER TABLE checkins ADD COLUMN letra TEXT");
+    db.exec("UPDATE checkins SET letra = (SELECT t.letra FROM treinos t WHERE t.id = checkins.treino_id) WHERE treino_id IS NOT NULL");
   }
   return db;
 }
@@ -858,7 +882,7 @@ function semear(db, agora) {
   const insAluno = db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)");
   const insTreino = db.prepare("INSERT INTO treinos (aluno_id, letra, nome, foco, ordem) VALUES (?, ?, ?, ?, ?)");
   const insEx = db.prepare("INSERT INTO exercicios (treino_id, ordem, nome, series, repeticoes, carga, descanso_s, dica) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id) VALUES (?, ?, ?)");
+  const insCk = db.prepare("INSERT INTO checkins (aluno_id, dia, treino_id, letra) VALUES (?, ?, ?, ?)");
   // o personal da demonstração: painel em /personal#k=personal-demo
   db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(CHAVE_PERSONAL));
   const ids = {};
@@ -871,7 +895,7 @@ function semear(db, agora) {
       return tid;
     });
     // as presenças, girando A → B → C (a mais antiga no A)
-    dias.forEach((atras, k) => insCk.run(alunoId, diaMais(dia, -atras), treinoIds[(dias.length - 1 - k) % treinoIds.length]));
+    dias.forEach((atras, k) => { const i = (dias.length - 1 - k) % treinoIds.length; insCk.run(alunoId, diaMais(dia, -atras), treinoIds[i], PLANO[i][0]); });
   }
   // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
   // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar

@@ -58,9 +58,13 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
 
     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
     conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
+    const noMes = async () => Number(((await texto("#total-mes")).match(/^(\d+) treinos? em /) || [0, 0])[1]);
+    const antesNoMes = await noMes();
+    conferir("demonstração estática: \"Meus treinos do mês\" mostra os dias da Marina com a letra do treino", antesNoMes >= 1 && (await p.locator("#meu-mes li.treinou .letra").count()) === antesNoMes);
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
+    conferir("demonstração estática: depois de marcar, hoje entra no mês com o B e o total sobe um", (await texto("#meu-mes li.hoje .letra")) === "B" && (await noMes()) === antesNoMes + 1);
     await regua(p, "demonstração estática: plano depois do check-in");
     // marcou por engano: desfaz (sem servidor) e marca de novo
     await p.tap("#desfazer");

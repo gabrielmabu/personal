@@ -71,6 +71,29 @@ function blocoTreino() {
   </section>`;
 }
 
+// "Meus treinos do mês": o mês de hoje em calendário, com a letra do treino em cada dia em que a aluna marcou
+// presença, e o total. O calendário é só pra ver (aria-hidden); o leitor de tela ouve a lista dos dias, por extenso.
+function blocoMes() {
+  const m = dados.mes, feitos = new Map(m.dias.map((d) => [d.dia, d.treino]));
+  const doDia = (n) => `${m.ano}-${String(m.numero).padStart(2, "0")}-${String(n).padStart(2, "0")}`;
+  const celulas = Array.from({ length: m.dias_no_mes }, (_, i) => {
+    const dia = doDia(i + 1), treinou = feitos.has(dia), letra = feitos.get(dia);
+    const classe = [treinou ? "treinou" : "", dia === m.hoje ? "hoje" : ""].filter(Boolean).join(" ");
+    return `<li data-dia="${dia}"${classe ? ` class="${classe}"` : ""}${i === 0 && m.comeca_em ? ` style="grid-column-start:${m.comeca_em + 1}"` : ""}><span class="n">${i + 1}</span>${treinou ? `<span class="letra">${letra ? esc(letra) : icone("check")}</span>` : ""}</li>`;
+  }).join("");
+  const porExtenso = m.dias.map((d) => `<li>${Number(d.dia.slice(8))} de ${esc(m.nome)}${d.dia === m.hoje ? " (hoje)" : ""}: ${d.treino ? `Treino ${esc(d.treino)}` : "presença marcada"}</li>`).join("");
+  const total = m.total ? `<strong>${plural(m.total, "treino", "treinos")} em ${esc(m.nome)}</strong>` : `Nenhum treino em ${esc(m.nome)} ainda. Quando você marcar presença, o dia aparece aqui com a letra do treino.`;
+  return `<section class="cartao" id="meu-mes" aria-labelledby="titulo-mes">
+    <h2 id="titulo-mes">Meus treinos do mês</h2>
+    <p id="total-mes">${total}</p>
+    <div aria-hidden="true">
+      <div class="mes semana">${["D", "S", "T", "Q", "Q", "S", "S"].map((d) => `<span>${d}</span>`).join("")}</div>
+      <ol class="mes">${celulas}</ol>
+    </div>
+    ${porExtenso ? `<ul class="so-leitor">${porExtenso}</ul>` : ""}
+  </section>`;
+}
+
 // o que o personal mudou desde que a aluna confirmou: a frase inteira, com o dia, a hora ou o local novos
 function fraseMudou(a) {
   if (!a.mudou) return "";
@@ -119,6 +142,7 @@ function desenhar() {
     </div>
     ${cartaoPresenca()}
     ${blocoTreino()}
+    ${blocoMes()}
     ${blocoAtividades()}`;
 }
 

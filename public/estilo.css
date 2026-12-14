@@ -164,3 +164,12 @@ main:has(.barra-polegar) { padding-bottom: calc(104px + env(safe-area-inset-bott
 html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 /* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
 .acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
+
+/* "Meus treinos do mês": o calendário do mês, 7 colunas que cabem em 327px; o dia treinado em verde com a letra */
+.mes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; }
+.mes.semana { margin-bottom: 4px; font-size: 12px; font-weight: 600; color: var(--suave); }
+.mes li { min-height: 44px; display: grid; align-content: center; justify-items: center; border-radius: var(--raio-toque); border: 1px solid transparent; font-size: 12px; color: var(--suave); }
+.mes li.treinou { background: var(--ok-claro); border-color: var(--ok); color: var(--ok); }
+.mes li.hoje { border: 2px solid var(--texto); }
+.mes .letra { font-size: 16px; font-weight: 700; line-height: 1.2; }
+.mes .letra .icone { width: 16px; height: 16px; }

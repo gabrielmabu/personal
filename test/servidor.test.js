@@ -293,6 +293,37 @@ test("'hoje' é no fuso do Brasil: 22h de um dia não vira o dia seguinte", asyn
   await s.fechar();
 });
 
+test("meus treinos do mês: só os dias da própria aluna no mês corrente (fuso do Brasil), com a letra e o total", async () => {
+  let agora = Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 no Brasil (em UTC já é 15/12)
+  const s = await subir({ agora: () => agora });
+  const mes = async (chave = "demo") => (await s.pedir(`/api/aluno/${chave}`)).corpo.mes;
+  // a Marina treinou em 13, 12, 11, 9 e 1º/12 (e em 27 e 23/11, que não contam); o Pedro, outros dias
+  const dez = { ano: 2026, numero: 12, nome: "dezembro", dias_no_mes: 31, comeca_em: 2, hoje: "2026-12-14" };
+  const diasDela = [["2026-12-01", "C"], ["2026-12-09", "A"], ["2026-12-11", "B"], ["2026-12-12", "C"], ["2026-12-13", "A"]];
+  assert.deepEqual(await mes(), { ...dez, total: 5, dias: diasDela.map(([dia, treino]) => ({ dia, treino })) });
+  assert.equal((await mes("pedro-demo")).total, 7, "cada aluno vê só os dias dele");
+  // marca o B hoje (às 22h, ainda 14/12): o dia de hoje entra com a letra, e o total sobe um
+  await s.pedir("/api/aluno/demo/checkin", { treino_id: (await s.pedir("/api/aluno/demo")).corpo.treinos[1].id });
+  const depois = await mes();
+  assert.equal(depois.total, 6);
+  assert.deepEqual(depois.dias.at(-1), { dia: "2026-12-14", treino: "B" });
+  // o personal tira o Treino B do plano: o histórico da aluna continua dizendo B (achado do teste desta rodada)
+  const Plano = require("../lib/plano"), { treinos } = Plano.ver(s.db, { id: 1 });
+  Plano.salvar(s.db, { id: 1 }, { treinos: treinos.filter((t) => t.letra !== "B") });
+  assert.deepEqual((await mes()).dias.map((d) => d.treino), ["C", "A", "B", "C", "A", "B"], "o treino que saiu do plano não apaga a letra do histórico");
+  // presença sem treino (marcada pelo ranking) entra sem letra
+  s.db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (1, '2026-12-02')").run();
+  assert.deepEqual((await mes()).dias[1], { dia: "2026-12-02", treino: null });
+  await s.fechar();
+  // 22h de 30/11 no Brasil (em UTC já é 1º/12): o mês ainda é novembro, com os 7 dias da Marina
+  agora = Date.parse("2026-12-01T01:00:00Z");
+  const s2 = await subir({ agora: () => agora });
+  const nov = (await s2.pedir("/api/aluno/demo")).corpo.mes;
+  assert.deepEqual([nov.nome, nov.numero, nov.dias_no_mes, nov.comeca_em, nov.total], ["novembro", 11, 30, 0, 7]);
+  assert.ok(nov.dias.every((d) => d.dia.startsWith("2026-11-")));
+  await s2.fechar();
+});
+
 test("atividades extras: a corrida na praia aparece e a confirmação conta", async () => {
   const s = await subir();
   let lista = (await s.pedir("/api/aluno/demo/atividades")).corpo;
