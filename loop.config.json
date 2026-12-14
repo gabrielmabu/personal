@@ -1,0 +1,119 @@
+{
+  "produto": {
+    "nome": null,
+    "nicho": "personal trainer",
+    "quem_usa": null,
+    "decidido_pelo_dono": {
+      "tarefas": [
+        "Plano de treinos do aluno",
+        "Competição de assiduidade entre os usuários (ranking de presença)",
+        "Confirmação de presença nas atividades extras programadas (ex.: corrida na praia)"
+      ],
+      "_fonte": "pedido do dono no chat da sessão de 14/12/2026"
+    }
+  },
+  "projeto": {
+    "repositorio": "gabrielmabu/personal",
+    "dono_github": "gabrielmabu",
+    "ramo": "claude/youthful-gauss-26ky3j",
+    "publicado": {
+      "endereco": null,
+      "ver": [],
+      "evolucao": "/evolucao",
+      "painel": "/corrida"
+    },
+    "documentos": {
+      "instrucoes": "CLAUDE.md",
+      "visao": "docs/visao.md",
+      "regua": "docs/regua.md",
+      "diario": "docs/diario.md",
+      "backlog": "docs/backlog.md",
+      "decisoes": "docs/decisoes",
+      "placar": "docs/decisoes/placar.md",
+      "evolucao": "docs/evolucao"
+    },
+    "personas_de_teste": []
+  },
+  "ciclo": {
+    "max_rodadas_por_corrida": 3,
+    "medir_a_cada": 3,
+    "arquiteto_a_cada": 6,
+    "apoio": [
+      "teste",
+      "produto"
+    ],
+    "travado_depois_de": 3,
+    "fila": [
+      "Prioridade alta",
+      "Prioridade média",
+      "Prioridade baixa"
+    ],
+    "parar_quando": {
+      "juiz_nao_atende_max": 4,
+      "fila_vazia": true
+    }
+  },
+  "painel": {
+    "rota": "/corrida",
+    "chave": "mrIfIJYe85x11pbM8fq6knoo",
+    "_chave": "não guarda dinheiro nem dado de ninguém: só impede que um estranho escreva no painel. LOOP_PAINEL_CHAVE no servidor ganha desta."
+  },
+  "escala": {
+    "fuso_horas": -3,
+    "entrega": "dev",
+    "apoio": {
+      "par": "teste",
+      "impar": "produto"
+    },
+    "no_lugar_do_apoio": {}
+  },
+  "verificar": [],
+  "app": {},
+  "saude": {
+    "arquivos": [],
+    "pastas": [
+      "src",
+      "lib",
+      "public"
+    ],
+    "extensoes": [
+      "js",
+      "ts",
+      "html",
+      "css"
+    ],
+    "ignorar": [],
+    "limite_linhas": 600,
+    "testes": "test",
+    "contar": {
+      "testes_servidor": "^test\\(",
+      "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
+    }
+  },
+  "design": {
+    "preset": "material3",
+    "tokens": null,
+    "figma": null,
+    "visuais": [],
+    "busca": {
+      "quantas_por_tela": 1,
+      "telas": {},
+      "galerias": [
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "personal trainer app ui"
+        },
+        {
+          "modelo": "https://www.bing.com/images/search?q={q}",
+          "consulta": "personal trainer app mobile design"
+        },
+        {
+          "modelo": "https://dribbble.com/search/{q-}",
+          "consulta": "personal trainer app"
+        }
+      ]
+    },
+    "telas": {},
+    "acabamento": "acabamento-visual"
+  }
+}

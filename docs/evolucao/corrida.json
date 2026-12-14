@@ -1,0 +1,23 @@
+{
+ "eventos": [
+  {
+   "hora": "2026-12-14T13:23:56.218Z",
+   "tipo": "inicio",
+   "uso": {
+    "input_tokens": 2,
+    "output_tokens": 239,
+    "cache_read_tokens": 55718,
+    "cache_write_tokens": 22374
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   }
+  }
+ ],
+ "anteriores": [],
+ "id": "2026-12-14T13:23:56.218Z",
+ "atualizado": "2026-12-14T13:23:56.218Z"
+}
