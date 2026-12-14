@@ -2,6 +2,20 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 24:00 — Quem sumiu no Painel + sexta medida do juiz cego
+
+- **O que entrou:** no Painel do personal, quem está há 7 dias ou mais sem treinar lê "há 8 dias sem treinar" (e quem
+  nunca marcou, "ainda não treinou"), no alto da lista, com quem tem mais dias primeiro. A linha continua uma só e
+  abre o plano. Testes novos do servidor em `test/personal.test.js` (o primeiro arquivo da área do personal).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → a primeira linha é o Diego, "há 8
+  dias sem treinar"; toque nela pra abrir o plano dele.
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 4 divergências) contou **11 não atendem**,
+  contra 15. A proposta da ação principal no polegar **acertou** o número exato. Proposta nova: um ícone por tipo de
+  atividade e ilustração na confirmação, de 11 para 9
+  (`docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (60 testes do servidor, 197 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-2042-dev`. Commit da entrega: `8902d9d`.
+
 ## 2026-12-14 23:59 — "Meus treinos do mês" na tela da aluna
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta.

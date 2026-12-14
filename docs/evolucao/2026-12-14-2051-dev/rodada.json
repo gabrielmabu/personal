@@ -392,7 +392,7 @@
       "fontes_fora_da_escala": 0,
       "espacos_fora_da_grade": 1,
       "cores_fora_da_paleta": 0,
-      "padroes_nao_atende_juiz": 7
+      "padroes_nao_atende_juiz": 11
     },
     "padroes": {
       "Início": {
@@ -725,7 +725,7 @@
     "referencias_visuais": [],
     "juiz": {
       "cego": true,
-      "juizes": 2,
+      "juizes": 3,
       "quando": "2026-12-14T23:54:47.641Z",
       "por_tela": {
         "Início": {
@@ -920,18 +920,23 @@
           ]
         },
         "Painel do personal": {
-          "nao_atende": 0,
+          "nao_atende": 1,
           "nao_se_ve": 2,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — O maior botão, fixo embaixo no alcance do polegar, é 'Cadastrar aluno', uma ação rara; o que se faz o tempo todo (abrir um aluno) são as linhas da lista, e nenhum botão grande serve a isso. / juiz 2: true — \"Cadastrar aluno\" é o maior botão, laranja cheio, preso no rodapé (alcance do polegar) e visível sem rolar.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Não há fila nem botão de chamar o próximo: o maior botão, fixo no rodapé ao alcance do polegar, é \"Cadastrar aluno\", que se faz uma vez por aluno e não é a ação mais frequente. A ação do dia a dia, abrir um aluno (como o Diego, há 8 dias sem treinar), é só uma linha da lista com seta, sem destaque. Na tela-2, depois do cadastro, o botão do rodapé até perde a cor e o destaque fica com \"Copiar link\"."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
@@ -1001,9 +1006,9 @@
           ]
         },
         "Montar o plano do aluno": {
-          "nao_atende": 0,
+          "nao_atende": 1,
           "nao_se_ve": 3,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1027,12 +1032,17 @@
             },
             {
               "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: true — Um só botão cheio laranja, 'Salvar o plano' (ou 'Guardar a correção' ao corrigir), com verbo; 'Pôr no Treino A', 'Tirar', 'Copiar' e 'Gerar link novo' são contornados. / juiz 2: false — A tela tem muitos botões de mesmo peso além de \"Salvar o plano\": \"Pôr no Treino A\", \"Tirar o Treino A do plano\", \"Tirar\" em cada exercício, \"Copiar pra Marina\", \"Gerar link novo\"; e na correção (tela-14) aparece outro botão laranja cheio \"Guardar a correção\". Não é um formulário com um botão principal só.",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Na tela parada só \"Salvar o plano\" é laranja cheio, com verbo, e os outros botões (Pôr no Treino A, Tirar, Copiar pra Marina, Gerar link novo) são contornados. Mas ao corrigir um exercício (tela-4) aparece outro botão laranja cheio, \"Guardar a correção\", e o \"Salvar o plano\" continua laranja logo abaixo no mesmo formulário (como mostra a tela-3). Ficam dois botões principais disputando, e como a imagem basta pra decidir e a dúvida fica, é false."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
@@ -1072,9 +1082,9 @@
           ]
         },
         "Atividades extras do personal": {
-          "nao_atende": 1,
+          "nao_atende": 3,
           "nao_se_ve": 2,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1083,12 +1093,17 @@
             },
             {
               "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Na atividade aberta para corrigir (tela-21), 'Cancelar' e 'Guardar a correção' ficam lado a lado com o mesmo tamanho; o secundário não é menor. / juiz 2: true — Cada atividade da lista tem uma ação só (abrir, com seta \">\"), sem botões concorrentes.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Cada atividade da lista (Corrida na praia, Aulão funcional, Trilha do Morro) é só um cartão com uma seta \">\", sem nenhuma ação destacada no item. Corrigir e desmarcar ficam escondidos atrás do toque (\"Toque numa atividade pra ver quem vai, corrigir ou desmarcar\"). Só ao abrir, na tela-11, aparece \"Guardar a correção\" cheio ao lado de \"Cancelar\" contornado, e isso já é o modo de correção, não o item da lista."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
@@ -1137,12 +1152,17 @@
             },
             {
               "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: true — Ícones de traço do mesmo conjunto: ondas em cada atividade, seta, calendário no botão, check, relógio no campo de hora (mas as ondas se repetem até no 'Aulão funcional no parque'). / juiz 2: false — O mesmo ícone de ondas está em toda atividade (corrida na praia, aulão no parque, trilha do morro), então não diferencia nem dá contexto; fora ele só há setas e o calendário do botão.",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Os ícones são de um traço só (haltere no topo, calendário em Marcar atividade, setas, check, relógio), mas quase não dão contexto. Toda atividade leva o mesmo ícone de ondas, seja corrida na praia, trilha ou aulão no parque, e as informações de cada item (dia e hora, \"4 vão · 1 não vai\") e a lista de quem confirmou são só texto, sem ícone. Quase toda a tela é texto e botão."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
@@ -1157,9 +1177,12 @@
           ]
         }
       },
-      "nao_atende": 7,
+      "nao_atende": 11,
       "nao_se_ve": 10,
-      "divergentes": 4
+      "divergentes": 0,
+      "desempatados": 4,
+      "desempate_quando": "2026-12-14T23:55:28.283Z"
     }
-  }
+  },
+  "portao": "PASSA"
 }
