@@ -155,5 +155,12 @@ textarea.campo { min-height: 96px; resize: vertical; }
 .abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
 .detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
 .detalhes-atividade[hidden] { display: none; }
+/* a ação principal das telas do personal ("Cadastrar aluno", "Marcar atividade"): fixa no rodapé, no alcance do
+   polegar, com a lista e o resumo no lugar. A página ganha embaixo a altura da barra (e o rolar até um item para
+   acima dela), pra a barra nunca cobrir o último item nem o fim do formulário. */
+.barra-polegar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--superficie); border-top: 1px solid var(--borda); }
+.barra-polegar .botao { display: flex; max-width: 528px; margin: 0 auto; }
+main:has(.barra-polegar) { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
 /* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
 .acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }

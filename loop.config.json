@@ -331,7 +331,6 @@
         "arquivo": "5-personal.jpg",
         "nome": "Painel do personal",
         "aparelho": "celular",
-        "pagina_inteira": true,
         "passos": [
           {
             "ir": "/personal#k=personal-demo"
@@ -509,7 +508,6 @@
         "arquivo": "7-atividades.jpg",
         "nome": "Atividades extras do personal",
         "aparelho": "celular",
-        "pagina_inteira": true,
         "passos": [
           {
             "ir": "/personal/atividades#k=personal-demo"

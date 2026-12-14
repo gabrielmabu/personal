@@ -122,7 +122,11 @@ function desenhar() {
       <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
-      <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
+      <!-- a ação principal fica fixa no rodapé, no alcance do polegar: com o título vazio ela leva ao campo (foco e a
+           frase do que fazer); preenchida, marca -->
+      <div class="barra-polegar">
+        <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
+      </div>
     </form>`;
 }
 

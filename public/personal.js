@@ -51,14 +51,18 @@ function desenhar() {
       ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
     </section>
     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
-    <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+    <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
     <form class="cartao" id="form-aluno" novalidate>
       <h2>Cadastrar aluno</h2>
       <label for="nome">Nome do aluno</label>
       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
       <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
-      <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
+      <!-- a ação principal fica fixa no rodapé, no alcance do polegar, a tela inteira: com o nome vazio ela leva ao
+           campo (foco e a frase do que fazer); com o nome, cadastra e gera o link -->
+      <div class="barra-polegar">
+        <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
+      </div>
     </form>
     ${cartaoNovo()}`;
 }

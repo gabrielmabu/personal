@@ -34,14 +34,15 @@ async function regua(p, tela) {
   const largura = await p.evaluate(() => document.documentElement.scrollWidth);
   conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
   const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
-    .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
+    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
   conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
   // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
   const { cheios, laranjaNoSecundario } = await p.evaluate(() => {
     const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
     const laranjas = [cor("--marca"), cor("--marca-escura")];
     const nome = (el) => el.textContent.trim() || el.getAttribute("aria-label");
-    const visiveis = [...document.querySelectorAll("button, a.botao")].filter((el) => el.offsetParent);
+    // visível = desenhado na tela, o fixo no rodapé também (o offsetParent dele é null e ele escaparia da régua)
+    const visiveis = [...document.querySelectorAll("button, a.botao")].filter((el) => el.getClientRects().length);
     return {
       cheios: visiveis.filter((el) => laranjas.includes(getComputedStyle(el).backgroundColor)).map(nome),
       // o secundário que não está escolhido: contorno e letra neutros, nada de laranja
@@ -54,7 +55,7 @@ async function regua(p, tela) {
   // um arredondamento só: todo botão e toda aba (A/B/C, setas, "Corrigir") com o mesmo canto; cartões e campos com o
   // outro canto; e todos os cartões com a mesma sombra
   const cantos = await p.evaluate(() => {
-    const visiveis = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.offsetParent);
+    const visiveis = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length);
     const nome = (el) => (el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 30);
     const agrupar = (els, prop) => { const g = {}; for (const el of els) (g[getComputedStyle(el)[prop]] ||= []).push(nome(el)); return g; };
     return {
@@ -239,6 +240,50 @@ async function ilustracao(p, sel, tela) {
     conferir("link errado: diz o que fazer", (await texto(q, "#conteudo")).includes("Peça ao seu personal o link de novo."));
     await ctx2.close();
 
+    // 7a. a ação principal no alcance do polegar (327px × 640, o celular pequeno): no Painel e nas Atividades extras,
+    // o botão cheio fica fixo no rodapé, aparece sem rolar, não é coberto por nada, e não cobre o último item da lista
+    // nem o fim do formulário (rolando até eles, eles ficam acima da barra)
+    const ctxPolegar = await browser.newContext({ ...celular, viewport: { width: LARGURA, height: 640 } });
+    const pp = await ctxPolegar.newPage();
+    for (const [tela, caminho, botao, rotulo, itens, fimDoForm] of [
+      ["painel", "/personal#k=personal-demo", "#cadastrar", "Cadastrar aluno", ".alunos li", "#nome-ajuda"],
+      ["atividades", "/personal/atividades#k=personal-demo", "#marcar", "Marcar atividade", "[data-atividade-personal]", "#at-descricao"],
+    ]) {
+      await pp.goto(srv.base + caminho);
+      await pp.waitForSelector("#conteudo:not([hidden])");
+      const b = await pp.evaluate((sel) => {
+        const el = document.querySelector(sel), r = el.getBoundingClientRect();
+        const noMeio = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { y: scrollY, topo: r.top, fim: r.bottom, alto: r.height, largo: r.width, fixo: !!el.closest(".barra-polegar") && getComputedStyle(el.closest(".barra-polegar")).position === "fixed", porCima: !el.contains(noMeio), texto: el.textContent.trim() };
+      }, botao);
+      conferir(`polegar, ${tela} a ${LARGURA}px × 640: "${b.texto}" aparece sem rolar, no rodapé, com 48px ou mais e nada por cima`, b.y === 0 && b.fixo && b.texto === rotulo && b.topo >= 640 - 48 - 40 && b.fim <= 640 && b.alto >= 48 && b.largo >= LARGURA - 40 && !b.porCima);
+      conferir(`polegar, ${tela}: "${rotulo}" é o único botão cheio de laranja`, (await pp.evaluate((sel) => { const c = getComputedStyle(document.querySelector(sel)).backgroundColor; return [...document.querySelectorAll("button, a.botao")].filter((el) => el.getClientRects().length && getComputedStyle(el).backgroundColor === c && !el.matches(".secundario")).length; }, botao)) === 1);
+      // o último item: rolando até ele, fica inteiro acima da barra, e tocar no meio dele toca nele (não na barra)
+      const ultimo = await pp.evaluate(([sel, botao]) => {
+        const li = [...document.querySelectorAll(sel)].pop();
+        li.scrollIntoView({ block: "end" });
+        const r = li.getBoundingClientRect(), barra = (document.querySelector(botao).closest(".barra-polegar") || document.querySelector(botao)).getBoundingClientRect();
+        const noMeio = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return { fim: r.bottom, barra: barra.top, dele: li.contains(noMeio), visivel: r.top >= 0 };
+      }, [itens, botao]);
+      conferir(`polegar, ${tela}: a barra não cobre o último item da lista (fim ${Math.round(ultimo.fim)}, barra em ${Math.round(ultimo.barra)})`, ultimo.fim <= ultimo.barra && ultimo.dele && ultimo.visivel);
+      // o fim da página: rolando até o fim, o último campo do formulário fica acima da barra
+      const fim = await pp.evaluate(([sel, botao]) => {
+        scrollTo(0, document.documentElement.scrollHeight);
+        return { fim: document.querySelector(sel).getBoundingClientRect().bottom, barra: (document.querySelector(botao).closest(".barra-polegar") || document.querySelector(botao)).getBoundingClientRect().top };
+      }, [fimDoForm, botao]);
+      conferir(`polegar, ${tela}: no fim da página, o formulário termina acima da barra (fim ${Math.round(fim.fim)}, barra em ${Math.round(fim.barra)})`, fim.fim <= fim.barra);
+      await pp.evaluate(() => scrollTo(0, 0));
+      await regua(pp, `polegar, ${tela} a ${LARGURA}px × 640`);
+    }
+    // tocar no botão do rodapé com o campo vazio leva ao formulário: o foco vai pro primeiro campo, que aparece acima da barra
+    await pp.goto(srv.base + "/personal#k=personal-demo");
+    await pp.waitForSelector("#conteudo:not([hidden])");
+    await pp.tap("#cadastrar");
+    const levou = await pp.evaluate(() => { const r = document.getElementById("nome").getBoundingClientRect(); return { foco: document.activeElement.id, fim: r.bottom, topo: r.top, barra: document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight, frase: document.getElementById("erro-nome")?.textContent }; });
+    conferir("polegar, painel: o botão do rodapé com o nome vazio leva ao campo do nome, visível acima da barra, e diz o que fazer", levou.foco === "nome" && levou.topo >= 0 && levou.fim <= levou.barra && levou.frase === "Escreva o nome do aluno.");
+    await ctxPolegar.close();
+
     // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
     const ctx3 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
     const r = await ctx3.newPage();
@@ -258,7 +303,8 @@ async function ilustracao(p, sel, tela) {
     });
     conferir("painel: o resumo fica no topo, logo depois do título e antes da lista e do cadastro", topo.resumo > topo.h1 && topo.resumo < topo.lista && topo.lista < topo.cadastro && topo.resumo < 160);
     // a lista compacta: a 327px (700px de altura), pelo menos 4 alunos inteiros sem rolar
-    const semRolar = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= innerHeight).length);
+    // (inteiros = acima da barra do rodapé, que cobre o fim da tela)
+    const semRolar = await r.evaluate(() => { const barra = document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight; return [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= Math.min(innerHeight, barra)).length; });
     conferir(`painel: cabem pelo menos 4 alunos sem rolar a ${LARGURA}px (cabem ${semRolar})`, semRolar >= 4 && (await r.evaluate(() => scrollY)) === 0);
     // cada aluno é uma linha só, que inteira abre o plano: nenhum botão à parte na lista
     const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
@@ -412,7 +458,7 @@ async function ilustracao(p, sel, tela) {
     conferir("atividades: o resumo fica no topo, antes da lista e do formulário", topoAt.resumo > topoAt.h1 && topoAt.resumo < topoAt.lista && topoAt.lista < topoAt.form && topoAt.resumo < 160);
     // a lista compacta: cada atividade numa linha com o dia e "4 vão · 1 não vai"; Corrigir e Desmarcar só ao abrir
     conferir("atividades: fechada, a corrida mostra o título, o dia e quantos vão numa linha só", (await corridaP.locator("[data-conta]").innerText()) === "4 vão · 1 não vai" && /^Corrida na praia\n.+ às 6h30\n4 vão · 1 não vai$/.test(await corridaP.locator("[data-abrir-atividade]").innerText()));
-    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= innerHeight))) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
+    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => { const barra = document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight; return [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= Math.min(innerHeight, barra)); })) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
     await regua(r, "atividades do personal, lista fechada");
     await corridaP.locator("[data-abrir-atividade]").tap();
     conferir("atividades: tocar na corrida abre o item, com Corrigir e Desmarcar", (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "true" && (await corridaP.getByRole("button", { name: /^Corrigir/ }).count()) === 1 && (await corridaP.getByRole("button", { name: /^Desmarcar/ }).count()) === 1);
