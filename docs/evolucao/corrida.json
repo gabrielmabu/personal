@@ -87,6 +87,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 178127,
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:29:34.990Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Desfazer a presença marcada por engano hoje",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -107,5 +115,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:29:29.328Z"
+ "atualizado": "2026-12-14T18:29:34.990Z"
 }
