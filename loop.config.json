@@ -224,12 +224,15 @@
             "esperar": "#conteudo:not([hidden])"
           },
           {
+            "tocar": "[data-letra=\"A\"]"
+          },
+          {
             "tocar": "[data-anotar=\"0\"]"
           },
           {
             "preencher": [
               "#carga",
-              "22 kg"
+              "24 kg"
             ]
           },
           {

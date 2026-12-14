@@ -1,0 +1,513 @@
+diff --git a/docs/app/aluno.js b/docs/app/aluno.js
+index a8e4237..c9ace8b 100644
+--- a/docs/app/aluno.js
++++ b/docs/app/aluno.js
+@@ -3,6 +3,8 @@
+ const chave = chaveDaPagina();
+ const base = `/api/aluno/${encodeURIComponent(chave)}`;
+ let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
++// a carga de hoje: o exercício (posição no treino escolhido) com o campo aberto, o que acabou de ser anotado e o erro
++let anotando = null, anotada = null, erroCarga = "";
+ 
+ function cartaoPresenca() {
+   const t = dados.treinos.find((x) => x.letra === escolhido);
+@@ -19,11 +21,41 @@ function cartaoPresenca() {
+   }
+   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
+     ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
+-    <button class="botao largo" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
++    <button class="botao largo${anotando != null ? " secundario" : ""}" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
+     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+   </section>`;
+ }
+ 
++// "hoje", "ontem" ou "em 09/12": o dia da última carga anotada, contado a partir do hoje do servidor
++function diaDaCarga(dia) {
++  const dias = Math.round((Date.parse(dados.hoje) - Date.parse(dia)) / 86400e3);
++  if (dias === 0) return "hoje";
++  if (dias === 1) return "ontem";
++  const [, m, d] = dia.split("-");
++  return `em ${d}/${m}`;
++}
++
++// a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
++function blocoCarga(e, i) {
++  const u = e.ultima_carga;
++  const ultima = u
++    ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
++    : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
++  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
++  if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
++  // o campo já vem com a última anotada (ou a prescrita): quase sempre é só confirmar ou mudar um número
++  const inicial = u ? u.carga : e.carga;
++  return `${ultima}<form class="pilha form-carga" id="form-carga" novalidate aria-label="Carga de hoje em ${esc(e.nome)}">
++      <label for="carga">Carga que você usou hoje</label>
++      <input class="campo" id="carga" name="carga" maxlength="30" autocomplete="off" placeholder="ex.: 32 kg" value="${esc(inicial || "")}"${erroCarga ? ` aria-invalid="true" aria-describedby="erro-carga"` : ""}>
++      ${erroCarga ? `<p class="aviso" id="erro-carga" role="alert">${esc(erroCarga)}</p>` : ""}
++      <div class="par">
++        <button class="botao" type="submit" id="guardar-carga">Guardar</button>
++        <button class="botao secundario" type="button" id="cancelar-carga">Cancelar</button>
++      </div>
++    </form>`;
++}
++
+ function blocoTreino() {
+   if (!dados.treinos.length) return `<section class="cartao"><h2>Seu plano ainda está vazio</h2><p class="suave">Seu personal ainda não montou os seus treinos. Assim que montar, eles aparecem aqui.</p></section>`;
+   const t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
+@@ -31,7 +63,7 @@ function blocoTreino() {
+     const partes = [`${e.series} ${e.series === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
+     if (e.carga) partes.push(esc(e.carga));
+     if (e.descanso_s) partes.push(`descanso ${e.descanso_s} s`);
+-    return `<li><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}</li>`;
++    return `<li data-exercicio="${i}"><span class="num" aria-hidden="true">${i + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}${blocoCarga(e, i)}</li>`;
+   }).join("");
+   return `<section class="cartao" aria-labelledby="titulo-treino">
+     <div class="escolha" role="group" aria-label="Escolha o treino">
+@@ -98,7 +130,16 @@ function desenhar() {
+ 
+ document.addEventListener("click", async (ev) => {
+   const letra = ev.target.closest("[data-letra]");
+-  if (letra) { escolhido = letra.dataset.letra; desenhar(); return; }
++  if (letra) { escolhido = letra.dataset.letra; anotando = anotada = null; erroCarga = ""; desenhar(); return; }
++  const anotar = ev.target.closest("[data-anotar]");
++  if (anotar) {
++    anotando = Number(anotar.dataset.anotar); anotada = null; erroCarga = ""; desenhar();
++    const campo = document.getElementById("carga"); campo.focus(); campo.select(); return;
++  }
++  if (ev.target.closest("#cancelar-carga")) {
++    const i = anotando; anotando = null; erroCarga = ""; desenhar();
++    document.querySelector(`[data-anotar="${i}"]`)?.focus(); return;
++  }
+   if (ev.target.closest("#treinei")) {
+     const b = ev.target.closest("#treinei"); b.disabled = true;
+     const t = dados.treinos.find((x) => x.letra === escolhido);
+@@ -123,6 +164,20 @@ document.addEventListener("click", async (ev) => {
+   }
+ });
+ 
++// guardar a carga de hoje: volta o plano com a última carga nova ao lado da prescrita
++document.addEventListener("submit", async (ev) => {
++  if (ev.target.id !== "form-carga") return;
++  ev.preventDefault();
++  const i = anotando, t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
++  document.getElementById("guardar-carga").disabled = true;
++  try {
++    await api(`${base}/carga`, { exercicio: t.exercicios[i].nome, carga: document.getElementById("carga").value });
++    dados = await api(base); anotando = null; anotada = i; erroCarga = "";
++  } catch (e) { erroCarga = e.message; }
++  desenhar();
++  (document.getElementById(anotando == null ? "carga-anotada" : "carga"))?.focus();
++});
++
+ montarTopo("treinos");
+ abrirTela(async () => {
+   [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index 15927c7..0ccde93 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -83,7 +83,7 @@ new MutationObserver((mudancas) => {
+ document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
+ 
+ }],
+-"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js"}, function (module, exports, require) {
++"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js","../lib/cargas":"lib/cargas.js"}, function (module, exports, require) {
+ "use strict";
+ // A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
+ // reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
+@@ -94,6 +94,7 @@ const T = require("../lib/turma");
+ const P = require("../lib/personal");
+ const Plano = require("../lib/plano");
+ const Atividades = require("../lib/atividades");
++const Cargas = require("../lib/cargas");
+ 
+ const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
+ const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
+@@ -105,6 +106,7 @@ const ROTAS = [
+   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+   ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
+   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+@@ -169,12 +171,13 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
+ module.exports = { criarApi, ROTAS };
+ 
+ }],
+-"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js"}, function (module, exports, require) {
++"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
+ "use strict";
+ // O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
+ const { hoje, diaMais, agoraTexto } = require("./datas");
+ const { hashDaChave } = require("./banco");
+ const Atividades = require("./atividades");
++const Cargas = require("./cargas");
+ 
+ const DIAS_DO_RANKING = 30;
+ 
+@@ -190,7 +193,9 @@ function plano(db, aluno, agora) {
+   const dia = hoje(agora);
+   const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
+   const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
+-  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e }));
++  // cada exercício leva a última carga que a aluna anotou nele (ou null): o plano mostra ao lado da prescrita
++  const ultimas = Cargas.ultimas(db, aluno);
++  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e, ultima_carga: ultimas.get(Cargas.chaveDoNome(e.nome)) || null }));
+   const ck = db.prepare("SELECT c.dia, t.letra FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? ORDER BY c.dia DESC LIMIT 1").get(aluno.id);
+   const checkinHoje = ck && ck.dia === dia ? { treino: ck.letra || null } : null;
+   // o treino do dia: o seguinte ao último feito (A → B → C → A); sem nenhum feito, o primeiro
+@@ -333,6 +338,14 @@ CREATE TABLE IF NOT EXISTS checkins (
+   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+   UNIQUE (aluno_id, dia)
+ );
++-- a carga que a aluna usou: uma por exercício (o nome, em minúsculas) e por dia; o plano mostra a última
++CREATE TABLE IF NOT EXISTS cargas (
++  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
++  exercicio TEXT NOT NULL,
++  dia TEXT NOT NULL,
++  carga TEXT NOT NULL,
++  PRIMARY KEY (aluno_id, exercicio, dia)
++);
+ CREATE TABLE IF NOT EXISTS atividades (
+   id INTEGER PRIMARY KEY,
+   titulo TEXT NOT NULL,
+@@ -576,38 +589,40 @@ function listar(db, agora) {
+ module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+ 
+ }],
+-"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
++"lib/cargas.js": [{"./datas":"lib/datas.js","./plano":"lib/plano.js"}, function (module, exports, require) {
+ "use strict";
+-// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
+-const crypto = require("node:crypto");
+-const { hashDaChave } = require("./banco");
+-
+-const NOME_MAX = 60;
+-
+-const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
+-
+-// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
+-function garantirPersonal(db, chave) {
+-  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
+-}
+-
+-// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
+-const novaChave = () => crypto.randomBytes(9).toString("base64url");
+-
+-function cadastrarAluno(db, nomeBruto) {
+-  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
+-  const nome = nomeBruto.trim().replace(/\s+/g, " ");
+-  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
+-  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
+-  const chave = novaChave();
+-  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
+-  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
++// A carga que a aluna usou: uma anotação por exercício e por dia ("32 kg" no agachamento, hoje). O plano mostra a
++// última ao lado da prescrita. O exercício vai pelo nome (o editor do personal troca os exercícios de lugar e de id
++// ao salvar; o nome fica): a anotação segue o exercício enquanto ele tiver o mesmo nome no plano.
++const { hoje } = require("./datas");
++const { TETO } = require("./plano");
++
++const chaveDoNome = (nome) => String(nome).trim().replace(/\s+/g, " ").toLowerCase();
++
++// a última anotação de cada exercício da aluna: Map(nome normalizado → { carga, dia })
++function ultimas(db, aluno) {
++  const linhas = db.prepare(`SELECT exercicio, carga, dia FROM cargas c WHERE aluno_id = ?
++    AND dia = (SELECT MAX(dia) FROM cargas d WHERE d.aluno_id = c.aluno_id AND d.exercicio = c.exercicio)`).all(aluno.id);
++  return new Map(linhas.map((l) => [l.exercicio, { carga: l.carga, dia: l.dia }]));
++}
++
++// anotar({ exercicio: "<nome do exercício no plano>", carga: "32 kg" }): guarda a de hoje (anotar de novo troca)
++function anotar(db, aluno, corpo, agora) {
++  const { exercicio, carga } = corpo || {};
++  if (typeof exercicio !== "string" || !exercicio.trim()) return { erro: "Não sei de qual exercício é essa carga. Atualize a página e tente de novo.", status: 400 };
++  const nomes = db.prepare("SELECT e.nome FROM exercicios e JOIN treinos t ON t.id = e.treino_id WHERE t.aluno_id = ?").all(aluno.id).map((e) => chaveDoNome(e.nome));
++  const chave = chaveDoNome(exercicio);
++  if (!nomes.includes(chave)) return { erro: "Esse exercício não está mais no seu plano. Atualize a página e tente de novo.", status: 400 };
++  if (carga != null && typeof carga !== "string") return { erro: "Escreva a carga que você usou (ex.: 32 kg).", status: 400 };
++  const texto = (carga || "").trim().replace(/\s+/g, " ");
++  if (!texto) return { erro: "Escreva a carga que você usou (ex.: 32 kg).", status: 400 };
++  if ([...texto].length > TETO.carga) return { erro: `A carga pode ter até ${TETO.carga} letras (ex.: 32 kg).`, status: 400 };
++  const dia = hoje(agora);
++  db.prepare("INSERT INTO cargas (aluno_id, exercicio, dia, carga) VALUES (?, ?, ?, ?) ON CONFLICT(aluno_id, exercicio, dia) DO UPDATE SET carga = excluded.carga").run(aluno.id, chave, dia, texto);
++  return { ok: true, exercicio: exercicio.trim(), carga: texto, dia };
+ }
+ 
+-// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
+-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
+-
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
++module.exports = { ultimas, anotar, chaveDoNome };
+ 
+ }],
+ "lib/plano.js": [{}, function (module, exports, require) {
+@@ -715,6 +730,40 @@ function copiar(db, destino, deId) {
+ 
+ module.exports = { alunoPorId, ver, salvar, copiar, conferir, TETO, LIMITE_CORPO };
+ 
++}],
++"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
++"use strict";
++// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
++const crypto = require("node:crypto");
++const { hashDaChave } = require("./banco");
++
++const NOME_MAX = 60;
++
++const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
++
++// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
++function garantirPersonal(db, chave) {
++  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
++}
++
++// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
++const novaChave = () => crypto.randomBytes(9).toString("base64url");
++
++function cadastrarAluno(db, nomeBruto) {
++  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
++  const nome = nomeBruto.trim().replace(/\s+/g, " ");
++  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
++  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
++  const chave = novaChave();
++  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
++  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
++}
++
++// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
++const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
++
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
++
+ }],
+ "lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+ "use strict";
+@@ -779,6 +828,14 @@ function semear(db, agora) {
+     const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
+     for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
+   }
++  // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
++  // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
++  const insCarga = db.prepare("INSERT INTO cargas (aluno_id, exercicio, dia, carga) VALUES (?, ?, ?, ?)");
++  for (const [exercicio, dias, carga] of [
++    ["agachamento livre", -13, "30 kg"], ["agachamento livre", -1, "32 kg"], ["leg press 45°", -1, "130 kg"],
++    ["supino reto com halteres", -17, "12 kg cada"], ["supino reto com halteres", -5, "14 kg cada"],
++    ["puxada na frente", -5, "45 kg"], ["remada baixa", -5, "35 kg"],
++  ]) insCarga.run(ids.demo, exercicio, diaMais(dia, dias), carga);
+   // a corrida na praia: o próximo sábado depois de hoje, às 6h30
+   const semana = new Date(dia + "T12:00:00Z").getUTCDay();
+   const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index 05708da..3693724 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -49,6 +49,11 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .exercicios .num { grid-row: span 3; width: 32px; height: 32px; border-radius: var(--raio-toque); background: var(--borda); color: var(--texto); display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+ .exercicios .meta { font-size: 14px; color: var(--texto); }
+ .exercicios .dica { font-size: 14px; color: var(--suave); }
++/* a carga que a aluna usou: a última anotada (embaixo da prescrita), o botão de anotar e o campo */
++.exercicios .ultima, .exercicios .anotar, .exercicios .form-carga, .exercicios #carga-anotada { grid-column: 2; min-width: 0; }
++.exercicios .ultima { display: flex; align-items: center; gap: 6px; font-size: 14px; overflow-wrap: anywhere; }
++.exercicios .ultima .icone { width: 16px; height: 16px; flex: none; }
++.exercicios .anotar { justify-self: start; padding: 8px 16px; }
+ 
+ .ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+ .ranking li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border-radius: var(--raio-toque); background: var(--superficie); border: 1px solid var(--borda); }
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 5ebd681..bb53813 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,6 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
++- [ ] (arquitetura) O `npm test` termina quando um teste cai: `--test-force-exit` no `scripts.test` do `package.json`, pra o `loop verificar` dizer qual teste ficou vermelho em vez de esperar o prazo inteiro. Pronto quando: um teste vermelho de propósito termina em menos de 10 s com `# fail 1` e o nome dele, e `loop verificar` segue verde sem mudar nenhum teste (proposta `docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md`).
+ - [x] (2026-12-14, `33fb0b5`; o e2e confere um canto só pra botões e abas, um só pra cartões e campos e a mesma sombra nos cartões em 39 passagens pela régua, 7 delas na demonstração estática; o 18 → 15 do juiz cego se confere na próxima rodada de designer) (design) Um arredondamento só: duas medidas de canto no `estilo.css`, uma pra cartões e campos e outra pra tudo que se toca (botões, abas A/B/C, setas), e a mesma sombra (ou nenhuma) nos cartões. Serve: tarefas 1 e 4. Pronto quando: o e2e confere nas telas da régua que todo botão e toda aba têm o mesmo `border-radius` calculado, e o juiz cego cai de 18 para 15 (proposta `docs/decisoes/2026-12-14-1545-design-um-arredondamento.md`).
+ - [x] (2026-12-14, `16ea0d0`; `npm run demo` → `docs/app`, o e2e faz a tarefa 1 na demonstração estática sob `/personal/app/` a 327px) (dono) **Ver o app no celular, sem servidor e sem conta:** uma versão de demonstração do app publicada junto com a evolução no GitHub Pages (por exemplo, `docs/app/`), que roda inteira no navegador com os dados da demonstração (o banco em memória no próprio navegador, por exemplo SQLite em WebAssembly, que é grátis e dispensa chave), e `projeto.publicado.endereco` apontando pra ela, pra que "O app agora" e o "Pra ver" virem links que abrem. Pedido do dono no chat, em 14/12/2026: "ainda não estou conseguindo ver o app". Serve: todas as tarefas. Pronto quando: abrir `https://gabrielmabu.github.io/personal/app/` no celular mostra a página inicial, e dali dá pra marcar presença, ver o ranking e abrir o painel do personal; um teste confere que a demonstração estática sobe e faz o check-in; o servidor de verdade continua igual, com os testes verdes. Hospedar o app de verdade (Render, Fly ou outro) pede conta e continua sendo decisão do dono.
+ - [x] (2026-12-14, `16ea0d0`; o e2e confere em 27 telas no máximo um botão cheio de laranja e secundário sem laranja, `fora_da_paleta` 0; o 24 → 21 do juiz cego se confere na próxima rodada de designer) (design) O laranja só nas ações principais: "Não vou", "Plano", "Atividades extras" e "Mandar pelo WhatsApp" com contorno neutro; números dos exercícios e medalhas dos outros alunos em cinza; no Painel, "Cadastrar e gerar o link" como único botão cheio. Serve: tarefas 1, 2 e 4. Pronto quando: o e2e confere que cada tela tem um só botão cheio em laranja e que a medida de cor fora da paleta segue em 0; o juiz cego cai de 24 para 21 (proposta `docs/decisoes/2026-12-14-1150-design-uma-cor-de-destaque.md`).
+diff --git a/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md b/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md
+index 116ae60..c1b4859 100644
+--- a/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md
++++ b/docs/decisoes/2026-12-14-1132-arquitetura-chave-do-personal.md
+@@ -48,3 +48,11 @@ Quando um teste de `test/servidor.test.js` falha, o `s.fechar()` do fim não rod
+ `npm test` **não termina**: nesta rodada ele ficou parado até eu matar o processo, em 120 s. O `loop verificar` só
+ acusa no prazo dele, e sem dizer qual teste caiu. O conserto de uma linha seria pôr `--test-force-exit` no
+ `npm test`, ou um `t.after(fechar)` no `subir()`. Fica registrado aqui para uma rodada de teste.
++
++**Veredito (2026-12-14):** acertou — as cópias da leitura da chave fora do `comum.js` foram de 3 para **0**
++(`grep -c 'location.hash.slice(1)).get("k")' public/*.js` acha só a do `comum.js`), a frase "Falta a chave do painel"
++de 3 para **1**, e `saude.linhas_total` de 1467 para **1461** (`2026-12-14-1137-dev`), o prometido. A tela das
++atividades e o pedaço 2 delas (corrigir e desmarcar) entraram depois sem cópia nova, e nenhum defeito voltou na área
++(o único conserto depois, a issue #1, foi de texto longo rolando de lado na tela do aluno). Gastou 1 rodada de entrega
++(`4159f72`). O "também visto" (o `npm test` que não termina quando um teste cai) voltou nesta rodada: é a proposta
++`2026-12-14-1600-arquitetura-npm-test-que-termina.md`.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 8a5d772..2647ba6 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,18 +7,19 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 1 |
+-| propostas | 1 |
++| rodadas | 2 |
++| propostas | 2 |
+ | nada a propor | 0 |
+-| acertou | 0 |
++| acertou | 1 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+-| rodadas de entrega gastas | 0 |
++| rodadas de entrega gastas | 1 |
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+-| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 ou menos | a julgar |
++| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
++| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | menos de 10 s, com `# fail 1` | a julgar |
+ 
+ ## Designer
+ 
+diff --git a/docs/projeto.json b/docs/projeto.json
+index fe3977c..7f5cf9a 100644
+--- a/docs/projeto.json
++++ b/docs/projeto.json
+@@ -10,7 +10,7 @@
+   {
+    "caminho": "app/a/demo",
+    "nome": "Plano da aluna",
+-   "faz": "treino do dia, marcar presença, corrida na praia"
++   "faz": "treino do dia, anotar a carga usada, marcar presença, corrida na praia"
+   },
+   {
+    "caminho": "app/a/demo/ranking",
+diff --git a/loop.config.json b/loop.config.json
+index 02bcf75..c0a1fc6 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -223,13 +223,16 @@
+           {
+             "esperar": "#conteudo:not([hidden])"
+           },
++          {
++            "tocar": "[data-letra=\"A\"]"
++          },
+           {
+             "tocar": "[data-anotar=\"0\"]"
+           },
+           {
+             "preencher": [
+               "#carga",
+-              "22 kg"
++              "24 kg"
+             ]
+           },
+           {
+diff --git a/public/aluno.js b/public/aluno.js
+index c9ace8b..4353a9e 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -36,12 +36,15 @@ function diaDaCarga(dia) {
+ }
+ 
+ // a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
++// (só no exercício que tem carga: prancha e corda naval, sem carga prescrita nem anotada, ficam sem o botão)
+ function blocoCarga(e, i) {
+   const u = e.ultima_carga;
+-  const ultima = u
++  if (!e.carga && !u) return "";
++  // acabou de guardar: a frase de feito fica no lugar do "Você usou", que diria o mesmo
++  const ultima = anotada === i ? "" : u
+     ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
+     : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
+-  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
++  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" data-ultima role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
+   if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
+   // o campo já vem com a última anotada (ou a prescrita): quase sempre é só confirmar ou mudar um número
+   const inicial = u ? u.carga : e.carga;
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index eb00695..dbe2eec 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -74,7 +74,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.fill("#carga", "16 kg cada");
+     await p.tap("#guardar-carga");
+     await p.waitForSelector("#carga-anotada");
+-    conferir("demonstração estática: anotar a carga mostra a de hoje ao lado da prescrita", (await texto('[data-exercicio="0"] [data-ultima]')) === "Você usou 16 kg cada hoje.");
++    conferir("demonstração estática: anotar a carga mostra a de hoje ao lado da prescrita", (await texto('[data-exercicio="0"] [data-ultima]')) === "Carga anotada: 16 kg cada, hoje.");
+     await regua(p, "demonstração estática: plano depois de anotar a carga");
+ 
+     // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)
+diff --git a/test/e2e.js b/test/e2e.js
+index bba5b35..dc94dea 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -134,12 +134,13 @@ async function ilustracao(p, sel, tela) {
+     await p.fill("#carga", "34 kg");
+     await p.tap("#guardar-carga");
+     await p.waitForSelector("#carga-anotada");
+-    conferir("carga: depois de guardar, diz que anotou e mostra a de hoje ao lado da prescrita", (await texto(p, "#carga-anotada")) === "Carga anotada: 34 kg, hoje." && (await agach.locator("[data-ultima]").innerText()) === "Você usou 34 kg hoje." && (await p.locator("#form-carga").count()) === 0);
++    conferir("carga: depois de guardar, diz que anotou a de hoje (no lugar da de ontem) e fecha o campo", (await agach.locator("[data-ultima]").innerText()) === "Carga anotada: 34 kg, hoje." && (await p.locator("#form-carga").count()) === 0);
+     await regua(p, "plano depois de anotar a carga");
+     await p.reload();
+     await p.waitForSelector("#conteudo:not([hidden])");
+     await p.tap('[data-letra="A"]');
+     conferir("carga: depois de recarregar, o agachamento continua com 34 kg hoje", (await texto(p, '[data-exercicio="0"] [data-ultima]')) === "Você usou 34 kg hoje.");
++    conferir("carga: exercício sem carga prescrita nem anotada (a prancha, no C) não oferece anotar", await (async () => { await p.tap('[data-letra="C"]'); const n = await p.locator('[data-exercicio="0"] [data-anotar]').count(); await p.tap('[data-letra="A"]'); return n === 0; })());
+     await p.tap('[data-exercicio="1"] [data-anotar]');
+     await p.waitForSelector("#form-carga");
+     await p.tap("#cancelar-carga");
+diff --git a/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md b/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md
+@@ -0,0 +1,46 @@
++# Proposta de arquitetura: o `npm test` termina (e diz qual teste caiu) quando um teste fica vermelho
++
++**Papel:** Arquiteto, como apoio da rodada `dev` da carga usada (2026-12-14). É a única proposta desta rodada.
++
++## O sinal, com números
++
++**Armadilha repetida.** Cada teste de `test/servidor.test.js` sobe o app numa porta (`subir()`) e fecha no fim
++(`await s.fechar()`). Quando um `assert` cai no meio, o `fechar()` não roda, o servidor fica aberto e o `node --test`
++**não termina**: nem o `# fail 1`, nem o nome do teste que caiu aparecem.
++
++- Visto na rodada da chave do personal (`2026-12-14-1132`, "também visto"): parado até ser morto em 120 s.
++- Visto de novo nesta rodada: conferindo que o teste novo da carga falhava sem a entrega (o que o papel do dev manda
++  fazer), o `npm test` ficou parado até ser morto em **200 s**.
++- Medido isolado (um teste que sobe o app e cai no `assert`): **não termina em 60 s**; o mesmo arquivo com
++  `node --test --test-force-exit` termina em **0 s**, com `# fail 1`.
++
++Quem paga é o `loop verificar`: ele só acusa no prazo dele, sem dizer qual teste caiu, e a rodada gasta o prazo
++inteiro (e crédito do plano) esperando um processo parado. O papel do dev pede o teste "ao contrário" (desfeito o
++conserto, ele acusa) em toda rodada de defeito: o vermelho de propósito é o caminho normal, não a exceção.
++
++A saúde de agora (`saude` da rodada registrada a seguir): nenhum arquivo acima de 600 linhas em `lib/`, `public/` e
++`demo/`, 0 rotas sem teste. Arquivo grande e rota sem teste **não** são o problema; o `test/servidor.test.js` (840
++linhas) fica fora da medida (`config.saude` não olha `test/`).
++
++## As opções
++
++1. **Deixar como está.** Cada vermelho custa o prazo inteiro do `verificar`.
++2. **`--test-force-exit` no `npm test`** (Node 22 já tem): terminados os testes, o processo sai mesmo com o servidor
++   aberto, e o relatório sai inteiro (`not ok … <nome do teste>`, `# fail 1`). Uma linha no `package.json`.
++3. **`subir()` fechando sozinho**: receber o contexto do teste (`subir(t)`) e registrar `t.after(fechar)`. É o certo
++   no longo prazo, mas mexe nos ~50 testes de uma vez.
++
++**Recomendada: a 2** agora (uma linha, e não muda nenhum teste); a 3 só se aparecer vazamento entre testes.
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** `--test-force-exit` no `scripts.test` do `package.json`. Prova: um teste vermelho de propósito
++   (fora do repositório, como o desta medida) termina em menos de 10 s com `# fail 1` e o nome dele; `loop verificar`
++   verde; nenhum teste muda.
++
++## O número que vai mudar
++
++- Segundos do `npm test` com um teste vermelho: de **não termina** (morto em 60 s, 120 s e 200 s) para **menos de
++  10 s**, com o nome do teste que caiu na saída.
++- Esse número não está na `config.saude` (ela mede linhas e rotas, não o tempo de um vermelho): o veredito se mede
++  repetindo o teste vermelho de propósito descrito acima.

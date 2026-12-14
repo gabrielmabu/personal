@@ -83,7 +83,7 @@ new MutationObserver((mudancas) => {
 document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
 
 }],
-"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js"}, function (module, exports, require) {
+"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js","../lib/cargas":"lib/cargas.js"}, function (module, exports, require) {
 "use strict";
 // A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
 // reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
@@ -94,6 +94,7 @@ const T = require("../lib/turma");
 const P = require("../lib/personal");
 const Plano = require("../lib/plano");
 const Atividades = require("../lib/atividades");
+const Cargas = require("../lib/cargas");
 
 const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
 const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
@@ -105,6 +106,7 @@ const ROTAS = [
   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
   ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
@@ -169,12 +171,13 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
 module.exports = { criarApi, ROTAS };
 
 }],
-"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js"}, function (module, exports, require) {
+"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
 "use strict";
 // O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
 const { hoje, diaMais, agoraTexto } = require("./datas");
 const { hashDaChave } = require("./banco");
 const Atividades = require("./atividades");
+const Cargas = require("./cargas");
 
 const DIAS_DO_RANKING = 30;
 
@@ -190,7 +193,9 @@ function plano(db, aluno, agora) {
   const dia = hoje(agora);
   const treinos = db.prepare("SELECT id, letra, nome, foco FROM treinos WHERE aluno_id = ? ORDER BY ordem, letra").all(aluno.id);
   const exs = db.prepare("SELECT nome, series, repeticoes, carga, descanso_s, dica FROM exercicios WHERE treino_id = ? ORDER BY ordem, id");
-  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e }));
+  // cada exercício leva a última carga que a aluna anotou nele (ou null): o plano mostra ao lado da prescrita
+  const ultimas = Cargas.ultimas(db, aluno);
+  for (const t of treinos) t.exercicios = exs.all(t.id).map((e) => ({ ...e, ultima_carga: ultimas.get(Cargas.chaveDoNome(e.nome)) || null }));
   const ck = db.prepare("SELECT c.dia, t.letra FROM checkins c LEFT JOIN treinos t ON t.id = c.treino_id WHERE c.aluno_id = ? ORDER BY c.dia DESC LIMIT 1").get(aluno.id);
   const checkinHoje = ck && ck.dia === dia ? { treino: ck.letra || null } : null;
   // o treino do dia: o seguinte ao último feito (A → B → C → A); sem nenhum feito, o primeiro
@@ -332,6 +337,14 @@ CREATE TABLE IF NOT EXISTS checkins (
   treino_id INTEGER REFERENCES treinos(id),
   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (aluno_id, dia)
+);
+-- a carga que a aluna usou: uma por exercício (o nome, em minúsculas) e por dia; o plano mostra a última
+CREATE TABLE IF NOT EXISTS cargas (
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+  exercicio TEXT NOT NULL,
+  dia TEXT NOT NULL,
+  carga TEXT NOT NULL,
+  PRIMARY KEY (aluno_id, exercicio, dia)
 );
 CREATE TABLE IF NOT EXISTS atividades (
   id INTEGER PRIMARY KEY,
@@ -576,38 +589,40 @@ function listar(db, agora) {
 module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
 
 }],
-"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"lib/cargas.js": [{"./datas":"lib/datas.js","./plano":"lib/plano.js"}, function (module, exports, require) {
 "use strict";
-// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
-const crypto = require("node:crypto");
-const { hashDaChave } = require("./banco");
+// A carga que a aluna usou: uma anotação por exercício e por dia ("32 kg" no agachamento, hoje). O plano mostra a
+// última ao lado da prescrita. O exercício vai pelo nome (o editor do personal troca os exercícios de lugar e de id
+// ao salvar; o nome fica): a anotação segue o exercício enquanto ele tiver o mesmo nome no plano.
+const { hoje } = require("./datas");
+const { TETO } = require("./plano");
 
-const NOME_MAX = 60;
+const chaveDoNome = (nome) => String(nome).trim().replace(/\s+/g, " ").toLowerCase();
 
-const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
-
-// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
-function garantirPersonal(db, chave) {
-  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
+// a última anotação de cada exercício da aluna: Map(nome normalizado → { carga, dia })
+function ultimas(db, aluno) {
+  const linhas = db.prepare(`SELECT exercicio, carga, dia FROM cargas c WHERE aluno_id = ?
+    AND dia = (SELECT MAX(dia) FROM cargas d WHERE d.aluno_id = c.aluno_id AND d.exercicio = c.exercicio)`).all(aluno.id);
+  return new Map(linhas.map((l) => [l.exercicio, { carga: l.carga, dia: l.dia }]));
 }
 
-// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
-const novaChave = () => crypto.randomBytes(9).toString("base64url");
-
-function cadastrarAluno(db, nomeBruto) {
-  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
-  const nome = nomeBruto.trim().replace(/\s+/g, " ");
-  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
-  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
-  const chave = novaChave();
-  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
-  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+// anotar({ exercicio: "<nome do exercício no plano>", carga: "32 kg" }): guarda a de hoje (anotar de novo troca)
+function anotar(db, aluno, corpo, agora) {
+  const { exercicio, carga } = corpo || {};
+  if (typeof exercicio !== "string" || !exercicio.trim()) return { erro: "Não sei de qual exercício é essa carga. Atualize a página e tente de novo.", status: 400 };
+  const nomes = db.prepare("SELECT e.nome FROM exercicios e JOIN treinos t ON t.id = e.treino_id WHERE t.aluno_id = ?").all(aluno.id).map((e) => chaveDoNome(e.nome));
+  const chave = chaveDoNome(exercicio);
+  if (!nomes.includes(chave)) return { erro: "Esse exercício não está mais no seu plano. Atualize a página e tente de novo.", status: 400 };
+  if (carga != null && typeof carga !== "string") return { erro: "Escreva a carga que você usou (ex.: 32 kg).", status: 400 };
+  const texto = (carga || "").trim().replace(/\s+/g, " ");
+  if (!texto) return { erro: "Escreva a carga que você usou (ex.: 32 kg).", status: 400 };
+  if ([...texto].length > TETO.carga) return { erro: `A carga pode ter até ${TETO.carga} letras (ex.: 32 kg).`, status: 400 };
+  const dia = hoje(agora);
+  db.prepare("INSERT INTO cargas (aluno_id, exercicio, dia, carga) VALUES (?, ?, ?, ?) ON CONFLICT(aluno_id, exercicio, dia) DO UPDATE SET carga = excluded.carga").run(aluno.id, chave, dia, texto);
+  return { ok: true, exercicio: exercicio.trim(), carga: texto, dia };
 }
 
-// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
-
-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+module.exports = { ultimas, anotar, chaveDoNome };
 
 }],
 "lib/plano.js": [{}, function (module, exports, require) {
@@ -716,6 +731,40 @@ function copiar(db, destino, deId) {
 module.exports = { alunoPorId, ver, salvar, copiar, conferir, TETO, LIMITE_CORPO };
 
 }],
+"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"use strict";
+// O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
+const crypto = require("node:crypto");
+const { hashDaChave } = require("./banco");
+
+const NOME_MAX = 60;
+
+const personalPorChave = (db, chave) => chave ? db.prepare("SELECT id FROM personais WHERE chave_hash = ?").get(hashDaChave(chave)) : undefined;
+
+// PERSONAL_CHAVE no servidor: a chave do painel do personal (fora da demonstração). Só o hash vai pro banco.
+function garantirPersonal(db, chave) {
+  if (chave) db.prepare("INSERT OR IGNORE INTO personais (chave_hash) VALUES (?)").run(hashDaChave(chave));
+}
+
+// a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
+const novaChave = () => crypto.randomBytes(9).toString("base64url");
+
+function cadastrarAluno(db, nomeBruto) {
+  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
+  const nome = nomeBruto.trim().replace(/\s+/g, " ");
+  if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
+  if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
+  const chave = novaChave();
+  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
+  return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+}
+
+// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
+const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
+
+module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+
+}],
 "lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
 "use strict";
 // DEMO=1: a turma de demonstração — é por ela que o dono e os prints veem o app cheio.
@@ -779,6 +828,14 @@ function semear(db, agora) {
     const passo = Math.max(1, Math.floor(29 / Math.max(presencas, 1)));
     for (let k = 0; k < presencas; k++) insCk.run(alunoId, diaMais(dia, -1 - k * passo), treinoIds[(presencas - 1 - k) % treinoIds.length]);
   }
+  // as cargas que a Marina anotou nos treinos que fez (o A ontem e há 13 dias, o B há 5 e há 17): o plano dela mostra
+  // a última ao lado da prescrita; o "Desenvolvimento com halteres" fica sem anotação, pra ver como é antes de anotar
+  const insCarga = db.prepare("INSERT INTO cargas (aluno_id, exercicio, dia, carga) VALUES (?, ?, ?, ?)");
+  for (const [exercicio, dias, carga] of [
+    ["agachamento livre", -13, "30 kg"], ["agachamento livre", -1, "32 kg"], ["leg press 45°", -1, "130 kg"],
+    ["supino reto com halteres", -17, "12 kg cada"], ["supino reto com halteres", -5, "14 kg cada"],
+    ["puxada na frente", -5, "45 kg"], ["remada baixa", -5, "35 kg"],
+  ]) insCarga.run(ids.demo, exercicio, diaMais(dia, dias), carga);
   // a corrida na praia: o próximo sábado depois de hoje, às 6h30
   const semana = new Date(dia + "T12:00:00Z").getUTCDay();
   const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);

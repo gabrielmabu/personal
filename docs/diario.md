@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 16:00 — A aluna anota a carga que usou + o arquiteto julga a chave do personal
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, dividido em 2 pedaços (este é o 1º; o 2º, o personal ver
+  no editor a carga que o aluno usou, ficou logo abaixo na alta).
+  - Cada exercício com carga no plano da aluna ganhou "Anotar a carga de hoje": abre um campo já com a última carga (ou
+    a prescrita), "Guardar" e "Cancelar". Com o campo aberto, "Guardar" é o único botão cheio ("Treinei hoje" vira
+    contorno, como na correção de atividade). Exercício sem carga (prancha, corda naval) não oferece o botão.
+  - Embaixo da prescrita, a última que ela usou: "Você usou 32 kg ontem." (ou "hoje", ou "em 09/12"); sem anotação,
+    "Você ainda não anotou a carga deste.". Depois de guardar: "Carga anotada: 34 kg, hoje.".
+  - Rota nova `POST /api/aluno/:chave/carga` (`{ exercicio, carga }`, em `lib/cargas.js`): uma por exercício e por dia
+    (anotar de novo no mesmo dia troca), teto de 30 letras (o mesmo da prescrita), frase inteira pra vazia, longa ou
+    exercício fora do plano. A anotação segue o exercício pelo nome, sem diferença de maiúscula: o editor do personal
+    troca os ids ao salvar, e a carga continua lá depois de ele mudar a ordem. Também em `demo/api.js`.
+  - Tabela nova `cargas` (`CREATE TABLE IF NOT EXISTS`: um `dados.db` de antes ganha ela ao abrir, sem `ALTER`).
+  - Demonstração: a Marina já anotou cargas nos treinos A e B (o agachamento: 30 kg há 13 dias, 32 kg ontem); o
+    "Desenvolvimento com halteres" fica sem, pra ver o antes. Print novo `2e-plano-carga-anotada` com o Diego
+    (`diego-demo`), que só ele escreve (armadilha 1).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → toque em **A** e em "Anotar a carga de hoje" no
+  Agachamento livre → escreva 34 kg → "Guardar".
+- **Apoio (arquiteto):** a proposta da chave do personal **acertou**: 3 → 0 cópias da leitura da chave fora do
+  `comum.js` e `linhas_total` 1467 → 1461, o prometido, sem defeito de volta na área (placar atualizado). Proposta
+  nova, com o sinal visto pela 2ª vez nesta rodada: quando um teste do servidor cai, o `npm test` não termina (o
+  servidor do teste fica aberto); medido, não termina em 60 s, e com `--test-force-exit` termina em 0 s com `# fail 1`.
+  Promete: menos de 10 s com o nome do teste que caiu (`docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md`;
+  o passo está no topo da alta). Saúde: `linhas_total` 2234, maior arquivo `public/plano.js (232)`, 0 acima de 600,
+  17 rotas, 0 sem teste.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (50 testes do servidor; o novo falha sem a entrega, conferido
+  com `--test-name-pattern`; o e2e termina em `tudo certo`). Portão: `PASSA — 2026-12-14-1556-dev: nada piorou em
+  relação a 2026-12-14-1543-dev` (testes 49 → 50, conferências no navegador 121 → 132). Commit: o desta entrada (a
+  primeira parte, verde, subiu antes em `23b70b5`).
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 15:55 — Design: um arredondamento só
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, da proposta

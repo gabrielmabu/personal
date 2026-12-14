@@ -36,12 +36,15 @@ function diaDaCarga(dia) {
 }
 
 // a última carga que a aluna usou (ao lado da prescrita, que está na linha de cima) e o "Anotar a carga de hoje"
+// (só no exercício que tem carga: prancha e corda naval, sem carga prescrita nem anotada, ficam sem o botão)
 function blocoCarga(e, i) {
   const u = e.ultima_carga;
-  const ultima = u
+  if (!e.carga && !u) return "";
+  // acabou de guardar: a frase de feito fica no lugar do "Você usou", que diria o mesmo
+  const ultima = anotada === i ? "" : u
     ? `<p class="ultima" data-ultima>${icone("haltere")} <span>Você usou <strong>${esc(u.carga)}</strong> ${diaDaCarga(u.dia)}.</span></p>`
     : `<p class="ultima suave" data-ultima>Você ainda não anotou a carga deste.</p>`;
-  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
+  const feito = anotada === i ? `<p class="etiqueta" id="carga-anotada" data-ultima role="status" tabindex="-1">${icone("check")} Carga anotada: ${esc(u ? u.carga : "")}, hoje.</p>` : "";
   if (anotando !== i) return `${ultima}${feito}<button class="botao secundario anotar" type="button" data-anotar="${i}" aria-label="Anotar a carga de hoje: ${esc(e.nome)}">Anotar a carga de hoje</button>`;
   // o campo já vem com a última anotada (ou a prescrita): quase sempre é só confirmar ou mudar um número
   const inicial = u ? u.carga : e.carga;

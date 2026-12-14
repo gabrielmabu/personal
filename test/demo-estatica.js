@@ -74,7 +74,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.fill("#carga", "16 kg cada");
     await p.tap("#guardar-carga");
     await p.waitForSelector("#carga-anotada");
-    conferir("demonstração estática: anotar a carga mostra a de hoje ao lado da prescrita", (await texto('[data-exercicio="0"] [data-ultima]')) === "Você usou 16 kg cada hoje.");
+    conferir("demonstração estática: anotar a carga mostra a de hoje ao lado da prescrita", (await texto('[data-exercicio="0"] [data-ultima]')) === "Carga anotada: 16 kg cada, hoje.");
     await regua(p, "demonstração estática: plano depois de anotar a carga");
 
     // 3. o ranking, em outra página, já conta a presença de hoje (o banco segue na aba entre as telas)

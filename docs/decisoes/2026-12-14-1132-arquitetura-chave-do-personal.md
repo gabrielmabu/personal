@@ -48,3 +48,11 @@ Quando um teste de `test/servidor.test.js` falha, o `s.fechar()` do fim não rod
 `npm test` **não termina**: nesta rodada ele ficou parado até eu matar o processo, em 120 s. O `loop verificar` só
 acusa no prazo dele, e sem dizer qual teste caiu. O conserto de uma linha seria pôr `--test-force-exit` no
 `npm test`, ou um `t.after(fechar)` no `subir()`. Fica registrado aqui para uma rodada de teste.
+
+**Veredito (2026-12-14):** acertou — as cópias da leitura da chave fora do `comum.js` foram de 3 para **0**
+(`grep -c 'location.hash.slice(1)).get("k")' public/*.js` acha só a do `comum.js`), a frase "Falta a chave do painel"
+de 3 para **1**, e `saude.linhas_total` de 1467 para **1461** (`2026-12-14-1137-dev`), o prometido. A tela das
+atividades e o pedaço 2 delas (corrigir e desmarcar) entraram depois sem cópia nova, e nenhum defeito voltou na área
+(o único conserto depois, a issue #1, foi de texto longo rolando de lado na tela do aluno). Gastou 1 rodada de entrega
+(`4159f72`). O "também visto" (o `npm test` que não termina quando um teste cai) voltou nesta rodada: é a proposta
+`2026-12-14-1600-arquitetura-npm-test-que-termina.md`.

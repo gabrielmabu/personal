@@ -134,12 +134,13 @@ async function ilustracao(p, sel, tela) {
     await p.fill("#carga", "34 kg");
     await p.tap("#guardar-carga");
     await p.waitForSelector("#carga-anotada");
-    conferir("carga: depois de guardar, diz que anotou e mostra a de hoje ao lado da prescrita", (await texto(p, "#carga-anotada")) === "Carga anotada: 34 kg, hoje." && (await agach.locator("[data-ultima]").innerText()) === "Você usou 34 kg hoje." && (await p.locator("#form-carga").count()) === 0);
+    conferir("carga: depois de guardar, diz que anotou a de hoje (no lugar da de ontem) e fecha o campo", (await agach.locator("[data-ultima]").innerText()) === "Carga anotada: 34 kg, hoje." && (await p.locator("#form-carga").count()) === 0);
     await regua(p, "plano depois de anotar a carga");
     await p.reload();
     await p.waitForSelector("#conteudo:not([hidden])");
     await p.tap('[data-letra="A"]');
     conferir("carga: depois de recarregar, o agachamento continua com 34 kg hoje", (await texto(p, '[data-exercicio="0"] [data-ultima]')) === "Você usou 34 kg hoje.");
+    conferir("carga: exercício sem carga prescrita nem anotada (a prancha, no C) não oferece anotar", await (async () => { await p.tap('[data-letra="C"]'); const n = await p.locator('[data-exercicio="0"] [data-anotar]').count(); await p.tap('[data-letra="A"]'); return n === 0; })());
     await p.tap('[data-exercicio="1"] [data-anotar]');
     await p.waitForSelector("#form-carga");
     await p.tap("#cancelar-carga");

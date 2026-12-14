@@ -7,18 +7,19 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 1 |
-| propostas | 1 |
+| rodadas | 2 |
+| propostas | 2 |
 | nada a propor | 0 |
-| acertou | 0 |
+| acertou | 1 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |
 | piorou | 0 |
-| rodadas de entrega gastas | 0 |
+| rodadas de entrega gastas | 1 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
-| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 ou menos | a julgar |
+| [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
+| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | menos de 10 s, com `# fail 1` | a julgar |
 
 ## Designer
 

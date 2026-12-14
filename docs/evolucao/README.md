@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 15:56 — Dev + Arquiteto: A aluna anota a carga que usou, e o plano mostra a última ao lado da prescrita
+
+Commit `23b70b5 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Item da alta: a aluna não tinha onde dizer a carga que usou, e o plano só mostrava a prescrita
+- Arquiteto: a proposta da chave do personal acertou (3 → 0 cópias, 1467 → 1461 linhas)
+- Arquiteto: o npm test não termina quando um teste cai (morto em 60 s e 200 s; com --test-force-exit, 0 s e # fail 1), visto pela 2ª vez
+
+**Implementado**
+
+- Anotar a carga de hoje em cada exercício com carga (POST /api/aluno/:chave/carga, uma por exercício e por dia, teto de 30 letras), também na demonstração do Pages
+- O plano mostra 'Você usou 32 kg ontem.' embaixo da prescrita; a Marina da demonstração já tem cargas anotadas
+- Teste do servidor (falha sem a entrega), 5 pedidos novos na comparação servidor × demonstração, conferências novas no e2e e na demonstração estática, print novo 2e
+- Arquiteto: veredito 'acertou' no placar e proposta nova (--test-force-exit no npm test), 1º passo no topo da alta
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → toque em A e em 'Anotar a carga de hoje' no Agachamento livre → escreva 34 kg → Guardar
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2237 linhas · maior arquivo public/plano.js (232) · 50 testes do servidor · 132 conferências no navegador · 17 rotas (0 sem teste aparente)
+
+**Código:** +226 −46 em 12 arquivo(s) ([o que mudou](2026-12-14-1556-dev/mudancas.diff))
+
+<img src="2026-12-14-1556-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-1556-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-14-1556-dev/2e-plano-carga-anotada.jpg" width="160" alt="Plano de treinos — depois de anotar a carga de hoje"> <img src="2026-12-14-1556-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-1556-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-1556-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
 ## 2026-12-14 15:43 — Dev + Teste: Um arredondamento só: cartões e campos num canto, tudo que se toca em outro
 
 Commit `0037613 (a rodada sobe no commit seguinte)`

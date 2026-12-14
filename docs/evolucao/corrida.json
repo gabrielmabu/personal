@@ -167,6 +167,30 @@
    "apoio": "arquiteto",
    "item": "A aluna anota a carga que usou em cada exercício",
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T18:46:10.743Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio backlog, diário, papéis e rodo o verificar",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T18:47:08.292Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a aluna anota a carga usada por exercício (banco, rota, demo, tela, testes)",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T18:54:00.472Z",
+   "tipo": "passo",
+   "texto": "Apoio arquiteto: julgo a proposta da chave do personal e meço a saúde",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-14T18:55:40.278Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário e commit",
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -187,5 +211,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:45:55.706Z"
+ "atualizado": "2026-12-14T18:55:40.278Z"
 }
