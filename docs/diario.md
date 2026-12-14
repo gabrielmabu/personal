@@ -28,7 +28,7 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
 - **Prova:** os 4 testes novos da API falhavam sem a rota (`not ok 32..35`, `# fail 4`), e o da página falhava sem
   o `atividades.html`. `node loop/cli.js verificar` → `tudo certo` · `tudo verde` (testes do servidor 31 → 36,
   conferências no navegador 64 → 75). Portão: `PASSA — 2026-12-14-1133-dev: nada piorou em relação a
-  2026-12-14-1123-dev`. Commit da entrega: commit desta entrada.
+  2026-12-14-1123-dev`. Commit da entrega: `f1c10bd`.
 
 ## 2026-12-14 11:23 — Plano, pedaço 3: copiar o plano de outro aluno no editor
 
