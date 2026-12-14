@@ -347,6 +347,24 @@
    "apoio": "teste",
    "item": "Link novo pro aluno que perdeu o dele",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:36:01.369Z",
+   "tipo": "passo",
+   "texto": "Lendo backlog, diário e papéis pra entender o item do link novo",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:36:26.170Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando o verificar na main antes de mexer",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:36:48.522Z",
+   "tipo": "passo",
+   "texto": "Passo 2: rota que troca a chave do aluno, botão Gerar link novo no plano e os testes",
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -367,5 +385,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:35:45.466Z"
+ "atualizado": "2026-12-14T19:36:48.522Z"
 }
