@@ -420,3 +420,31 @@ test("plano: sem a chave do personal (ou com a do aluno) recusa, e aluno que nã
   assert.match(await fetch(s.base + "/personal/aluno/1").then((x) => x.text()), /plano\.js/, "a página do editor é servida");
   await s.fechar();
 });
+
+test("plano: corrigir um exercício e mudar a ordem guarda o plano novo, o aluno vê na ordem nova e as presenças ficam", async () => {
+  const s = await subirComBase({});
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Marina Souza'").get().id;
+  const p = plano(s, marina);
+  const antes = (await p.ver()).corpo.treinos;
+  const a = antes.find((t) => t.letra === "A");
+  assert.ok(a.exercicios.length >= 3, "o Treino A da demonstração tem exercícios pra reordenar");
+  const idA = s.db.prepare("SELECT id FROM treinos WHERE aluno_id = ? AND letra = 'A'").get(marina).id;
+  const presencas = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ? AND treino_id = ?").get(marina, idA).n;
+  // o personal sobe o último exercício pro topo e corrige a carga e o descanso do que era o primeiro
+  const [primeiro, ...resto] = a.exercicios;
+  const ultimo = resto.pop();
+  const novos = [ultimo, { ...primeiro, carga: "35 kg", descanso_s: 120 }, ...resto];
+  const r = await p.salvar({ treinos: antes.map((t) => (t.letra === "A" ? { ...t, exercicios: novos } : t)) });
+  assert.equal(r.status, 200);
+  const depois = (await p.ver()).corpo.treinos;
+  assert.deepEqual(depois.find((t) => t.letra === "A").exercicios.map((e) => e.nome), novos.map((e) => e.nome), "a ordem nova fica guardada");
+  assert.deepEqual(depois.find((t) => t.letra === "A").exercicios[1], { ...primeiro, carga: "35 kg", descanso_s: 120 }, "a correção fica guardada");
+  assert.deepEqual(depois.filter((t) => t.letra !== "A"), antes.filter((t) => t.letra !== "A"), "os outros treinos não mudaram");
+  const aluno = await fetch(s.base + "/api/aluno/demo").then((x) => x.json());
+  const vistoA = aluno.treinos.find((t) => t.letra === "A").exercicios;
+  assert.equal(vistoA[0].nome, ultimo.nome, "a aluna vê o exercício que subiu em primeiro");
+  assert.equal(vistoA[1].carga, "35 kg", "a aluna vê a carga corrigida");
+  assert.equal(s.db.prepare("SELECT id FROM treinos WHERE aluno_id = ? AND letra = 'A'").get(marina).id, idA, "o Treino A continua o mesmo");
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ? AND treino_id = ?").get(marina, idA).n, presencas, "as presenças do Treino A ficam");
+  await s.fechar();
+});

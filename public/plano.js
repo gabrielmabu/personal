@@ -8,15 +8,27 @@ const url = `/api/personal/alunos/${encodeURIComponent(alunoId)}/plano`;
 const LETRAS = "ABCDEFG";
 const RASCUNHO = () => ({ nome: "", series: "3", repeticoes: "12", carga: "", descanso_s: "60", dica: "" });
 let aluno = null, teto = {}, treinos = [], atual = 0, rascunho = RASCUNHO(), erroEx = "", erroSalvar = "", salvo = "", sujo = false;
+// editando: a posição do exercício que está sendo corrigido no formulário (null = o formulário põe um novo)
+let editando = null, avisoLista = "";
 
 const primeiro = () => aluno.nome.split(" ")[0];
 
-function linhaExercicio(e, j) {
+// cada exercício posto: tocar nele abre a correção no formulário de baixo; as setas mudam a ordem, "Tirar" tira
+function linhaExercicio(e, j, todos) {
   const partes = [`${e.series} ${Number(e.series) === 1 ? "série" : "séries"} × ${esc(e.repeticoes)}`];
   if (e.carga) partes.push(esc(e.carga));
   if (Number(e.descanso_s)) partes.push(`descanso ${Number(e.descanso_s)} s`);
-  return `<li><span class="num" aria-hidden="true">${j + 1}</span><h3>${esc(e.nome)}</h3><p class="meta">${partes.join(" · ")}</p>${e.dica ? `<p class="dica">${esc(e.dica)}</p>` : ""}
-    <button class="botao secundario tirar" type="button" data-tirar="${j}" aria-label="Tirar ${esc(e.nome)} do treino">Tirar</button></li>`;
+  const nome = esc(e.nome);
+  return `<li${editando === j ? ' class="editando"' : ""}><span class="num" aria-hidden="true">${j + 1}</span>
+    <button class="corrigir" type="button" data-corrigir="${j}"${editando === j ? ' aria-current="true"' : ""}>
+      <span class="ex-nome">${nome}</span><span class="meta">${partes.join(" · ")}</span>${e.dica ? `<span class="dica">${esc(e.dica)}</span>` : ""}
+      <span class="toque">${icone("lapis")} ${editando === j ? "Corrigindo aqui embaixo" : "Toque pra corrigir"}</span>
+    </button>
+    <div class="acoes">
+      <button class="botao secundario seta" type="button" data-subir="${j}" aria-label="Subir ${nome}" ${j === 0 ? "disabled" : ""}>${icone("subir")}</button>
+      <button class="botao secundario seta" type="button" data-descer="${j}" aria-label="Descer ${nome}" ${j === todos.length - 1 ? "disabled" : ""}>${icone("descer")}</button>
+      <button class="botao secundario tirar" type="button" data-tirar="${j}" aria-label="Tirar ${nome} do treino">Tirar</button>
+    </div></li>`;
 }
 
 function campo(id, rotulo, valor, extra = "", ajuda = "") {
@@ -34,9 +46,10 @@ function blocoTreino() {
     ${campo("treino-nome", "Nome do treino", t.nome, `maxlength="${teto.nome_treino}" placeholder="Ex.: Pernas e glúteos"`)}
     ${campo("treino-foco", "Foco (opcional)", t.foco, `maxlength="${teto.foco}" placeholder="Ex.: Força de membros inferiores"`)}
     <h3>Exercícios do Treino ${letra} (${t.exercicios.length})</h3>
-    ${t.exercicios.length ? `<ol class="exercicios" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `<p class="suave">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
+    ${t.exercicios.length ? `<ol class="exercicios editor" id="lista-ex">${t.exercicios.map(linhaExercicio).join("")}</ol>` : `<p class="suave">Nenhum exercício ainda. Ponha o primeiro aqui embaixo.</p>`}
+    <p class="suave" id="aviso-lista" role="status">${esc(avisoLista)}</p>
     <form class="cartao destaque" id="form-ex" novalidate aria-labelledby="titulo-add">
-      <h3 id="titulo-add">Pôr exercício no Treino ${letra}</h3>
+      <h3 id="titulo-add">${editando === null ? `Pôr exercício no Treino ${letra}` : `Corrigir o exercício ${editando + 1} do Treino ${letra}`}</h3>
       ${campo("ex-nome", "Exercício", rascunho.nome, `maxlength="${teto.nome}" placeholder="Ex.: Agachamento livre" required${erroEx ? ' aria-describedby="erro-ex"' : ""}`)}
       <div class="par">
         <div class="pilha">${campo("ex-series", "Séries", rascunho.series, 'inputmode="numeric" pattern="[0-9]*" maxlength="2"', "De 1 a 20")}</div>
@@ -46,7 +59,9 @@ function blocoTreino() {
       </div>
       ${campo("ex-dica", "Dica (opcional)", rascunho.dica, `maxlength="${teto.dica}" placeholder="Ex.: Desça até a coxa ficar paralela"`)}
       ${erroEx ? `<p class="aviso" id="erro-ex" role="alert">${esc(erroEx)}</p>` : ""}
-      <button class="botao secundario largo" id="adicionar" type="submit">${icone("mais")} Pôr no Treino ${letra}</button>
+      ${editando === null ? `<button class="botao secundario largo" id="adicionar" type="submit">${icone("mais")} Pôr no Treino ${letra}</button>`
+        : `<button class="botao largo" id="adicionar" type="submit">${icone("check")} Guardar a correção</button>
+      <button class="botao secundario largo" id="cancelar-correcao" type="button">Cancelar a correção</button>`}
     </form>
     <button class="botao secundario largo" id="tirar-treino" type="button">Tirar o Treino ${letra} do plano</button>`;
 }
@@ -85,34 +100,80 @@ document.addEventListener("submit", (ev) => {
     : !(series >= 1 && series <= 20) ? "As séries vão de 1 a 20."
     : !r.repeticoes ? "Escreva as repetições (ex.: 12, ou 15 a 20, ou 40 segundos)."
     : !(descanso >= 0 && descanso <= teto.descanso_s) ? `O descanso vai de 0 a ${teto.descanso_s} segundos.`
-    : treinos[atual].exercicios.length >= teto.exercicios ? `Cada treino pode ter até ${teto.exercicios} exercícios.` : "";
-  if (!erroEx) {
-    treinos[atual].exercicios.push({ ...r, series, descanso_s: descanso });
-    rascunho = { ...RASCUNHO(), series: r.series, repeticoes: r.repeticoes, descanso_s: r.descanso_s };
-    mudou();
+    : editando === null && treinos[atual].exercicios.length >= teto.exercicios ? `Cada treino pode ter até ${teto.exercicios} exercícios.` : "";
+  if (erroEx) { desenhar(); document.getElementById("ex-nome").focus(); return; }
+  if (editando !== null) {
+    const j = editando;
+    treinos[atual].exercicios[j] = { ...r, series, descanso_s: descanso };
+    parouDeCorrigir();
+    avisoLista = `${r.nome} corrigido. Toque em "Salvar o plano" pra ${primeiro()} ver.`;
+    mudou(); desenhar();
+    const b = document.querySelector(`[data-corrigir="${j}"]`);
+    b.focus(); b.scrollIntoView({ block: "center" });
+    return;
   }
-  desenhar();
+  treinos[atual].exercicios.push({ ...r, series, descanso_s: descanso });
+  rascunho = { ...RASCUNHO(), series: r.series, repeticoes: r.repeticoes, descanso_s: r.descanso_s };
+  avisoLista = "";
+  mudou(); desenhar();
   document.getElementById("ex-nome").focus();
 });
 
+// sai da correção e devolve o formulário pra "pôr exercício novo"
+function parouDeCorrigir() { editando = null; rascunho = RASCUNHO(); erroEx = ""; }
+
+// troca o exercício j com o vizinho (-1 sobe, +1 desce); quem estava sendo corrigido vai junto
+function mover(j, passo) {
+  const lista = treinos[atual].exercicios, k = j + passo;
+  if (k < 0 || k >= lista.length) return;
+  [lista[j], lista[k]] = [lista[k], lista[j]];
+  if (editando === j) editando = k; else if (editando === k) editando = j;
+  avisoLista = `${lista[k].nome} ${passo < 0 ? "subiu" : "desceu"} pro ${k + 1}º lugar.`;
+  mudou(); desenhar();
+  // o foco segue o exercício que andou; na ponta, a seta fica apagada e o foco vai pra outra
+  const daqui = document.querySelector(`[data-${passo < 0 ? "subir" : "descer"}="${k}"]`);
+  (daqui && !daqui.disabled ? daqui : document.querySelector(`[data-${passo < 0 ? "descer" : "subir"}="${k}"]`)).focus();
+}
+
 document.addEventListener("click", async (ev) => {
   const el = (sel) => ev.target.closest(sel);
-  if (el("[data-treino]")) { atual = Number(el("[data-treino]").dataset.treino); erroEx = ""; desenhar(); return; }
+  if (el("[data-treino]")) { atual = Number(el("[data-treino]").dataset.treino); parouDeCorrigir(); avisoLista = ""; desenhar(); return; }
   if (el("#novo-treino")) {
-    treinos.push({ nome: "", foco: "", exercicios: [] }); atual = treinos.length - 1; erroEx = ""; mudou(); desenhar();
+    treinos.push({ nome: "", foco: "", exercicios: [] }); atual = treinos.length - 1; parouDeCorrigir(); avisoLista = ""; mudou(); desenhar();
     document.getElementById("treino-nome").focus(); return;
   }
-  if (el("[data-tirar]")) { treinos[atual].exercicios.splice(Number(el("[data-tirar]").dataset.tirar), 1); mudou(); desenhar(); return; }
+  if (el("[data-corrigir]")) {
+    editando = Number(el("[data-corrigir]").dataset.corrigir);
+    const e = treinos[atual].exercicios[editando];
+    rascunho = { nome: e.nome, series: String(e.series), repeticoes: e.repeticoes, carga: e.carga || "", descanso_s: String(e.descanso_s ?? ""), dica: e.dica || "" };
+    erroEx = ""; avisoLista = ""; desenhar();
+    document.getElementById("form-ex").scrollIntoView({ block: "start" });
+    document.getElementById("ex-nome").focus({ preventScroll: true });
+    return;
+  }
+  if (el("#cancelar-correcao")) {
+    const j = editando; parouDeCorrigir(); avisoLista = ""; desenhar();
+    document.querySelector(`[data-corrigir="${j}"]`)?.focus(); return;
+  }
+  if (el("[data-subir]")) { mover(Number(el("[data-subir]").dataset.subir), -1); return; }
+  if (el("[data-descer]")) { mover(Number(el("[data-descer]").dataset.descer), +1); return; }
+  if (el("[data-tirar]")) {
+    const j = Number(el("[data-tirar]").dataset.tirar), nome = treinos[atual].exercicios[j].nome;
+    treinos[atual].exercicios.splice(j, 1);
+    if (editando === j) parouDeCorrigir(); else if (editando !== null && editando > j) editando--;
+    avisoLista = `${nome} saiu do treino.`;
+    mudou(); desenhar(); return;
+  }
   if (el("#tirar-treino")) {
     const t = treinos[atual];
     if (t.exercicios.length && !confirm(`Tirar o Treino ${LETRAS[atual]} e os ${t.exercicios.length} exercícios dele? Só vale depois de salvar.`)) return;
-    treinos.splice(atual, 1); atual = Math.max(0, atual - 1); mudou(); desenhar(); return;
+    treinos.splice(atual, 1); atual = Math.max(0, atual - 1); parouDeCorrigir(); avisoLista = ""; mudou(); desenhar(); return;
   }
   if (el("#salvar")) {
     el("#salvar").disabled = true;
     try {
       const r = await api(url, { treinos }, cab);
-      treinos = r.treinos; sujo = false; erroSalvar = "";
+      treinos = r.treinos; sujo = false; erroSalvar = ""; avisoLista = "";
       salvo = `Plano salvo. ${treinos.length === 1 ? "O treino já aparece" : `Os ${treinos.length} treinos já aparecem`} na tela de ${primeiro()}.`;
     } catch (e) { erroSalvar = e.message; salvo = ""; }
     desenhar();

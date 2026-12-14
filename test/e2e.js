@@ -5,6 +5,7 @@ const { spawn } = require("node:child_process");
 const net = require("node:net");
 const path = require("node:path");
 const { chromium } = require("playwright");
+const AXE = require.resolve("axe-core/axe.min.js");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -34,6 +35,11 @@ async function regua(p, tela) {
   const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
     .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
   conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+  // acessibilidade (axe-core): nada grave nem crítico (achado desta rodada: o nome falado do botão tem que conter o texto visível)
+  if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
+  const graves = await p.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations
+    .filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id} (${v.nodes.length})`));
+  conferir(`${tela}: acessibilidade sem nada grave${graves.length ? ` (${graves.join(", ")})` : ""}`, graves.length === 0);
 }
 
 const texto = (p, sel) => p.locator(sel).innerText();
@@ -171,10 +177,41 @@ const texto = (p, sel) => p.locator(sel).innerText();
     await r.waitForFunction(() => document.getElementById("salvo").textContent.includes("Plano salvo"));
     conferir("editor: salvar diz que a aluna já vê", (await texto(r, "#salvo"))=== "Plano salvo. O treino já aparece na tela de Rafaela.");
     await regua(r, "editor depois de salvar");
+    // 10. o personal corrige um exercício já posto (sem tirar e pôr de novo) e muda a ordem
+    await r.getByRole("button", { name: /^Agachamento livre .*Toque pra corrigir$/ }).tap();
+    conferir("editor: tocar no exercício abre a correção dele", (await texto(r, "#titulo-add")) === "Corrigir o exercício 1 do Treino A" && (await r.inputValue("#ex-carga")) === "20 kg" && (await r.inputValue("#ex-series")) === "4");
+    await regua(r, "editor corrigindo um exercício");
+    await r.fill("#ex-carga", "");
+    await r.fill("#ex-series", "0");
+    await r.tap("#adicionar");
+    conferir("editor: a correção recusa séries fora de 1 a 20 com frase", (await texto(r, "#erro-ex")) === "As séries vão de 1 a 20.");
+    await r.fill("#ex-series", "4");
+    await r.fill("#ex-carga", "25 kg");
+    await r.fill("#ex-descanso", "120");
+    await r.tap("#adicionar");
+    conferir("editor: a correção troca o exercício no lugar, sem duplicar", (await r.locator("#lista-ex li").count()) === 3 && /Agachamento livre[\s\S]*4 séries × 10 · 25 kg · descanso 120 s/.test(await texto(r, "#lista-ex li:first-child")));
+    conferir("editor: depois da correção o formulário volta a pôr exercício novo", (await texto(r, "#titulo-add")) === "Pôr exercício no Treino A" && (await r.inputValue("#ex-nome")) === "");
+    conferir("editor: diz que corrigiu e que falta salvar", (await texto(r, "#aviso-lista")).includes("Agachamento livre corrigido"));
+    await r.getByRole("button", { name: /^Prancha .*Toque pra corrigir$/ }).tap();
+    await r.fill("#ex-carga", "não era pra ficar");
+    await r.tap("#cancelar-correcao");
+    conferir("editor: cancelar a correção não muda o exercício", !(await texto(r, "#lista-ex")).includes("não era pra ficar") && (await texto(r, "#titulo-add")) === "Pôr exercício no Treino A");
+    conferir("editor: o primeiro exercício não sobe e o último não desce", await r.getByRole("button", { name: "Subir Agachamento livre" }).isDisabled() && await r.locator("#lista-ex li:last-child [data-descer]").isDisabled());
+    await r.getByRole("button", { name: "Subir Prancha" }).tap();
+    conferir("editor: subir a Prancha põe ela em 1º", (await texto(r, "#lista-ex li:first-child .ex-nome")) === "Prancha" && (await texto(r, "#aviso-lista")) === "Prancha subiu pro 1º lugar.");
+    await r.getByRole("button", { name: "Descer Agachamento livre" }).tap();
+    conferir("editor: descer o agachamento põe ele em 3º", (await texto(r, "#lista-ex li:nth-child(3) .ex-nome")) === "Agachamento livre");
+    await regua(r, "editor depois de reordenar");
+    await r.tap("#salvar");
+    await r.waitForFunction(() => document.getElementById("salvo").textContent.includes("Plano salvo"));
+    await r.reload();
+    await r.waitForSelector("#conteudo:not([hidden])");
+    conferir("editor: depois de recarregar, a ordem nova e a carga corrigida continuam", (await r.locator("#lista-ex .ex-nome").allInnerTexts()).join(" | ").startsWith("Prancha | Supino") && (await texto(r, "#lista-ex li:nth-child(3)")).includes("25 kg"));
     await r.goto(link);
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("a aluna vê o Treino A que o personal montou", (await texto(r, "#titulo-treino")) === "Treino A — Pernas e glúteos");
-    conferir("a aluna vê os exercícios com séries, carga e descanso", /4 séries × 10 · 20 kg · descanso 90 s/.test(await texto(r, ".exercicios")) && (await texto(r, ".exercicios")).includes("Prancha"));
+    conferir("a aluna vê a carga nova que o personal corrigiu", /4 séries × 10 · 25 kg · descanso 120 s/.test(await texto(r, ".exercicios")) && !(await texto(r, ".exercicios")).includes("20 kg"));
+    conferir("a aluna vê os exercícios na ordem nova", (await texto(r, ".exercicios li:first-child h3")) === "Prancha" && (await texto(r, ".exercicios li:nth-child(3) h3")) === "Agachamento livre");
     conferir("a aluna pode marcar presença com o Treino A", (await texto(r, "#treinei")).includes("Treino A"));
     await regua(r, "aluna nova com plano");
     await r.goto(srv.base + "/personal");

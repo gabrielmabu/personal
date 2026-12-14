@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T13:46:30.038Z",
+  "atualizado": "2026-12-14T14:09:06.800Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,15 +19,16 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-14-1106-dev",
         "2026-12-14-1046-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)",
-        "data": "2026-12-14T13:46:19.156Z",
-        "pasta": "2026-12-14-1046-dev",
+        "titulo": "O personal corrige um exercício já posto e muda a ordem (plano, pedaço 2)",
+        "data": "2026-12-14T14:06:59.706Z",
+        "pasta": "2026-12-14-1106-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -91,9 +92,16 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 0,
-      "pastas": [],
-      "ultima": null,
+      "rodadas": 1,
+      "pastas": [
+        "2026-12-14-1106-dev"
+      ],
+      "ultima": {
+        "titulo": "O personal corrige um exercício já posto e muda a ordem (plano, pedaço 2)",
+        "data": "2026-12-14T14:06:59.706Z",
+        "pasta": "2026-12-14-1106-dev",
+        "print": "1-inicio.jpg"
+      },
       "placar": {
         "rodadas": 0,
         "propostas": 0,

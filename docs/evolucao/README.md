@@ -3,6 +3,34 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 11:06 — Dev + Designer: O personal corrige um exercício já posto e muda a ordem (plano, pedaço 2)
+
+Commit `c915443 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Corrigir um exercício pedia tirar e pôr de novo, e a ordem só mudava refazendo a lista
+- Teste: a 1ª medida acusou label-content-name-mismatch (5, grave) no editor — o nome falado 'Corrigir X' não continha o texto visível do botão; o e2e passou a rodar o axe em toda tela (falhava antes: 4 conferências), e o nome falado agora é o próprio texto do cartão
+- Designer: o editor usa os mesmos cartões de exercício da tela da aluna; a correção abre no formulário de baixo, longe do item numa lista longa
+
+**Implementado**
+
+- No editor do plano, o exercício inteiro é um botão ('Toque pra corrigir'): tocar nele abre a correção no formulário com os valores dele, 'Guardar a correção' troca no lugar e 'Cancelar a correção' desiste
+- Setas de subir e descer (48px) em cada exercício, apagadas nas pontas, com aviso falado ('Prancha subiu pro 1º lugar.')
+- Teste do servidor: a ordem nova e a carga corrigida ficam guardadas, o Treino A mantém o id e as presenças
+- e2e a 327px: corrige a carga (e recusa séries 0), cancela outra correção, sobe e desce, salva, recarrega e a aluna vê a carga nova na ordem nova; e o axe em toda tela
+- Print novo: 'Montar o plano do aluno — corrigindo um exercício já posto'
+
+**Pra ver no app:** DEMO=1 npm start → http://localhost:3000/personal/aluno/1#k=personal-demo → toque em 'Leg press 45°' → mude a carga → 'Guardar a correção' → seta de subir → 'Salvar o plano' → abra /a/demo e toque em 'A'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1169 linhas · maior arquivo public/plano.js (195) · 28 testes do servidor · 53 conferências no navegador · 10 rotas (0 sem teste aparente)
+
+**Código:** +202 −21 em 8 arquivo(s) ([o que mudou](2026-12-14-1106-dev/mudancas.diff))
+
+<img src="2026-12-14-1106-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1106-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1106-dev/6b-corrigir-exercicio.jpg" width="160" alt="Montar o plano do aluno — corrigindo um exercício já posto">
+
 ## 2026-12-14 10:46 — Dev + Teste: O personal monta o plano do aluno: treinos A, B, C com os exercícios (pedaço 1)
 
 Commit `83643a6 (a rodada sobe no commit seguinte)`

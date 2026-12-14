@@ -78,3 +78,18 @@ label { font-weight: 600; }
 .alunos .botao { padding: 8px 16px; flex: none; }
 /* nome comprido sem espaço (ex.: "Supinoinclinadocomhalteres…") quebra a linha em vez de empurrar a tela de lado */
 .exercicios h3, .exercicios .meta, .exercicios .dica { overflow-wrap: anywhere; min-width: 0; }
+/* editor do plano: o exercício inteiro é o botão de corrigir; embaixo, subir/descer e tirar (48px cada) */
+.exercicios.editor li { grid-template-columns: 32px minmax(0, 1fr); }
+.exercicios .corrigir { display: grid; gap: 4px; min-width: 0; min-height: 48px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.exercicios .corrigir:focus-visible { outline: 4px solid #fdba74; outline-offset: 4px; border-radius: 8px; }
+.exercicios .ex-nome { font-weight: 700; overflow-wrap: anywhere; }
+.exercicios .corrigir .meta, .exercicios .corrigir .dica { overflow-wrap: anywhere; }
+.exercicios .toque { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 600; color: var(--marca-escura); }
+.exercicios .toque .icone { width: 16px; height: 16px; }
+.exercicios li.editando { border: 2px solid var(--marca); background: var(--marca-clara); }
+.exercicios .acoes { grid-column: 1 / -1; display: flex; gap: 8px; }
+.exercicios .acoes .seta { width: 48px; padding: 0; }
+.exercicios .acoes .tirar { margin-left: auto; padding: 8px 16px; }
+.exercicios .acoes .botao:disabled { opacity: 0.4; cursor: default; }
+#aviso-lista:empty { display: none; }
+.exercicios.editor .num { grid-row: auto; }
