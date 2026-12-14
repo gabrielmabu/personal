@@ -2,6 +2,29 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 11:23 — Plano, pedaço 3: copiar o plano de outro aluno no editor
+
+- **O que entrou:** no editor do plano, o cartão "Copiar o plano de outro aluno". A lista "Copiar de" traz quem já
+  tem treinos, com quantos tem, e deixa de fora o próprio aluno. "Copiar pra <nome>" traz o plano inteiro e já salvo,
+  e o aluno vê na hora. Se o aluno já tem plano (ou mudança não salva), o app pergunta antes de trocar, e quem desiste
+  não perde nada. No aluno sem plano o cartão aparece logo abaixo do "Criar o Treino A". No aluno com plano ele fica
+  no fim da tela. API `POST /api/personal/alunos/:id/plano/copiar` com `{ de }`, só com a chave do personal. Ela passa
+  pelo mesmo `salvar` (confere, grava numa transação e mantém as presenças do destino) e não mexe na origem. As
+  recusas vêm com frase: origem que não existe, o próprio aluno e origem com plano vazio. Momento novo nos prints:
+  `6d-copiar-plano.jpg` (a Rafaela do momento 5a recebe o plano da Marina).
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/personal#k=personal-demo` → cadastre um aluno →
+  "Montar o plano de …" → em "Copiar de" escolha Marina Souza → "Copiar pra …" → abra o link do aluno e veja os
+  treinos A, B e C.
+- **Apoio (produto):** a Prioridade alta ficou com 4 itens abertos, então fiz duas buscas: como os apps do ramo
+  trocam exercício e como o personal online sabe se o treino ficou pesado. Entrou uma ideia em "Ideias pra
+  pesquisar": "Como foi o treino?" depois do check-in, com três respostas (Leve, Na medida, Pesado demais), que o
+  personal vê no painel. Fontes: escala de esforço de 5 pontos do CoachRx e do Freeletics, e um pedido no fórum de
+  ideias do Trainerize. A troca de exercício por aparelho ocupado não deu nada que valha.
+- **Prova:** os 3 testes novos do servidor falhavam sem a rota (`not ok 29..31`, `# fail 3`).
+  `node loop/cli.js verificar` → `tudo certo` · `tudo verde` (testes do servidor 28 → 31, conferências no navegador
+  56 → 64). Portão: `PASSA — 2026-12-14-1123-dev: nada piorou em relação a 2026-12-14-1116-dev`. Commit da entrega:
+  `8763c7f`.
+
 ## 2026-12-14 11:17 — Ilustrações no tema do personal em 4 telas
 
 - **O que entrou:** quatro ilustrações em SVG, feitas na rodada (sem arte de fora), no traço e na paleta do boneco
