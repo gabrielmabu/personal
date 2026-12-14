@@ -77,6 +77,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, diário e commit",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T18:29:29.328Z",
+   "tipo": "fim_rodada",
+   "texto": "Atividade extra: corrigir ou desmarcar, com aviso pra quem confirmou",
+   "commit": "a8d14fa",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
+   "tokens": 178127,
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -97,5 +107,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:27:44.491Z"
+ "atualizado": "2026-12-14T18:29:29.328Z"
 }
