@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T14:55:29.638Z",
+  "atualizado": "2026-12-14T18:20:26.122Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 8,
+      "rodadas": 9,
       "pastas": [
+        "2026-12-14-1520-dev",
         "2026-12-14-1155-dev",
         "2026-12-14-1137-dev",
         "2026-12-14-1133-dev",
@@ -31,9 +32,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O app no celular, sem servidor e sem conta: a demonstração estática no Pages",
-        "data": "2026-12-14T14:55:13.149Z",
-        "pasta": "2026-12-14-1155-dev",
+        "titulo": "O laranja só na ação principal de cada tela",
+        "data": "2026-12-14T18:20:09.706Z",
+        "pasta": "2026-12-14-1520-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -58,15 +59,16 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-14-1520-dev",
         "2026-12-14-1123-dev",
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Plano, pedaço 3: copiar o plano de outro aluno no editor",
-        "data": "2026-12-14T14:23:23.130Z",
-        "pasta": "2026-12-14-1123-dev",
+        "titulo": "O laranja só na ação principal de cada tela",
+        "data": "2026-12-14T18:20:09.706Z",
+        "pasta": "2026-12-14-1520-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

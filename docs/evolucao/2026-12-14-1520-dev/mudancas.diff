@@ -1,0 +1,12 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 83b4916..4f8c424 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -36,6 +36,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Ideias pra pesquisar (a rotina de produto preenche)
+ 
++- "Meus treinos do mês": na tela da aluna, os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram — o histórico que já está no banco (check-in com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Deu certo se: o e2e marca presença a 327px e vê o dia de hoje com a letra do treino na lista do mês; o teste do servidor devolve só os dias do próprio aluno. Fonte: reclamação de app do ramo que "não salva os treinos anteriores, comprometendo o acompanhamento da evolução" (Reclame Aqui, 2026) e pedido de "progresso comparado com o começo" no fórum de ideias do Trainerize, 14/12/2026.
+ - Quem sumiu: na lista do painel, "há 9 dias sem marcar presença" ao lado do aluno, os mais sumidos primeiro — o personal chama antes de perder o aluno. Serve: tarefas 2 e 4. Deu certo se: o personal vê sem procurar quem não aparece há uma semana ou mais (o e2e acha a frase do aluno da demonstração com menos presença). Fonte: alertas de retenção de clube e de personal (ClubRight "Smart Retention Tool", lista com "risco" por queda de frequência em apps de treinador), 14/12/2026.
+ - "Como foi o treino?" depois do check-in: a aluna toca em Leve, Na medida ou Pesado demais (uma escala curta, que todo aluno usa igual), e o personal vê no painel quem marcou "Pesado demais" nos últimos treinos — o personal online não vê o aluno sofrer na máquina e ajusta a carga antes de o aluno desistir. Serve: tarefas 1 e 4. Deu certo se: o e2e marca "Pesado demais" a 327px e o painel mostra a frase ao lado do aluno; o teste do servidor aceita só as 3 respostas e uma por dia. Fonte: escalas de esforço de 5 pontos depois do treino em apps de treinador (CoachRx, Freeletics) e pedido de "dizer que a carga estava pesada" no fórum de ideias do Trainerize, 14/12/2026.
+ - Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual.

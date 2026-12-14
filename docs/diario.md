@@ -2,6 +2,42 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 15:25 — Design: o laranja só na ação principal de cada tela
+
+- **O que entrou:** o item de design da Prioridade alta, da proposta `docs/decisoes/2026-12-14-1150-design-uma-cor-de-destaque.md`.
+  - O botão secundário (`.botao.secundario`) ganhou contorno neutro, na cor do texto. Valeu pra "Não vou", "Plano",
+    "Atividades extras" e "Mandar pelo WhatsApp", e também pros outros secundários do editor do plano.
+  - O que está escolhido ("Vou" ou "Não vou" tocado, a letra do treino) fica em laranja claro com contorno laranja,
+    nunca cheio.
+  - Os números dos exercícios e as medalhas de 1º, 2º e 3º dos outros alunos ficaram cinza. O laranja cheio no ranking
+    fica só na posição de quem está vendo.
+  - Um só botão cheio por momento. No Painel, é "Cadastrar e gerar o link". Logo depois de um cadastro, o cheio passa
+    a ser "Copiar link" e "Cadastrar" vira contorno. A proposta pedia "Cadastrar" como o único cheio, mas no momento
+    depois do cadastro a ação principal é copiar, e dois cheios quebrariam a regra.
+  - No editor do plano, o cheio é "Salvar o plano". No plano vazio, quem manda é "Criar o Treino A" (o "Salvar",
+    desligado, fica em contorno). No meio de uma correção, quem manda é "Guardar a correção".
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → só "Cadastrar e gerar o link" é
+  cheio, e os seis "Plano" são contorno cinza. Depois, em https://gabrielmabu.github.io/personal/app/, toque em "Ver
+  como a aluna de demonstração" → "Ranking": o 1º e o 2º em cinza, e o 3º da Marina em laranja.
+- **Teste (antes do conserto):** a `regua()` do e2e confere, em toda tela que mede (27, a demonstração estática
+  inclusive), duas coisas:
+  - no máximo um botão cheio de laranja (fundo igual a `--marca` ou `--marca-escura`);
+  - nenhum secundário não escolhido com laranja na letra ou no contorno.
+
+  Também conferem: os números dos exercícios sem laranja, as medalhas dos outros em cinza e o laranja na minha posição.
+  Com o `estilo.css` antigo, caíram 12 telas por "cheios" (ex.: "Treinei hoje | B", "Cadastrar e gerar o link | Copiar
+  link"), o contorno em 5, os números e as medalhas.
+- **Apoio (produto):** a alta tinha 4 itens abertos sem o desta rodada. Duas buscas: reclamações de apps do ramo no
+  Reclame Aqui e pedidos no fórum de ideias do Trainerize. Uma ideia nova em "Ideias pra pesquisar": "Meus treinos do
+  mês", os dias em que a aluna marcou presença com a letra do treino. O histórico já está no banco e não aparece em
+  lugar nenhum.
+- **O juiz cego** (24 → 21 "não atende") não roda numa rodada de dev: confere-se na próxima rodada de designer.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (43 testes do servidor, conferências no navegador de 91 para
+  96, `tudo certo`). `registrar`: `fora_da_paleta` 0 em todas as telas. Portão: `PASSA — 2026-12-14-1520-dev: nada
+  piorou em relação a 2026-12-14-1155-dev`. Commit: o desta entrada.
+- **Atritos novos do loop:** 2, em `docs/decisoes/atritos-do-loop.md`. O primeiro: a régua "uma cor de destaque" não
+  tem medida no `registrar`. O segundo: o "no máximo 2 ideias" do produto não diz se é por rodada.
+
 ## 2026-12-14 11:56 — O app no celular, sem servidor e sem conta: a demonstração estática no Pages (pedido do dono)
 
 - **O que entrou:** `npm run demo` escreve em `$DEMO_SAIDA` (o `loop site` passa `docs/app`) o app inteiro rodando no

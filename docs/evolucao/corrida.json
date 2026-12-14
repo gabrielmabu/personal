@@ -17,6 +17,24 @@
    "tipo": "passo",
    "texto": "Passo 1: sanidade, loop verificar na main",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:17:25.237Z",
+   "tipo": "passo",
+   "texto": "Passo 2: tirar o laranja das ações secundárias (Não vou, Plano, Atividades extras, WhatsApp), números e medalhas em cinza",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:19:45.184Z",
+   "tipo": "passo",
+   "texto": "Apoio de produto: conferir se a Prioridade alta precisa de ideia nova",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:20:04.086Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário, commit",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -37,5 +55,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:17:09.719Z"
+ "atualizado": "2026-12-14T18:20:04.086Z"
 }

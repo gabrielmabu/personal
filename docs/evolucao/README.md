@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 15:20 — Dev + Produto: O laranja só na ação principal de cada tela
+
+Commit `4d05e37 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego acusou a cor de destaque em 3 telas: Não vou e números dos exercícios no Plano de treinos, medalhas dos outros no Ranking, seis Plano + Atividades extras + WhatsApp no Painel
+- Produto: o histórico de treinos do aluno não aparece em lugar nenhum (reclamação do ramo: app que não guarda os treinos anteriores) — virou ideia 'Meus treinos do mês'
+
+**Implementado**
+
+- Botão secundário com contorno neutro na cor do texto; o escolhido (Vou/Não vou, letra do treino) em laranja claro, nunca cheio
+- Números dos exercícios e medalhas dos outros em cinza; laranja só na posição de quem vê
+- Um só botão cheio por momento: Cadastrar (depois do cadastro, Copiar link) e Salvar o plano (Criar o Treino A no plano vazio, Guardar a correção no meio de uma correção)
+- e2e confere em 27 telas no máximo um botão cheio de laranja e secundário sem laranja
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → veja que só Cadastrar e gerar o link é cheio; depois toque em Ver como a aluna, em https://gabrielmabu.github.io/personal/app/ → Ranking
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 1893 linhas · maior arquivo public/plano.js (232) · 43 testes do servidor · 96 conferências no navegador · 13 rotas (0 sem teste aparente)
+
+**Código:** +1 −0 em 1 arquivo(s) ([o que mudou](2026-12-14-1520-dev/mudancas.diff))
+
+<img src="2026-12-14-1520-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-1520-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-1520-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-1520-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-1520-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-1520-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-1520-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1520-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1520-dev/6b-corrigir-exercicio.jpg" width="160" alt="Montar o plano do aluno — corrigindo um exercício já posto"> <img src="2026-12-14-1520-dev/6c-treino-sem-exercicio.jpg" width="160" alt="Montar o plano do aluno — treino novo, ainda sem exercício"> <img src="2026-12-14-1520-dev/6a-plano-salvo.jpg" width="160" alt="Montar o plano do aluno — depois de pôr um exercício e salvar"> <img src="2026-12-14-1520-dev/6d-copiar-plano.jpg" width="160" alt="Montar o plano do aluno — depois de copiar o plano de outro aluno">
+
 ## 2026-12-14 11:55 — Dev + Teste: O app no celular, sem servidor e sem conta: a demonstração estática no Pages
 
 Commit `bffcd41 (a rodada sobe no commit seguinte)`
