@@ -45,6 +45,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal#k=personal-demo",
    "tokens": 142180,
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:21:40.412Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "Atividade extra, pedaço 2: corrigir ou desmarcar",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -65,5 +73,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:21:35.174Z"
+ "atualizado": "2026-12-14T18:21:40.412Z"
 }
