@@ -44,3 +44,10 @@ linhas) fica fora da medida (`config.saude` não olha `test/`).
   10 s**, com o nome do teste que caiu na saída.
 - Esse número não está na `config.saude` (ela mede linhas e rotas, não o tempo de um vermelho): o veredito se mede
   repetindo o teste vermelho de propósito descrito acima.
+
+**Veredito (2026-12-14):** acertou — medido de novo na rodada `dev + arquiteto` da ação principal no polegar: um
+teste vermelho de propósito (sobe o app e cai no `assert`, sem fechar o servidor) posto em `test/` fez o `npm test`
+terminar em **1,0 s**, com `not ok 57 - vermelho de propósito` e `# fail 1` (antes: não terminava, morto em 60, 120 e
+200 s; prometido: menos de 10 s). Nenhum defeito voltou na área: `test/npm-test-termina.test.js` segue verde e o
+`loop verificar` segue terminando em segundos. Fica de fora (não era promessa): a saída do `loop verificar` ainda mostra
+só as 3 últimas linhas do vermelho (atrito já registrado).

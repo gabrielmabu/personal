@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 20:29 — Dev + Arquiteto: A ação principal no alcance do polegar: Cadastrar aluno e Marcar atividade fixos no rodapé
+
+Commit `08b020d (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Design: no Painel e nas Atividades extras, a lista antes do formulário empurrava o botão cheio pro fim da página (4 dos 15 não atende do juiz cego)
+- Arquiteto: a proposta do npm test que termina acertou (1,0 s com # fail 1, prometia menos de 10 s); proposta nova: test/servidor.test.js tem 1010 linhas, acima do limite de 600, em pedaços por área
+
+**Implementado**
+
+- Cadastrar aluno e Marcar atividade numa barra fixa no rodapé (botão cheio de 48px), a lista e o resumo no lugar; com o campo vazio o botão leva ao formulário (foco e a frase do que fazer); a página ganha embaixo a altura da barra
+- e2e a 327px × 640: o botão aparece sem rolar e sem nada por cima, não cobre o último item nem o fim do formulário; a régua agora mede também botão fixo
+- Os prints do Painel e das Atividades passam a ser a tela do celular (sem página inteira: nela a barra fixa sai no meio, por cima do conteúdo)
+- Arquiteto: veredito no placar e proposta 2026-12-14-2345 virou item (arquitetura) no topo da alta
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → o botão Cadastrar aluno fica no rodapé; toque nele com o nome vazio e ele leva ao campo
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2438 linhas · maior arquivo public/plano.js (283) · 56 testes do servidor · 180 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +153 −18 em 12 arquivo(s) ([o que mudou](2026-12-14-2029-dev/mudancas.diff))
+
+<img src="2026-12-14-2029-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-2029-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2029-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-14-2029-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-2029-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-14-2029-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 16:49 — Dev + Designer: Sequência no ranking: dias seguidos e o recorde da turma
 
 Commit `d4a847f (a rodada sobe no commit seguinte)`

@@ -431,6 +431,30 @@
    "tipo": "passo",
    "texto": "Passo 1: rodando loop verificar pra conferir a main verde antes de mexer",
    "rodada": 11
+  },
+  {
+   "hora": "2026-12-14T23:24:32.921Z",
+   "tipo": "passo",
+   "texto": "Passo 2: pondo o botão principal fixo no rodapé do Painel e das Atividades extras, com o e2e a 327x640",
+   "rodada": 11
+  },
+  {
+   "hora": "2026-12-14T23:26:32.415Z",
+   "tipo": "passo",
+   "texto": "Passo 3: rodando loop verificar com a barra do polegar e o e2e novo",
+   "rodada": 11
+  },
+  {
+   "hora": "2026-12-14T23:27:35.663Z",
+   "tipo": "passo",
+   "texto": "Apoio do arquiteto: julgando a proposta do npm test que termina e escrevendo uma proposta nova",
+   "rodada": 11
+  },
+  {
+   "hora": "2026-12-14T23:28:05.230Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar os prints e rodar o portão",
+   "rodada": 11
   }
  ],
  "anteriores": [
@@ -451,5 +475,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:22:44.271Z"
+ "atualizado": "2026-12-14T23:28:05.230Z"
 }

@@ -2,6 +2,39 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 23:50 — A ação principal no alcance do polegar (Painel e Atividades extras)
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta de design
+  `docs/decisoes/2026-12-14-2330-design-acao-principal-no-polegar.md`.
+  - No **Painel** e nas **Atividades extras**, o botão cheio vira uma barra fixa no rodapé ("Cadastrar aluno",
+    "Marcar atividade"), com 48px de altura; a lista e o resumo ficam no lugar, e a página ganha embaixo a altura
+    da barra (e o rolar até um item para acima dela), pra a barra nunca cobrir o último item nem o fim do formulário.
+  - O botão do rodapé é o próprio botão de mandar o formulário: com o campo vazio ele leva ao formulário (o foco vai
+    pro campo, que aparece acima da barra, com a frase "Escreva o nome do aluno."); preenchido, cadastra (ou marca).
+    Assim continua um só botão cheio por tela: depois do cadastro o cheio é "Copiar link", e corrigindo uma
+    atividade é "Guardar a correção" (a barra fica de contorno).
+  - Testes: o e2e abre as duas telas a **327px × 640** e confere que o botão aparece sem rolar, no rodapé, com 48px,
+    sem nada por cima e como único cheio; que, rolando até o último aluno (ou a última atividade) e até o fim do
+    formulário, eles ficam inteiros acima da barra; e que tocar no botão com o nome vazio leva ao campo. Sem a
+    entrega, as duas conferências do botão caem. A régua (`regua()` do e2e) passou a contar como visível também o
+    elemento fixo (o `offsetParent` dele é nulo e ele escapava dos 48px, do "um cheio só" e do canto), e "cabem
+    4 alunos sem rolar" passou a contar só os que ficam acima da barra.
+  - Os prints `5-personal` e `7-atividades` passam a ser a tela do celular, sem página inteira: no print de página
+    inteira a barra fixa sai no meio da página, por cima do conteúdo, o que ninguém vê no celular.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → o **Cadastrar aluno** fica no
+  rodapé; toque nele com o nome vazio e ele leva ao campo. Nas Atividades extras
+  (https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo), o **Marcar atividade**.
+- **Apoio (arquiteto):** a proposta do `npm test` que termina **acertou**: um vermelho de propósito terminou em
+  1,0 s com `not ok … vermelho de propósito` e `# fail 1` (prometia menos de 10 s). Proposta nova: o
+  `test/servidor.test.js` tem 1010 linhas (o limite é 600; a `config.saude` não olha `test/`) — em pedaços por área,
+  com os ajudantes num `test/ajuda.js`; o passo 1 (as atividades do personal) está no topo da alta
+  (`docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+- **Portão:** `PASSA — 2026-12-14-2029-dev: nada piorou em relação a 2026-12-14-1649-dev` (conferências no navegador
+  175 → 180; testes do servidor 56; rotas sem teste 0; textos cortados 0).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da
+  entrega: `0215934`; o registro, o diário e o placar no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 23:30 — Sequência no ranking + quinta medida do juiz cego
 
 - **O que entrou:** no ranking, "N dias seguidos" embaixo do nome de quem não falhou (a partir de 2 dias; hoje sem

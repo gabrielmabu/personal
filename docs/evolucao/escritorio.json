@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T23:21:18.088Z",
+  "atualizado": "2026-12-14T23:29:47.206Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 19,
+      "rodadas": 20,
       "pastas": [
+        "2026-12-14-2029-dev",
         "2026-12-14-1649-dev",
         "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
@@ -42,9 +43,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Sequência no ranking: dias seguidos e o recorde da turma",
-        "data": "2026-12-14T19:49:42.486Z",
-        "pasta": "2026-12-14-1649-dev",
+        "titulo": "A ação principal no alcance do polegar: Cadastrar aluno e Marcar atividade fixos no rodapé",
+        "data": "2026-12-14T23:29:27.327Z",
+        "pasta": "2026-12-14-2029-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -92,22 +93,23 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 2,
+      "rodadas": 3,
       "pastas": [
+        "2026-12-14-2029-dev",
         "2026-12-14-1556-dev",
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "A aluna anota a carga que usou, e o plano mostra a última ao lado da prescrita",
-        "data": "2026-12-14T18:56:03.195Z",
-        "pasta": "2026-12-14-1556-dev",
+        "titulo": "A ação principal no alcance do polegar: Cadastrar aluno e Marcar atividade fixos no rodapé",
+        "data": "2026-12-14T23:29:27.327Z",
+        "pasta": "2026-12-14-2029-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 2,
-        "propostas": 2,
+        "rodadas": 3,
+        "propostas": 3,
         "nada_a_propor": 0,
-        "acertou": 1,
+        "acertou": 2,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
@@ -178,14 +180,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 4,
-        "propostas": 4,
+        "rodadas": 5,
+        "propostas": 5,
         "nada_a_propor": 0,
         "acertou": 2,
         "em_parte": 1,
         "nao_mexeu": 0,
-        "piorou": 0,
-        "entregas_gastas": 3
+        "piorou": 1,
+        "entregas_gastas": 4
       }
     }
   ]

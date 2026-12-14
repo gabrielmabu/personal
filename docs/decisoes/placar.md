@@ -7,10 +7,10 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 2 |
-| propostas | 2 |
+| rodadas | 3 |
+| propostas | 3 |
 | nada a propor | 0 |
-| acertou | 1 |
+| acertou | 2 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |
 | piorou | 0 |
@@ -19,7 +19,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
 | [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
-| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | menos de 10 s, com `# fail 1` | a julgar |
+| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | 1,0 s, com `# fail 1` e o nome do teste | acertou (prometeu menos de 10 s) |
+| [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | — | a julgar |
 
 ## Designer
 

@@ -1,0 +1,353 @@
+diff --git a/docs/app/atividades.js b/docs/app/atividades.js
+index 57ad3e9..b053d6d 100644
+--- a/docs/app/atividades.js
++++ b/docs/app/atividades.js
+@@ -122,7 +122,11 @@ function desenhar() {
+       <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
+       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
+       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
+-      <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
++      <!-- a ação principal fica fixa no rodapé, no alcance do polegar: com o título vazio ela leva ao campo (foco e a
++           frase do que fazer); preenchida, marca -->
++      <div class="barra-polegar">
++        <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
++      </div>
+     </form>`;
+ }
+ 
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index ec13c75..f6c910d 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -155,5 +155,12 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
+ .detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
+ .detalhes-atividade[hidden] { display: none; }
++/* a ação principal das telas do personal ("Cadastrar aluno", "Marcar atividade"): fixa no rodapé, no alcance do
++   polegar, com a lista e o resumo no lugar. A página ganha embaixo a altura da barra (e o rolar até um item para
++   acima dela), pra a barra nunca cobrir o último item nem o fim do formulário. */
++.barra-polegar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--superficie); border-top: 1px solid var(--borda); }
++.barra-polegar .botao { display: flex; max-width: 528px; margin: 0 auto; }
++main:has(.barra-polegar) { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
++html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+ /* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
+ .acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
+diff --git a/docs/app/personal.js b/docs/app/personal.js
+index 9b53f17..ad258fd 100644
+--- a/docs/app/personal.js
++++ b/docs/app/personal.js
+@@ -51,14 +51,18 @@ function desenhar() {
+       ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+     </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+-    <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
++    <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
+       <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
+       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
+-      <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
++      <!-- a ação principal fica fixa no rodapé, no alcance do polegar, a tela inteira: com o nome vazio ela leva ao
++           campo (foco e a frase do que fazer); com o nome, cadastra e gera o link -->
++      <div class="barra-polegar">
++        <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
++      </div>
+     </form>
+     ${cartaoNovo()}`;
+ }
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 3c84ef2..388f276 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,8 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) A ação principal no alcance do polegar: no Painel e nas Atividades extras, um botão cheio e fixo no rodapé ("Cadastrar aluno", "Marcar atividade"), 48px de altura, que leva ao formulário; a lista e o resumo ficam no lugar. Serve: tarefas 3 e 4. Pronto quando: o e2e confere a 327px × 640 que o botão está visível sem rolar e não cobre o último item da lista, e o juiz cego cai de 15 para 11 (proposta `docs/decisoes/2026-12-14-2330-design-acao-principal-no-polegar.md`).
++- [ ] (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
++- [~] (design) A ação principal no alcance do polegar: no Painel e nas Atividades extras, um botão cheio e fixo no rodapé ("Cadastrar aluno", "Marcar atividade"), 48px de altura, que leva ao formulário; a lista e o resumo ficam no lugar. Serve: tarefas 3 e 4. Pronto quando: o e2e confere a 327px × 640 que o botão está visível sem rolar e não cobre o último item da lista, e o juiz cego cai de 15 para 11 (proposta `docs/decisoes/2026-12-14-2330-design-acao-principal-no-polegar.md`).
+ - [x] (2026-12-14, `0ab90e9`; o e2e confere a 327px o resumo antes da lista nas duas telas e 6 alunos inteiros sem rolar (pedia 4), e o teste do servidor guarda o `treinou_hoje` no fuso do Brasil; o 13 → 9 do juiz cego se confere na próxima rodada de designer) (design) Resumo no topo e lista compacta nas telas do personal: uma linha de resumo no alto do Painel ("6 alunos · 4 treinaram hoje") e das Atividades ("2 próximas · 6 confirmados"); cada aluno numa linha que abre o plano, sem o botão grande; cada atividade numa linha com dia e "4 vão · 1 não vai", e "Corrigir"/"Desmarcar" só ao abrir. Serve: tarefas 3 e 4. Pronto quando: o e2e confere a 327px que cabem pelo menos 4 alunos sem rolar e que o resumo está no topo, e o juiz cego cai de 13 para 9 (proposta `docs/decisoes/2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md`).
+ - [x] (2026-12-14, `641f2c2`; um vermelho de propósito dentro do `npm test` foi de não termina (morto em 30 s) pra 1,0 s com `# fail 1` e o nome dele, e `test/npm-test-termina.test.js` guarda isso: sem o conserto, morto em 20 s) (arquitetura) O `npm test` termina quando um teste cai: `--test-force-exit` no `scripts.test` do `package.json`, pra o `loop verificar` dizer qual teste ficou vermelho em vez de esperar o prazo inteiro. Pronto quando: um teste vermelho de propósito termina em menos de 10 s com `# fail 1` e o nome dele, e `loop verificar` segue verde sem mudar nenhum teste (proposta `docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md`).
+ - [x] (2026-12-14, `33fb0b5`; o e2e confere um canto só pra botões e abas, um só pra cartões e campos e a mesma sombra nos cartões em 39 passagens pela régua, 7 delas na demonstração estática; o 18 → 15 do juiz cego se confere na próxima rodada de designer) (design) Um arredondamento só: duas medidas de canto no `estilo.css`, uma pra cartões e campos e outra pra tudo que se toca (botões, abas A/B/C, setas), e a mesma sombra (ou nenhuma) nos cartões. Serve: tarefas 1 e 4. Pronto quando: o e2e confere nas telas da régua que todo botão e toda aba têm o mesmo `border-radius` calculado, e o juiz cego cai de 18 para 15 (proposta `docs/decisoes/2026-12-14-1545-design-um-arredondamento.md`).
+diff --git a/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md b/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md
+index 6d7bb5d..fe1b08c 100644
+--- a/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md
++++ b/docs/decisoes/2026-12-14-1600-arquitetura-npm-test-que-termina.md
+@@ -44,3 +44,10 @@ linhas) fica fora da medida (`config.saude` não olha `test/`).
+   10 s**, com o nome do teste que caiu na saída.
+ - Esse número não está na `config.saude` (ela mede linhas e rotas, não o tempo de um vermelho): o veredito se mede
+   repetindo o teste vermelho de propósito descrito acima.
++
++**Veredito (2026-12-14):** acertou — medido de novo na rodada `dev + arquiteto` da ação principal no polegar: um
++teste vermelho de propósito (sobe o app e cai no `assert`, sem fechar o servidor) posto em `test/` fez o `npm test`
++terminar em **1,0 s**, com `not ok 57 - vermelho de propósito` e `# fail 1` (antes: não terminava, morto em 60, 120 e
++200 s; prometido: menos de 10 s). Nenhum defeito voltou na área: `test/npm-test-termina.test.js` segue verde e o
++`loop verificar` segue terminando em segundos. Fica de fora (não era promessa): a saída do `loop verificar` ainda mostra
++só as 3 últimas linhas do vermelho (atrito já registrado).
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index fb9109f..a10967c 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,10 +7,10 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 2 |
+-| propostas | 2 |
++| rodadas | 3 |
++| propostas | 3 |
+ | nada a propor | 0 |
+-| acertou | 1 |
++| acertou | 2 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+@@ -19,7 +19,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+ | [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
+-| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | menos de 10 s, com `# fail 1` | a julgar |
++| [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | 1,0 s, com `# fail 1` e o nome do teste | acertou (prometeu menos de 10 s) |
++| [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | — | a julgar |
+ 
+ ## Designer
+ 
+diff --git a/loop.config.json b/loop.config.json
+index 3e24cb6..e23d9c2 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -331,7 +331,6 @@
+         "arquivo": "5-personal.jpg",
+         "nome": "Painel do personal",
+         "aparelho": "celular",
+-        "pagina_inteira": true,
+         "passos": [
+           {
+             "ir": "/personal#k=personal-demo"
+@@ -509,7 +508,6 @@
+         "arquivo": "7-atividades.jpg",
+         "nome": "Atividades extras do personal",
+         "aparelho": "celular",
+-        "pagina_inteira": true,
+         "passos": [
+           {
+             "ir": "/personal/atividades#k=personal-demo"
+diff --git a/public/atividades.js b/public/atividades.js
+index 57ad3e9..b053d6d 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -122,7 +122,11 @@ function desenhar() {
+       <label for="at-descricao">Descrição <span class="suave">(se quiser)</span></label>
+       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
+       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
+-      <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
++      <!-- a ação principal fica fixa no rodapé, no alcance do polegar: com o título vazio ela leva ao campo (foco e a
++           frase do que fazer); preenchida, marca -->
++      <div class="barra-polegar">
++        <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
++      </div>
+     </form>`;
+ }
+ 
+diff --git a/public/estilo.css b/public/estilo.css
+index ec13c75..f6c910d 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -155,5 +155,12 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
+ .detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
+ .detalhes-atividade[hidden] { display: none; }
++/* a ação principal das telas do personal ("Cadastrar aluno", "Marcar atividade"): fixa no rodapé, no alcance do
++   polegar, com a lista e o resumo no lugar. A página ganha embaixo a altura da barra (e o rolar até um item para
++   acima dela), pra a barra nunca cobrir o último item nem o fim do formulário. */
++.barra-polegar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--superficie); border-top: 1px solid var(--borda); }
++.barra-polegar .botao { display: flex; max-width: 528px; margin: 0 auto; }
++main:has(.barra-polegar) { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
++html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+ /* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
+ .acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
+diff --git a/public/personal.js b/public/personal.js
+index 9b53f17..ad258fd 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -51,14 +51,18 @@ function desenhar() {
+       ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+     </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+-    <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
++    <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
+       <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
+       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
+-      <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
++      <!-- a ação principal fica fixa no rodapé, no alcance do polegar, a tela inteira: com o nome vazio ela leva ao
++           campo (foco e a frase do que fazer); com o nome, cadastra e gera o link -->
++      <div class="barra-polegar">
++        <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
++      </div>
+     </form>
+     ${cartaoNovo()}`;
+ }
+diff --git a/test/e2e.js b/test/e2e.js
+index cba9e2e..4e114ce 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -34,14 +34,15 @@ async function regua(p, tela) {
+   const largura = await p.evaluate(() => document.documentElement.scrollWidth);
+   conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
+   const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
+-    .filter((el) => el.offsetParent && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
++    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
+   conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+   // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
+   const { cheios, laranjaNoSecundario } = await p.evaluate(() => {
+     const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+     const laranjas = [cor("--marca"), cor("--marca-escura")];
+     const nome = (el) => el.textContent.trim() || el.getAttribute("aria-label");
+-    const visiveis = [...document.querySelectorAll("button, a.botao")].filter((el) => el.offsetParent);
++    // visível = desenhado na tela, o fixo no rodapé também (o offsetParent dele é null e ele escaparia da régua)
++    const visiveis = [...document.querySelectorAll("button, a.botao")].filter((el) => el.getClientRects().length);
+     return {
+       cheios: visiveis.filter((el) => laranjas.includes(getComputedStyle(el).backgroundColor)).map(nome),
+       // o secundário que não está escolhido: contorno e letra neutros, nada de laranja
+@@ -54,7 +55,7 @@ async function regua(p, tela) {
+   // um arredondamento só: todo botão e toda aba (A/B/C, setas, "Corrigir") com o mesmo canto; cartões e campos com o
+   // outro canto; e todos os cartões com a mesma sombra
+   const cantos = await p.evaluate(() => {
+-    const visiveis = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.offsetParent);
++    const visiveis = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.getClientRects().length);
+     const nome = (el) => (el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 30);
+     const agrupar = (els, prop) => { const g = {}; for (const el of els) (g[getComputedStyle(el)[prop]] ||= []).push(nome(el)); return g; };
+     return {
+@@ -239,6 +240,50 @@ async function ilustracao(p, sel, tela) {
+     conferir("link errado: diz o que fazer", (await texto(q, "#conteudo")).includes("Peça ao seu personal o link de novo."));
+     await ctx2.close();
+ 
++    // 7a. a ação principal no alcance do polegar (327px × 640, o celular pequeno): no Painel e nas Atividades extras,
++    // o botão cheio fica fixo no rodapé, aparece sem rolar, não é coberto por nada, e não cobre o último item da lista
++    // nem o fim do formulário (rolando até eles, eles ficam acima da barra)
++    const ctxPolegar = await browser.newContext({ ...celular, viewport: { width: LARGURA, height: 640 } });
++    const pp = await ctxPolegar.newPage();
++    for (const [tela, caminho, botao, rotulo, itens, fimDoForm] of [
++      ["painel", "/personal#k=personal-demo", "#cadastrar", "Cadastrar aluno", ".alunos li", "#nome-ajuda"],
++      ["atividades", "/personal/atividades#k=personal-demo", "#marcar", "Marcar atividade", "[data-atividade-personal]", "#at-descricao"],
++    ]) {
++      await pp.goto(srv.base + caminho);
++      await pp.waitForSelector("#conteudo:not([hidden])");
++      const b = await pp.evaluate((sel) => {
++        const el = document.querySelector(sel), r = el.getBoundingClientRect();
++        const noMeio = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        return { y: scrollY, topo: r.top, fim: r.bottom, alto: r.height, largo: r.width, fixo: !!el.closest(".barra-polegar") && getComputedStyle(el.closest(".barra-polegar")).position === "fixed", porCima: !el.contains(noMeio), texto: el.textContent.trim() };
++      }, botao);
++      conferir(`polegar, ${tela} a ${LARGURA}px × 640: "${b.texto}" aparece sem rolar, no rodapé, com 48px ou mais e nada por cima`, b.y === 0 && b.fixo && b.texto === rotulo && b.topo >= 640 - 48 - 40 && b.fim <= 640 && b.alto >= 48 && b.largo >= LARGURA - 40 && !b.porCima);
++      conferir(`polegar, ${tela}: "${rotulo}" é o único botão cheio de laranja`, (await pp.evaluate((sel) => { const c = getComputedStyle(document.querySelector(sel)).backgroundColor; return [...document.querySelectorAll("button, a.botao")].filter((el) => el.getClientRects().length && getComputedStyle(el).backgroundColor === c && !el.matches(".secundario")).length; }, botao)) === 1);
++      // o último item: rolando até ele, fica inteiro acima da barra, e tocar no meio dele toca nele (não na barra)
++      const ultimo = await pp.evaluate(([sel, botao]) => {
++        const li = [...document.querySelectorAll(sel)].pop();
++        li.scrollIntoView({ block: "end" });
++        const r = li.getBoundingClientRect(), barra = (document.querySelector(botao).closest(".barra-polegar") || document.querySelector(botao)).getBoundingClientRect();
++        const noMeio = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
++        return { fim: r.bottom, barra: barra.top, dele: li.contains(noMeio), visivel: r.top >= 0 };
++      }, [itens, botao]);
++      conferir(`polegar, ${tela}: a barra não cobre o último item da lista (fim ${Math.round(ultimo.fim)}, barra em ${Math.round(ultimo.barra)})`, ultimo.fim <= ultimo.barra && ultimo.dele && ultimo.visivel);
++      // o fim da página: rolando até o fim, o último campo do formulário fica acima da barra
++      const fim = await pp.evaluate(([sel, botao]) => {
++        scrollTo(0, document.documentElement.scrollHeight);
++        return { fim: document.querySelector(sel).getBoundingClientRect().bottom, barra: (document.querySelector(botao).closest(".barra-polegar") || document.querySelector(botao)).getBoundingClientRect().top };
++      }, [fimDoForm, botao]);
++      conferir(`polegar, ${tela}: no fim da página, o formulário termina acima da barra (fim ${Math.round(fim.fim)}, barra em ${Math.round(fim.barra)})`, fim.fim <= fim.barra);
++      await pp.evaluate(() => scrollTo(0, 0));
++      await regua(pp, `polegar, ${tela} a ${LARGURA}px × 640`);
++    }
++    // tocar no botão do rodapé com o campo vazio leva ao formulário: o foco vai pro primeiro campo, que aparece acima da barra
++    await pp.goto(srv.base + "/personal#k=personal-demo");
++    await pp.waitForSelector("#conteudo:not([hidden])");
++    await pp.tap("#cadastrar");
++    const levou = await pp.evaluate(() => { const r = document.getElementById("nome").getBoundingClientRect(); return { foco: document.activeElement.id, fim: r.bottom, topo: r.top, barra: document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight, frase: document.getElementById("erro-nome")?.textContent }; });
++    conferir("polegar, painel: o botão do rodapé com o nome vazio leva ao campo do nome, visível acima da barra, e diz o que fazer", levou.foco === "nome" && levou.topo >= 0 && levou.fim <= levou.barra && levou.frase === "Escreva o nome do aluno.");
++    await ctxPolegar.close();
++
+     // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
+     const ctx3 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
+     const r = await ctx3.newPage();
+@@ -258,7 +303,8 @@ async function ilustracao(p, sel, tela) {
+     });
+     conferir("painel: o resumo fica no topo, logo depois do título e antes da lista e do cadastro", topo.resumo > topo.h1 && topo.resumo < topo.lista && topo.lista < topo.cadastro && topo.resumo < 160);
+     // a lista compacta: a 327px (700px de altura), pelo menos 4 alunos inteiros sem rolar
+-    const semRolar = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= innerHeight).length);
++    // (inteiros = acima da barra do rodapé, que cobre o fim da tela)
++    const semRolar = await r.evaluate(() => { const barra = document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight; return [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= Math.min(innerHeight, barra)).length; });
+     conferir(`painel: cabem pelo menos 4 alunos sem rolar a ${LARGURA}px (cabem ${semRolar})`, semRolar >= 4 && (await r.evaluate(() => scrollY)) === 0);
+     // cada aluno é uma linha só, que inteira abre o plano: nenhum botão à parte na lista
+     const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
+@@ -412,7 +458,7 @@ async function ilustracao(p, sel, tela) {
+     conferir("atividades: o resumo fica no topo, antes da lista e do formulário", topoAt.resumo > topoAt.h1 && topoAt.resumo < topoAt.lista && topoAt.lista < topoAt.form && topoAt.resumo < 160);
+     // a lista compacta: cada atividade numa linha com o dia e "4 vão · 1 não vai"; Corrigir e Desmarcar só ao abrir
+     conferir("atividades: fechada, a corrida mostra o título, o dia e quantos vão numa linha só", (await corridaP.locator("[data-conta]").innerText()) === "4 vão · 1 não vai" && /^Corrida na praia\n.+ às 6h30\n4 vão · 1 não vai$/.test(await corridaP.locator("[data-abrir-atividade]").innerText()));
+-    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= innerHeight))) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
++    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => { const barra = document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight; return [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= Math.min(innerHeight, barra)); })) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
+     await regua(r, "atividades do personal, lista fechada");
+     await corridaP.locator("[data-abrir-atividade]").tap();
+     conferir("atividades: tocar na corrida abre o item, com Corrigir e Desmarcar", (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "true" && (await corridaP.getByRole("button", { name: /^Corrigir/ }).count()) === 1 && (await corridaP.getByRole("button", { name: /^Desmarcar/ }).count()) === 1);
+diff --git a/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md b/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md
+@@ -0,0 +1,52 @@
++# Proposta de arquitetura: o teste do servidor em pedaços, um arquivo por área
++
++**Papel:** Arquiteto, como apoio da rodada `dev` da ação principal no polegar (2026-12-14). É a única proposta desta rodada.
++
++## O sinal, com números
++
++**Arquivo acima do limite.** A régua do projeto é 600 linhas por arquivo (`config.saude.limite_linhas`), mas a
++`config.saude` só olha `server.js`, `lib/`, `public/` e `demo/` — e ali o maior é `public/plano.js` (283). Em `test/`,
++fora da medida:
++
++| arquivo | linhas | testes |
++|---|---|---|
++| `test/servidor.test.js` | **1010** | 56 |
++| `test/e2e.js` | 731 | (um caminho só, 180+ conferências) |
++| `test/demo.test.js` | 190 | — |
++
++O `test/servidor.test.js` cresceu 840 → 1010 linhas em seis rodadas (a proposta anterior já anotava 840) e é o
++arquivo que **toda** rodada de `dev` abre: o papel manda escrever o teste do critério antes, e cada item novo põe mais
++um bloco no fim. Ele já tem as áreas separadas por comentário, cada uma com seus ajudantes próprios:
++
++- aluno, check-in, carga, ranking e atividades do aluno: linhas 10–370 (`subir`);
++- painel do personal e link novo: 371–529 (`comChave`, `subirComBase`);
++- plano, cópia do plano e carga no editor: 530–794 (`plano`, `ex`, `copiar`, `fotoDoPlano`);
++- atividades do lado do personal: 795–1010 (`extras`, `AGORA_FIXO`, `trilha`, `mexer`, `doAluno`).
++
++Quem só mexe nas atividades lê (ou procura em) 1010 linhas; e o `subir()` sem fechar sozinho (a armadilha que a
++proposta anterior contornou com `--test-force-exit`) está copiado em `subirComBase()`.
++
++## As opções
++
++1. **Deixar como está.** Cada rodada põe mais um bloco; passa de 1200 linhas em umas cinco rodadas.
++2. **Um arquivo por área**, com os ajudantes comuns (`subir`, `comChave`, `subirComBase`) num `test/ajuda.js`, e o
++   `subir(t)` registrando `t.after(fechar)` só nos arquivos novos. O `npm test` já pega `test/*.test.js`: nada muda
++   no `package.json` nem no `loop verificar`.
++3. **Pôr `test/` na `config.saude`** pra a medida acusar. Não muda o arquivo — só a régua; e mexer na régua é do dono.
++
++**Recomendada: a 2**, em passos que movem testes sem mudar nenhum (cópia literal, mesmo nome, mesma asserção).
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** Os testes das atividades do personal (linhas 795–1010) vão pra `test/atividades.test.js`, com
++   `subir`/`comChave`/`subirComBase` em `test/ajuda.js` (o `servidor.test.js` passa a importar dali). Prova:
++   `testes_servidor` continua **56**, `test/servidor.test.js` cai de 1010 para **800 ou menos**, `loop verificar` verde,
++   e o `git diff` dos testes movidos é só mudança de lugar (nenhuma asserção mexida).
++2. **(arquitetura)** O mesmo pro plano e a cópia do plano (`test/plano.test.js`).
++3. **(arquitetura)** O mesmo pro painel do personal (`test/personal.test.js`); o `servidor.test.js` fica com o aluno.
++
++## O número que vai mudar
++
++- Linhas do maior arquivo de teste do servidor (`test/servidor.test.js`): de **1010** para **800 ou menos** no passo 1,
++  e **abaixo de 600** (o limite da `config.saude`) no fim dos 3 passos.
++- `saude.testes_servidor` fica em **56** (nenhum teste some na mudança: é a guarda).
