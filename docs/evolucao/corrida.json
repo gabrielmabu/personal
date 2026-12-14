@@ -233,6 +233,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, diário, backlog e commit",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T19:09:50.252Z",
+   "tipo": "fim_rodada",
+   "texto": "npm test termina quando um teste cai; o teste achou e consertou o texto longo que esticava a tela (issue #2)",
+   "commit": "641f2c2",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
+   "tokens": 154835,
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -253,5 +263,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:07:32.581Z"
+ "atualizado": "2026-12-14T19:09:50.252Z"
 }
