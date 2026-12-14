@@ -104,6 +104,8 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
     await p.fill("#cor-hora", "09:00");
+    // apoio de teste (o arredondamento): a correção aberta no cartão, como o dono vê no Pages, também passa na régua
+    await regua(p, "demonstração estática: atividades corrigindo uma");
     await p.tap("#guardar-correcao");
     await p.waitForSelector("#mexida");
     conferir("demonstração estática: o personal corrige a hora da corrida", (await texto("#mexida")).includes("Corrida na praia corrigida") && (await texto("#mexida")).includes("às 9h"));
@@ -122,6 +124,10 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     conferir("demonstração estática: a marca no topo leva ao início do app, não à raiz do site", (await p.getAttribute("a.marca", "href")) === "/personal/app/");
     conferir(`demonstração estática: os ${ver.length} caminhos de "O app agora" abrem${quebrados.length ? ` (quebrados: ${quebrados.join("; ")})` : ""}`, quebrados.length === 0);
     conferir("demonstração estática: o plano do aluno 1 abre no editor do personal", (await p.goto(app + "/personal/aluno/1#k=personal-demo"), await p.waitForSelector("#conteudo:not([hidden])"), await texto("h1")) === "Plano de Marina");
+    // o "Pra ver" da rodada do arredondamento: o editor no Pages, com as setas (a de cima desligada) e "Corrigir" tocado
+    await regua(p, "demonstração estática: editor do plano da Marina");
+    await p.locator("[data-corrigir]").first().tap();
+    await regua(p, "demonstração estática: editor corrigindo um exercício");
   } finally {
     await ctx.close();
     srv.parar();

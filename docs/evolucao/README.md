@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 15:43 — Dev + Teste: Um arredondamento só: cartões e campos num canto, tudo que se toca em outro
+
+Commit `0037613 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego marcava 'Cartões, botões e etiquetas têm o mesmo arredondamento' como não atende no Plano, no Painel e no Montar o plano: botões em pílula, abas A/B/C de canto médio, setas redondas e campos com canto diferente dos cartões
+- Teste: o editor do plano e a correção de atividade na demonstração estática (o Pages, que é o Pra ver do dono) não passavam pela régua a 327px; agora passam, com as conferências de canto
+
+**Implementado**
+
+- Duas medidas no estilo.css: --raio (16px) pra cartões e campos e --raio-toque (12px) pra botões, abas A/B/C, setas, 'Corrigir' e as peças de dentro dos cartões; cartões sem sombra (a borda separa)
+- O e2e confere em cada passagem pela régua (32 no servidor, 7 na demonstração estática) um canto só pra botões e abas, um só pra cartões e campos e a mesma sombra nos cartões
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → toque em um exercício: botões, abas A/B/C e setas com o mesmo canto
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 0 espaços fora da grade
+
+**Saúde do código:** 2116 linhas · maior arquivo public/plano.js (232) · 49 testes do servidor · 121 conferências no navegador · 16 rotas (0 sem teste aparente)
+
+**Código:** +38 −14 em 3 arquivo(s) ([o que mudou](2026-12-14-1543-dev/mudancas.diff))
+
+<img src="2026-12-14-1543-dev/1-inicio.jpg" width="160" alt="Início"> <img src="2026-12-14-1543-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-1543-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-1543-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-14-1543-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-1543-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-1543-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-1543-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-1543-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-1543-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1543-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-14-1543-dev/6b-corrigir-exercicio.jpg" width="160" alt="Montar o plano do aluno — corrigindo um exercício já posto"> <img src="2026-12-14-1543-dev/6c-treino-sem-exercicio.jpg" width="160" alt="Montar o plano do aluno — treino novo, ainda sem exercício"> <img src="2026-12-14-1543-dev/6a-plano-salvo.jpg" width="160" alt="Montar o plano do aluno — depois de pôr um exercício e salvar"> <img src="2026-12-14-1543-dev/6d-copiar-plano.jpg" width="160" alt="Montar o plano do aluno — depois de copiar o plano de outro aluno"> <img src="2026-12-14-1543-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-1543-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-14-1543-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 15:35 — Dev + Designer: Desfazer a presença marcada por engano hoje
 
 Commit `0f293da (a rodada sobe no commit seguinte)`

@@ -2,6 +2,30 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 15:55 — Design: um arredondamento só
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, da proposta
+  `docs/decisoes/2026-12-14-1545-design-um-arredondamento.md`.
+  - Duas medidas de canto no `public/estilo.css`: `--raio` (16px) pra cartões e campos, e `--raio-toque` (12px) pra
+    tudo que se toca (botões, que eram pílulas; abas A/B/C; setas de subir e descer, que eram círculos; "Corrigir") e
+    pras peças de dentro dos cartões (itens de lista, avisos, os números dos exercícios e as posições do ranking).
+  - Cartões sem sombra (a escolha "nenhuma" da proposta): a borda separa, igual nos cartões e nos itens de dentro.
+  - O e2e ganhou 3 conferências em cada passagem pela régua: todo botão e toda aba com o mesmo canto calculado, cartões
+    e campos com o mesmo canto, e a mesma sombra em todos os cartões. Com o `estilo.css` de antes, 39 delas falham.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → toque em um exercício:
+  "Guardar a correção", "Cancelar", as abas A/B/C e as setas com o mesmo canto; cartões e campos com o canto maior.
+- **Apoio (teste):** sem persona no config (atrito já anotado), conferi o caminho que o dono abre: a demonstração
+  estática do Pages. O editor do plano e a correção de atividade lá não passavam pela régua a 327px; agora passam três
+  vezes (editor da Marina, editor corrigindo um exercício, atividade sendo corrigida), com as conferências de canto.
+  Não achei defeito.
+- **Juiz cego:** o "18 → 15 não atende" da proposta se confere na próxima rodada de designer (a rodada dev + teste não
+  roda o juiz).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (49 testes do servidor, conferências no navegador 118 → 121,
+  `tudo certo`). Portão: `PASSA — 2026-12-14-1543-dev: nada piorou em relação a 2026-12-14-1535-dev`. Commit: o desta
+  entrada.
+- **Atritos novos do loop:** 2 (o `registrar --textos` com o caminho da pasta, e o arredondamento sem medida no
+  `registrar`).
+
 ## 2026-12-14 15:45 — Desfazer a presença de hoje + terceira medida do juiz cego
 
 - **O que entrou:** "Não treinei hoje, desfazer" no plano e no ranking, que tira só a presença de hoje

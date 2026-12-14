@@ -51,6 +51,22 @@ async function regua(p, tela) {
   });
   conferir(`${tela}: no máximo um botão cheio de laranja${cheios.length > 1 ? ` (cheios: ${cheios.join(" | ")})` : ""}`, cheios.length <= 1);
   conferir(`${tela}: botão secundário com contorno neutro${laranjaNoSecundario.length ? ` (laranja em: ${laranjaNoSecundario.join(" | ")})` : ""}`, laranjaNoSecundario.length === 0);
+  // um arredondamento só: todo botão e toda aba (A/B/C, setas, "Corrigir") com o mesmo canto; cartões e campos com o
+  // outro canto; e todos os cartões com a mesma sombra
+  const cantos = await p.evaluate(() => {
+    const visiveis = (sel) => [...document.querySelectorAll(sel)].filter((el) => el.offsetParent);
+    const nome = (el) => (el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 30);
+    const agrupar = (els, prop) => { const g = {}; for (const el of els) (g[getComputedStyle(el)[prop]] ||= []).push(nome(el)); return g; };
+    return {
+      toque: agrupar(visiveis("button, a.botao"), "borderTopLeftRadius"),
+      superficie: agrupar(visiveis(".cartao, .campo"), "borderTopLeftRadius"),
+      sombra: agrupar(visiveis(".cartao"), "boxShadow"),
+    };
+  });
+  const dizer = (g) => Object.entries(g).map(([v, n]) => `${v}: ${n.slice(0, 3).join(", ")}`).join(" | ");
+  conferir(`${tela}: todo botão e toda aba com o mesmo canto${Object.keys(cantos.toque).length > 1 ? ` (${dizer(cantos.toque)})` : ""}`, Object.keys(cantos.toque).length <= 1);
+  conferir(`${tela}: cartões e campos com o mesmo canto${Object.keys(cantos.superficie).length > 1 ? ` (${dizer(cantos.superficie)})` : ""}`, Object.keys(cantos.superficie).length <= 1);
+  conferir(`${tela}: todos os cartões com a mesma sombra${Object.keys(cantos.sombra).length > 1 ? ` (${dizer(cantos.sombra)})` : ""}`, Object.keys(cantos.sombra).length <= 1);
   // acessibilidade (axe-core): nada grave nem crítico (achado desta rodada: o nome falado do botão tem que conter o texto visível)
   if (!(await p.evaluate(() => !!window.axe))) await p.addScriptTag({ path: AXE });
   const graves = await p.evaluate(async () => (await axe.run(document, { resultTypes: ["violations"] })).violations

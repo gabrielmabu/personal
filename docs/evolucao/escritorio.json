@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T18:39:25.691Z",
+  "atualizado": "2026-12-14T18:44:10.925Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 11,
+      "rodadas": 12,
       "pastas": [
+        "2026-12-14-1543-dev",
         "2026-12-14-1535-dev",
         "2026-12-14-1528-dev",
         "2026-12-14-1520-dev",
@@ -34,9 +35,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Desfazer a presença marcada por engano hoje",
-        "data": "2026-12-14T18:35:06.709Z",
-        "pasta": "2026-12-14-1535-dev",
+        "titulo": "Um arredondamento só: cartões e campos num canto, tudo que se toca em outro",
+        "data": "2026-12-14T18:43:42.201Z",
+        "pasta": "2026-12-14-1543-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -44,17 +45,18 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 4,
+      "rodadas": 5,
       "pastas": [
+        "2026-12-14-1543-dev",
         "2026-12-14-1528-dev",
         "2026-12-14-1155-dev",
         "2026-12-14-1116-dev",
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O personal corrige (dia, hora, local) ou desmarca a atividade extra, e quem confirmou vê o aviso",
-        "data": "2026-12-14T18:28:05.380Z",
-        "pasta": "2026-12-14-1528-dev",
+        "titulo": "Um arredondamento só: cartões e campos num canto, tudo que se toca em outro",
+        "data": "2026-12-14T18:43:42.201Z",
+        "pasta": "2026-12-14-1543-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -150,14 +152,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 2,
-        "propostas": 2,
+        "rodadas": 3,
+        "propostas": 3,
         "nada_a_propor": 0,
-        "acertou": 0,
+        "acertou": 1,
         "em_parte": 1,
         "nao_mexeu": 0,
         "piorou": 0,
-        "entregas_gastas": 1
+        "entregas_gastas": 2
       }
     }
   ]
