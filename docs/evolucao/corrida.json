@@ -387,6 +387,26 @@
     "excedente": false
    },
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T15:00:42.435Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "produto",
+   "item": "(design) O laranja só nas ações principais",
+   "uso": {
+    "input_tokens": 75919,
+    "output_tokens": 138266,
+    "cache_read_tokens": 17777868,
+    "cache_write_tokens": 492568
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -400,5 +420,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:57:27.777Z"
+ "atualizado": "2026-12-14T15:00:42.435Z"
 }
