@@ -149,6 +149,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar com prints, portão, diário e commit",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T18:45:50.996Z",
+   "tipo": "fim_rodada",
+   "texto": "Um arredondamento só pra botões, abas e cartões",
+   "commit": "33fb0b5",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo",
+   "tokens": 120680,
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -169,5 +179,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:43:05.427Z"
+ "atualizado": "2026-12-14T18:45:50.996Z"
 }
