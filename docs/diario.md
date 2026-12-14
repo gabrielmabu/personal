@@ -2,6 +2,20 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 16:30 — Carga, pedaço 2: o personal vê a carga anotada + quarta medida do juiz cego
+
+- **O que entrou:** no editor do plano, embaixo da carga prescrita de cada exercício, "Marina usou 34 kg hoje"
+  (ou "ontem", ou "em 09/12"), ou "Marina ainda não anotou a carga deste". O texto de data fica num lugar só
+  (`public/comum.js`). O servidor e a demonstração do Pages devolvem `ultimas_cargas`, só com a chave do personal.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → Treino A → embaixo de cada
+  carga, "Marina usou 32 kg ontem."; toque em **B**.
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 5 divergências) contou **13 não atendem**,
+  contra 18. A proposta de um arredondamento só **acertou**, porque prometia 15. Proposta nova: resumo no topo e lista
+  compacta nas telas do personal, de 13 para 9 (`docs/decisoes/2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md`).
+  Observação que não virou promessa: "Rafaela Costa cadastrado" não concorda com o nome.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (52 testes do servidor, 140 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-1608-dev`. Commit da entrega: `871a3f3`.
+
 ## 2026-12-14 16:10 — O `npm test` termina quando um teste cai + texto longo sem espaço não estica a tela
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta
