@@ -196,9 +196,49 @@
    "tipo": "passo",
    "texto": "Passo 3: telas novas na config, verificar, registrar e portão",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T13:47:23.110Z",
+   "tipo": "fim_rodada",
+   "texto": "O personal monta o plano do aluno (pedaço 1)",
+   "commit": "b1798f4",
+   "portao": "PASSA",
+   "pra_ver": "DEMO=1 npm start → /personal#k=personal-demo → Plano",
+   "tokens": 168167,
+   "uso": {
+    "input_tokens": 43886,
+    "output_tokens": 64911,
+    "cache_read_tokens": 6841240,
+    "cache_write_tokens": 256628
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-14T13:47:30.742Z",
+   "tipo": "fim",
+   "motivo": "limite da corrida: 3 rodadas (ciclo.max_rodadas_por_corrida)",
+   "uso": {
+    "input_tokens": 43886,
+    "output_tokens": 64911,
+    "cache_read_tokens": 6841240,
+    "cache_write_tokens": 256628
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 3
   }
  ],
  "anteriores": [],
  "id": "2026-12-14T13:23:56.218Z",
- "atualizado": "2026-12-14T13:46:06.467Z"
+ "atualizado": "2026-12-14T13:47:30.742Z"
 }
