@@ -35,6 +35,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, diário, commit",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:21:35.174Z",
+   "tipo": "fim_rodada",
+   "texto": "O laranja só nas ações principais",
+   "commit": "6ddf3a2",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal#k=personal-demo",
+   "tokens": 142180,
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -55,5 +65,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:20:04.086Z"
+ "atualizado": "2026-12-14T18:21:35.174Z"
 }
