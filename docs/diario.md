@@ -2,6 +2,33 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 10:36 — Painel do personal: cadastra o aluno pelo nome e recebe o link dele
+
+- **O que entrou:** o painel do personal em `/personal#k=<chave do personal>` (a chave fica depois do `#`, fora dos
+  registros do servidor). Ele escreve só o nome do aluno, toca em "Cadastrar e gerar o link" e recebe o link
+  `/a/<chave>` pra copiar, mandar pelo WhatsApp (link `wa.me`, sem serviço nem chave) ou abrir; embaixo, a lista dos
+  alunos. Recusa nome vazio e com mais de 60 letras, com frase. A chave do aluno novo (12 letras aleatórias) e a do
+  personal ficam só com hash no banco (tabela nova `personais`). Fora da demonstração, a chave do painel vem de
+  `PERSONAL_CHAVE` no servidor; na demonstração é `personal-demo`, e a página inicial ganhou "É personal? Veja o
+  painel de demonstração". O link aparece uma vez só (o banco não guarda a chave pura).
+- **Pra ver:** `DEMO=1 npm start` → `http://localhost:3000/` → "É personal? Veja o painel de demonstração"
+  (`/personal#k=personal-demo`) → escreva um nome → "Cadastrar e gerar o link" → "Copiar link" → "Abrir o link do aluno".
+  (Sem `projeto.publicado.endereco` ainda.)
+- **Apoio (produto):** 2 buscas. O link de uma vez só pede um jeito de refazer, e "aluno sem acesso à ficha" é
+  reclamação comum do ramo → subiu pra alta "Link novo pro aluno que perdeu o dele". Nas ideias: "quem sumiu há X
+  dias" na lista do painel (alertas de retenção de clube/personal).
+- **Medida:** 22 testes do servidor (6 novos), 16 conferências novas no e2e a 327px (cria a Rafaela, copia o link,
+  abre a tela dela, painel sem chave diz o que fazer). Telas novas nos prints: "Painel do personal" e o momento
+  "depois de cadastrar" (no fim da lista: escreve no banco, armadilha 1). Portão: **PASSA** (nada piorou em relação
+  à montagem).
+- **Atritos do loop:** 4 linhas novas em `docs/decisoes/atritos-do-loop.md`.
+- **Prova:** `node loop/cli.js verificar` →
+      ok — aluna nova: todo botão tem 48px ou mais
+      ok — painel sem a chave: diz o que fazer
+      tudo certo
+    tudo verde
+  commit `0c344bf`.
+
 ## 2026-12-14 10:35 — Montagem: Treino em Dia (plano de treinos, ranking de presença, corrida na praia)
 
 - **O que entrou:** o app nasceu. Pilha Node 22 + Express + `node:sqlite`, HTML/CSS/JS sem build; `DEMO=1` semeia a
