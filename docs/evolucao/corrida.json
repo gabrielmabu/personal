@@ -597,6 +597,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
    "tokens": 461341,
    "rodada": 14
+  },
+  {
+   "hora": "2026-12-14T23:56:24.288Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "(design) Um ícone por tipo de atividade",
+   "rodada": 15
   }
  ],
  "anteriores": [
@@ -617,5 +625,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T23:56:18.458Z"
+ "atualizado": "2026-12-14T23:56:24.288Z"
 }
