@@ -329,6 +329,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar e portão",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:35:39.079Z",
+   "tipo": "fim_rodada",
+   "texto": "Resumo no topo e lista compacta no Painel e nas Atividades; teste achou nome longo esticando a tela (consertado)",
+   "commit": "0ab90e9",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
+   "tokens": 197405,
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -349,5 +359,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:32:30.307Z"
+ "atualizado": "2026-12-14T19:35:39.079Z"
 }
