@@ -33,7 +33,7 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
   pro leitor de tela, recortados com `overflow: hidden`; passaram a `clip-path`, sem mudar o portão. Depois:
   `PASSA — 2026-12-14-1634-dev: nada piorou em relação a 2026-12-14-1632-dev` (textos cortados 6 → 0; testes do
   servidor 52 → 53, conferências no navegador 140 → 156).
-- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit: o desta entrada.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da entrega: `0ab90e9`.
   O 13 → 9 do juiz cego se confere na próxima rodada de designer.
 - **Atritos novos do loop:** 2.
 
