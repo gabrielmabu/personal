@@ -269,6 +269,16 @@
    "tipo": "passo",
    "texto": "Passo 3: fechar a rodada — backlog, registrar (prints e números) e olhar os prints como designer",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-14T19:21:29.213Z",
+   "tipo": "fim_rodada",
+   "texto": "O personal vê a carga anotada + juiz cego: 13 não atendem (o arredondamento acertou)",
+   "commit": "871a3f3",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo",
+   "tokens": 517416,
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -289,5 +299,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:14:56.969Z"
+ "atualizado": "2026-12-14T19:21:29.213Z"
 }
