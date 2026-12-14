@@ -119,6 +119,28 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar os prints, portão, diário e commit",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-14T14:18:00.216Z",
+   "tipo": "fim_rodada",
+   "texto": "Ilustrações no tema nas 4 telas de uso",
+   "commit": "8bc8ade",
+   "portao": "PASSA",
+   "pra_ver": "/a/carlos-demo → Treinei hoje (DEMO=1 npm start)",
+   "tokens": 149359,
+   "uso": {
+    "input_tokens": 75919,
+    "output_tokens": 138266,
+    "cache_read_tokens": 17777868,
+    "cache_write_tokens": 492568
+   },
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797271800000,
+    "excedente": false
+   },
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -132,5 +154,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:16:33.997Z"
+ "atualizado": "2026-12-14T14:18:00.216Z"
 }
