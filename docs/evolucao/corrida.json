@@ -11,6 +11,12 @@
    "apoio": "produto",
    "item": "(design) O laranja só nas ações principais",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-14T18:17:09.719Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, loop verificar na main",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -31,5 +37,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:16:53.901Z"
+ "atualizado": "2026-12-14T18:17:09.719Z"
 }
