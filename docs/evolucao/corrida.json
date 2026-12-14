@@ -341,6 +341,12 @@
     "excedente": false
    },
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-14T14:45:51.625Z",
+   "tipo": "passo",
+   "texto": "Lendo o item do dono e o código pra montar a demonstração estática",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -354,5 +360,5 @@
   }
  ],
  "id": "2026-12-14T14:03:56.193Z",
- "atualizado": "2026-12-14T14:45:27.472Z"
+ "atualizado": "2026-12-14T14:45:51.625Z"
 }
