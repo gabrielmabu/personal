@@ -299,6 +299,12 @@
    "tipo": "passo",
    "texto": "Passo 1: loop verificar na main antes de mexer",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:23:38.759Z",
+   "tipo": "passo",
+   "texto": "Passo 2: leio o e2e das telas do personal pra adaptar sem afrouxar",
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -319,5 +325,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:22:51.498Z"
+ "atualizado": "2026-12-14T19:23:38.759Z"
 }
