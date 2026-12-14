@@ -28,7 +28,7 @@ Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, li
   cole um link do mapa no Local → "Guardar a correção": o cartão quebra a linha e nada rola de lado.
 - **Prova:** `node loop/cli.js verificar` → `tudo verde` (51 testes do servidor; o e2e termina em `tudo certo`).
   Portão: `PASSA — 2026-12-14-1608-dev: nada piorou em relação a 2026-12-14-1556-dev` (testes 50 → 51, conferências no
-  navegador 132 → 135). Commit: o desta entrada.
+  navegador 132 → 135). Commit da entrega: `641f2c2`.
 - **Atritos novos do loop:** 3.
 
 ## 2026-12-14 16:00 — A aluna anota a carga que usou + o arquiteto julga a chave do personal
