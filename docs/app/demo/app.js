@@ -110,7 +110,7 @@ const ROTAS = [
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
-  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
+  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
@@ -738,11 +738,12 @@ function copiar(db, destino, deId, agora) {
 module.exports = { alunoPorId, ver, salvar, copiar, conferir, TETO, LIMITE_CORPO };
 
 }],
-"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
+"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js","./datas":"lib/datas.js"}, function (module, exports, require) {
 "use strict";
 // O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
 const crypto = require("node:crypto");
 const { hashDaChave } = require("./banco");
+const { hoje } = require("./datas");
 
 const NOME_MAX = 60;
 
@@ -766,8 +767,11 @@ function cadastrarAluno(db, nomeBruto) {
   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
 }
 
-// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
+// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
+// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
+const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
+  EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
+  FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
 
 module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
 

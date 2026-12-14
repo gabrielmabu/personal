@@ -117,6 +117,8 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     // 5a. a correção da atividade, sem servidor: o personal passa a corrida pras 9h e o Pedro (que confirmou) vê o aviso
     await p.goto(app + "/personal/atividades/#k=personal-demo");
     await p.waitForSelector("#conteudo:not([hidden])");
+    // a lista é compacta: Corrigir só aparece ao abrir a atividade
+    await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-abrir-atividade]").tap();
     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
     await p.fill("#cor-hora", "09:00");
     // apoio de teste (o arredondamento): a correção aberta no cartão, como o dono vê no Pages, também passa na régua

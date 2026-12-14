@@ -1,0 +1,813 @@
+diff --git a/demo/api.js b/demo/api.js
+index d738871..5e06628 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -24,7 +24,7 @@ const ROTAS = [
+   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+-  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
++  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
+   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+diff --git a/docs/app/atividades.js b/docs/app/atividades.js
+index bd2329f..57ad3e9 100644
+--- a/docs/app/atividades.js
++++ b/docs/app/atividades.js
+@@ -7,10 +7,11 @@ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+ // a correção (dia, hora, local) de uma já marcada: qual está aberta, o que foi digitado e a frase de erro;
+ // mexida: a frase do que acabou de mudar (corrigida ou desmarcada)
+ let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
++// a lista é compacta: cada atividade numa linha (título, dia, quantos vão); as abertas mostram o resto e Corrigir/Desmarcar
++const abertas = new Set();
+ 
+ // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
+ const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
+-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+ 
+ function campo(id, rotulo, extra = "") {
+   const errado = campoErrado === id;
+@@ -63,32 +64,55 @@ function formCorrecao(a) {
+ }
+ 
+ function cartaoAtividade(a) {
+-  const aberto = corrigindo === a.id;
+-  return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
+-    <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
+-    <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
+-    <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+-    ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
+-    ${aberto ? formCorrecao(a) : `<div class="acoes-atividade">
+-      <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+-      <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+-    </div>`}
+-    ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
+-    <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+-    <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+-    <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++  const aberto = abertas.has(a.id) || corrigindo === a.id;
++  return `<article class="cartao atividade-personal" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
++    <h3 id="at-${a.id}"><button class="abrir-atividade" type="button" data-abrir-atividade="${a.id}" aria-expanded="${aberto}" aria-controls="det-${a.id}">
++      ${icone("onda")}
++      <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
++        <span class="suave">${esc(quandoBonito(a.quando))}</span>
++        <span class="conta-atividade" data-conta><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
++      ${icone("abrir")}
++    </button></h3>
++    <div class="pilha detalhes-atividade" id="det-${a.id}" ${aberto ? "" : "hidden"}>
++      <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++      ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
++      ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
++      <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
++      <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
++      <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++      ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
++        <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
++        <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
++      </div>`}
++    </div>
+   </article>`;
+ }
+ 
++// o resumo no topo: quantas vêm por aí e quantas confirmações somam
++function resumo() {
++  if (!atividades.length) return "Nenhuma atividade marcada";
++  const vao = atividades.reduce((n, a) => n + a.vao.length, 0);
++  return `${plural(atividades.length, "próxima", "próximas")} · ${plural(vao, "confirmado", "confirmados")}`;
++}
++
+ function desenhar() {
++  // o estado no topo (resumo, o que acabou de mudar e a lista), o formulário de marcar embaixo
+   document.getElementById("conteudo").innerHTML = `
+     <div>
+       <h1>Atividades extras</h1>
+-      <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
++      <p class="resumo-topo" id="resumo">${resumo()}</p>
+       <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
+     </div>
++    ${cartaoMarcada()}
++    ${cartaoMexida()}
++    <section aria-labelledby="titulo-proximas" class="lista-atividades">
++      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
++      ${atividades.length ? `<p class="suave">Toque numa atividade pra ver quem vai, corrigir ou desmarcar.</p>` : ""}
++      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira aqui embaixo.</p>`}
++    </section>
+     <form class="cartao" id="form-atividade" novalidate>
+       <h2>Marcar atividade</h2>
++      <p class="suave">A atividade aparece na tela de cada aluno, que confirma se vai.</p>
+       ${campo("titulo", "Título", `maxlength="${TETO.titulo}" autocomplete="off" placeholder="Ex.: Corrida na praia"`)}
+       ${campo("local", "Local", `maxlength="${TETO.local}" autocomplete="off" placeholder="Ex.: Praia de Boa Viagem, posto 8"`)}
+       <div class="par dia-hora">
+@@ -99,13 +123,7 @@ function desenhar() {
+       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
+       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
+       <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
+-    </form>
+-    ${cartaoMarcada()}
+-    ${cartaoMexida()}
+-    <section aria-labelledby="titulo-proximas" class="lista-atividades">
+-      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
+-      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
+-    </section>`;
++    </form>`;
+ }
+ 
+ // o campo que a frase do servidor aponta, pra o foco ir nele
+@@ -153,6 +171,15 @@ async function guardarCorrecao(ev) {
+ }
+ 
+ document.addEventListener("click", async (ev) => {
++  const abrir = ev.target.closest("[data-abrir-atividade]");
++  if (abrir) {
++    const id = Number(abrir.dataset.abrirAtividade);
++    if (abertas.has(id) || corrigindo === id) { abertas.delete(id); if (corrigindo === id) { corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; } }
++    else abertas.add(id);
++    desenhar();
++    document.querySelector(`[data-abrir-atividade="${id}"]`).focus();
++    return;
++  }
+   const corrigir = ev.target.closest("[data-corrigir-atividade]");
+   if (corrigir) {
+     const a = atividades.find((x) => x.id === Number(corrigir.dataset.corrigirAtividade));
+@@ -178,6 +205,7 @@ document.addEventListener("click", async (ev) => {
+       const r = await painel.api(`/api/personal/atividades/${a.id}/desmarcar`, {});
+       mexida = { titulo: `${a.titulo} desmarcada`, texto: `Saiu da tela dos alunos. ${avisados(r.avisados)}` };
+       if (corrigindo === a.id) corrigindo = null;
++      abertas.delete(a.id);
+       marcada = null;
+       atividades = (await painel.api("/api/personal/atividades")).atividades;
+     } catch (e) {
+diff --git a/docs/app/comum.js b/docs/app/comum.js
+index 37aaf7d..063995c 100644
+--- a/docs/app/comum.js
++++ b/docs/app/comum.js
+@@ -16,7 +16,11 @@ const ICONES = {
+   subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+   descer: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
++  // a linha da lista que abre (o aluno no painel, a atividade nas atividades extras)
++  abrir: '<path d="M9 6l6 6-6 6"/>',
+ };
++// "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
++const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+ const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+ 
+ // As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index d766d27..2b09ba4 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -110,7 +110,7 @@ const ROTAS = [
+   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+-  ["GET", "/api/personal/alunos", "personal", (db) => P.listarAlunos(db)],
++  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
+   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+@@ -738,11 +738,12 @@ function copiar(db, destino, deId, agora) {
+ module.exports = { alunoPorId, ver, salvar, copiar, conferir, TETO, LIMITE_CORPO };
+ 
+ }],
+-"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js"}, function (module, exports, require) {
++"lib/personal.js": [{"node:crypto":"demo/cripto-navegador.js","./banco":"lib/banco.js","./datas":"lib/datas.js"}, function (module, exports, require) {
+ "use strict";
+ // O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
+ const crypto = require("node:crypto");
+ const { hashDaChave } = require("./banco");
++const { hoje } = require("./datas");
+ 
+ const NOME_MAX = 60;
+ 
+@@ -766,8 +767,11 @@ function cadastrarAluno(db, nomeBruto) {
+   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+ }
+ 
+-// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
+-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
++// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
++// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
++const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
++  EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
++  FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
+ 
+ module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+ 
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index e51977a..5a3f6b0 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -14,6 +14,9 @@ h1, h2, h3, p { margin: 0; }
+ h1 { font-size: 28px; line-height: 1.25; }
+ h2 { font-size: 22px; line-height: 1.3; }
+ h3 { font-size: 16px; }
++/* o nome do aluno vai no título ("Oi, …", "Plano de …"): nome comprido sem espaço quebra a linha, não estica a tela */
++h1, h2 { overflow-wrap: anywhere; }
++main > div { min-width: 0; overflow-wrap: anywhere; }
+ .suave { color: var(--suave); font-size: 14px; }
+ .icone { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+ 
+@@ -84,15 +87,14 @@ label { font-weight: 600; }
+ .campo[aria-invalid="true"] { border-color: #991b1b; }
+ .campo[readonly] { background: var(--fundo); font-size: 14px; }
+ .alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+-.alunos li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: var(--raio-toque); background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
++.alunos li { border-radius: var(--raio-toque); background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
+ .cartao:focus { outline: none; }
+ .pilha { display: grid; gap: 4px; align-content: start; min-width: 0; }
+ .par .campo { min-width: 0; }
+ .exercicios .tirar { grid-column: 2; justify-self: start; padding: 8px 16px; }
+ .escolha button .icone { vertical-align: middle; }
+-.alunos .aluno-nome { flex: 1; min-width: 0; display: grid; overflow-wrap: break-word; }
++.alunos .aluno-nome { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+ .alunos .aluno-nome small { font-size: 12px; }
+-.alunos .botao { padding: 8px 16px; flex: none; }
+ /* nome comprido sem espaço (ex.: "Supinoinclinadocomhalteres…") quebra a linha em vez de empurrar a tela de lado */
+ .exercicios h3, .exercicios .meta, .exercicios .dica { overflow-wrap: anywhere; min-width: 0; }
+ /* editor do plano: o exercício inteiro é o botão de corrigir; embaixo, subir/descer e tirar (48px cada) */
+@@ -129,3 +131,26 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .novidade { display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px; border-radius: var(--raio-toque); background: var(--fundo); border-left: 4px solid var(--marca); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+ .novidade span { min-width: 0; }
+ .acoes-atividade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
++
++/* o estado no topo das telas do personal: uma linha de resumo logo embaixo do título ("6 alunos · 2 treinaram hoje") */
++.resumo-topo { font-size: 16px; font-weight: 600; color: var(--texto); margin-top: 4px; }
++/* só pro leitor de tela: o que a linha faz ("Editar o plano de …"), sem ocupar lugar na tela */
++.so-leitor { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
++/* lista compacta: a linha inteira é o toque (abre o plano do aluno, ou abre a atividade), com a seta de abrir no fim */
++.linha-aluno, .abrir-atividade { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: var(--raio-toque); color: var(--texto); text-decoration: none; font: inherit; text-align: left; }
++.linha-aluno:focus-visible, .abrir-atividade:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
++.linha-aluno .aluno-nome { font-weight: 600; }
++.linha-aluno .aluno-nome small { font-weight: 400; }
++.linha-aluno > .icone:last-child, .abrir-atividade > .icone:last-child { color: var(--suave); width: 20px; height: 20px; }
++.treinou { color: var(--ok); font-weight: 600; }
++.atividade-personal { padding: 4px; gap: 0; }
++.atividade-personal h3 { margin: 0; }
++.abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
++.abrir-atividade .pilha { flex: 1; gap: 0; }
++.abrir-atividade .titulo-atividade { font-size: 16px; font-weight: 700; }
++.abrir-atividade .suave, .abrir-atividade .conta-atividade { font-size: 14px; font-weight: 400; }
++.abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
++.detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
++.detalhes-atividade[hidden] { display: none; }
++/* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
++.acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
+diff --git a/docs/app/personal.js b/docs/app/personal.js
+index e9d7487..7d38433 100644
+--- a/docs/app/personal.js
++++ b/docs/app/personal.js
+@@ -24,30 +24,43 @@ function cartaoNovo() {
+   </section>`;
+ }
+ 
++// o resumo no topo: quantos alunos e quantos treinaram hoje (o estado do dia, antes da lista)
++function resumo() {
++  if (!alunos.length) return "Nenhum aluno ainda";
++  const hoje = alunos.filter((a) => a.treinou_hoje).length;
++  return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
++}
++
++// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
++function linhaAluno(a) {
++  const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
++  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
++      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
++      ${icone("abrir")}</a></li>`;
++}
++
+ function desenhar() {
+-  const montar = (a) => painel.link(`/personal/aluno/${a.id}`);
+-  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
+-      <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
++  // o estado no topo (resumo e a lista), o cadastro embaixo: a 327px cabem pelo menos 4 alunos sem rolar
+   document.getElementById("conteudo").innerHTML = `
+     <div>
+       <h1>Painel do personal</h1>
+-      <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
++      <p class="resumo-topo" id="resumo">${resumo()}</p>
+     </div>
++    <section class="cartao" aria-labelledby="titulo-alunos">
++      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
++      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
++    </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
+-      <p class="suave" id="nome-ajuda">Só o nome basta. No ranking a turma vê o primeiro nome e a inicial.</p>
++      <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
+       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
+       <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
+     </form>
+-    ${cartaoNovo()}
+-    <section class="cartao" aria-labelledby="titulo-alunos">
+-      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+-      ${lista ? `<ul class="alunos">${lista}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
+-    </section>`;
++    ${cartaoNovo()}`;
+ }
+ 
+ document.addEventListener("submit", async (ev) => {
+diff --git a/lib/personal.js b/lib/personal.js
+index 78a1691..4494422 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -2,6 +2,7 @@
+ // O que o personal faz no painel dele: cadastrar o aluno (só o nome) e receber o link pra mandar.
+ const crypto = require("node:crypto");
+ const { hashDaChave } = require("./banco");
++const { hoje } = require("./datas");
+ 
+ const NOME_MAX = 60;
+ 
+@@ -25,7 +26,10 @@ function cadastrarAluno(db, nomeBruto) {
+   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+ }
+ 
+-// a lista do painel: o nome e quantos treinos o plano tem (0 = o personal ainda não montou)
+-const listarAlunos = (db) => ({ alunos: db.prepare("SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id").all().map((a) => ({ ...a })) });
++// a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou) e se marcou presença hoje
++// (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje")
++const listarAlunos = (db, agora) => ({ alunos: db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
++  EXISTS (SELECT 1 FROM checkins c WHERE c.aluno_id = a.id AND c.dia = ?) AS treinou_hoje
++  FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(hoje(agora)).map((a) => ({ ...a, treinou_hoje: !!a.treinou_hoje })) });
+ 
+ module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, listarAlunos, NOME_MAX };
+diff --git a/loop.config.json b/loop.config.json
+index c0a1fc6..f70604b 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -561,6 +561,9 @@
+           {
+             "esperar": "#conteudo:not([hidden])"
+           },
++          {
++            "tocar": "[data-abrir-atividade]"
++          },
+           {
+             "tocar": "[data-corrigir-atividade]"
+           },
+diff --git a/public/atividades.js b/public/atividades.js
+index bd2329f..57ad3e9 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -7,10 +7,11 @@ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+ // a correção (dia, hora, local) de uma já marcada: qual está aberta, o que foi digitado e a frase de erro;
+ // mexida: a frase do que acabou de mudar (corrigida ou desmarcada)
+ let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
++// a lista é compacta: cada atividade numa linha (título, dia, quantos vão); as abertas mostram o resto e Corrigir/Desmarcar
++const abertas = new Set();
+ 
+ // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
+ const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
+-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+ 
+ function campo(id, rotulo, extra = "") {
+   const errado = campoErrado === id;
+@@ -63,32 +64,55 @@ function formCorrecao(a) {
+ }
+ 
+ function cartaoAtividade(a) {
+-  const aberto = corrigindo === a.id;
+-  return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
+-    <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
+-    <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
+-    <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+-    ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
+-    ${aberto ? formCorrecao(a) : `<div class="acoes-atividade">
+-      <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+-      <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+-    </div>`}
+-    ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
+-    <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+-    <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+-    <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++  const aberto = abertas.has(a.id) || corrigindo === a.id;
++  return `<article class="cartao atividade-personal" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
++    <h3 id="at-${a.id}"><button class="abrir-atividade" type="button" data-abrir-atividade="${a.id}" aria-expanded="${aberto}" aria-controls="det-${a.id}">
++      ${icone("onda")}
++      <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
++        <span class="suave">${esc(quandoBonito(a.quando))}</span>
++        <span class="conta-atividade" data-conta><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
++      ${icone("abrir")}
++    </button></h3>
++    <div class="pilha detalhes-atividade" id="det-${a.id}" ${aberto ? "" : "hidden"}>
++      <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
++      ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
++      ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
++      <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
++      <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
++      <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++      ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
++        <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
++        <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
++      </div>`}
++    </div>
+   </article>`;
+ }
+ 
++// o resumo no topo: quantas vêm por aí e quantas confirmações somam
++function resumo() {
++  if (!atividades.length) return "Nenhuma atividade marcada";
++  const vao = atividades.reduce((n, a) => n + a.vao.length, 0);
++  return `${plural(atividades.length, "próxima", "próximas")} · ${plural(vao, "confirmado", "confirmados")}`;
++}
++
+ function desenhar() {
++  // o estado no topo (resumo, o que acabou de mudar e a lista), o formulário de marcar embaixo
+   document.getElementById("conteudo").innerHTML = `
+     <div>
+       <h1>Atividades extras</h1>
+-      <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
++      <p class="resumo-topo" id="resumo">${resumo()}</p>
+       <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
+     </div>
++    ${cartaoMarcada()}
++    ${cartaoMexida()}
++    <section aria-labelledby="titulo-proximas" class="lista-atividades">
++      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
++      ${atividades.length ? `<p class="suave">Toque numa atividade pra ver quem vai, corrigir ou desmarcar.</p>` : ""}
++      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira aqui embaixo.</p>`}
++    </section>
+     <form class="cartao" id="form-atividade" novalidate>
+       <h2>Marcar atividade</h2>
++      <p class="suave">A atividade aparece na tela de cada aluno, que confirma se vai.</p>
+       ${campo("titulo", "Título", `maxlength="${TETO.titulo}" autocomplete="off" placeholder="Ex.: Corrida na praia"`)}
+       ${campo("local", "Local", `maxlength="${TETO.local}" autocomplete="off" placeholder="Ex.: Praia de Boa Viagem, posto 8"`)}
+       <div class="par dia-hora">
+@@ -99,13 +123,7 @@ function desenhar() {
+       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
+       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
+       <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
+-    </form>
+-    ${cartaoMarcada()}
+-    ${cartaoMexida()}
+-    <section aria-labelledby="titulo-proximas" class="lista-atividades">
+-      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
+-      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
+-    </section>`;
++    </form>`;
+ }
+ 
+ // o campo que a frase do servidor aponta, pra o foco ir nele
+@@ -153,6 +171,15 @@ async function guardarCorrecao(ev) {
+ }
+ 
+ document.addEventListener("click", async (ev) => {
++  const abrir = ev.target.closest("[data-abrir-atividade]");
++  if (abrir) {
++    const id = Number(abrir.dataset.abrirAtividade);
++    if (abertas.has(id) || corrigindo === id) { abertas.delete(id); if (corrigindo === id) { corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; } }
++    else abertas.add(id);
++    desenhar();
++    document.querySelector(`[data-abrir-atividade="${id}"]`).focus();
++    return;
++  }
+   const corrigir = ev.target.closest("[data-corrigir-atividade]");
+   if (corrigir) {
+     const a = atividades.find((x) => x.id === Number(corrigir.dataset.corrigirAtividade));
+@@ -178,6 +205,7 @@ document.addEventListener("click", async (ev) => {
+       const r = await painel.api(`/api/personal/atividades/${a.id}/desmarcar`, {});
+       mexida = { titulo: `${a.titulo} desmarcada`, texto: `Saiu da tela dos alunos. ${avisados(r.avisados)}` };
+       if (corrigindo === a.id) corrigindo = null;
++      abertas.delete(a.id);
+       marcada = null;
+       atividades = (await painel.api("/api/personal/atividades")).atividades;
+     } catch (e) {
+diff --git a/public/comum.js b/public/comum.js
+index 37aaf7d..063995c 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -16,7 +16,11 @@ const ICONES = {
+   subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+   descer: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
++  // a linha da lista que abre (o aluno no painel, a atividade nas atividades extras)
++  abrir: '<path d="M9 6l6 6-6 6"/>',
+ };
++// "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
++const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+ const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+ 
+ // As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
+diff --git a/public/estilo.css b/public/estilo.css
+index e51977a..0d5184f 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -14,6 +14,9 @@ h1, h2, h3, p { margin: 0; }
+ h1 { font-size: 28px; line-height: 1.25; }
+ h2 { font-size: 22px; line-height: 1.3; }
+ h3 { font-size: 16px; }
++/* o nome do aluno vai no título ("Oi, …", "Plano de …"): nome comprido sem espaço quebra a linha, não estica a tela */
++h1, h2 { overflow-wrap: anywhere; }
++main > div { min-width: 0; overflow-wrap: anywhere; }
+ .suave { color: var(--suave); font-size: 14px; }
+ .icone { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+ 
+@@ -84,15 +87,14 @@ label { font-weight: 600; }
+ .campo[aria-invalid="true"] { border-color: #991b1b; }
+ .campo[readonly] { background: var(--fundo); font-size: 14px; }
+ .alunos { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+-.alunos li { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 8px 12px; border-radius: var(--raio-toque); background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
++.alunos li { border-radius: var(--raio-toque); background: var(--fundo); border: 1px solid var(--borda); overflow-wrap: anywhere; }
+ .cartao:focus { outline: none; }
+ .pilha { display: grid; gap: 4px; align-content: start; min-width: 0; }
+ .par .campo { min-width: 0; }
+ .exercicios .tirar { grid-column: 2; justify-self: start; padding: 8px 16px; }
+ .escolha button .icone { vertical-align: middle; }
+-.alunos .aluno-nome { flex: 1; min-width: 0; display: grid; overflow-wrap: break-word; }
++.alunos .aluno-nome { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+ .alunos .aluno-nome small { font-size: 12px; }
+-.alunos .botao { padding: 8px 16px; flex: none; }
+ /* nome comprido sem espaço (ex.: "Supinoinclinadocomhalteres…") quebra a linha em vez de empurrar a tela de lado */
+ .exercicios h3, .exercicios .meta, .exercicios .dica { overflow-wrap: anywhere; min-width: 0; }
+ /* editor do plano: o exercício inteiro é o botão de corrigir; embaixo, subir/descer e tirar (48px cada) */
+@@ -129,3 +131,28 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .novidade { display: flex; align-items: flex-start; gap: 8px; padding: 12px 16px; border-radius: var(--raio-toque); background: var(--fundo); border-left: 4px solid var(--marca); font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+ .novidade span { min-width: 0; }
+ .acoes-atividade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
++
++/* o estado no topo das telas do personal: uma linha de resumo logo embaixo do título ("6 alunos · 2 treinaram hoje") */
++.resumo-topo { font-size: 16px; font-weight: 600; color: var(--texto); margin-top: 4px; }
++/* só pro leitor de tela: o que a linha faz ("Editar o plano de …"), sem ocupar lugar na tela */
++/* (recortado pelo clip-path, sem overflow: hidden — a medida de "texto cortado" não confunde com texto que não coube) */
++.so-leitor { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: 0; padding: 0; clip-path: inset(50%); white-space: nowrap; border: 0; }
++/* lista compacta: a linha inteira é o toque (abre o plano do aluno, ou abre a atividade), com a seta de abrir no fim */
++.linha-aluno, .abrir-atividade { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: var(--raio-toque); color: var(--texto); text-decoration: none; font: inherit; text-align: left; }
++.linha-aluno:focus-visible, .abrir-atividade:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
++.linha-aluno { position: relative; }
++.linha-aluno .aluno-nome { font-weight: 600; }
++.linha-aluno .aluno-nome small { font-weight: 400; }
++.linha-aluno > .icone:last-child, .abrir-atividade > .icone:last-child { color: var(--suave); width: 20px; height: 20px; }
++.treinou { color: var(--ok); font-weight: 600; }
++.atividade-personal { padding: 4px; gap: 0; }
++.atividade-personal h3 { margin: 0; }
++.abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
++.abrir-atividade .pilha { flex: 1; gap: 0; }
++.abrir-atividade .titulo-atividade { font-size: 16px; font-weight: 700; }
++.abrir-atividade .suave, .abrir-atividade .conta-atividade { font-size: 14px; font-weight: 400; }
++.abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
++.detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
++.detalhes-atividade[hidden] { display: none; }
++/* Corrigir/Desmarcar lado a lado dentro do item aberto: a palavra inteira na linha (nada de "Desmarca-r" a 327px) */
++.acoes-atividade .botao { padding: 12px 8px; overflow-wrap: normal; }
+diff --git a/public/personal.js b/public/personal.js
+index e9d7487..7d38433 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -24,30 +24,43 @@ function cartaoNovo() {
+   </section>`;
+ }
+ 
++// o resumo no topo: quantos alunos e quantos treinaram hoje (o estado do dia, antes da lista)
++function resumo() {
++  if (!alunos.length) return "Nenhum aluno ainda";
++  const hoje = alunos.filter((a) => a.treinou_hoje).length;
++  return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
++}
++
++// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
++function linhaAluno(a) {
++  const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
++  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
++      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
++      ${icone("abrir")}</a></li>`;
++}
++
+ function desenhar() {
+-  const montar = (a) => painel.link(`/personal/aluno/${a.id}`);
+-  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
+-      <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
++  // o estado no topo (resumo e a lista), o cadastro embaixo: a 327px cabem pelo menos 4 alunos sem rolar
+   document.getElementById("conteudo").innerHTML = `
+     <div>
+       <h1>Painel do personal</h1>
+-      <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
++      <p class="resumo-topo" id="resumo">${resumo()}</p>
+     </div>
++    <section class="cartao" aria-labelledby="titulo-alunos">
++      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
++      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
++    </section>
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+     <form class="cartao" id="form-aluno" novalidate>
+       <h2>Cadastrar aluno</h2>
+       <label for="nome">Nome do aluno</label>
+       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
+-      <p class="suave" id="nome-ajuda">Só o nome basta. No ranking a turma vê o primeiro nome e a inicial.</p>
++      <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
+       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
+       <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
+     </form>
+-    ${cartaoNovo()}
+-    <section class="cartao" aria-labelledby="titulo-alunos">
+-      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+-      ${lista ? `<ul class="alunos">${lista}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
+-    </section>`;
++    ${cartaoNovo()}`;
+ }
+ 
+ document.addEventListener("submit", async (ev) => {
+diff --git a/server.js b/server.js
+index 111b95a..fb62215 100644
+--- a/server.js
++++ b/server.js
+@@ -56,7 +56,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+     if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
+     res.status(r.ok ? 201 : 200).json(r);
+   };
+-  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
++  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db, agora())));
+   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
+   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
+   app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index e56cb14..86531c6 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -117,6 +117,8 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     // 5a. a correção da atividade, sem servidor: o personal passa a corrida pras 9h e o Pedro (que confirmou) vê o aviso
+     await p.goto(app + "/personal/atividades/#k=personal-demo");
+     await p.waitForSelector("#conteudo:not([hidden])");
++    // a lista é compacta: Corrigir só aparece ao abrir a atividade
++    await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-abrir-atividade]").tap();
+     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
+     await p.fill("#cor-hora", "09:00");
+     // apoio de teste (o arredondamento): a correção aberta no cartão, como o dono vê no Pages, também passa na régua
+diff --git a/test/e2e.js b/test/e2e.js
+index c39021f..99451f4 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -239,6 +239,22 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("painel: diz que é o painel do personal", (await texto(r, "h1")) === "Painel do personal");
+     conferir("painel: lista os 6 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (6)");
++    // o estado no topo: a linha de resumo logo embaixo do título, antes da lista e do cadastro, com quem treinou hoje
++    const treinaramHoje = (await (await fetch(srv.base + "/api/personal/alunos", { headers: { "X-Chave-Personal": "personal-demo" } })).json()).alunos.filter((a) => a.treinou_hoje).length;
++    const esperado = `6 alunos · ${treinaramHoje === 0 ? "ninguém treinou hoje ainda" : treinaramHoje === 1 ? "1 treinou hoje" : `${treinaramHoje} treinaram hoje`}`;
++    conferir(`painel: o resumo no topo diz "${esperado}"`, treinaramHoje >= 1 && (await texto(r, "#resumo")) === esperado);
++    const topo = await r.evaluate(() => {
++      const y = (sel) => document.querySelector(sel).getBoundingClientRect().top;
++      return { resumo: y("#resumo"), lista: y(".alunos"), cadastro: y("#form-aluno"), h1: y("h1"), dobra: innerHeight };
++    });
++    conferir("painel: o resumo fica no topo, logo depois do título e antes da lista e do cadastro", topo.resumo > topo.h1 && topo.resumo < topo.lista && topo.lista < topo.cadastro && topo.resumo < 160);
++    // a lista compacta: a 327px (700px de altura), pelo menos 4 alunos inteiros sem rolar
++    const semRolar = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= innerHeight).length);
++    conferir(`painel: cabem pelo menos 4 alunos sem rolar a ${LARGURA}px (cabem ${semRolar})`, semRolar >= 4 && (await r.evaluate(() => scrollY)) === 0);
++    // cada aluno é uma linha só, que inteira abre o plano: nenhum botão à parte na lista
++    const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
++    conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 6 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
++    conferir("painel: a linha de quem treinou hoje diz isso", (await r.locator(".alunos li", { hasText: "Marina Souza" }).innerText()).includes("treinou hoje"));
+     await regua(r, "painel do personal");
+     await r.tap("#cadastrar");
+     conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
+@@ -381,6 +397,16 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#conteudo:not([hidden])");
+     conferir("atividades: diz que é a tela das atividades extras", (await texto(r, "h1")) === "Atividades extras");
+     const corridaP = r.locator("[data-atividade-personal]", { hasText: "Corrida na praia" });
++    // o estado no topo: o resumo logo embaixo do título, antes da lista e do formulário de marcar
++    conferir("atividades: o resumo no topo diz quantas vêm e quantos confirmaram", (await texto(r, "#resumo")) === "2 próximas · 5 confirmados");
++    const topoAt = await r.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return { h1: y("h1"), resumo: y("#resumo"), lista: y("#titulo-proximas"), form: y("#form-atividade") }; });
++    conferir("atividades: o resumo fica no topo, antes da lista e do formulário", topoAt.resumo > topoAt.h1 && topoAt.resumo < topoAt.lista && topoAt.lista < topoAt.form && topoAt.resumo < 160);
++    // a lista compacta: cada atividade numa linha com o dia e "4 vão · 1 não vai"; Corrigir e Desmarcar só ao abrir
++    conferir("atividades: fechada, a corrida mostra o título, o dia e quantos vão numa linha só", (await corridaP.locator("[data-conta]").innerText()) === "4 vão · 1 não vai" && /^Corrida na praia\n.+ às 6h30\n4 vão · 1 não vai$/.test(await corridaP.locator("[data-abrir-atividade]").innerText()));
++    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= innerHeight))) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
++    await regua(r, "atividades do personal, lista fechada");
++    await corridaP.locator("[data-abrir-atividade]").tap();
++    conferir("atividades: tocar na corrida abre o item, com Corrigir e Desmarcar", (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "true" && (await corridaP.getByRole("button", { name: /^Corrigir/ }).count()) === 1 && (await corridaP.getByRole("button", { name: /^Desmarcar/ }).count()) === 1);
+     const textoCorrida = await corridaP.innerText();
+     conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 3 sem resposta"));
+     conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
+@@ -401,7 +427,9 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#marcada");
+     conferir("atividades: confirma que marcou e que a turma já vê", (await texto(r, "#marcada")).includes("Trilha do Morro marcada") && (await texto(r, "#marcada")).includes("Já aparece na tela de cada aluno"));
+     const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
+-    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta"));
++    const abrirTrilha = () => trilhaP().locator("[data-abrir-atividade]").tap();
++    await abrirTrilha();
++    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
+     conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
+     await regua(r, "atividades depois de marcar");
+     await r.goto(link);
+@@ -412,6 +440,7 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
+     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+     await r.waitForSelector("#conteudo:not([hidden])");
++    await abrirTrilha();
+     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
+     // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
+     await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
+@@ -437,6 +466,7 @@ async function ilustracao(p, sel, tela) {
+     // 15. o personal desmarca a trilha: some da lista dele e da aluna, que vê o aviso no lugar
+     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+     await r.waitForSelector("#conteudo:not([hidden])");
++    await abrirTrilha();
+     let perguntaDesmarcar = "";
+     r.once("dialog", (d) => { perguntaDesmarcar = d.message(); d.accept(); });
+     await trilhaP().getByRole("button", { name: "Desmarcar Trilha do Morro" }).tap();
+@@ -485,6 +515,7 @@ async function ilustracao(p, sel, tela) {
+     await regua(pd, "aluno com o aviso de local longo sem espaço");
+     await pd.goto(srv.base + "/personal/atividades#k=personal-demo");
+     await pd.waitForSelector("#conteudo:not([hidden])");
++    await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).locator("[data-abrir-atividade]").tap();
+     await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
+     await pd.waitForSelector("#form-correcao");
+     await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
+@@ -521,6 +552,50 @@ async function ilustracao(p, sel, tela) {
+     await regua(pd, "plano com a última carga longa sem espaço");
+     await ctx5.close();
+ 
++    // apoio de teste (persona: o personal que cadastra o aluno pelo nome completo, colado sem espaço, no teto de 60
++    // letras): a lista compacta, o editor ("Plano de …", "Copiar pra …") e a tela do aluno ("Oi, …") não rolam de lado
++    const ctx6 = await browser.newContext(celular);
++    const t = await ctx6.newPage();
++    const H = { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" };
++    const nomeLongo = "Maximilianoalexandredossantospereiradasilvaoliveiracosta".padEnd(60, "a");
++    const cad = await (await fetch(srv.base + "/api/personal/alunos", { method: "POST", headers: H, body: JSON.stringify({ nome: nomeLongo }) })).json();
++    conferir("apoio: o nome no teto (60 letras) sem espaço é cadastrado", nomeLongo.length === 60 && cad.aluno.nome === nomeLongo);
++    await t.goto(srv.base + `/personal/aluno/${cad.aluno.id}#k=personal-demo`);
++    await t.waitForSelector("#copiar-plano");
++    await regua(t, "editor do aluno de nome longo sem espaço, ainda sem plano");
++    await fetch(srv.base + `/api/personal/alunos/${cad.aluno.id}/plano/copiar`, { method: "POST", headers: H, body: JSON.stringify({ de: 1 }) });
++    await t.goto(srv.base + "/personal#k=personal-demo");
++    await t.waitForSelector("#conteudo:not([hidden])");
++    conferir("apoio: o aluno de nome longo entra na lista compacta, numa linha que abre o plano", (await t.locator(".alunos li", { hasText: nomeLongo }).locator("a").count()) === 1);
++    await regua(t, "painel com aluno de nome longo sem espaço");
++    for (const [tela, caminho] of [["editor", `/personal/aluno/${cad.aluno.id}#k=personal-demo`], ["plano", cad.link], ["ranking", cad.link + "/ranking"]]) {
++      await t.goto(srv.base + caminho);
++      await t.waitForSelector("#conteudo:not([hidden])");
++      await regua(t, `${tela} do aluno de nome longo sem espaço`);
++    }
++    // a atividade aberta pelo teclado (Enter abre, Espaço fecha, o foco fica no item); fechar no meio da correção
++    // descarta a correção, e reabrir mostra Corrigir de novo, não o formulário com a hora que ficou pela metade
++    await t.goto(srv.base + "/personal/atividades#k=personal-demo");
++    await t.waitForSelector("#conteudo:not([hidden])");
++    const item = t.locator("[data-abrir-atividade]").first();
++    await item.focus();
++    await t.keyboard.press("Enter");
++    const abriuTeclado = (await item.getAttribute("aria-expanded")) === "true" && (await t.evaluate(() => document.activeElement.hasAttribute("data-abrir-atividade")));
++    await t.keyboard.press(" ");
++    conferir("apoio: a atividade abre com Enter e fecha com Espaço, sem perder o foco", abriuTeclado && (await item.getAttribute("aria-expanded")) === "false" && (await t.locator("[data-corrigir-atividade]").count()) === 0);
++    await item.tap();
++    await t.locator("[data-corrigir-atividade]").tap();
++    await t.fill("#cor-hora", "11:11");
++    await t.tap("#cancelar-correcao");
++    conferir("apoio: cancelar a correção deixa a atividade aberta, com o foco em Corrigir", (await item.getAttribute("aria-expanded")) === "true" && (await t.evaluate(() => (document.activeElement.getAttribute("aria-label") || "").startsWith("Corrigir"))));
++    await t.locator("[data-corrigir-atividade]").tap();
++    await t.fill("#cor-hora", "11:11");
++    await item.tap();
++    await item.tap();
++    conferir("apoio: fechar no meio da correção descarta, e reabrir mostra Corrigir, não o formulário", (await t.locator("#form-correcao").count()) === 0 && (await t.locator("[data-corrigir-atividade]").count()) === 1 && !(await t.locator("[data-atividade-personal]").first().innerText()).includes("11h11"));
++    await regua(t, "atividades com a corrida reaberta");
++    await ctx6.close();
++
+     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
+     // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
+     const ctx4 = await browser.newContext(celular);
+@@ -528,7 +603,8 @@ async function ilustracao(p, sel, tela) {
+     await v.route("**/api/personal/alunos", (rota) => rota.request().method() === "GET" ? rota.fulfill({ json: { alunos: [] } }) : rota.continue());
+     await v.goto(srv.base + "/personal#k=personal-demo");
+     await v.waitForSelector("#conteudo:not([hidden])");
+-    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro acima.");
++    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.");
++    conferir("painel vazio: o resumo no topo diz que não tem aluno", (await texto(v, "#resumo")) === "Nenhum aluno ainda");
+     await ilustracao(v, "#conteudo", "painel sem aluno");
+     await regua(v, "painel sem aluno");
+     await ctx4.close();
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 162fe17..d2d688d 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -353,6 +353,27 @@ test("painel do personal: cadastra o aluno só com o nome, e o link novo abre o
+   await s.fechar();
+ });
+ 
++test("painel do personal: a lista diz quem treinou hoje (no fuso do Brasil), pra o resumo no topo", async () => {
++  // 22h de 14/12 no Brasil (já é 15/12 em UTC): quem marcou presença às 22h treinou "hoje", 14/12
++  let agora = Date.parse("2026-12-15T01:00:00Z");
++  const s = await subirComBase({ agora: () => agora });
++  const p = comChave(s, "personal-demo");
++  const antes = (await p.listar()).corpo.alunos;
++  assert.equal(antes.length, 6);
++  assert.ok(antes.every((a) => a.treinou_hoje === false), "a demonstração deixa hoje livre: ninguém treinou ainda");
++  for (const chave of ["demo", "pedro-demo"]) {
++    const r = await fetch(s.base + `/api/aluno/${chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
++    assert.equal(r.status, 200);
++  }
++  const depois = (await p.listar()).corpo.alunos;
++  assert.deepEqual(depois.filter((a) => a.treinou_hoje).map((a) => a.nome).sort(), ["Marina Souza", "Pedro Lima"]);
++  assert.ok(depois.every((a) => typeof a.treinou_hoje === "boolean"));
++  // no dia seguinte, a presença de ontem não conta como "hoje"
++  agora += 86400e3;
++  assert.ok((await p.listar()).corpo.alunos.every((a) => a.treinou_hoje === false));
++  await s.fechar();
++});
++
+ test("painel do personal: a chave do aluno novo fica só com hash no banco", async () => {
+   const s = await subirComBase({});
+   const r = await comChave(s, "personal-demo").cadastrar({ nome: "Tiago Nunes" });

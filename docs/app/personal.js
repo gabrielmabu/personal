@@ -24,30 +24,43 @@ function cartaoNovo() {
   </section>`;
 }
 
+// o resumo no topo: quantos alunos e quantos treinaram hoje (o estado do dia, antes da lista)
+function resumo() {
+  if (!alunos.length) return "Nenhum aluno ainda";
+  const hoje = alunos.filter((a) => a.treinou_hoje).length;
+  return `${plural(alunos.length, "aluno", "alunos")} · ${hoje ? plural(hoje, "treinou hoje", "treinaram hoje") : "ninguém treinou hoje ainda"}`;
+}
+
+// cada aluno numa linha só, que inteira abre o plano dele (sem botão à parte): o nome, os treinos e se treinou hoje
+function linhaAluno(a) {
+  const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
+  return `<li><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
+      <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${plano}${a.treinou_hoje ? ` · <span class="treinou">treinou hoje</span>` : ""}</small></span>
+      ${icone("abrir")}</a></li>`;
+}
+
 function desenhar() {
-  const montar = (a) => painel.link(`/personal/aluno/${a.id}`);
-  const lista = alunos.map((a) => `<li>${icone("pessoas")} <span class="aluno-nome">${esc(a.nome)}<small class="suave">${a.treinos ? `${a.treinos} ${a.treinos === 1 ? "treino" : "treinos"} no plano` : "Plano ainda vazio"}</small></span>
-      <a class="botao secundario" href="${esc(montar(a))}" aria-label="${a.treinos ? "Editar" : "Montar"} o plano de ${esc(a.nome)}">Plano</a></li>`).join("");
+  // o estado no topo (resumo e a lista), o cadastro embaixo: a 327px cabem pelo menos 4 alunos sem rolar
   document.getElementById("conteudo").innerHTML = `
     <div>
       <h1>Painel do personal</h1>
-      <p class="suave">Cadastre o aluno e mande o link dele: é por lá que ele vê o plano, marca presença e confirma as atividades.</p>
+      <p class="resumo-topo" id="resumo">${resumo()}</p>
     </div>
+    <section class="cartao" aria-labelledby="titulo-alunos">
+      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+      ${alunos.length ? `<ul class="alunos">${alunos.map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+    </section>
     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
     <!-- um só botão cheio por vez: "Cadastrar e gerar o link"; logo depois do cadastro, o cheio passa a ser "Copiar link" -->
     <form class="cartao" id="form-aluno" novalidate>
       <h2>Cadastrar aluno</h2>
       <label for="nome">Nome do aluno</label>
       <input class="campo" id="nome" name="nome" autocomplete="off" autocapitalize="words" maxlength="${NOME_MAX}" required value="${esc(nomeDigitado)}" aria-describedby="nome-ajuda${erro ? " erro-nome" : ""}" ${erro ? 'aria-invalid="true"' : ""}>
-      <p class="suave" id="nome-ajuda">Só o nome basta. No ranking a turma vê o primeiro nome e a inicial.</p>
+      <p class="suave" id="nome-ajuda">Só o nome basta: depois mande o link dele, por onde ele vê o plano, marca presença e confirma as atividades. No ranking a turma vê o primeiro nome e a inicial.</p>
       ${erro ? `<p class="aviso" id="erro-nome" role="alert">${esc(erro)}</p>` : ""}
       <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar e gerar o link</button>
     </form>
-    ${cartaoNovo()}
-    <section class="cartao" aria-labelledby="titulo-alunos">
-      <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
-      ${lista ? `<ul class="alunos">${lista}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro acima.</p>`}
-    </section>`;
+    ${cartaoNovo()}`;
 }
 
 document.addEventListener("submit", async (ev) => {

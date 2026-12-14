@@ -16,7 +16,11 @@ const ICONES = {
   subir: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   descer: '<path d="M12 5v14M6 13l6 6 6-6"/>',
   lapis: '<path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/>',
+  // a linha da lista que abre (o aluno no painel, a atividade nas atividades extras)
+  abrir: '<path d="M9 6l6 6-6 6"/>',
 };
+// "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
+const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
 
 // As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo

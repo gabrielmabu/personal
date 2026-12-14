@@ -3,6 +3,57 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 16:34 — Dev + Teste (conserto): Resumo no topo e lista compacta nas telas do personal (conserto: texto só pro leitor de tela sem overflow hidden)
+
+Commit `9420d62 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Portão: textos cortados 0 → 6 no Painel — eram os 6 'Editar o plano de …' só pro leitor de tela (recortados com overflow: hidden), não texto que não coube
+- Teste: nome de aluno com 60 letras sem espaço esticava o painel (615px), o editor e a tela do aluno (895px) a 327px — issue #3, consertado
+
+**Implementado**
+
+- O texto só pro leitor de tela recortado por clip-path, sem overflow: hidden
+- Resumo no topo ('6 alunos · 1 treinou hoje', '2 próximas · 5 confirmados'), cada aluno numa linha que abre o plano, cada atividade numa linha que abre Corrigir/Desmarcar
+- e2e: 4 alunos sem rolar a 327px e o resumo antes da lista
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → toque em Corrida na praia
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2337 linhas · maior arquivo public/plano.js (243) · 53 testes do servidor · 156 conferências no navegador · 17 rotas (0 sem teste aparente)
+
+**Código:** +334 −82 em 16 arquivo(s) ([o que mudou](2026-12-14-1634-dev/mudancas.diff))
+
+<img src="2026-12-14-1634-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno">
+
+## 2026-12-14 16:32 — Dev + Teste: Resumo no topo e lista compacta nas telas do personal
+
+Commit `9420d62 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Painel e Atividades do personal com o estado no meio da tela e itens grandes (juiz: 9 dos 13 'não atende')
+- Teste: nome de aluno com 60 letras sem espaço esticava o painel (615px), o editor e a tela do aluno (895px) a 327px — issue #3, consertado; teclado (Enter/Espaço), cancelar e fechar no meio da correção seguraram
+
+**Implementado**
+
+- Resumo no topo: '6 alunos · 1 treinou hoje' (a API da lista diz treinou_hoje, no fuso do Brasil) e '2 próximas · 5 confirmados'
+- Cada aluno numa linha que inteira abre o plano, sem o botão Plano; o cadastro foi pra baixo da lista
+- Cada atividade numa linha (título, dia, '4 vão · 1 não vai'); tocar abre local, nomes, Corrigir e Desmarcar
+- e2e: 4 alunos sem rolar a 327px, resumo antes da lista, e os caminhos de corrigir/desmarcar abrindo o item
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → toque em Corrida na praia
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 6 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2335 linhas · maior arquivo public/plano.js (243) · 53 testes do servidor · 156 conferências no navegador · 17 rotas (0 sem teste aparente)
+
+**Código:** +218 −42 em 11 arquivo(s) ([o que mudou](2026-12-14-1632-dev/mudancas.diff))
+
+<img src="2026-12-14-1632-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-1632-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-1632-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-1632-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-14-1632-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 16:15 — Dev + Designer: O personal vê no editor do plano a última carga que o aluno anotou
 
 Commit `02db503 (a rodada sobe no commit seguinte)`

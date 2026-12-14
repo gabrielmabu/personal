@@ -56,7 +56,7 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
     if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
     res.status(r.ok ? 201 : 200).json(r);
   };
-  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db)));
+  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db, agora())));
   app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
   app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));

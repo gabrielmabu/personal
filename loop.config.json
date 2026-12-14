@@ -562,6 +562,9 @@
             "esperar": "#conteudo:not([hidden])"
           },
           {
+            "tocar": "[data-abrir-atividade]"
+          },
+          {
             "tocar": "[data-corrigir-atividade]"
           },
           {

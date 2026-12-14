@@ -7,10 +7,11 @@ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
 // a correção (dia, hora, local) de uma já marcada: qual está aberta, o que foi digitado e a frase de erro;
 // mexida: a frase do que acabou de mudar (corrigida ou desmarcada)
 let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
+// a lista é compacta: cada atividade numa linha (título, dia, quantos vão); as abertas mostram o resto e Corrigir/Desmarcar
+const abertas = new Set();
 
 // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
 const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
 function campo(id, rotulo, extra = "") {
   const errado = campoErrado === id;
@@ -63,32 +64,55 @@ function formCorrecao(a) {
 }
 
 function cartaoAtividade(a) {
-  const aberto = corrigindo === a.id;
-  return `<article class="cartao" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
-    <div class="linha">${icone("onda")}<h3 id="at-${a.id}">${esc(a.titulo)}</h3></div>
-    <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
-    <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
-    ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
-    ${aberto ? formCorrecao(a) : `<div class="acoes-atividade">
-      <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
-      <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
-    </div>`}
-    ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
-    <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
-    <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
-    <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
+  const aberto = abertas.has(a.id) || corrigindo === a.id;
+  return `<article class="cartao atividade-personal" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
+    <h3 id="at-${a.id}"><button class="abrir-atividade" type="button" data-abrir-atividade="${a.id}" aria-expanded="${aberto}" aria-controls="det-${a.id}">
+      ${icone("onda")}
+      <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
+        <span class="suave">${esc(quandoBonito(a.quando))}</span>
+        <span class="conta-atividade" data-conta><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
+      ${icone("abrir")}
+    </button></h3>
+    <div class="pilha detalhes-atividade" id="det-${a.id}" ${aberto ? "" : "hidden"}>
+      <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+      ${a.mudou ? `<p class="suave">Mudou depois de marcada: quem confirmou vê o aviso.</p>` : ""}
+      ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
+      <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+      <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+      <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
+      ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
+        <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+        <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+      </div>`}
+    </div>
   </article>`;
 }
 
+// o resumo no topo: quantas vêm por aí e quantas confirmações somam
+function resumo() {
+  if (!atividades.length) return "Nenhuma atividade marcada";
+  const vao = atividades.reduce((n, a) => n + a.vao.length, 0);
+  return `${plural(atividades.length, "próxima", "próximas")} · ${plural(vao, "confirmado", "confirmados")}`;
+}
+
 function desenhar() {
+  // o estado no topo (resumo, o que acabou de mudar e a lista), o formulário de marcar embaixo
   document.getElementById("conteudo").innerHTML = `
     <div>
       <h1>Atividades extras</h1>
-      <p class="suave">Marque a corrida, o aulão ou a trilha: a atividade aparece na tela de cada aluno, que confirma se vai.</p>
+      <p class="resumo-topo" id="resumo">${resumo()}</p>
       <a class="link" id="voltar" href="${painel.link("/personal")}">Voltar ao painel</a>
     </div>
+    ${cartaoMarcada()}
+    ${cartaoMexida()}
+    <section aria-labelledby="titulo-proximas" class="lista-atividades">
+      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
+      ${atividades.length ? `<p class="suave">Toque numa atividade pra ver quem vai, corrigir ou desmarcar.</p>` : ""}
+      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira aqui embaixo.</p>`}
+    </section>
     <form class="cartao" id="form-atividade" novalidate>
       <h2>Marcar atividade</h2>
+      <p class="suave">A atividade aparece na tela de cada aluno, que confirma se vai.</p>
       ${campo("titulo", "Título", `maxlength="${TETO.titulo}" autocomplete="off" placeholder="Ex.: Corrida na praia"`)}
       ${campo("local", "Local", `maxlength="${TETO.local}" autocomplete="off" placeholder="Ex.: Praia de Boa Viagem, posto 8"`)}
       <div class="par dia-hora">
@@ -99,13 +123,7 @@ function desenhar() {
       <textarea class="campo" id="at-descricao" name="descricao" maxlength="${TETO.descricao}" rows="3" ${campoErrado === "descricao" ? 'aria-invalid="true" aria-describedby="erro-atividade"' : ""} placeholder="Ex.: 5 km no ritmo de cada um. Leve água.">${esc(digitado.descricao || "")}</textarea>
       ${erro ? `<p class="aviso" id="erro-atividade" role="alert">${esc(erro)}</p>` : ""}
       <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar a atividade</button>
-    </form>
-    ${cartaoMarcada()}
-    ${cartaoMexida()}
-    <section aria-labelledby="titulo-proximas" class="lista-atividades">
-      <h2 id="titulo-proximas">Próximas atividades (${atividades.length})</h2>
-      ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira acima.</p>`}
-    </section>`;
+    </form>`;
 }
 
 // o campo que a frase do servidor aponta, pra o foco ir nele
@@ -153,6 +171,15 @@ async function guardarCorrecao(ev) {
 }
 
 document.addEventListener("click", async (ev) => {
+  const abrir = ev.target.closest("[data-abrir-atividade]");
+  if (abrir) {
+    const id = Number(abrir.dataset.abrirAtividade);
+    if (abertas.has(id) || corrigindo === id) { abertas.delete(id); if (corrigindo === id) { corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; } }
+    else abertas.add(id);
+    desenhar();
+    document.querySelector(`[data-abrir-atividade="${id}"]`).focus();
+    return;
+  }
   const corrigir = ev.target.closest("[data-corrigir-atividade]");
   if (corrigir) {
     const a = atividades.find((x) => x.id === Number(corrigir.dataset.corrigirAtividade));
@@ -178,6 +205,7 @@ document.addEventListener("click", async (ev) => {
       const r = await painel.api(`/api/personal/atividades/${a.id}/desmarcar`, {});
       mexida = { titulo: `${a.titulo} desmarcada`, texto: `Saiu da tela dos alunos. ${avisados(r.avisados)}` };
       if (corrigindo === a.id) corrigindo = null;
+      abertas.delete(a.id);
       marcada = null;
       atividades = (await painel.api("/api/personal/atividades")).atividades;
     } catch (e) {

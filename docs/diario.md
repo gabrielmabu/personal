@@ -2,6 +2,41 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-14 16:35 — Resumo no topo e lista compacta nas telas do personal
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, o passo da proposta de design
+  `docs/decisoes/2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md`.
+  - **Painel:** logo embaixo do título, "6 alunos · 2 treinaram hoje" (ou "ninguém treinou hoje ainda"; vazio,
+    "Nenhum aluno ainda"). A lista vem antes do cadastro, e cada aluno é uma linha só que inteira abre o plano (nome,
+    "3 treinos no plano" e, em verde, "treinou hoje"), sem o botão "Plano". Pro leitor de tela a linha diz "Editar o
+    plano de …" (ou "Montar", com o plano vazio). A 327px cabem os 6 alunos da demonstração sem rolar.
+  - **Atividades extras:** "2 próximas · 5 confirmados" no topo; a lista antes do formulário de marcar; cada atividade
+    numa linha (título, dia e hora, "4 vão · 1 não vai") que abre ao toque (`aria-expanded`) com o local, a descrição,
+    quem vai e quem não vai, e só aí "Corrigir" e "Desmarcar". Fechar no meio da correção descarta o que foi digitado.
+  - A API da lista de alunos diz `treinou_hoje` (no fuso do Brasil), no servidor e na demonstração do Pages
+    (`lib/personal.js`, `server.js`, `demo/api.js`). `plural()` foi pro `public/comum.js`.
+  - Os e2e que corrigem e desmarcam atividade agora abrem o item antes (inclusive o da demonstração estática e o print
+    `7b-corrigir-atividade`), com as mesmas conferências de antes; e ganharam: o resumo antes da lista e do formulário,
+    pelo menos 4 alunos inteiros sem rolar a 327px × 700, cada aluno uma linha com um link e nenhum botão, a atividade
+    fechada sem Corrigir/Desmarcar e as duas sem rolar. Teste novo do servidor: `treinou_hoje` às 22h (já 15/12 em UTC)
+    conta como hoje, e no dia seguinte não (falha sem a entrega).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → toque em **Corrida na
+  praia** (abre com quem vai, Corrigir e Desmarcar). O painel: https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo.
+- **Apoio (teste):** persona: o personal que cadastra o aluno pelo nome completo colado, sem espaço, no teto de 60
+  letras. **Achei defeito** (issue #3, que já existia antes desta rodada): a 327px o Painel ia a 615px, e o editor
+  ("Plano de …", o subtítulo) e a tela do aluno ("Oi, …") a 895px. Conserto em `public/estilo.css`
+  (`overflow-wrap: anywhere` em `h1`, `h2`, no bloco do topo `main > div` e no nome da lista); o e2e ganhou a régua
+  nessas 4 telas com esse nome, e elas falham com o `estilo.css` de antes. Seguraram: Enter abre e Espaço fecha a
+  atividade sem perder o foco, "Cancelar" a correção deixa o item aberto com o foco em Corrigir, fechar e reabrir no
+  meio da correção mostra Corrigir (a hora digitada não fica), e desistir do "Desmarcar" no aviso não muda nada.
+- **Portão:** voltou 1 vez: `VOLTA PRO DEV — textos cortados: 0 → 6` no Painel. Eram os 6 "Editar o plano de …" só
+  pro leitor de tela, recortados com `overflow: hidden`; passaram a `clip-path`, sem mudar o portão. Depois:
+  `PASSA — 2026-12-14-1634-dev: nada piorou em relação a 2026-12-14-1632-dev` (textos cortados 6 → 0; testes do
+  servidor 52 → 53, conferências no navegador 140 → 156).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit: o desta entrada.
+  O 13 → 9 do juiz cego se confere na próxima rodada de designer.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 16:30 — Carga, pedaço 2: o personal vê a carga anotada + quarta medida do juiz cego
 
 - **O que entrou:** no editor do plano, embaixo da carga prescrita de cada exercício, "Marina usou 34 kg hoje"

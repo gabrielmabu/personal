@@ -239,6 +239,22 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("painel: diz que é o painel do personal", (await texto(r, "h1")) === "Painel do personal");
     conferir("painel: lista os 6 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (6)");
+    // o estado no topo: a linha de resumo logo embaixo do título, antes da lista e do cadastro, com quem treinou hoje
+    const treinaramHoje = (await (await fetch(srv.base + "/api/personal/alunos", { headers: { "X-Chave-Personal": "personal-demo" } })).json()).alunos.filter((a) => a.treinou_hoje).length;
+    const esperado = `6 alunos · ${treinaramHoje === 0 ? "ninguém treinou hoje ainda" : treinaramHoje === 1 ? "1 treinou hoje" : `${treinaramHoje} treinaram hoje`}`;
+    conferir(`painel: o resumo no topo diz "${esperado}"`, treinaramHoje >= 1 && (await texto(r, "#resumo")) === esperado);
+    const topo = await r.evaluate(() => {
+      const y = (sel) => document.querySelector(sel).getBoundingClientRect().top;
+      return { resumo: y("#resumo"), lista: y(".alunos"), cadastro: y("#form-aluno"), h1: y("h1"), dobra: innerHeight };
+    });
+    conferir("painel: o resumo fica no topo, logo depois do título e antes da lista e do cadastro", topo.resumo > topo.h1 && topo.resumo < topo.lista && topo.lista < topo.cadastro && topo.resumo < 160);
+    // a lista compacta: a 327px (700px de altura), pelo menos 4 alunos inteiros sem rolar
+    const semRolar = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= innerHeight).length);
+    conferir(`painel: cabem pelo menos 4 alunos sem rolar a ${LARGURA}px (cabem ${semRolar})`, semRolar >= 4 && (await r.evaluate(() => scrollY)) === 0);
+    // cada aluno é uma linha só, que inteira abre o plano: nenhum botão à parte na lista
+    const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
+    conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 6 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
+    conferir("painel: a linha de quem treinou hoje diz isso", (await r.locator(".alunos li", { hasText: "Marina Souza" }).innerText()).includes("treinou hoje"));
     await regua(r, "painel do personal");
     await r.tap("#cadastrar");
     conferir("painel: sem nome, diz o que fazer", (await texto(r, "#erro-nome")) === "Escreva o nome do aluno.");
@@ -381,6 +397,16 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("atividades: diz que é a tela das atividades extras", (await texto(r, "h1")) === "Atividades extras");
     const corridaP = r.locator("[data-atividade-personal]", { hasText: "Corrida na praia" });
+    // o estado no topo: o resumo logo embaixo do título, antes da lista e do formulário de marcar
+    conferir("atividades: o resumo no topo diz quantas vêm e quantos confirmaram", (await texto(r, "#resumo")) === "2 próximas · 5 confirmados");
+    const topoAt = await r.evaluate(() => { const y = (sel) => document.querySelector(sel).getBoundingClientRect().top; return { h1: y("h1"), resumo: y("#resumo"), lista: y("#titulo-proximas"), form: y("#form-atividade") }; });
+    conferir("atividades: o resumo fica no topo, antes da lista e do formulário", topoAt.resumo > topoAt.h1 && topoAt.resumo < topoAt.lista && topoAt.lista < topoAt.form && topoAt.resumo < 160);
+    // a lista compacta: cada atividade numa linha com o dia e "4 vão · 1 não vai"; Corrigir e Desmarcar só ao abrir
+    conferir("atividades: fechada, a corrida mostra o título, o dia e quantos vão numa linha só", (await corridaP.locator("[data-conta]").innerText()) === "4 vão · 1 não vai" && /^Corrida na praia\n.+ às 6h30\n4 vão · 1 não vai$/.test(await corridaP.locator("[data-abrir-atividade]").innerText()));
+    conferir("atividades: as duas cabem sem rolar, e Corrigir e Desmarcar não aparecem antes de abrir", (await r.evaluate(() => [...document.querySelectorAll("[data-atividade-personal]")].every((el) => el.getBoundingClientRect().bottom <= innerHeight))) && (await r.locator("[data-corrigir-atividade], [data-desmarcar]").count()) === 0 && (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "false");
+    await regua(r, "atividades do personal, lista fechada");
+    await corridaP.locator("[data-abrir-atividade]").tap();
+    conferir("atividades: tocar na corrida abre o item, com Corrigir e Desmarcar", (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "true" && (await corridaP.getByRole("button", { name: /^Corrigir/ }).count()) === 1 && (await corridaP.getByRole("button", { name: /^Desmarcar/ }).count()) === 1);
     const textoCorrida = await corridaP.innerText();
     conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 3 sem resposta"));
     conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
@@ -401,7 +427,9 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#marcada");
     conferir("atividades: confirma que marcou e que a turma já vê", (await texto(r, "#marcada")).includes("Trilha do Morro marcada") && (await texto(r, "#marcada")).includes("Já aparece na tela de cada aluno"));
     const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
-    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta"));
+    const abrirTrilha = () => trilhaP().locator("[data-abrir-atividade]").tap();
+    await abrirTrilha();
+    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
     conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
     await regua(r, "atividades depois de marcar");
     await r.goto(link);
@@ -412,6 +440,7 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
     await r.waitForSelector("#conteudo:not([hidden])");
+    await abrirTrilha();
     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
     // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
     await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
@@ -437,6 +466,7 @@ async function ilustracao(p, sel, tela) {
     // 15. o personal desmarca a trilha: some da lista dele e da aluna, que vê o aviso no lugar
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
     await r.waitForSelector("#conteudo:not([hidden])");
+    await abrirTrilha();
     let perguntaDesmarcar = "";
     r.once("dialog", (d) => { perguntaDesmarcar = d.message(); d.accept(); });
     await trilhaP().getByRole("button", { name: "Desmarcar Trilha do Morro" }).tap();
@@ -485,6 +515,7 @@ async function ilustracao(p, sel, tela) {
     await regua(pd, "aluno com o aviso de local longo sem espaço");
     await pd.goto(srv.base + "/personal/atividades#k=personal-demo");
     await pd.waitForSelector("#conteudo:not([hidden])");
+    await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).locator("[data-abrir-atividade]").tap();
     await pd.locator("[data-atividade-personal]", { hasText: "Aulão funcional" }).getByRole("button", { name: /^Corrigir/ }).tap();
     await pd.waitForSelector("#form-correcao");
     await regua(pd, "personal corrigindo a atividade de local longo sem espaço");
@@ -521,6 +552,50 @@ async function ilustracao(p, sel, tela) {
     await regua(pd, "plano com a última carga longa sem espaço");
     await ctx5.close();
 
+    // apoio de teste (persona: o personal que cadastra o aluno pelo nome completo, colado sem espaço, no teto de 60
+    // letras): a lista compacta, o editor ("Plano de …", "Copiar pra …") e a tela do aluno ("Oi, …") não rolam de lado
+    const ctx6 = await browser.newContext(celular);
+    const t = await ctx6.newPage();
+    const H = { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" };
+    const nomeLongo = "Maximilianoalexandredossantospereiradasilvaoliveiracosta".padEnd(60, "a");
+    const cad = await (await fetch(srv.base + "/api/personal/alunos", { method: "POST", headers: H, body: JSON.stringify({ nome: nomeLongo }) })).json();
+    conferir("apoio: o nome no teto (60 letras) sem espaço é cadastrado", nomeLongo.length === 60 && cad.aluno.nome === nomeLongo);
+    await t.goto(srv.base + `/personal/aluno/${cad.aluno.id}#k=personal-demo`);
+    await t.waitForSelector("#copiar-plano");
+    await regua(t, "editor do aluno de nome longo sem espaço, ainda sem plano");
+    await fetch(srv.base + `/api/personal/alunos/${cad.aluno.id}/plano/copiar`, { method: "POST", headers: H, body: JSON.stringify({ de: 1 }) });
+    await t.goto(srv.base + "/personal#k=personal-demo");
+    await t.waitForSelector("#conteudo:not([hidden])");
+    conferir("apoio: o aluno de nome longo entra na lista compacta, numa linha que abre o plano", (await t.locator(".alunos li", { hasText: nomeLongo }).locator("a").count()) === 1);
+    await regua(t, "painel com aluno de nome longo sem espaço");
+    for (const [tela, caminho] of [["editor", `/personal/aluno/${cad.aluno.id}#k=personal-demo`], ["plano", cad.link], ["ranking", cad.link + "/ranking"]]) {
+      await t.goto(srv.base + caminho);
+      await t.waitForSelector("#conteudo:not([hidden])");
+      await regua(t, `${tela} do aluno de nome longo sem espaço`);
+    }
+    // a atividade aberta pelo teclado (Enter abre, Espaço fecha, o foco fica no item); fechar no meio da correção
+    // descarta a correção, e reabrir mostra Corrigir de novo, não o formulário com a hora que ficou pela metade
+    await t.goto(srv.base + "/personal/atividades#k=personal-demo");
+    await t.waitForSelector("#conteudo:not([hidden])");
+    const item = t.locator("[data-abrir-atividade]").first();
+    await item.focus();
+    await t.keyboard.press("Enter");
+    const abriuTeclado = (await item.getAttribute("aria-expanded")) === "true" && (await t.evaluate(() => document.activeElement.hasAttribute("data-abrir-atividade")));
+    await t.keyboard.press(" ");
+    conferir("apoio: a atividade abre com Enter e fecha com Espaço, sem perder o foco", abriuTeclado && (await item.getAttribute("aria-expanded")) === "false" && (await t.locator("[data-corrigir-atividade]").count()) === 0);
+    await item.tap();
+    await t.locator("[data-corrigir-atividade]").tap();
+    await t.fill("#cor-hora", "11:11");
+    await t.tap("#cancelar-correcao");
+    conferir("apoio: cancelar a correção deixa a atividade aberta, com o foco em Corrigir", (await item.getAttribute("aria-expanded")) === "true" && (await t.evaluate(() => (document.activeElement.getAttribute("aria-label") || "").startsWith("Corrigir"))));
+    await t.locator("[data-corrigir-atividade]").tap();
+    await t.fill("#cor-hora", "11:11");
+    await item.tap();
+    await item.tap();
+    conferir("apoio: fechar no meio da correção descarta, e reabrir mostra Corrigir, não o formulário", (await t.locator("#form-correcao").count()) === 0 && (await t.locator("[data-corrigir-atividade]").count()) === 1 && !(await t.locator("[data-atividade-personal]").first().innerText()).includes("11h11"));
+    await regua(t, "atividades com a corrida reaberta");
+    await ctx6.close();
+
     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
     // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
     const ctx4 = await browser.newContext(celular);
@@ -528,7 +603,8 @@ async function ilustracao(p, sel, tela) {
     await v.route("**/api/personal/alunos", (rota) => rota.request().method() === "GET" ? rota.fulfill({ json: { alunos: [] } }) : rota.continue());
     await v.goto(srv.base + "/personal#k=personal-demo");
     await v.waitForSelector("#conteudo:not([hidden])");
-    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro acima.");
+    conferir("painel vazio: diz que não tem aluno e o que fazer", (await texto(v, "#titulo-alunos")) === "Seus alunos (0)" && (await texto(v, "#sem-alunos")) === "Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.");
+    conferir("painel vazio: o resumo no topo diz que não tem aluno", (await texto(v, "#resumo")) === "Nenhum aluno ainda");
     await ilustracao(v, "#conteudo", "painel sem aluno");
     await regua(v, "painel sem aluno");
     await ctx4.close();

@@ -353,6 +353,27 @@ test("painel do personal: cadastra o aluno só com o nome, e o link novo abre o 
   await s.fechar();
 });
 
+test("painel do personal: a lista diz quem treinou hoje (no fuso do Brasil), pra o resumo no topo", async () => {
+  // 22h de 14/12 no Brasil (já é 15/12 em UTC): quem marcou presença às 22h treinou "hoje", 14/12
+  let agora = Date.parse("2026-12-15T01:00:00Z");
+  const s = await subirComBase({ agora: () => agora });
+  const p = comChave(s, "personal-demo");
+  const antes = (await p.listar()).corpo.alunos;
+  assert.equal(antes.length, 6);
+  assert.ok(antes.every((a) => a.treinou_hoje === false), "a demonstração deixa hoje livre: ninguém treinou ainda");
+  for (const chave of ["demo", "pedro-demo"]) {
+    const r = await fetch(s.base + `/api/aluno/${chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    assert.equal(r.status, 200);
+  }
+  const depois = (await p.listar()).corpo.alunos;
+  assert.deepEqual(depois.filter((a) => a.treinou_hoje).map((a) => a.nome).sort(), ["Marina Souza", "Pedro Lima"]);
+  assert.ok(depois.every((a) => typeof a.treinou_hoje === "boolean"));
+  // no dia seguinte, a presença de ontem não conta como "hoje"
+  agora += 86400e3;
+  assert.ok((await p.listar()).corpo.alunos.every((a) => a.treinou_hoje === false));
+  await s.fechar();
+});
+
 test("painel do personal: a chave do aluno novo fica só com hash no banco", async () => {
   const s = await subirComBase({});
   const r = await comChave(s, "personal-demo").cadastrar({ nome: "Tiago Nunes" });

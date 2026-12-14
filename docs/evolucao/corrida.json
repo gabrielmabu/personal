@@ -305,6 +305,30 @@
    "tipo": "passo",
    "texto": "Passo 2: leio o e2e das telas do personal pra adaptar sem afrouxar",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:26:54.529Z",
+   "tipo": "passo",
+   "texto": "Painel e Atividades: resumo no topo e lista compacta (linha que abre)",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:28:41.600Z",
+   "tipo": "passo",
+   "texto": "Adapto o e2e (abrir o item antes de corrigir/desmarcar) e acrescento as conferências do resumo e dos 4 alunos",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:29:31.699Z",
+   "tipo": "passo",
+   "texto": "Apoio de teste: tento quebrar a lista compacta (nome longo, teclado, fechar no meio da correção)",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-14T19:32:30.307Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar e portão",
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -325,5 +349,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:23:38.759Z"
+ "atualizado": "2026-12-14T19:32:30.307Z"
 }
