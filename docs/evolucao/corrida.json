@@ -371,6 +371,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar com os prints e passar pelo portão",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-14T19:41:59.971Z",
+   "tipo": "fim_rodada",
+   "texto": "Gerar link novo pro aluno que perdeu o dele (o antigo para de abrir)",
+   "commit": "6cc8461",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/3/#k=personal-demo",
+   "tokens": 184138,
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -391,5 +401,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:39:50.233Z"
+ "atualizado": "2026-12-14T19:41:59.971Z"
 }
