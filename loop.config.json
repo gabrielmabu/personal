@@ -19,15 +19,44 @@
     "publicado": {
       "endereco": null,
       "ver": [
-        "/",
-        "/a/demo",
-        "/a/demo/ranking",
-        "/personal#k=personal-demo",
-        "/personal/aluno/1#k=personal-demo",
-        "/personal/atividades#k=personal-demo"
+        {
+          "caminho": "/",
+          "nome": "Início",
+          "faz": "o que é o app e pra quem"
+        },
+        {
+          "caminho": "/a/demo",
+          "nome": "Plano da aluna",
+          "faz": "treino do dia, marcar presença, corrida na praia"
+        },
+        {
+          "caminho": "/a/demo/ranking",
+          "nome": "Ranking de presença",
+          "faz": "a competição de assiduidade da turma"
+        },
+        {
+          "caminho": "/personal#k=personal-demo",
+          "nome": "Painel do personal",
+          "faz": "cadastrar aluno e mandar o link"
+        },
+        {
+          "caminho": "/personal/aluno/1#k=personal-demo",
+          "nome": "Montar o plano",
+          "faz": "treinos, exercícios, copiar de outro aluno"
+        },
+        {
+          "caminho": "/personal/atividades#k=personal-demo",
+          "nome": "Atividades extras",
+          "faz": "marcar a corrida na praia e ver quem vai"
+        }
       ],
       "evolucao": "/evolucao",
-      "painel": "/corrida"
+      "painel": "/corrida",
+      "demo": {
+        "comando": null,
+        "pasta": "app"
+      },
+      "ver_texto": "A turma de demonstração: a aluna Marina, o ranking, o painel do personal e a corrida na praia. Roda no navegador; o que mudar volta ao começo quando a página recarrega."
     },
     "documentos": {
       "instrucoes": "CLAUDE.md",
