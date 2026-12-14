@@ -131,6 +131,12 @@
    "apoio": "teste",
    "item": "(design) Um arredondamento só",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-14T18:40:23.783Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade com loop verificar antes de mexer no arredondamento",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -151,5 +157,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T18:40:09.564Z"
+ "atualizado": "2026-12-14T18:40:23.783Z"
 }
