@@ -407,6 +407,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar verde, gerar a demonstração e registrar a rodada com os prints",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-14T23:22:15.865Z",
+   "tipo": "fim_rodada",
+   "texto": "Sequência e recorde no ranking + juiz cego: 15 não atendem (o resumo no topo piorou)",
+   "commit": "690a791",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/ranking/",
+   "tokens": 471920,
+   "rodada": 10
   }
  ],
  "anteriores": [
@@ -427,5 +437,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-14T19:49:08.125Z"
+ "atualizado": "2026-12-14T23:22:15.865Z"
 }
