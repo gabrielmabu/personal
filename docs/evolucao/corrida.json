@@ -741,6 +741,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
    "tokens": 193911,
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:16:02.563Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "A atividade extra mostra o primeiro nome de quem vai",
+   "rodada": 18
   }
  ],
  "anteriores": [
@@ -761,5 +769,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:15:58.048Z"
+ "atualizado": "2026-12-15T00:16:02.563Z"
 }
