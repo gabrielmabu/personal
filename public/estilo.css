@@ -125,8 +125,9 @@ textarea.campo { min-height: 96px; resize: vertical; }
 .lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
 .lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
 .lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
-.lembrar { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-.lembrar .botao { padding: 8px 6px; font-size: 14px; overflow-wrap: anywhere; }
+.lembrar { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 8px; }
+.lembrar .pilula { width: 100%; min-height: 48px; padding: 6px; gap: 4px; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.lembrar .pilula .icone { flex: none; width: 18px; height: 18px; }
 .quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
 .resumo { font-size: 14px; }
 .par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }

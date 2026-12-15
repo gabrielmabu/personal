@@ -44,14 +44,16 @@ function cartaoMexida() {
   </section>`;
 }
 
-// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp
+// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp — uma
+// pílula de 48px com o ícone e o nome, em linhas de 2 que quebram sozinhas (proposta 2026-12-15-0450-design-lembrar-em-linha)
 const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l.join(""));
 function semResposta(a) {
   const l = a.sem_resposta_nomes || [];
   if (!l.length) return `<p class="suave" data-sem-resposta>Todos já responderam.</p>`;
   return `<div class="pilha" data-sem-resposta>
     <h4>${plural(l.length, "sem resposta", "sem resposta")}: ${esc(juntar(l))}</h4>
-    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario largo" data-nome="${esc(n)}" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">Lembrar ${esc(n)} no WhatsApp</a></li>`).join("")}</ul>
+    <p class="suave">Toque num nome pra lembrar no WhatsApp.</p>
+    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario pilula" data-nome="${esc(n)}" aria-label="Lembrar ${esc(n)} no WhatsApp" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">${icone("zap")}<span>${esc(n)}</span></a></li>`).join("")}</ul>
   </div>`;
 }
 

@@ -22,6 +22,8 @@ const ICONES = {
   corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   // o tipo da atividade extra (iconeDaAtividade): a trilha e o aulão no parque, além das ondas da praia
   montanha: '<path d="M3 20 9.5 8l4 7 2.5-4 5 9H3zM8 12.5l1.5 1.5 1.5-1.5"/>',
+  // o lembrete no WhatsApp (quem não respondeu à atividade extra): o balão de conversa com o telefone
+  zap: '<path d="M4 20l1.4-4A8 8 0 1 1 8.6 19L4 20z"/><path d="M9.5 9c0 3 2.5 5.5 5.5 5.5l.8-1.6-1.8-.9-.9.9a4 4 0 0 1-2-2l.9-.9-.9-1.8L9.5 9z"/>',
   arvore: '<path d="M12 21v-6M12 15l-3-2M12 3a5 5 0 0 0-4.6 7A4 4 0 0 0 9 17h6a4 4 0 0 0 1.6-7A5 5 0 0 0 12 3z"/>',
 };
 // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
