@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:10:27.067Z",
+  "atualizado": "2026-12-15T10:16:40.470Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 44,
+      "rodadas": 45,
       "pastas": [
+        "2026-12-15-0716-dev",
         "2026-12-15-0705-dev",
         "2026-12-15-0658-dev",
         "2026-12-15-0645-dev",
@@ -67,9 +68,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "A confirmação do cadastro diz \"Pronto: Rafaela Costa está na turma.\"",
-        "data": "2026-12-15T10:05:47.640Z",
-        "pasta": "2026-12-15-0705-dev",
+        "titulo": "Uma borda só nos botões de contorno",
+        "data": "2026-12-15T10:16:16.471Z",
+        "pasta": "2026-12-15-0716-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -127,8 +128,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 11,
+      "rodadas": 12,
       "pastas": [
+        "2026-12-15-0716-dev",
         "2026-12-15-0658-dev",
         "2026-12-15-0637-dev",
         "2026-12-15-0248-dev",
@@ -142,9 +144,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)",
-        "data": "2026-12-15T09:58:47.126Z",
-        "pasta": "2026-12-15-0658-dev",
+        "titulo": "Uma borda só nos botões de contorno",
+        "data": "2026-12-15T10:16:16.471Z",
+        "pasta": "2026-12-15-0716-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
@@ -264,14 +266,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 10,
-        "propostas": 10,
+        "rodadas": 11,
+        "propostas": 11,
         "nada_a_propor": 0,
-        "acertou": 4,
+        "acertou": 5,
         "em_parte": 3,
         "nao_mexeu": 0,
         "piorou": 2,
-        "entregas_gastas": 9
+        "entregas_gastas": 10
       }
     }
   ]

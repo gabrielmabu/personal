@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:16 — Dev + Arquiteto: Uma borda só nos botões de contorno
+
+Commit `9f550c2 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Os seletores A/B/C do Plano de treinos e as abas A/B/C/+ do Montar o plano tinham borda cinza-clara (--borda), e os outros botões de contorno borda escura (--suave), as duas de 2px (o juiz cego reprovou o item 7 nas duas telas)
+- Arquiteto: nada a propor — nenhum arquivo acima de 600 linhas (o maior public/plano.js com 365), 0 rotas sem teste em 22; a borda de contorno declarada em dois lugares do estilo.css (.botao.secundario e .escolha button) agora é vigiada pelo e2e
+
+**Implementado**
+
+- public/estilo.css: .escolha button com a borda de 2px na cor --suave, a mesma do .botao.secundario (e o mesmo hover); o escolhido continua com o preenchimento laranja-claro
+- umaBorda() em test/e2e-ajuda.js, a 327px, no Plano de treinos (antes e depois do Vou), no Montar o plano da Marina e da Rafaela e na demonstração estática: os contornos não escolhidos com a mesma cor e espessura de borda, o escolhido com a mesma espessura e preenchido; sem a mudança caem 6 conferências
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo → os botões A/B/C do treino têm a mesma borda escura de "Anotar a carga de hoje", e o B escolhido é o laranja-claro
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3124 linhas · maior arquivo public/plano.js (366) · 88 testes do servidor · 302 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +49 −6 em 6 arquivo(s) ([o que mudou](2026-12-15-0716-dev/mudancas.diff))
+
+<img src="2026-12-15-0716-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-15-0716-dev/2e-plano-carga-anotada.jpg" width="160" alt="Plano de treinos — depois de anotar a carga de hoje"> <img src="2026-12-15-0716-dev/2g-plano-sem-rede.jpg" width="160" alt="Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0716-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0716-dev/6c-treino-sem-exercicio.jpg" width="160" alt="Montar o plano do aluno — treino novo, ainda sem exercício"> <img src="2026-12-15-0716-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0716-dev/6f-corrigir-nome.jpg" width="160" alt="Montar o plano do aluno — tocando no nome pra corrigir">
+
 ## 2026-12-15 07:05 — Dev + Designer: A confirmação do cadastro diz "Pronto: Rafaela Costa está na turma."
 
 Commit `6b80fbf (a rodada sobe no commit seguinte)`

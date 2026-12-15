@@ -587,6 +587,66 @@
    "apoio": "arquiteto",
    "item": "Uma borda só nos botões de contorno",
    "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:12:05.526Z",
+   "tipo": "passo",
+   "texto": "Passo 0/1: li rotina, papéis, backlog e proposta; rodo o verificar de sanidade",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:12:49.406Z",
+   "tipo": "passo",
+   "texto": "Passo 2: marco o item [~] e acho no CSS as bordas dos seletores A/B/C e das abas",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:13:17.491Z",
+   "tipo": "passo",
+   "texto": "Passo 2: escrevo o teste do e2e (uma borda só nos contornos, a 327px) e confiro que ele cai antes da mudança",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:14:27.568Z",
+   "tipo": "passo",
+   "texto": "Passo 2: o teste caiu em 6 conferências; troco a borda dos seletores A/B/C e das abas pra a dos outros contornos",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:15:14.317Z",
+   "tipo": "passo",
+   "texto": "Apoio arquiteto: leio a saúde da última rodada e procuro sinal (arquivo acima do limite, rota sem teste, regra duplicada)",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:15:25.284Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar de novo e registrar a rodada (prints, saúde, design)",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:16:43.219Z",
+   "tipo": "passo",
+   "texto": "Passo 3: o portão compara com a rodada anterior",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:16:53.399Z",
+   "tipo": "passo",
+   "texto": "Apoio arquiteto: atualizo a seção Arquiteto do placar com \"nada a propor\" e os números",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:17:19.379Z",
+   "tipo": "passo",
+   "texto": "Passo 3: gero a demonstração estática (npm run demo) e escrevo diário, backlog e atritos",
+   "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:17:44.428Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar logo antes do commit, depois commit e push",
+   "rodada": 15
   }
  ],
  "anteriores": [
@@ -616,5 +676,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:11:42.004Z"
+ "atualizado": "2026-12-15T10:17:44.428Z"
 }

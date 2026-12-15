@@ -10,7 +10,7 @@ const path = require("node:path");
 const { construir } = require("../demo/construir");
 const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
 const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
-const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
+const { celular, conferir, regua, umaBorda, ilustracao } = require("./e2e-ajuda");
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
@@ -75,6 +75,7 @@ async function conferirDemoEstatica({ browser }) {
     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
     conferir("demonstração estática: depois de marcar, hoje entra no mês com o B e o total sobe um", (await texto("#meu-mes li.hoje .letra")) === "B" && (await noMes()) === antesNoMes + 1);
     await regua(p, "demonstração estática: plano depois do check-in");
+    await umaBorda(p, "demonstração estática: plano de treinos");
     // marcou por engano: desfaz (sem servidor) e marca de novo
     await p.tap("#desfazer");
     await p.waitForSelector("#desfeita");
@@ -187,6 +188,7 @@ async function conferirDemoEstatica({ browser }) {
     conferir("demonstração estática: o plano do aluno 1 abre no editor do personal", (await p.goto(app + "/personal/aluno/1#k=personal-demo"), await p.waitForSelector("#conteudo:not([hidden])"), await texto("h1")) === "Plano de Marina");
     // o "Pra ver" da rodada do arredondamento: o editor no Pages, com as setas (a de cima desligada) e "Corrigir" tocado
     await regua(p, "demonstração estática: editor do plano da Marina");
+    await umaBorda(p, "demonstração estática: montar o plano da Marina");
     await p.locator("[data-corrigir]").first().tap();
     await regua(p, "demonstração estática: editor corrigindo um exercício");
 

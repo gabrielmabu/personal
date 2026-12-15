@@ -48,7 +48,10 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
 .botao:focus-visible, .abas a:focus-visible, .escolha button:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
 
 .escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
-.escolha button { min-height: 48px; padding: 0 8px; border-radius: var(--raio-toque); border: 2px solid var(--borda); background: var(--superficie); font: inherit; font-weight: 700; font-size: 16px; color: var(--texto); cursor: pointer; }
+/* os seletores A/B/C e as abas A/B/C/+: a mesma borda dos outros botões de contorno (.botao.secundario); o escolhido
+   se vê pelo preenchimento laranja-claro */
+.escolha button { min-height: 48px; padding: 0 8px; border-radius: var(--raio-toque); border: 2px solid var(--suave); background: var(--superficie); font: inherit; font-weight: 700; font-size: 16px; color: var(--texto); cursor: pointer; }
+.escolha button:hover { background: var(--fundo); border-color: var(--texto); }
 .escolha button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-clara); color: var(--marca-escura); }
 
 .exercicios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }

@@ -2,6 +2,37 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 11:30 — Uma borda só nos botões de contorno; arquiteto: nada a propor
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design
+  `2026-12-15-1100-design-uma-borda-nos-contornos.md`). Os seletores A/B/C do Plano de treinos e as abas A/B/C/+ do
+  Montar o plano tinham borda cinza-clara (`--borda`), e os outros botões de contorno ("Anotar a carga de hoje",
+  Vou/Não vou, Leve/Na medida/Pesado demais, as setas, "Tirar") borda escura (`--suave`) — as duas de 2px. Agora
+  `.escolha button` (`public/estilo.css`) usa a mesma borda e o mesmo hover do `.botao.secundario`; o escolhido
+  continua marcado pelo preenchimento laranja-claro. Decisão do dev: o escolhido manteve a borda laranja (igual ao
+  Vou/Não vou escolhido, que já era assim), porque o `Pronto quando:` diz "todo botão de contorno" e também "o
+  selecionado continua marcado pelo preenchimento"; o teste confere a cor nos não escolhidos e a espessura em todos.
+- **Testes:** `umaBorda()` em `test/e2e-ajuda.js`, a 327px, chamado no Plano de treinos (antes e depois do Vou), no
+  Montar o plano da Marina (`test/e2e.js`) e da Rafaela (`test/e2e-painel.js`) e na demonstração estática
+  (`test/demo-estatica.js`, plano e editor): os contornos não escolhidos com a mesma cor e espessura de borda, o
+  escolhido com a mesma espessura e com o fundo diferente dos outros. Antes da mudança caíram 6 conferências
+  (`FALHOU — plano de treinos: a 327px, os 11 botões de contorno com a mesma cor e espessura de borda (rgb(231, 229,
+  228) 2px …: A, C | rgb(87, 83, 78) 2px …: Anotar a carga de hoje …)`, e o mesmo no editor e no Pages). Conferências
+  no navegador 299 → 302; testes do servidor 88.
+- **Apoio (arquiteto):** não havia proposta a julgar. Nada a propor: nenhum arquivo acima de 600 linhas (o maior
+  `public/plano.js` com 366), 0 rotas sem teste em 22, 88 testes do servidor; a borda de contorno declarada em dois
+  lugares do `estilo.css` ficou vigiada pelo `umaBorda()`. Placar: rodadas 11 → 12, nada a propor 3 → 4.
+- **Atenção pro juiz cego:** o `loop registrar` marcou `2-plano.jpg` como `mudou: false` e apontou pro print de
+  `2026-12-15-0637-dev`, que ainda tem os A/B/C de borda clara: a troca de cor de 4 botões numa página inteira é menos
+  de 0,2% dos pixels, e `loop/evolucao.js` (`mesmaImagem`) chama isso de ruído. O juiz da próxima rodada de designer
+  pode ver a tela antiga (virou atrito).
+- **Portão:** `PASSA — 2026-12-15-0716-dev: nada piorou em relação a 2026-12-15-0705-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo → os botões A/B/C do treino têm a mesma borda escura
+  de "Anotar a carga de hoje", e o B escolhido é o laranja-claro. No editor:
+  https://gabrielmabu.github.io/personal/app/personal/aluno/1#k=personal-demo → as abas A/B/C/+.
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# fail 0`) · `VERDE — npm run e2e` (`tudo certo`) ·
+  `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 11:00 — Confirmação do cadastro concorda com qualquer nome; designer: uma borda só
 
 - **O que entrou:** o cartão do aluno novo (`public/personal.js`) diz "Pronto: Rafaela Costa está na turma." no lugar

@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const net = require("node:net");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const { LARGURA, celular, conferir, quantasFalharam, regua, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
+const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
 const { conferirDemoEstatica } = require("./demo-estatica");
 const { conferirQuemVai, conferirAtividadesDoPersonal, conferirAvisosDaDemonstracao } = require("./e2e-atividades");
 const { conferirPainelEPlano } = require("./e2e-painel");
@@ -59,6 +59,7 @@ async function subir() {
     conferir(`plano: a 327px, o status de hoje tem a maior fonte da tela (${fontes.h1}px; a maior fora dele, ${fontes.maior}px) e a saudação é menor (${fontes.saudacao}px)`, fontes.largura === 327 && fontes.h1 > fontes.maior && fontes.saudacao < fontes.h1);
     conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
     await regua(p, "plano de treinos");
+    await umaBorda(p, "plano de treinos");
     conferir("plano: os números dos exercícios são cinza, não laranja", !(await algumLaranja(p, ".exercicios .num")));
     await p.tap('[data-letra="A"]');
     conferir("plano: tocar no A mostra o agachamento", (await texto(p, ".exercicios")).includes("Agachamento livre"));
@@ -99,6 +100,7 @@ async function subir() {
     conferir("editor: ao lado da prescrita (30 kg), o personal vê a carga que a Marina anotou hoje", (await exDoEditor("Agachamento livre").locator(".meta").innerText()).includes("30 kg") && (await usou("Agachamento livre")) === "Marina usou 34 kg hoje.");
     conferir("editor: a carga de ontem diz ontem (leg press, 130 kg)", (await usou("Leg press")) === "Marina usou 130 kg ontem.");
     await regua(ed, "editor com a carga que a aluna usou");
+    await umaBorda(ed, "montar o plano da Marina");
     await ed.tap('[data-treino="1"]');
     conferir("editor: a carga de dias atrás vem com a data (supino, 14 kg cada)", /^Marina usou 14 kg cada em \d\d\/\d\d\.$/.test(await usou("Supino reto")));
     conferir("editor: o exercício que a Marina nunca anotou diz isso", (await usou("Desenvolvimento com halteres")) === "Marina ainda não anotou a carga deste.");
@@ -137,6 +139,7 @@ async function subir() {
     conferir("plano: depois de tocar em Vou, diz que confirmou e conta 4", depois.includes("Você confirmou que vai.") && depois.includes("4 confirmados"));
     await conferirQuemVai(p, "Corrida na praia", "4 confirmados: você, Carlos M., Júlia R. e Pedro L.", "depois de tocar em Vou");
     await regua(p, "plano depois de marcar");
+    await umaBorda(p, "plano de treinos com o Vou escolhido");
 
     // 5. o ranking mostra a posição com a presença de hoje contada
     await p.getByRole("link", { name: "Ranking" }).tap();

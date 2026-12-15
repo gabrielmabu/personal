@@ -1,0 +1,167 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 2896277..06530ca 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) Uma borda só nos botões de contorno: os seletores A/B/C do Plano de treinos e as abas A/B/C/+ do Montar o plano usam a mesma borda dos outros botões de contorno; o selecionado continua marcado pelo preenchimento. Serve: tarefas 1 e 4. Pronto quando: o e2e confere a 327px que todo botão de contorno das duas telas tem a mesma cor e espessura de borda, e o juiz cego cai de 6 para 4 (proposta `docs/decisoes/2026-12-15-1100-design-uma-borda-nos-contornos.md`).
++- [~] (design) Uma borda só nos botões de contorno: os seletores A/B/C do Plano de treinos e as abas A/B/C/+ do Montar o plano usam a mesma borda dos outros botões de contorno; o selecionado continua marcado pelo preenchimento. Serve: tarefas 1 e 4. Pronto quando: o e2e confere a 327px que todo botão de contorno das duas telas tem a mesma cor e espessura de borda, e o juiz cego cai de 6 para 4 (proposta `docs/decisoes/2026-12-15-1100-design-uma-borda-nos-contornos.md`).
+ - [x] (2026-12-15, commit desta entrada; `topoDeHoje()` em `public/aluno.js`: o `h1` é o status de hoje — "Hoje é dia do Treino B", "Treino de hoje feito" depois da presença (o texto que já existia, pra não repetir o "Presença de hoje marcada" do cartão logo abaixo) ou "Bom treino!" sem plano — e "Oi, Marina" é a linha `.saudacao` (16px) acima; o e2e confere a 327px que o título tem a maior fonte da tela (28px; a maior fora dele, 22px) e a saudação é menor (16px), e que depois da presença o título vira "Treino de hoje feito"; os testes que conferiam "Oi, …" no `h1` passam a conferir no `#saudacao` e o `h1` no status; o 9 → 8 do juiz cego se confere na próxima rodada de designer) (design) No Plano de treinos, o status de hoje é o título: o título grande do cartão do alto vira "Hoje é dia de Treino B" (ou "Presença de hoje marcada") e "Oi, Marina" desce pra uma linha pequena acima. Serve: tarefa 1. Pronto quando: o e2e confere a 327px que o status tem a maior fonte da tela e a saudação é menor, e o juiz cego cai de 9 para 8 (proposta `docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`).
+ - [x] (2026-12-15, commit desta entrada; no `server.js` o teto próprio de uma rota vale só pra rota exata (`app.post(caminho, express.json({ limit }))` no lugar do `app.use`, que casava o começo do caminho); `test/demo.test.js` manda a cada uma das 14 rotas `POST` um corpo com exatamente o teto dela e um com um byte a mais, ao servidor e à demonstração, e confere o mesmo código e a mesma frase (o de cima nunca 413, o de baixo 413 com "O que foi enviado é grande demais…"); com o servidor de antes cai no `/plano/copiar` com 10241 bytes (400 contra 413); rotas com teto diferente nos dois 1 → 0; `saude.rotas_api` 21; testes do servidor 84 → 87; nenhum print mudou. O apoio de teste pôs o nome de cada conferência do e2e numa linha só, pro `caiu:` do `loop verificar` sair inteiro) (arquitetura) O teto do corpo de cada rota igual no servidor e na demonstração (proposta `docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md`): no `server.js`, o teto próprio de uma rota (5º campo da `ROTAS`) vale só pra ela, não pra quem começa com o caminho dela — hoje o `POST …/plano/copiar` aceita 64kb no servidor e 10kb na demonstração. Serve: a demonstração do Pages igual ao app por construção. Pronto quando: um teste em `test/demo.test.js` manda a cada rota `POST` da tabela um corpo logo acima e logo abaixo do teto dela e confere o mesmo código e a mesma frase no servidor e na demonstração (cai com o servidor de hoje: 200 contra 413 no `/plano/copiar`); rotas com teto diferente nos dois 1 → 0; `saude.rotas_api` continua 21; nenhuma tela muda.
+ - [x] (2026-12-15, commit desta entrada; `alunos.saiu_em` e a visão `turma` em `lib/banco.js`, banco antigo ganha ao abrir (conferido no `node:sqlite` e no sql.js da aba, aberto duas vezes); `test/turma.test.js` tira 3 alunos direto no banco e eles somem do Painel, do ranking e do recorde, de quem vai, de "sem resposta" e do "Quem foi?", e o link, o plano por id, o link novo e o "copiar de" dão 404 com a frase; leituras de `alunos` em `lib/` 9 → 0; o apoio de teste achou e consertou 4 contas que contavam quem saiu (issue #6); testes do servidor 77 → 82; nenhum print mudou) (arquitetura) "A turma de agora" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo ganha ao abrir) e a visão `turma` (`SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL`); os 9 lugares de `lib/` que leem `alunos` direto (`atividades.js` 87, 88, 102, 124; `turma.js` 13, 110, 140; `personal.js` 48; `plano.js` 10) passam a ler `turma`. Serve: tarefas 2 e 4 (prepara "Tirar da turma" e "Corrigir o nome"). Por quê: com `foreign_keys = ON`, apagar aluno com presença dá "FOREIGN KEY constraint failed", e filtrar lugar por lugar deixa o próximo esquecer. Pronto quando: um teste do servidor põe `saiu_em` num aluno e ele some do Painel, do ranking, de "sem resposta" e do "Quem foi?", e o link e o plano por id dele não abrem; um teste conta 0 leituras diretas de `alunos` em `lib/` (fora `banco.js` e `demo.js`), eram 9; nenhum print muda; `loop verificar` verde (proposta `docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`).
+diff --git a/public/estilo.css b/public/estilo.css
+index 2954fa6..0e83b60 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -48,7 +48,10 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .botao:focus-visible, .abas a:focus-visible, .escolha button:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
+ 
+ .escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(48px, 1fr)); gap: 8px; }
+-.escolha button { min-height: 48px; padding: 0 8px; border-radius: var(--raio-toque); border: 2px solid var(--borda); background: var(--superficie); font: inherit; font-weight: 700; font-size: 16px; color: var(--texto); cursor: pointer; }
++/* os seletores A/B/C e as abas A/B/C/+: a mesma borda dos outros botões de contorno (.botao.secundario); o escolhido
++   se vê pelo preenchimento laranja-claro */
++.escolha button { min-height: 48px; padding: 0 8px; border-radius: var(--raio-toque); border: 2px solid var(--suave); background: var(--superficie); font: inherit; font-weight: 700; font-size: 16px; color: var(--texto); cursor: pointer; }
++.escolha button:hover { background: var(--fundo); border-color: var(--texto); }
+ .escolha button[aria-pressed="true"] { border-color: var(--marca); background: var(--marca-clara); color: var(--marca-escura); }
+ 
+ .exercicios { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index dcaccc0..69d97ad 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -10,7 +10,7 @@ const path = require("node:path");
+ const { construir } = require("../demo/construir");
+ const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+-const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
++const { celular, conferir, regua, umaBorda, ilustracao } = require("./e2e-ajuda");
+ const { conferirInstalavel } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
+@@ -75,6 +75,7 @@ async function conferirDemoEstatica({ browser }) {
+     conferir("demonstração estática: marcar presença mostra a presença marcada com o treino", (await texto("#presenca")).includes("Presença de hoje marcada (Treino B)"));
+     conferir("demonstração estática: depois de marcar, hoje entra no mês com o B e o total sobe um", (await texto("#meu-mes li.hoje .letra")) === "B" && (await noMes()) === antesNoMes + 1);
+     await regua(p, "demonstração estática: plano depois do check-in");
++    await umaBorda(p, "demonstração estática: plano de treinos");
+     // marcou por engano: desfaz (sem servidor) e marca de novo
+     await p.tap("#desfazer");
+     await p.waitForSelector("#desfeita");
+@@ -187,6 +188,7 @@ async function conferirDemoEstatica({ browser }) {
+     conferir("demonstração estática: o plano do aluno 1 abre no editor do personal", (await p.goto(app + "/personal/aluno/1#k=personal-demo"), await p.waitForSelector("#conteudo:not([hidden])"), await texto("h1")) === "Plano de Marina");
+     // o "Pra ver" da rodada do arredondamento: o editor no Pages, com as setas (a de cima desligada) e "Corrigir" tocado
+     await regua(p, "demonstração estática: editor do plano da Marina");
++    await umaBorda(p, "demonstração estática: montar o plano da Marina");
+     await p.locator("[data-corrigir]").first().tap();
+     await regua(p, "demonstração estática: editor corrigindo um exercício");
+ 
+diff --git a/test/e2e-ajuda.js b/test/e2e-ajuda.js
+index b23916b..69dcbae 100644
+--- a/test/e2e-ajuda.js
++++ b/test/e2e-ajuda.js
+@@ -64,6 +64,40 @@ async function regua(p, tela) {
+   conferir(`${tela}: acessibilidade sem nada grave${graves.length ? ` (${graves.join(", ")})` : ""}`, graves.length === 0);
+ }
+ 
++// uma borda só nos botões de contorno (proposta docs/decisoes/2026-12-15-1100-design-uma-borda-nos-contornos.md):
++// todo botão de contorno visível (o que tem borda e não é o laranja cheio: "Anotar a carga", Vou/Não vou, as setas,
++// "Tirar", os seletores A/B/C e as abas A/B/C/+) tem a mesma cor e a mesma espessura de borda; o escolhido
++// (aria-pressed) tem a mesma espessura e se vê pelo preenchimento, diferente do fundo dos outros.
++async function umaBorda(p, tela) {
++  const r = await p.evaluate(() => {
++    const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
++    const cheio = cor("--marca");
++    const nome = (el) => (el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 30);
++    const contornos = [...document.querySelectorAll("button, a.botao")].filter((el) => {
++      if (!el.getClientRects().length) return false;
++      const s = getComputedStyle(el);
++      return s.borderTopStyle !== "none" && parseFloat(s.borderTopWidth) > 0 && s.backgroundColor !== cheio;
++    });
++    const borda = (el) => { const s = getComputedStyle(el); return `${s.borderTopColor} ${s.borderTopWidth} · ${s.borderLeftColor} ${s.borderLeftWidth}`; };
++    const espessura = (el) => { const s = getComputedStyle(el); return `${s.borderTopWidth} ${s.borderRightWidth} ${s.borderBottomWidth} ${s.borderLeftWidth}`; };
++    const agrupar = (els, f) => { const g = {}; for (const el of els) (g[f(el)] ||= []).push(nome(el)); return g; };
++    const escolhidos = contornos.filter((el) => el.getAttribute("aria-pressed") === "true");
++    const soltos = contornos.filter((el) => el.getAttribute("aria-pressed") !== "true");
++    const fundosSoltos = new Set(soltos.map((el) => getComputedStyle(el).backgroundColor));
++    return {
++      quantos: contornos.length,
++      largura: innerWidth,
++      cor: agrupar(soltos, borda),
++      espessura: agrupar(contornos, espessura),
++      escolhidoSemPreenchimento: escolhidos.filter((el) => fundosSoltos.has(getComputedStyle(el).backgroundColor)).map(nome),
++    };
++  });
++  const dizer = (g) => Object.entries(g).map(([v, n]) => `${v}: ${n.slice(0, 4).join(", ")}`).join(" | ");
++  conferir(`${tela}: a ${r.largura}px, os ${r.quantos} botões de contorno com a mesma cor e espessura de borda${Object.keys(r.cor).length > 1 ? ` (${dizer(r.cor)})` : ""}`, r.quantos > 1 && Object.keys(r.cor).length === 1);
++  conferir(`${tela}: o escolhido com a mesma espessura de borda dos outros contornos${Object.keys(r.espessura).length > 1 ? ` (${dizer(r.espessura)})` : ""}`, Object.keys(r.espessura).length === 1);
++  conferir(`${tela}: o escolhido se vê pelo preenchimento${r.escolhidoSemPreenchimento.length ? ` (sem: ${r.escolhidoSemPreenchimento.join(", ")})` : ""}`, r.escolhidoSemPreenchimento.length === 0);
++}
++
+ const texto = (p, sel) => p.locator(sel).innerText();
+ 
+ // algum elemento do seletor tem laranja (a cor de destaque, em qualquer tom: --marca, --marca-escura, --marca-clara)
+@@ -86,4 +120,4 @@ async function ilustracao(p, sel, tela) {
+ // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
+ const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
+ 
+-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, texto, algumLaranja, ilustracao, diaDaqui };
++module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui };
+diff --git a/test/e2e-painel.js b/test/e2e-painel.js
+index a24101b..a970ebf 100644
+--- a/test/e2e-painel.js
++++ b/test/e2e-painel.js
+@@ -3,7 +3,7 @@
+ // copiar e abrir o link dela; montar, corrigir e reordenar o plano dela; e copiar o plano da Marina pro Tiago.
+ // Devolve a página do personal (r) e o link da Rafaela, que o caminho das atividades extras usa logo depois
+ // (test/e2e-atividades.js: ela confirma a trilha). O `conferir` e a régua vêm de test/e2e-ajuda.js.
+-const { LARGURA, celular, conferir, regua, texto, ilustracao } = require("./e2e-ajuda");
++const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao } = require("./e2e-ajuda");
+ 
+ async function conferirPainelEPlano(browser, base) {
+   // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
+@@ -111,6 +111,7 @@ async function conferirPainelEPlano(browser, base) {
+   conferir("editor: tirar um exercício tira só ele", (await r.locator("#lista-ex li").count()) === 3 && !(await texto(r, "#lista-ex")).includes("Exercício errado"));
+   conferir("editor: avisa que tem mudança não salva", (await r.locator("#sujo").count()) === 1);
+   await regua(r, "editor do plano");
++  await umaBorda(r, "montar o plano da Rafaela");
+   await r.tap("#salvar");
+   await r.waitForFunction(() => document.getElementById("salvo").textContent.includes("Plano salvo"));
+   conferir("editor: salvar diz que a aluna já vê", (await texto(r, "#salvo"))=== "Plano salvo. O treino já aparece na tela de Rafaela.");
+diff --git a/test/e2e.js b/test/e2e.js
+index 2893e5e..f5e2d48 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
+ const net = require("node:net");
+ const path = require("node:path");
+ const { chromium } = require("playwright");
+-const { LARGURA, celular, conferir, quantasFalharam, regua, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
++const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
+ const { conferirDemoEstatica } = require("./demo-estatica");
+ const { conferirQuemVai, conferirAtividadesDoPersonal, conferirAvisosDaDemonstracao } = require("./e2e-atividades");
+ const { conferirPainelEPlano } = require("./e2e-painel");
+@@ -59,6 +59,7 @@ async function subir() {
+     conferir(`plano: a 327px, o status de hoje tem a maior fonte da tela (${fontes.h1}px; a maior fora dele, ${fontes.maior}px) e a saudação é menor (${fontes.saudacao}px)`, fontes.largura === 327 && fontes.h1 > fontes.maior && fontes.saudacao < fontes.h1);
+     conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
+     await regua(p, "plano de treinos");
++    await umaBorda(p, "plano de treinos");
+     conferir("plano: os números dos exercícios são cinza, não laranja", !(await algumLaranja(p, ".exercicios .num")));
+     await p.tap('[data-letra="A"]');
+     conferir("plano: tocar no A mostra o agachamento", (await texto(p, ".exercicios")).includes("Agachamento livre"));
+@@ -99,6 +100,7 @@ async function subir() {
+     conferir("editor: ao lado da prescrita (30 kg), o personal vê a carga que a Marina anotou hoje", (await exDoEditor("Agachamento livre").locator(".meta").innerText()).includes("30 kg") && (await usou("Agachamento livre")) === "Marina usou 34 kg hoje.");
+     conferir("editor: a carga de ontem diz ontem (leg press, 130 kg)", (await usou("Leg press")) === "Marina usou 130 kg ontem.");
+     await regua(ed, "editor com a carga que a aluna usou");
++    await umaBorda(ed, "montar o plano da Marina");
+     await ed.tap('[data-treino="1"]');
+     conferir("editor: a carga de dias atrás vem com a data (supino, 14 kg cada)", /^Marina usou 14 kg cada em \d\d\/\d\d\.$/.test(await usou("Supino reto")));
+     conferir("editor: o exercício que a Marina nunca anotou diz isso", (await usou("Desenvolvimento com halteres")) === "Marina ainda não anotou a carga deste.");
+@@ -137,6 +139,7 @@ async function subir() {
+     conferir("plano: depois de tocar em Vou, diz que confirmou e conta 4", depois.includes("Você confirmou que vai.") && depois.includes("4 confirmados"));
+     await conferirQuemVai(p, "Corrida na praia", "4 confirmados: você, Carlos M., Júlia R. e Pedro L.", "depois de tocar em Vou");
+     await regua(p, "plano depois de marcar");
++    await umaBorda(p, "plano de treinos com o Vou escolhido");
+ 
+     // 5. o ranking mostra a posição com a presença de hoje contada
+     await p.getByRole("link", { name: "Ranking" }).tap();

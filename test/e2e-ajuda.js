@@ -64,6 +64,40 @@ async function regua(p, tela) {
   conferir(`${tela}: acessibilidade sem nada grave${graves.length ? ` (${graves.join(", ")})` : ""}`, graves.length === 0);
 }
 
+// uma borda só nos botões de contorno (proposta docs/decisoes/2026-12-15-1100-design-uma-borda-nos-contornos.md):
+// todo botão de contorno visível (o que tem borda e não é o laranja cheio: "Anotar a carga", Vou/Não vou, as setas,
+// "Tirar", os seletores A/B/C e as abas A/B/C/+) tem a mesma cor e a mesma espessura de borda; o escolhido
+// (aria-pressed) tem a mesma espessura e se vê pelo preenchimento, diferente do fundo dos outros.
+async function umaBorda(p, tela) {
+  const r = await p.evaluate(() => {
+    const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+    const cheio = cor("--marca");
+    const nome = (el) => (el.textContent.trim() || el.getAttribute("aria-label") || el.tagName).slice(0, 30);
+    const contornos = [...document.querySelectorAll("button, a.botao")].filter((el) => {
+      if (!el.getClientRects().length) return false;
+      const s = getComputedStyle(el);
+      return s.borderTopStyle !== "none" && parseFloat(s.borderTopWidth) > 0 && s.backgroundColor !== cheio;
+    });
+    const borda = (el) => { const s = getComputedStyle(el); return `${s.borderTopColor} ${s.borderTopWidth} · ${s.borderLeftColor} ${s.borderLeftWidth}`; };
+    const espessura = (el) => { const s = getComputedStyle(el); return `${s.borderTopWidth} ${s.borderRightWidth} ${s.borderBottomWidth} ${s.borderLeftWidth}`; };
+    const agrupar = (els, f) => { const g = {}; for (const el of els) (g[f(el)] ||= []).push(nome(el)); return g; };
+    const escolhidos = contornos.filter((el) => el.getAttribute("aria-pressed") === "true");
+    const soltos = contornos.filter((el) => el.getAttribute("aria-pressed") !== "true");
+    const fundosSoltos = new Set(soltos.map((el) => getComputedStyle(el).backgroundColor));
+    return {
+      quantos: contornos.length,
+      largura: innerWidth,
+      cor: agrupar(soltos, borda),
+      espessura: agrupar(contornos, espessura),
+      escolhidoSemPreenchimento: escolhidos.filter((el) => fundosSoltos.has(getComputedStyle(el).backgroundColor)).map(nome),
+    };
+  });
+  const dizer = (g) => Object.entries(g).map(([v, n]) => `${v}: ${n.slice(0, 4).join(", ")}`).join(" | ");
+  conferir(`${tela}: a ${r.largura}px, os ${r.quantos} botões de contorno com a mesma cor e espessura de borda${Object.keys(r.cor).length > 1 ? ` (${dizer(r.cor)})` : ""}`, r.quantos > 1 && Object.keys(r.cor).length === 1);
+  conferir(`${tela}: o escolhido com a mesma espessura de borda dos outros contornos${Object.keys(r.espessura).length > 1 ? ` (${dizer(r.espessura)})` : ""}`, Object.keys(r.espessura).length === 1);
+  conferir(`${tela}: o escolhido se vê pelo preenchimento${r.escolhidoSemPreenchimento.length ? ` (sem: ${r.escolhidoSemPreenchimento.join(", ")})` : ""}`, r.escolhidoSemPreenchimento.length === 0);
+}
+
 const texto = (p, sel) => p.locator(sel).innerText();
 
 // algum elemento do seletor tem laranja (a cor de destaque, em qualquer tom: --marca, --marca-escura, --marca-clara)
@@ -86,4 +120,4 @@ async function ilustracao(p, sel, tela) {
 // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
 const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
 
-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, texto, algumLaranja, ilustracao, diaDaqui };
+module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui };

@@ -3,7 +3,7 @@
 // copiar e abrir o link dela; montar, corrigir e reordenar o plano dela; e copiar o plano da Marina pro Tiago.
 // Devolve a página do personal (r) e o link da Rafaela, que o caminho das atividades extras usa logo depois
 // (test/e2e-atividades.js: ela confirma a trilha). O `conferir` e a régua vêm de test/e2e-ajuda.js.
-const { LARGURA, celular, conferir, regua, texto, ilustracao } = require("./e2e-ajuda");
+const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao } = require("./e2e-ajuda");
 
 async function conferirPainelEPlano(browser, base) {
   // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
@@ -111,6 +111,7 @@ async function conferirPainelEPlano(browser, base) {
   conferir("editor: tirar um exercício tira só ele", (await r.locator("#lista-ex li").count()) === 3 && !(await texto(r, "#lista-ex")).includes("Exercício errado"));
   conferir("editor: avisa que tem mudança não salva", (await r.locator("#sujo").count()) === 1);
   await regua(r, "editor do plano");
+  await umaBorda(r, "montar o plano da Rafaela");
   await r.tap("#salvar");
   await r.waitForFunction(() => document.getElementById("salvo").textContent.includes("Plano salvo"));
   conferir("editor: salvar diz que a aluna já vê", (await texto(r, "#salvo"))=== "Plano salvo. O treino já aparece na tela de Rafaela.");
