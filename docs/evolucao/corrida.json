@@ -3,6 +3,14 @@
   {
    "hora": "2026-12-15T04:18:28.725Z",
    "tipo": "inicio"
+  },
+  {
+   "hora": "2026-12-15T04:18:36.413Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "Quem ainda não respondeu à atividade extra",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -32,5 +40,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:18:28.725Z"
+ "atualizado": "2026-12-15T04:18:36.413Z"
 }
