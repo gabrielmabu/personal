@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T05:24:43.707Z",
+  "atualizado": "2026-12-15T05:28:57.127Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 36,
+      "rodadas": 37,
       "pastas": [
+        "2026-12-15-0228-dev",
         "2026-12-15-0220-dev",
         "2026-12-15-0210-dev",
         "2026-12-15-0159-dev",
@@ -59,9 +60,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto",
-        "data": "2026-12-15T05:20:11.921Z",
-        "pasta": "2026-12-15-0220-dev",
+        "titulo": "A linha diz que a tela se atualiza sozinha",
+        "data": "2026-12-15T05:28:34.065Z",
+        "pasta": "2026-12-15-0228-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -117,8 +118,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 7,
+      "rodadas": 8,
       "pastas": [
+        "2026-12-15-0228-dev",
         "2026-12-15-0210-dev",
         "2026-12-15-0151-dev",
         "2026-12-15-0130-dev",
@@ -128,9 +130,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Ir à atividade extra conta presença no ranking",
-        "data": "2026-12-15T05:10:45.644Z",
-        "pasta": "2026-12-15-0210-dev",
+        "titulo": "A linha diz que a tela se atualiza sozinha",
+        "data": "2026-12-15T05:28:34.065Z",
+        "pasta": "2026-12-15-0228-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
@@ -236,14 +238,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 8,
-        "propostas": 8,
+        "rodadas": 9,
+        "propostas": 9,
         "nada_a_propor": 0,
         "acertou": 4,
-        "em_parte": 1,
+        "em_parte": 2,
         "nao_mexeu": 0,
         "piorou": 2,
-        "entregas_gastas": 7
+        "entregas_gastas": 8
       }
     }
   ]

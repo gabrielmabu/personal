@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:29 — A linha diz que a tela se atualiza sozinha
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design
+  `docs/decisoes/2026-12-15-0540-design-diz-que-atualiza-sozinha.md`). No Plano de treinos e no Ranking, o rodapé do
+  cartão do alto diz **"Atualiza sozinha · agora"** (ou "· há 2 min", "· há 3 h"), em vez de "Atualizado agora"; sem
+  conexão, **"Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a
+  internet voltar."** Só texto, em `public/comum.js` (`fraseAtualizado` e `SEM_CONEXAO`); o comportamento é o mesmo.
+- **Os testes mudaram de texto esperado, não de rigor:** em `test/e2e-atualizado.js` e `test/e2e-sem-rede.js` cada
+  `=== "Atualizado agora"` virou `=== "Atualiza sozinha · agora"` (igualdade exata, como antes), a lista de tempos
+  virou a lista nova inteira, o `SEM_CONEXAO` das duas cópias virou a frase nova, e o único `startsWith("Atualizado")`
+  ficou mais estreito (`startsWith("Atualiza sozinha · ")`). Nenhuma conferência saiu, nenhuma ficou mais frouxa; as
+  medidas a 327px (inteira, dentro do cartão, no rodapé, a régua) seguem iguais.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → olhe o rodapé do cartão do alto ("Atualiza
+  sozinha · agora"); toque em Ranking e veja o mesmo. O aviso sem conexão aparece nos prints `2g` e `3b` da rodada
+  `2026-12-15-0228-dev` em https://gabrielmabu.github.io/personal/ (na demonstração do Pages ele não aparece de
+  propósito: lá a API mora no navegador).
+- **Apoio (arquiteto):** sem proposta "a julgar". **Proposta nova:** "a turma de agora" num lugar só
+  (`docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`), preparando "Tirar da turma" e
+  "Corrigir o nome": a tabela `alunos` é lida direto em **9 lugares** de `lib/`, e com `foreign_keys = ON` apagar um
+  aluno com presença dá "FOREIGN KEY constraint failed" (conferido no `node:sqlite`). A recomendada: a coluna
+  `saiu_em` e a visão `turma`, e os 9 lugares lendo a visão — **9 → 0**, nada se apaga e o histórico das atividades
+  fica. Virou o item `(arquitetura)` no topo da Prioridade alta. Placar: arquiteto 8 rodadas, 6 propostas.
+- **Portão:** `PASSA — 2026-12-15-0228-dev: nada piorou em relação a 2026-12-15-0220-dev` (acessibilidade,
+  contraste, toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de 600 linhas em 0; testes do
+  servidor 77; conferências no navegador 267).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`), `tudo verde`.
+  Conferido ao contrário: com o `public/comum.js` de antes e os testes novos, o `npm run e2e` cai em 20 conferências
+  (as do Plano e do Ranking a 327px, as dos prints `2g`/`3b` no aparelho e a 327px, a lista de tempos, e as da
+  demonstração estática). Medido em 327px. Commit desta entrada.
+- **Atritos novos do loop:** 0 (o fuso do nome das pastas e das decisões, o `Pronto quando:` que só o designer mede e
+  o portão que não distingue texto trocado de conferência afrouxada já estão em `docs/decisoes/atritos-do-loop.md`).
+
 ## 2026-12-15 05:40 — Instalar na tela inicial + nona medida do juiz cego
 
 - **O que entrou:** manifesto e ícone (o haltere branco no laranja, desenhado aqui, PNG de 180/192/512 e maskable) pra pôr o

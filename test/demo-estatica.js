@@ -184,7 +184,7 @@ async function conferirDemoEstatica({ browser }) {
     await p.locator("[data-corrigir]").first().tap();
     await regua(p, "demonstração estática: editor corrigindo um exercício");
 
-    // 7. "Atualizado agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
+    // 7. "Atualiza sozinha · agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
     await conferirAtualizadoNaDemo({ p, ctx, app });
   } finally {
     await ctx.close();

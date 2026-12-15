@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 02:28 — Dev + Arquiteto: A linha diz que a tela se atualiza sozinha
+
+Commit `7fde253 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego reprovou o item de atualização no Plano e no Ranking: 'Atualizado agora' fala do passado e o aviso sem conexão não diz se a tela volta sozinha
+- Arquiteto: a tabela alunos é lida direto em 9 lugares de lib/ e o banco recusa apagar aluno com presença (FOREIGN KEY); proposta: a coluna saiu_em e a visão turma, 9 → 0, antes de 'Tirar da turma'
+
+**Implementado**
+
+- No Plano de treinos e no Ranking a linha vira 'Atualiza sozinha · agora' (ou '· há 2 min'); sem conexão, 'Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar.'
+- O e2e confere os dois textos a 327px e caiu em 20 conferências sem a entrega
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → olhe o rodapé do cartão do alto (Atualiza sozinha · agora); toque em Ranking e veja o mesmo
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2992 linhas · maior arquivo public/atividades.js (318) · 77 testes do servidor · 267 conferências no navegador · 20 rotas (0 sem teste aparente)
+
+**Código:** +82 −28 em 6 arquivo(s) ([o que mudou](2026-12-15-0228-dev/mudancas.diff))
+
+<img src="2026-12-15-0228-dev/2g-plano-sem-rede.jpg" width="160" alt="Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0228-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-15-0228-dev/3b-ranking-sem-rede.jpg" width="160" alt="Ranking de presença — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0228-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0228-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 02:20 — Dev + Designer: Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto
 
 Commit `1fbf66b (a rodada sobe no commit seguinte)`

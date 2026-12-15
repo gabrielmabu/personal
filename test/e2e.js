@@ -366,7 +366,7 @@ async function subir() {
     // 11b. os prints com a rede cortada (2g e 3b) mostram o aviso, e a rede que cai e volta, no Pedro (test/e2e-sem-rede.js)
     await conferirPrintsSemRede({ browser, base: srv.base });
     await conferirRedeQueCai({ browser, base: srv.base });
-    // 11c. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
+    // 11c. "Atualiza sozinha · agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
     await conferirAtualizado({ browser, base: srv.base });
     // 11d. quem foi à trilha que já aconteceu: o personal marca o Pedro e o ranking dele sobe um (test/e2e-quem-foi.js)
     await conferirQuemFoi({ browser, base: srv.base });

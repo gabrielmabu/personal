@@ -7,8 +7,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 7 |
-| propostas | 5 |
+| rodadas | 8 |
+| propostas | 6 |
 | nada a propor | 2 |
 | acertou | 5 |
 | cumpriu em parte | 0 |
@@ -25,6 +25,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | (rodada 2026-12-15-0151-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/plano.js` com 283, 0 rotas sem teste); o que segura o juiz cego (o aviso sem conexão sem print) depende do motor (issue #4) | — | — | — | nada a propor |
 | [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | 376 · 819 (e 821 com as 2 conferências desta rodada; maior `test/e2e*.js`: 376) | acertou (prometeu 600 ou menos · 819) |
 | (rodada 2026-12-15-0210-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/atividades.js` com 318, 0 rotas sem teste em 20, 74 testes do servidor); a oscilação do juiz cego (11 → 4 → 11) é leitura do juiz e momentos novos de print entrando no pacote, não código | — | — | — | nada a propor |
+| [A turma de agora num lugar só](2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md) | lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`) | 9 | — | (a julgar) |
 
 ## Designer
 

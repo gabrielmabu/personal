@@ -9,7 +9,7 @@
 // O `conferir` e a régua vêm de test/e2e-ajuda.js.
 const path = require("node:path");
 const { LARGURA, celular, conferir, regua } = require("./e2e-ajuda");
-const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.";
+const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar.";
 const CONFIG_APP = require(path.join(__dirname, "..", "loop.config.json")).app;
 
 // os passos de um momento, como a captura roda (só os que um momento sem rede usa; outro passo derruba a conferência)
@@ -54,20 +54,20 @@ async function conferirPrintsSemRede({ browser, base }) {
   }
 }
 
-// a linha do rodapé do cartão do Plano: o aviso, ou "Atualizado …"
+// a linha do rodapé do cartão do Plano: o aviso, ou "Atualiza sozinha · …"
 const linha = (p) => p.evaluate(() => { const el = document.querySelector("#atualizado"); return el ? { texto: el.textContent.trim(), aviso: el.hasAttribute("data-sem-conexao") } : { texto: null }; });
 
 async function conferirRedeQueCai({ browser, base }) {
   const ctx = await browser.newContext(celular);
   const p = await ctx.newPage();
   try {
-    // 1. a rede cai e volta 3 vezes seguidas, sem esperar: no fim, com a rede, a linha volta a "Atualizado agora"
+    // 1. a rede cai e volta 3 vezes seguidas, sem esperar: no fim, com a rede, a linha volta a "Atualiza sozinha · agora"
     await p.goto(base + "/a/pedro-demo");
     await p.waitForSelector("#conteudo:not([hidden]) #atualizado");
     for (let i = 0; i < 3; i++) { await ctx.setOffline(true); await ctx.setOffline(false); }
     await p.waitForTimeout(1500);
     const l1 = await linha(p);
-    conferir(`sem rede: a rede cai e volta 3 vezes seguidas, e no fim a linha diz "Atualizado agora", sem aviso preso ("${l1.texto}")`, l1.texto === "Atualizado agora" && !l1.aviso);
+    conferir(`sem rede: a rede cai e volta 3 vezes seguidas, e no fim a linha diz "Atualiza sozinha · agora", sem aviso preso ("${l1.texto}")`, l1.texto === "Atualiza sozinha · agora" && !l1.aviso);
 
     // 2. a rede cai com a carga aberta: o aviso aparece, o campo fica com o que ela escreveu e com o foco;
     //    a rede volta com o campo ainda aberto: o aviso sai (a internet voltou), o campo segue igual
@@ -82,7 +82,7 @@ async function conferirRedeQueCai({ browser, base }) {
     await ctx.setOffline(false);
     await p.waitForTimeout(800);
     const l2 = await linha(p), c2 = await campo();
-    conferir(`sem rede: a rede volta com a carga aberta, o aviso sai e o campo segue com "36 kg" e o foco ("${l2.texto}", ${JSON.stringify(c2)})`, l2.texto?.startsWith("Atualizado") && !l2.aviso && c2.valor === "36 kg" && c2.foco === "carga");
+    conferir(`sem rede: a rede volta com a carga aberta, o aviso sai e o campo segue com "36 kg" e o foco ("${l2.texto}", ${JSON.stringify(c2)})`, l2.texto?.startsWith("Atualiza sozinha · ") && !l2.aviso && c2.valor === "36 kg" && c2.foco === "carga");
     // guardar sem rede: a frase inteira no campo, nada some do que ela escreveu
     await ctx.setOffline(true);
     await p.tap("#guardar-carga");

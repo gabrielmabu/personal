@@ -275,6 +275,30 @@
    "apoio": "arquiteto",
    "item": "(design) A linha de atualização diz que a tela se atualiza sozinha",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:26:10.802Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio as regras e rodo o verificar pra ver se a main está verde",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:26:47.011Z",
+   "tipo": "passo",
+   "texto": "Passo 2: troco 'Atualizado agora' por 'Atualiza sozinha · agora' e a frase sem conexão no Plano e no Ranking",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:27:45.319Z",
+   "tipo": "passo",
+   "texto": "Apoio do arquiteto: olho a saúde e o que tirar um aluno da turma arrisca no banco e no demo/api.js",
+   "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:28:33.991Z",
+   "tipo": "passo",
+   "texto": "Passo 3: registro a rodada (prints e números) e rodo o portão",
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -304,5 +328,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:25:50.039Z"
+ "atualizado": "2026-12-15T05:28:33.991Z"
 }
