@@ -7,7 +7,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const AXE = require.resolve("axe-core/axe.min.js");
 const { conferirDemoEstatica } = require("./demo-estatica");
-const { conferirIconesDoPersonal, conferirIconesDaAluna } = require("./e2e-atividades");
+const { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai } = require("./e2e-atividades");
 const { conferirComoFoiOTreino } = require("./e2e-como-foi");
 
 const LARGURA = 327;
@@ -187,10 +187,12 @@ async function ilustracao(p, sel, tela) {
     // 4. confirmar a corrida na praia
     const corrida = p.locator("[data-atividade]", { hasText: "Corrida na praia" });
     conferir("plano: a corrida na praia aparece com 3 confirmados", (await corrida.innerText()).includes("3 confirmados"));
+    await conferirQuemVai(p, conferir, LARGURA, "Corrida na praia", "3 confirmados: Carlos M., Júlia R. e Pedro L.", "antes de responder");
     await corrida.getByRole("button", { name: "Vou", exact: true }).tap();
     await p.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
     const depois = await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText();
     conferir("plano: depois de tocar em Vou, diz que confirmou e conta 4", depois.includes("Você confirmou que vai.") && depois.includes("4 confirmados"));
+    await conferirQuemVai(p, conferir, LARGURA, "Corrida na praia", "4 confirmados: você, Carlos M., Júlia R. e Pedro L.", "depois de tocar em Vou");
     await regua(p, "plano depois de marcar");
 
     // 5. o ranking mostra a posição com a presença de hoje contada

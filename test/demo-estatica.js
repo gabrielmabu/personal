@@ -152,6 +152,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.goto(app + "/a/pedro-demo/");
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o Pedro, que confirmou, vê a corrida às 9h com o aviso", /Mudou: agora é .+ às 9h\./.test(await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText()));
+    conferir("demonstração estática: o Pedro vê quem mais vai na corrida, pelo primeiro nome, e não a Bianca, que não vai", (await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).locator(".vao + .quem-vai").innerText().catch(() => "")) === ": você, Carlos M. e Júlia R.");
 
     // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
     const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;

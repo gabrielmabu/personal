@@ -1,6 +1,7 @@
 "use strict";
 // As conferências do e2e (test/e2e.js) que olham o desenho das atividades extras: um ícone por tipo de atividade
-// (escolhido pelo título), os ícones pequenos de relógio e de pessoas, e a ilustração na confirmação "… marcada".
+// (escolhido pelo título), os ícones pequenos de relógio e de pessoas, e a ilustração na confirmação "… marcada";
+// e, na tela da aluna, o primeiro nome de quem vai (nunca o de quem disse que não vai).
 // Mora fora do e2e.js pra ele não passar de 800 linhas; quem chama passa a página já aberta e o `conferir`.
 
 // o tipo (data-tipo) e o desenho (o conteúdo do SVG) do ícone que abre a linha da atividade
@@ -43,4 +44,19 @@ async function conferirIconesDaAluna(r, conferir) {
   conferir(`ícones: na tela da aluna, a trilha tem a montanha e a corrida na praia as ondas (${trilha.tipo} × ${corrida.tipo})`, trilha.tipo === "montanha" && corrida.tipo === "onda" && trilha.desenho !== corrida.desenho);
 }
 
-module.exports = { conferirIconesDoPersonal, conferirIconesDaAluna };
+// Aluna, na tela dela: a linha de quem vai na atividade diz a conta e o primeiro nome e a inicial de cada um, inteira
+// a 327px (quebra a linha, não corta nem rola de lado), e nunca o nome de quem disse que não vai
+async function conferirQuemVai(p, conferir, largura, titulo, esperado, momento) {
+  const info = await p.locator("[data-atividade]", { hasText: titulo }).evaluate((card) => {
+    const vao = card.querySelector(".vao"), quem = card.querySelector(".quem-vai"), linha = vao?.closest("p");
+    const b = linha?.getBoundingClientRect(), c = card.getBoundingClientRect();
+    return { texto: linha?.innerText.trim() ?? "", nomes: quem?.textContent ?? "", dentro: !!b && b.left >= c.left && b.right <= c.right + 0.5 && b.right <= innerWidth, inteira: !!linha && linha.scrollWidth <= linha.clientWidth + 1, rolaDeLado: document.documentElement.scrollWidth > innerWidth };
+  });
+  conferir(`quem vai: ${momento}, "${titulo}" diz "${esperado}" inteira a ${largura}px ("${info.texto}")`, info.texto === esperado && info.dentro && info.inteira && !info.rolaDeLado);
+  // a turma grande: "você" primeiro, até 5 nomes e "e mais N"; ninguém confirmado, nada depois da conta
+  const grande = await p.evaluate(() => [fraseQuemVai({ minha: true, quem_vai: ["Ana B.", "Caio D.", "Dora F.", "Edu G.", "Fabi H.", "Gil I."] }), fraseQuemVai({ minha: false, quem_vai: [] }), fraseQuemVai({ minha: null, quem_vai: ["Ana B."] })]);
+  conferir(`quem vai: ${momento}, a turma grande corta em 5 nomes e "mais N" (${JSON.stringify(grande)})`, grande[0] === ": você, Ana B., Caio D., Dora F., Edu G. e mais 2" && grande[1] === "" && grande[2] === ": Ana B.");
+  conferir(`quem vai: ${momento}, nada da Bianca, que disse que não vai, nem sobrenome inteiro ("${info.nomes}")`, !/Bianca|Alves|Lima|Rocha|Mendes/.test(info.nomes));
+}
+
+module.exports = { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai };

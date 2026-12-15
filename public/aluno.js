@@ -120,6 +120,17 @@ function fraseMudou(a) {
   return `<p class="novidade" data-mudou>${icone("relogio")} <span>${esc(frase)}</span></p>`;
 }
 
+// quem vai, pra turma se ver: "você" primeiro (se confirmou), depois os outros com o primeiro nome e a inicial;
+// até 5 nomes e "e mais N", pra a linha não virar um parágrafo na turma grande
+const MAX_NOMES = 5;
+function fraseQuemVai(a) {
+  const nomes = [...(a.minha === true ? ["você"] : []), ...(a.quem_vai || [])];
+  if (!nomes.length) return "";
+  const mostra = nomes.slice(0, MAX_NOMES), resto = nomes.length - mostra.length;
+  const partes = resto ? [...mostra, `mais ${resto}`] : mostra;
+  return `: ${partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : partes[0]}`;
+}
+
 // a atividade que o personal desmarcou e que a aluna tinha confirmado: só o aviso, sem os botões de responder
 const cartaoDesmarcada = (a) => `
     <article class="cartao" data-desmarcada="${a.id}" aria-labelledby="desm-${a.id}">
@@ -136,7 +147,7 @@ function blocoAtividades() {
       <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
       <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
       ${a.descricao ? `<p class="descricao">${esc(a.descricao)}</p>` : ""}
-      <p class="linha suave">${icone("pessoas")} <span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span></p>
+      <p class="linha suave">${icone("pessoas")} <span><span class="vao">${a.vao} ${a.vao === 1 ? "confirmado" : "confirmados"}</span><span class="quem-vai">${esc(fraseQuemVai(a))}</span></span></p>
       <div class="par" role="group" aria-label="Você vai em ${esc(a.titulo)}?">
         <button class="botao secundario" type="button" data-vai="1" aria-pressed="${a.minha === true}">Vou</button>
         <button class="botao secundario" type="button" data-vai="0" aria-pressed="${a.minha === false}">Não vou</button>

@@ -392,6 +392,33 @@ test("atividades extras: a corrida na praia aparece e a confirmação conta", as
   await s.fechar();
 });
 
+test("atividades extras: a turma vê o primeiro nome e a inicial de quem vai, e nada de quem não vai", async () => {
+  const s = await subir();
+  const daAluna = async (chave, titulo) => (await s.pedir(`/api/aluno/${chave}/atividades`)).corpo.find((a) => a.titulo === titulo);
+  // a demonstração: na corrida, Pedro, Júlia e Carlos vão; a Bianca disse que não vai
+  let corrida = await daAluna("demo", "Corrida na praia");
+  assert.deepEqual(corrida.quem_vai, ["Carlos M.", "Júlia R.", "Pedro L."], "primeiro nome e inicial, em ordem de nome");
+  assert.equal(corrida.vao, 3);
+  const texto = JSON.stringify((await s.pedir("/api/aluno/demo/atividades")).corpo);
+  assert.ok(!/Bianca|Alves/.test(texto), "de quem disse que não vai, nada");
+  assert.ok(!/Lima|Rocha|Mendes/.test(texto), "o sobrenome inteiro não sai pra turma");
+  assert.deepEqual((await daAluna("demo", "Aulão funcional no parque")).quem_vai, ["Pedro L."]);
+  // a Marina confirma: ela não se vê na lista (é o "Você confirmou"), mas o Pedro passa a ver ela
+  await s.pedir(`/api/aluno/demo/atividades/${corrida.id}/presenca`, { vai: true });
+  corrida = await daAluna("demo", "Corrida na praia");
+  assert.deepEqual([corrida.quem_vai, corrida.vao, corrida.minha], [["Carlos M.", "Júlia R.", "Pedro L."], 4, true]);
+  assert.deepEqual((await daAluna("pedro-demo", "Corrida na praia")).quem_vai, ["Carlos M.", "Júlia R.", "Marina S."]);
+  // muda de ideia: sai da lista dos outros
+  await s.pedir(`/api/aluno/demo/atividades/${corrida.id}/presenca`, { vai: false });
+  assert.deepEqual((await daAluna("pedro-demo", "Corrida na praia")).quem_vai, ["Carlos M.", "Júlia R."]);
+  assert.ok(!JSON.stringify((await s.pedir("/api/aluno/pedro-demo/atividades")).corpo).includes("Marina"), "quem não vai some do que a turma vê");
+  // a desmarcada só traz o aviso, sem nomes; e sem a chave de um aluno da turma, nada
+  const pedal = (await s.pedir("/api/aluno/pedro-demo/atividades")).corpo.find((a) => a.desmarcada);
+  assert.equal(pedal.quem_vai, undefined);
+  assert.equal((await s.pedir("/api/aluno/nao-e-da-turma/atividades")).status, 404);
+  await s.fechar();
+});
+
 test("atividades extras: resposta sem sim/não, atividade que não existe e atividade que já passou", async () => {
   const s = await subir();
   const id = (await s.pedir("/api/aluno/demo/atividades")).corpo[0].id;
