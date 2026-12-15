@@ -35,6 +35,33 @@
    "tipo": "passo",
    "texto": "Fechando: verificar, registrar e portão",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T16:12:10.153Z",
+   "tipo": "fim_rodada",
+   "texto": "Desafio do mês, pedaço 4: a frase da presença de hoje no Plano",
+   "commit": "d359515",
+   "portao": "PASSA",
+   "pra_ver": "/a/demo",
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797366600000,
+    "excedente": false
+   },
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T16:12:10.254Z",
+   "tipo": "fim",
+   "motivo": "rodada de teste pedida pelo dono (guia web nos papéis)",
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797366600000,
+    "excedente": false
+   },
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -72,5 +99,5 @@
   }
  ],
  "id": "2026-12-15T16:00:33.594Z",
- "atualizado": "2026-12-15T16:10:22.981Z"
+ "atualizado": "2026-12-15T16:12:10.254Z"
 }
