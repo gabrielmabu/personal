@@ -89,6 +89,16 @@
    "tipo": "passo",
    "texto": "Rodada registrada; devolvo ao orquestrador a pasta, os números e as observações de design",
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-15T04:43:38.489Z",
+   "tipo": "fim_rodada",
+   "texto": "O e2e em pedaços (784 → 376 linhas) + juiz cego: 11 não atendem (o atualizado agora piorou)",
+   "commit": "09ba894",
+   "portao": "PASSA",
+   "pra_ver": "https://github.com/gabrielmabu/personal/tree/main/test",
+   "tokens": 493685,
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -118,5 +128,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:38:47.429Z"
+ "atualizado": "2026-12-15T04:43:38.489Z"
 }
