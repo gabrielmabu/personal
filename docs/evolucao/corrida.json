@@ -819,6 +819,14 @@
    "pra_ver": "https://github.com/gabrielmabu/personal/blob/main/lib/demo.js",
    "tokens": 484961,
    "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T00:33:20.314Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "produto",
+   "item": "(design) \"Atualizado agora\" e o aviso sem conexão",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -839,5 +847,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:33:15.779Z"
+ "atualizado": "2026-12-15T00:33:20.314Z"
 }
