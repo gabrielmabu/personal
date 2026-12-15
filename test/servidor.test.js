@@ -285,6 +285,58 @@ test("ranking da turma sem nenhuma presença chama pra começar", async () => {
   await s.fechar();
 });
 
+// "Como foi o treino?": logo depois de "Treinei hoje", a aluna diz Leve, Na medida ou Pesado demais (pode pular)
+test("como foi o treino: só as 3 respostas, uma por dia, só com a presença de hoje marcada (responder de novo troca)", async () => {
+  let agora = Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 no Brasil (já é 15/12 em UTC)
+  const s = await subir({ agora: () => agora });
+  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get("Marina Souza").id;
+  const respostas = () => s.db.prepare("SELECT dia, esforco FROM checkins WHERE aluno_id = ? AND esforco IS NOT NULL ORDER BY dia").all(marina).map((c) => ({ ...c }));
+  const responder = (esforco, chave = "demo") => s.pedir(`/api/aluno/${chave}/checkin/esforco`, esforco === undefined ? {} : { esforco });
+  // sem presença hoje, não dá pra dizer como foi: frase inteira, e nada guardado
+  const antes = await responder("pesado");
+  assert.equal(antes.status, 409);
+  assert.equal(antes.corpo.erro, "Marque a presença de hoje antes de dizer como foi o treino.");
+  assert.deepEqual(respostas(), []);
+  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null);
+
+  await s.pedir("/api/aluno/demo/checkin", {});
+  const r = await responder("pesado");
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.corpo, { ok: true, dia: "2026-12-14", esforco: "pesado" }, "o dia é o do Brasil, não o de UTC");
+  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, "pesado", "o plano devolve a resposta de hoje");
+  // só as 3 respostas: o resto é recusado com frase, e a de antes fica
+  for (const ruim of ["muito", "Pesado", "pesado demais", "", null, 3, true, undefined]) {
+    const x = await responder(ruim);
+    assert.equal(x.status, 400, `recusa ${JSON.stringify(ruim)}`);
+    assert.equal(x.corpo.erro, "Escolha uma das respostas: Leve, Na medida ou Pesado demais.");
+  }
+  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
+  // responder de novo no mesmo dia troca, não duplica (uma presença, uma resposta)
+  assert.equal((await responder("leve")).status, 200);
+  assert.equal((await responder("na_medida")).status, 200);
+  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "na_medida" }]);
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ? AND dia = ?").get(marina, "2026-12-14").n, 1);
+  // desfazer a presença leva a resposta junto
+  await s.pedir("/api/aluno/demo/checkin/desfazer", {});
+  assert.deepEqual(respostas(), []);
+  await s.pedir("/api/aluno/demo/checkin", {});
+  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null, "presença marcada de novo começa sem resposta");
+  await responder("pesado");
+  // virou o dia (0h01 de 15/12 no Brasil): a resposta de ontem não se muda mais, e hoje sem presença é recusado
+  agora = Date.parse("2026-12-15T03:01:00Z");
+  assert.equal((await responder("leve")).status, 409);
+  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
+  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null);
+  // só a da própria aluna: a do Carlos não mexe na da Marina; link errado responde com frase
+  await s.pedir("/api/aluno/carlos-demo/checkin", {});
+  assert.equal((await responder("leve", "carlos-demo")).status, 200);
+  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
+  const errado = await responder("leve", "nao-existe");
+  assert.equal(errado.status, 404);
+  assert.equal(errado.corpo.erro, "Não achei esse aluno. Peça ao seu personal o link de novo.");
+  await s.fechar();
+});
+
 test("'hoje' é no fuso do Brasil: 22h de um dia não vira o dia seguinte", async () => {
   const agora = () => Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 em Brasília
   const s = await subir({ agora });

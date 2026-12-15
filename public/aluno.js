@@ -5,6 +5,23 @@ const base = `/api/aluno/${encodeURIComponent(chave)}`;
 let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
 // a carga de hoje: o exercício (posição no treino escolhido) com o campo aberto, o que acabou de ser anotado e o erro
 let anotando = null, anotada = null, erroCarga = "";
+// "Como foi o treino?": se a resposta acabou de ser guardada (pra dizer que guardou) e o erro
+let esforcoGuardado = false, erroEsforco = "";
+const ESFORCOS = [["leve", "Leve"], ["na_medida", "Na medida"], ["pesado", "Pesado demais"]];
+
+// logo depois de "Treinei hoje": três toques, nenhum obrigatório (pular é não tocar); tocar de novo troca a resposta
+function blocoComoFoi() {
+  const atual = dados.esforco_hoje;
+  const rotulo = (ESFORCOS.find(([v]) => v === atual) || [])[1];
+  return `<div class="como-foi" role="group" aria-labelledby="titulo-como-foi">
+      <p id="titulo-como-foi"><strong>Como foi o treino?</strong> <span class="suave">Se quiser, responda: o seu personal vê no painel dele.</span></p>
+      <div class="escala">
+        ${ESFORCOS.map(([v, t]) => `<button class="botao secundario" type="button" data-esforco="${v}" aria-pressed="${atual === v}">${t}</button>`).join("")}
+      </div>
+      ${esforcoGuardado && rotulo ? `<p class="etiqueta" id="esforco-guardado" role="status">${icone("check")} Resposta guardada: ${esc(rotulo)}.</p>` : ""}
+      ${erroEsforco ? `<p class="aviso" role="alert">${esc(erroEsforco)}</p>` : ""}
+    </div>`;
+}
 
 function cartaoPresenca() {
   const t = dados.treinos.find((x) => x.letra === escolhido);
@@ -15,6 +32,7 @@ function cartaoPresenca() {
       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
       <p>Ela já conta no ranking da turma.</p>
       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
+      ${blocoComoFoi()}
       <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
       ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
     </section>`;
@@ -161,7 +179,7 @@ document.addEventListener("click", async (ev) => {
   if (ev.target.closest("#treinei")) {
     const b = ev.target.closest("#treinei"); b.disabled = true;
     const t = dados.treinos.find((x) => x.letra === escolhido);
-    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; dados = await api(base); }
+    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; esforcoGuardado = false; erroEsforco = ""; dados = await api(base); }
     catch (e) { erroPresenca = e.message; }
     desenhar(); return;
   }
@@ -171,6 +189,15 @@ document.addEventListener("click", async (ev) => {
     try { await api(`${base}/checkin/desfazer`, {}); erroPresenca = ""; desfeita = true; dados = await api(base); }
     catch (e) { erroPresenca = e.message; }
     desenhar(); return;
+  }
+  // "Como foi o treino?": guarda a resposta na presença de hoje e devolve o foco ao botão tocado
+  const esforco = ev.target.closest("[data-esforco]");
+  if (esforco) {
+    const v = esforco.dataset.esforco; esforco.disabled = true;
+    try { await api(`${base}/checkin/esforco`, { esforco: v }); erroEsforco = ""; esforcoGuardado = true; dados = await api(base); }
+    catch (e) { erroEsforco = e.message; }
+    desenhar();
+    document.querySelector(`[data-esforco="${v}"]`)?.focus(); return;
   }
   const vai = ev.target.closest("[data-vai]");
   if (vai) {

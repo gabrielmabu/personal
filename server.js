@@ -43,6 +43,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
   app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
   app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
+  // "Como foi o treino?", depois da presença de hoje: { esforco: "leve" | "na_medida" | "pesado" }
+  app.post("/api/aluno/:chave/checkin/esforco", comAluno((a, req) => T.responderEsforco(db, a, (req.body || {}).esforco, agora())));
   // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
   app.post("/api/aluno/:chave/carga", comAluno((a, req) => Cargas.anotar(db, a, req.body, agora())));
   app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));

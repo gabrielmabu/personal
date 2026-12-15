@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:14 — Dev + Teste: "Como foi o treino?" depois do check-in, e quem achou pesado demais no Painel
+
+Commit `70f787c (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Depois de "Treinei hoje", o personal não sabia se o treino estava pesado: o aluno sofre na máquina e desiste sem dizer
+- Teste: persona a aluna que muda de ideia, a 327px: trocou Pesado demais por Na medida (o Painel volta a dizer treinou hoje), desfez a presença (a pergunta some junto e volta sem resposta) e marcou pelo ranking (a pergunta aparece no plano); nenhum defeito, os caminhos viraram conferências em test/e2e-como-foi.js
+
+**Implementado**
+
+- Logo depois de Treinei hoje, a aluna toca em Leve, Na medida ou Pesado demais (pode pular); tocar de novo troca, e a resposta vai com a presença de hoje (POST /api/aluno/:chave/checkin/esforco, também na demonstração do Pages)
+- No Painel do personal, a linha de quem achou o último treino pesado demais diz isso (achou pesado demais ontem), numa linha só; na demonstração, o Pedro
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → a linha do Pedro diz achou pesado demais ontem; e em https://gabrielmabu.github.io/personal/app/a/demo/ → toque em Treinei hoje e em Pesado demais
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2628 linhas · maior arquivo public/plano.js (283) · 62 testes do servidor · 216 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +283 −7 em 17 arquivo(s) ([o que mudou](2026-12-14-2114-dev/mudancas.diff))
+
+<img src="2026-12-14-2114-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-2114-dev/2f-plano-como-foi.jpg" width="160" alt="Plano de treinos — depois de responder Como foi o treino?"> <img src="2026-12-14-2114-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-2114-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2114-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 21:05 — Dev + Produto: O teste do servidor em pedaços, passos 2 e 3: o plano e o painel do personal em arquivos próprios
 
 Commit `cdececf (a rodada sobe no commit seguinte)`

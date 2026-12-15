@@ -1,0 +1,536 @@
+diff --git a/demo/api.js b/demo/api.js
+index 14d2d73..395b692 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -20,6 +20,7 @@ const ROTAS = [
+   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+   ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
+   ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
+   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 7a7d6f8..32f52fa 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -33,7 +33,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-14, `6adfc97`; o teste do servidor guarda uma carga por exercício e por dia com teto de 30 letras e falha sem a entrega; o e2e anota 34 kg a 327px e vê "Você usou 34 kg hoje." depois de recarregar; também na demonstração do Pages) A aluna anota a carga que usou em cada exercício, e o plano mostra a última carga ao lado da prescrita. Serve: tarefa 1. Pronto quando: teste do servidor guarda a carga por exercício e por dia (com teto de tamanho), e o e2e anota e vê a carga depois de recarregar. Dividido em 2 pedaços (este é o 1º: a aluna anota e vê a última).
+ - [x] (2026-12-14, `871a3f3`; o teste do servidor devolve `hoje` e `ultimas_cargas` no plano do personal só com a chave dele (403 sem ela, sem vazar a carga), cada aluno com a dele e a cópia do plano sem as cargas da origem, e falha sem a entrega; o e2e anota 34 kg como aluna e vê "Marina usou 34 kg hoje." no editor a 327px; também na demonstração do Pages) Carga, pedaço 2: no editor do plano, o personal vê ao lado da carga prescrita a última que o aluno anotou ("usou 34 kg em 14/12"), pra saber quando subir a carga. Serve: tarefa 1. Pronto quando: teste do servidor devolve a última carga de cada exercício no plano do personal (só com a chave do personal); o e2e anota como aluna e vê a carga no editor a 327px.
+ - [x] (2026-12-14, `6cc8461`; o teste do servidor troca a chave só com a chave do personal e o link antigo dá 404 (falha sem a entrega); o e2e gera o link novo a 327px, copia e abre, e o antigo diz "Peça ao seu personal o link de novo."; também na demonstração do Pages. O botão mora no plano do aluno, não na linha do Painel, que é lista compacta) Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+-- [ ] "Como foi o treino?" depois do check-in: logo depois de "Treinei hoje", a aluna toca em **Leve**, **Na medida** ou **Pesado demais** (pode pular), e no Painel do personal a linha de quem marcou "Pesado demais" no último treino diz isso ("achou pesado demais ontem"). Serve: tarefas 1 e 4 (o personal ajusta a carga do plano antes de o aluno desistir; o personal online não vê o aluno sofrer na máquina). Por quê: escala curta de esforço depois do treino é o padrão dos apps de treinador (CoachRx, Freeletics) e "dizer que a carga estava pesada" é pedido no fórum de ideias do Trainerize (14/12/2026). Pronto quando: o teste do servidor aceita só as 3 respostas, uma por dia e só com presença marcada hoje (troca, não duplica), devolve a do último treino na lista do personal só com a chave dele, e falha sem a entrega; o e2e marca "Pesado demais" a 327px como a aluna e vê a frase na linha dela no Painel; a demonstração do Pages tem um aluno com "Pesado demais" pra o dono ver.
++- [~] "Como foi o treino?" depois do check-in: logo depois de "Treinei hoje", a aluna toca em **Leve**, **Na medida** ou **Pesado demais** (pode pular), e no Painel do personal a linha de quem marcou "Pesado demais" no último treino diz isso ("achou pesado demais ontem"). Serve: tarefas 1 e 4 (o personal ajusta a carga do plano antes de o aluno desistir; o personal online não vê o aluno sofrer na máquina). Por quê: escala curta de esforço depois do treino é o padrão dos apps de treinador (CoachRx, Freeletics) e "dizer que a carga estava pesada" é pedido no fórum de ideias do Trainerize (14/12/2026). Pronto quando: o teste do servidor aceita só as 3 respostas, uma por dia e só com presença marcada hoje (troca, não duplica), devolve a do último treino na lista do personal só com a chave dele, e falha sem a entrega; o e2e marca "Pesado demais" a 327px como a aluna e vê a frase na linha dela no Painel; a demonstração do Pages tem um aluno com "Pesado demais" pra o dono ver.
+ 
+ ## Prioridade média
+ 
+diff --git a/lib/banco.js b/lib/banco.js
+index 1ce98f5..75b5e5b 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -43,6 +43,8 @@ CREATE TABLE IF NOT EXISTS checkins (
+   treino_id INTEGER REFERENCES treinos(id),
+   -- a letra do treino feito, guardada na presença: o treino pode sair do plano depois, e o histórico continua dizendo "B"
+   letra TEXT,
++  -- "Como foi o treino?": a resposta da aluna depois de marcar a presença (null = não respondeu, pulou)
++  esforco TEXT CHECK (esforco IN ('leve', 'na_medida', 'pesado')),
+   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
+   UNIQUE (aluno_id, dia)
+ );
+@@ -89,6 +91,10 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
+     db.exec("ALTER TABLE checkins ADD COLUMN letra TEXT");
+     db.exec("UPDATE checkins SET letra = (SELECT t.letra FROM treinos t WHERE t.id = checkins.treino_id) WHERE treino_id IS NOT NULL");
+   }
++  // banco de antes do "Como foi o treino?": acrescenta a resposta na presença
++  if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "esforco")) {
++    db.exec("ALTER TABLE checkins ADD COLUMN esforco TEXT CHECK (esforco IN ('leve', 'na_medida', 'pesado'))");
++  }
+   return db;
+ }
+ 
+diff --git a/lib/demo.js b/lib/demo.js
+index a05c946..0dfa5be 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -69,6 +69,9 @@ function semear(db, agora) {
+     ["supino reto com halteres", -17, "12 kg cada"], ["supino reto com halteres", -5, "14 kg cada"],
+     ["puxada na frente", -5, "45 kg"], ["remada baixa", -5, "35 kg"],
+   ]) insCarga.run(ids.demo, exercicio, diaMais(dia, dias), carga);
++  // "Como foi o treino?": o Pedro (5 dias seguidos) achou o de ontem pesado demais — o painel do personal mostra na
++  // linha dele. Os outros não responderam (pular vale), e ninguém dos momentos que escrevem no banco é o Pedro
++  db.prepare("UPDATE checkins SET esforco = 'pesado' WHERE aluno_id = ? AND dia = ?").run(ids["pedro-demo"], diaMais(dia, -1));
+   // a corrida na praia: o próximo sábado depois de hoje, às 6h30
+   const semana = new Date(dia + "T12:00:00Z").getUTCDay();
+   const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);
+diff --git a/lib/personal.js b/lib/personal.js
+index a4bb4f8..ee3e2f5 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -40,13 +40,16 @@ const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date
+ 
+ // a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou), se marcou presença hoje
+ // (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje"), e há quantos dias não marca
+-// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu
++// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu, e como o aluno achou o último treino
+ function listarAlunos(db, agora) {
+   const dia = hoje(agora);
+   const alunos = db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
+     (SELECT MAX(c.dia) FROM checkins c WHERE c.aluno_id = a.id AND c.dia <= ?) AS ultima
+     FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
+-  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null })) };
++  // "Como foi o treino?": a resposta do ÚLTIMO treino (null = não respondeu); o painel diz "achou pesado demais ontem"
++  const esforco = db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?");
++  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null,
++    esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
+ }
+ 
+ module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
+diff --git a/lib/turma.js b/lib/turma.js
+index 7ffe851..45fdc9d 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -30,7 +30,8 @@ function plano(db, aluno, agora) {
+     const i = treinos.findIndex((t) => t.letra === ck.letra);
+     sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
+   }
+-  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
++  const esforcoHoje = checkinHoje ? db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, dia)?.esforco ?? null : null;
++  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, esforco_hoje: esforcoHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
+ }
+ 
+ const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+@@ -70,6 +71,19 @@ function desfazerPresenca(db, aluno, agora) {
+   return { ok: true, dia, desfeita: r.changes > 0 };
+ }
+ 
++// "Como foi o treino?": as 3 respostas (o personal vê a do último treino no painel dele)
++const ESFORCOS = ["leve", "na_medida", "pesado"];
++
++// a resposta vai na presença de HOJE (uma por dia: responder de novo troca). Sem presença hoje, não há o que responder;
++// a de ontem não se muda mais (o caminho não recebe dia, e o dia é sempre o de agora)
++function responderEsforco(db, aluno, esforco, agora) {
++  if (!ESFORCOS.includes(esforco)) return { erro: "Escolha uma das respostas: Leve, Na medida ou Pesado demais.", status: 400 };
++  const dia = hoje(agora);
++  const r = db.prepare("UPDATE checkins SET esforco = ? WHERE aluno_id = ? AND dia = ?").run(esforco, aluno.id, dia);
++  if (!r.changes) return { erro: "Marque a presença de hoje antes de dizer como foi o treino.", status: 409 };
++  return { ok: true, dia, esforco };
++}
++
+ // Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
+ // quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
+ function sequencias(db, ate) {
+@@ -141,4 +155,4 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
+   return { ok: true, vai, vao };
+ }
+ 
+-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
++module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+diff --git a/loop.config.json b/loop.config.json
+index e23d9c2..53a77c2 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -185,6 +185,26 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "2f-plano-como-foi.jpg",
++        "nome": "Plano de treinos — depois de responder Como foi o treino?",
++        "aparelho": "celular",
++        "momento_de": "Plano de treinos",
++        "passos": [
++          {
++            "ir": "/a/carlos-demo"
++          },
++          {
++            "esperar": "#presenca.feito [data-esforco]"
++          },
++          {
++            "tocar": "[data-esforco=\"na_medida\"]"
++          },
++          {
++            "esperar": "#esforco-guardado"
++          }
++        ]
++      },
+       {
+         "arquivo": "2d-plano-desfeito.jpg",
+         "nome": "Plano de treinos — depois de tocar em Não treinei hoje, desfazer",
+diff --git a/public/aluno.js b/public/aluno.js
+index 2a73ac7..a62ea17 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -5,6 +5,23 @@ const base = `/api/aluno/${encodeURIComponent(chave)}`;
+ let dados = null, atividades = [], escolhido = null, erroPresenca = "", erroAtividade = {}, desfeita = false;
+ // a carga de hoje: o exercício (posição no treino escolhido) com o campo aberto, o que acabou de ser anotado e o erro
+ let anotando = null, anotada = null, erroCarga = "";
++// "Como foi o treino?": se a resposta acabou de ser guardada (pra dizer que guardou) e o erro
++let esforcoGuardado = false, erroEsforco = "";
++const ESFORCOS = [["leve", "Leve"], ["na_medida", "Na medida"], ["pesado", "Pesado demais"]];
++
++// logo depois de "Treinei hoje": três toques, nenhum obrigatório (pular é não tocar); tocar de novo troca a resposta
++function blocoComoFoi() {
++  const atual = dados.esforco_hoje;
++  const rotulo = (ESFORCOS.find(([v]) => v === atual) || [])[1];
++  return `<div class="como-foi" role="group" aria-labelledby="titulo-como-foi">
++      <p id="titulo-como-foi"><strong>Como foi o treino?</strong> <span class="suave">Se quiser, responda: o seu personal vê no painel dele.</span></p>
++      <div class="escala">
++        ${ESFORCOS.map(([v, t]) => `<button class="botao secundario" type="button" data-esforco="${v}" aria-pressed="${atual === v}">${t}</button>`).join("")}
++      </div>
++      ${esforcoGuardado && rotulo ? `<p class="etiqueta" id="esforco-guardado" role="status">${icone("check")} Resposta guardada: ${esc(rotulo)}.</p>` : ""}
++      ${erroEsforco ? `<p class="aviso" role="alert">${esc(erroEsforco)}</p>` : ""}
++    </div>`;
++}
+ 
+ function cartaoPresenca() {
+   const t = dados.treinos.find((x) => x.letra === escolhido);
+@@ -15,6 +32,7 @@ function cartaoPresenca() {
+       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
+       <p>Ela já conta no ranking da turma.</p>
+       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
++      ${blocoComoFoi()}
+       <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
+       ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+     </section>`;
+@@ -161,7 +179,7 @@ document.addEventListener("click", async (ev) => {
+   if (ev.target.closest("#treinei")) {
+     const b = ev.target.closest("#treinei"); b.disabled = true;
+     const t = dados.treinos.find((x) => x.letra === escolhido);
+-    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; dados = await api(base); }
++    try { await api(`${base}/checkin`, { treino_id: t ? t.id : null }); erroPresenca = ""; desfeita = false; esforcoGuardado = false; erroEsforco = ""; dados = await api(base); }
+     catch (e) { erroPresenca = e.message; }
+     desenhar(); return;
+   }
+@@ -172,6 +190,15 @@ document.addEventListener("click", async (ev) => {
+     catch (e) { erroPresenca = e.message; }
+     desenhar(); return;
+   }
++  // "Como foi o treino?": guarda a resposta na presença de hoje e devolve o foco ao botão tocado
++  const esforco = ev.target.closest("[data-esforco]");
++  if (esforco) {
++    const v = esforco.dataset.esforco; esforco.disabled = true;
++    try { await api(`${base}/checkin/esforco`, { esforco: v }); erroEsforco = ""; esforcoGuardado = true; dados = await api(base); }
++    catch (e) { erroEsforco = e.message; }
++    desenhar();
++    document.querySelector(`[data-esforco="${v}"]`)?.focus(); return;
++  }
+   const vai = ev.target.closest("[data-vai]");
+   if (vai) {
+     const id = Number(vai.closest("[data-atividade]").dataset.atividade);
+diff --git a/public/estilo.css b/public/estilo.css
+index 335e4f1..2a5e0bd 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -148,6 +148,13 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .treinou { color: var(--ok); font-weight: 600; }
+ /* quem sumiu do treino (7 dias ou mais, ou nunca marcou): o vermelho dos avisos, não o laranja das ações */
+ .sumiu { color: #991b1b; font-weight: 600; }
++/* "Como foi o treino?": as três respostas lado a lado; o texto quebra dentro do botão, nunca é cortado */
++.como-foi { display: grid; gap: 8px; }
++.como-foi p { margin: 0; }
++.escala { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
++.escala .botao { padding: 8px 6px; line-height: 1.2; }
++/* quem achou o último treino pesado demais, no painel: o vermelho dos avisos */
++.pesado { color: #991b1b; font-weight: 600; }
+ .atividade-personal { padding: 4px; gap: 0; }
+ .atividade-personal h3 { margin: 0; }
+ .abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
+diff --git a/public/personal.js b/public/personal.js
+index 3d2d7db..a0d3af3 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -40,6 +40,10 @@ function frequencia(a) {
+   if (a.dias_sem_treinar >= SUMIU_DIAS) return `<span class="sumiu">há ${a.dias_sem_treinar} dias sem treinar</span>`;
+   return "";
+ }
++// "Como foi o treino?": quem achou o último treino pesado demais (o personal ajusta a carga antes de o aluno desistir)
++const quando = (dias) => dias === 0 ? "hoje" : dias === 1 ? "ontem" : `há ${dias} dias`;
++const achouPesado = (a) => a.esforco_ultimo_treino === "pesado" && a.dias_sem_treinar !== null
++  ? `<span class="pesado">achou pesado demais ${quando(a.dias_sem_treinar)}</span>` : "";
+ // quem sumiu vai no alto: há mais dias primeiro, depois quem ainda não treinou; o resto fica na ordem do nome
+ const emOrdem = (lista) => [...lista.filter((a) => a.dias_sem_treinar !== null && sumiu(a)).sort((x, y) => y.dias_sem_treinar - x.dias_sem_treinar),
+   ...lista.filter((a) => a.dias_sem_treinar === null), ...lista.filter((a) => !sumiu(a))];
+@@ -49,7 +53,9 @@ function linhaAluno(a) {
+   const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
+   const freq = frequencia(a);
+   // quem sumiu e já tem plano: o aviso no lugar da contagem dos treinos, pra a linha caber numa só a 327px
+-  const detalhe = sumiu(a) && a.treinos ? freq : `${plano}${freq ? ` · ${freq}` : ""}`;
++  // quem achou pesado demais (e não sumiu): a frase no lugar da contagem dos treinos (e do "treinou hoje", que ela já diz)
++  const pesado = sumiu(a) ? "" : achouPesado(a);
++  const detalhe = sumiu(a) && a.treinos ? freq : pesado ? (a.treinos ? pesado : `${plano} · ${pesado}`) : `${plano}${freq ? ` · ${freq}` : ""}`;
+   return `<li${sumiu(a) ? " data-sumiu" : ""}><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
+       <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${detalhe}</small></span>
+       ${icone("abrir")}</a></li>`;
+diff --git a/server.js b/server.js
+index 9c3c7dd..299e4f6 100644
+--- a/server.js
++++ b/server.js
+@@ -43,6 +43,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
+   app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
+   app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
++  // "Como foi o treino?", depois da presença de hoje: { esforco: "leve" | "na_medida" | "pesado" }
++  app.post("/api/aluno/:chave/checkin/esforco", comAluno((a, req) => T.responderEsforco(db, a, (req.body || {}).esforco, agora())));
+   // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
+   app.post("/api/aluno/:chave/carga", comAluno((a, req) => Cargas.anotar(db, a, req.body, agora())));
+   app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 0d61f7b..3b235f4 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -105,6 +105,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o painel do personal lista os 6 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (6)");
+     conferir("demonstração estática: o Diego, que sumiu há 8 dias, vem no alto do painel dizendo isso", (await p.locator(".alunos li").first().innerText()).includes("Diego Ramos") && (await p.locator(".alunos li").first().locator(".sumiu").innerText()) === "há 8 dias sem treinar");
++    conferir("demonstração estática: o Pedro, que achou o treino de ontem pesado demais, tem isso na linha dele no painel", (await p.locator(".alunos li", { hasText: "Pedro Lima" }).locator(".pesado").innerText().catch(() => "")) === "achou pesado demais ontem");
+     await p.fill("#nome", "Rafaela Costa");
+     await p.tap("#cadastrar");
+     await p.waitForSelector("#novo");
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 752f71e..990b7c5 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -74,6 +74,12 @@ const PEDIDOS = [
+   ["POST", "/api/personal/alunos/3/link-novo", "{}", true],
+   ["POST", "/api/personal/alunos/99/link-novo", "{}", true],
+   ["GET", "/api/aluno/julia-demo"],
++  // "Como foi o treino?": a Marina (com a presença de hoje) acha pesado demais; resposta fora das 3 e quem não marcou
++  // presença hoje (a Bianca) são recusados com frase; o personal vê na lista
++  ["POST", "/api/aluno/demo/checkin/esforco", '{"esforco":"pesado"}'],
++  ["POST", "/api/aluno/demo/checkin/esforco", '{"esforco":"muito"}'],
++  ["POST", "/api/aluno/bianca-demo/checkin/esforco", '{"esforco":"leve"}'],
++  ["GET", "/api/personal/alunos", null, true],
+   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
+   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+   ["GET", "/api/aluno/demo/ranking"],
+@@ -125,6 +131,9 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
+   const julia = PEDIDOS.findIndex(([m, c]) => m === "GET" && c === "/api/aluno/julia-demo");
+   assert.deepEqual([servidor[julia - 3].status, servidor[julia - 2].status, servidor[julia - 1].status, servidor[julia].status], [403, 201, 404, 404], "link novo: sem a chave recusa, com ela troca, e o link antigo da Júlia dá 404");
++  const esf = PEDIDOS.findIndex(([, c]) => c === "/api/aluno/demo/checkin/esforco");
++  assert.deepEqual([servidor[esf].status, servidor[esf + 1].status, servidor[esf + 2].status], [200, 400, 409], "como foi o treino: responde, recusa fora das 3 e sem presença hoje");
++  assert.deepEqual(servidor[esf + 3].corpo.alunos.filter((a) => a.esforco_ultimo_treino === "pesado").map((a) => a.nome), ["Marina Souza", "Pedro Lima"], "o painel vê quem achou pesado demais");
+   const fim = servidor.length;
+   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
+   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
+diff --git a/test/e2e.js b/test/e2e.js
+index 20c7b82..d4ab56b 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -8,6 +8,7 @@ const { chromium } = require("playwright");
+ const AXE = require.resolve("axe-core/axe.min.js");
+ const { conferirDemoEstatica } = require("./demo-estatica");
+ const { conferirIconesDoPersonal, conferirIconesDaAluna } = require("./e2e-atividades");
++const { conferirComoFoiOTreino } = require("./e2e-como-foi");
+ 
+ const LARGURA = 327;
+ let falhas = 0;
+@@ -758,6 +759,9 @@ async function ilustracao(p, sel, tela) {
+     await regua(v, "painel sem aluno");
+     await ctx4.close();
+ 
++    // 11a. "Como foi o treino?": a Júlia acha pesado demais e o personal vê no Painel (test/e2e-como-foi.js)
++    await conferirComoFoiOTreino({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
++
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });
+   } catch (e) {
+diff --git a/test/personal.test.js b/test/personal.test.js
+index dbce9fa..5c61c5e 100644
+--- a/test/personal.test.js
++++ b/test/personal.test.js
+@@ -49,6 +49,36 @@ test("painel do personal: presença marcada pra depois de hoje não zera os dias
+   await s.fechar();
+ });
+ 
++test("painel do personal: a lista diz como o aluno achou o último treino, só com a chave do personal", async () => {
++  // 22h de 14/12 no Brasil. Na demonstração, o Pedro treinou ontem e achou pesado demais; ninguém mais respondeu
++  let agora = Date.parse("2026-12-15T01:00:00Z");
++  const s = await subirComBase({ agora: () => agora });
++  const p = comChave(s, "personal-demo");
++  const esforcos = async () => Object.fromEntries((await p.listar()).corpo.alunos.map((a) => [a.nome, a.esforco_ultimo_treino]));
++  assert.deepEqual(await esforcos(), { "Bianca Alves": null, "Carlos Mendes": null, "Diego Ramos": null, "Júlia Rocha": null, "Marina Souza": null, "Pedro Lima": "pesado" });
++  const aluno = (chave, rota, corpo) => fetch(`${s.base}/api/aluno/${chave}${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
++  // a Marina treina hoje e acha pesado demais: a lista dela passa a dizer isso
++  await aluno("demo", "/checkin", {});
++  assert.equal((await aluno("demo", "/checkin/esforco", { esforco: "pesado" })).status, 200);
++  assert.equal((await esforcos())["Marina Souza"], "pesado");
++  // é a do ÚLTIMO treino: o Pedro treina hoje e não responde (pulou) — o "pesado" de ontem sai da linha dele
++  await aluno("pedro-demo", "/checkin", {});
++  assert.equal((await esforcos())["Pedro Lima"], null);
++  await aluno("pedro-demo", "/checkin/esforco", { esforco: "na_medida" });
++  assert.equal((await esforcos())["Pedro Lima"], "na_medida");
++  // virou o dia: o último treino da Marina foi ontem, e a resposta continua valendo (a tela diz "ontem")
++  agora = Date.parse("2026-12-15T03:01:00Z");
++  const marina = (await p.listar()).corpo.alunos.find((a) => a.nome === "Marina Souza");
++  assert.deepEqual([marina.esforco_ultimo_treino, marina.dias_sem_treinar], ["pesado", 1]);
++  // sem a chave (ou com a errada), nada: nem a lista, nem a resposta de ninguém
++  for (const chave of [undefined, "chave-errada"]) {
++    const sem = await comChave(s, chave).listar();
++    assert.equal(sem.status, 403);
++    assert.ok(!JSON.stringify(sem.corpo).includes("esforco") && !JSON.stringify(sem.corpo).includes("pesado"));
++  }
++  await s.fechar();
++});
++
+ // o painel do personal: cadastra o aluno só com o nome e devolve o link dele
+ test("painel do personal: a página /personal é servida", async () => {
+   const s = await subir();
+diff --git a/test/servidor.test.js b/test/servidor.test.js
+index 538566b..f765847 100644
+--- a/test/servidor.test.js
++++ b/test/servidor.test.js
+@@ -285,6 +285,58 @@ test("ranking da turma sem nenhuma presença chama pra começar", async () => {
+   await s.fechar();
+ });
+ 
++// "Como foi o treino?": logo depois de "Treinei hoje", a aluna diz Leve, Na medida ou Pesado demais (pode pular)
++test("como foi o treino: só as 3 respostas, uma por dia, só com a presença de hoje marcada (responder de novo troca)", async () => {
++  let agora = Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 no Brasil (já é 15/12 em UTC)
++  const s = await subir({ agora: () => agora });
++  const marina = s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get("Marina Souza").id;
++  const respostas = () => s.db.prepare("SELECT dia, esforco FROM checkins WHERE aluno_id = ? AND esforco IS NOT NULL ORDER BY dia").all(marina).map((c) => ({ ...c }));
++  const responder = (esforco, chave = "demo") => s.pedir(`/api/aluno/${chave}/checkin/esforco`, esforco === undefined ? {} : { esforco });
++  // sem presença hoje, não dá pra dizer como foi: frase inteira, e nada guardado
++  const antes = await responder("pesado");
++  assert.equal(antes.status, 409);
++  assert.equal(antes.corpo.erro, "Marque a presença de hoje antes de dizer como foi o treino.");
++  assert.deepEqual(respostas(), []);
++  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null);
++
++  await s.pedir("/api/aluno/demo/checkin", {});
++  const r = await responder("pesado");
++  assert.equal(r.status, 200);
++  assert.deepEqual(r.corpo, { ok: true, dia: "2026-12-14", esforco: "pesado" }, "o dia é o do Brasil, não o de UTC");
++  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, "pesado", "o plano devolve a resposta de hoje");
++  // só as 3 respostas: o resto é recusado com frase, e a de antes fica
++  for (const ruim of ["muito", "Pesado", "pesado demais", "", null, 3, true, undefined]) {
++    const x = await responder(ruim);
++    assert.equal(x.status, 400, `recusa ${JSON.stringify(ruim)}`);
++    assert.equal(x.corpo.erro, "Escolha uma das respostas: Leve, Na medida ou Pesado demais.");
++  }
++  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
++  // responder de novo no mesmo dia troca, não duplica (uma presença, uma resposta)
++  assert.equal((await responder("leve")).status, 200);
++  assert.equal((await responder("na_medida")).status, 200);
++  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "na_medida" }]);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ? AND dia = ?").get(marina, "2026-12-14").n, 1);
++  // desfazer a presença leva a resposta junto
++  await s.pedir("/api/aluno/demo/checkin/desfazer", {});
++  assert.deepEqual(respostas(), []);
++  await s.pedir("/api/aluno/demo/checkin", {});
++  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null, "presença marcada de novo começa sem resposta");
++  await responder("pesado");
++  // virou o dia (0h01 de 15/12 no Brasil): a resposta de ontem não se muda mais, e hoje sem presença é recusado
++  agora = Date.parse("2026-12-15T03:01:00Z");
++  assert.equal((await responder("leve")).status, 409);
++  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
++  assert.equal((await s.pedir("/api/aluno/demo")).corpo.esforco_hoje, null);
++  // só a da própria aluna: a do Carlos não mexe na da Marina; link errado responde com frase
++  await s.pedir("/api/aluno/carlos-demo/checkin", {});
++  assert.equal((await responder("leve", "carlos-demo")).status, 200);
++  assert.deepEqual(respostas(), [{ dia: "2026-12-14", esforco: "pesado" }]);
++  const errado = await responder("leve", "nao-existe");
++  assert.equal(errado.status, 404);
++  assert.equal(errado.corpo.erro, "Não achei esse aluno. Peça ao seu personal o link de novo.");
++  await s.fechar();
++});
++
+ test("'hoje' é no fuso do Brasil: 22h de um dia não vira o dia seguinte", async () => {
+   const agora = () => Date.parse("2026-12-15T01:00:00Z"); // 22h de 14/12 em Brasília
+   const s = await subir({ agora });
+diff --git a/test/e2e-como-foi.js b/test/e2e-como-foi.js
+new file
+--- /dev/null
++++ b/test/e2e-como-foi.js
+@@ -0,0 +1,91 @@
++"use strict";
++// As conferências do e2e (test/e2e.js) do "Como foi o treino?": logo depois de "Treinei hoje", a aluna toca em Leve,
++// Na medida ou Pesado demais (pode pular), e o personal vê no Painel, na linha dela, "achou pesado demais hoje".
++// Mora fora do e2e.js pra ele não passar de 800 linhas. Roda no fim do e2e: a Júlia (que desfez a presença no passo
++// 6a) marca de novo aqui, e nenhuma conferência depois desta lê a linha dela.
++
++// os três botões da escala: o que cada um diz, se está apertado, se cabe inteiro e a altura do toque
++const escala = (p) => p.evaluate(() => [...document.querySelectorAll("[data-esforco]")].map((b) => {
++  const r = b.getBoundingClientRect();
++  return { v: b.dataset.esforco, texto: b.textContent.trim(), apertado: b.getAttribute("aria-pressed") === "true", alto: r.height, dentro: r.left >= 0 && r.right <= innerWidth, inteiro: b.scrollWidth <= b.clientWidth + 1 && b.scrollHeight <= b.clientHeight + 1 };
++}));
++
++// a linha de um aluno no Painel: o texto da frase "achou pesado demais", se cabe inteira, a altura e a menor das linhas
++const linhaDoPainel = (p, nome) => p.evaluate((nome) => {
++  const lis = [...document.querySelectorAll(".alunos li")];
++  const li = lis.find((x) => x.textContent.includes(nome));
++  const frase = li?.querySelector(".pesado"), caixa = frase?.getBoundingClientRect();
++  return { pesado: frase?.textContent ?? null, texto: li?.innerText ?? "", inteira: !!frase && caixa.right <= innerWidth && caixa.left >= 0 && frase.scrollWidth <= frase.clientWidth + 1,
++    alto: Math.round(li?.getBoundingClientRect().height || 0), altoMenor: Math.min(...lis.map((x) => Math.round(x.getBoundingClientRect().height))), primeiro: lis[0]?.textContent.includes("Diego Ramos"), rolaDeLado: document.documentElement.scrollWidth > innerWidth };
++}, nome);
++
++async function abrirPainel(p, base) {
++  await p.goto(base + "/personal#k=personal-demo");
++  await p.waitForSelector("#conteudo:not([hidden])");
++}
++
++async function conferirComoFoiOTreino({ browser, celular, base, conferir, regua, largura }) {
++  const ctx = await browser.newContext(celular);
++  const p = await ctx.newPage();
++  try {
++    // a demonstração: o Pedro achou o treino de ontem pesado demais, e o Painel diz isso na linha dele
++    await abrirPainel(p, base);
++    const pedro = await linhaDoPainel(p, "Pedro Lima");
++    conferir(`como foi: no Painel, a linha do Pedro diz "achou pesado demais ontem", inteira a ${largura}px ("${pedro.pesado}")`, pedro.pesado === "achou pesado demais ontem" && pedro.inteira && pedro.alto === pedro.altoMenor);
++
++    // a Júlia marca presença: logo embaixo, a pergunta e as três respostas, nenhuma apertada (pular é não tocar)
++    await p.goto(base + "/a/julia-demo");
++    await p.waitForSelector("#treinei");
++    await p.tap("#treinei");
++    await p.waitForSelector("#presenca.feito [data-esforco]");
++    const antes = await escala(p);
++    conferir("como foi: depois de \"Treinei hoje\", a pergunta e as três respostas aparecem, nenhuma escolhida", (await p.locator("#titulo-como-foi strong").innerText()) === "Como foi o treino?" && antes.map((b) => b.texto).join("|") === "Leve|Na medida|Pesado demais" && antes.every((b) => !b.apertado));
++    conferir(`como foi: as três respostas cabem a ${largura}px, inteiras e com 48px ou mais pro dedo (${JSON.stringify(antes.map((b) => [b.texto, Math.round(b.alto), b.inteiro]))})`, antes.every((b) => b.dentro && b.inteiro && b.alto >= 48));
++    await regua(p, "plano com \"Como foi o treino?\"");
++
++    // a aluna toca em "Pesado demais": fica apertado, diz que guardou, e o foco fica no botão tocado
++    await p.tap('[data-esforco="pesado"]');
++    await p.waitForSelector("#esforco-guardado");
++    const depois = await escala(p);
++    conferir("como foi: tocar em \"Pesado demais\" aperta só ele e diz que guardou", depois.filter((b) => b.apertado).map((b) => b.v).join() === "pesado" && (await p.locator("#esforco-guardado").innerText()) === "Resposta guardada: Pesado demais." && (await p.evaluate(() => document.activeElement?.dataset.esforco)) === "pesado");
++    await regua(p, "plano depois de responder \"Pesado demais\"");
++    await p.reload();
++    await p.waitForSelector("#presenca.feito [data-esforco]");
++    conferir("como foi: depois de recarregar, \"Pesado demais\" continua apertado", (await escala(p)).filter((b) => b.apertado).map((b) => b.v).join() === "pesado");
++
++    // o personal abre o Painel: a linha da Júlia diz "achou pesado demais hoje", numa linha da altura das outras
++    await abrirPainel(p, base);
++    const julia = await linhaDoPainel(p, "Júlia Rocha");
++    conferir(`como foi: no Painel, a linha da Júlia diz "achou pesado demais hoje", inteira a ${largura}px ("${julia.pesado}")`, julia.pesado === "achou pesado demais hoje" && julia.inteira && !julia.rolaDeLado);
++    conferir("como foi: a linha de quem achou pesado tem a altura de uma linha comum, e quem sumiu continua no alto", julia.alto === julia.altoMenor && julia.primeiro);
++    await regua(p, "painel com quem achou pesado demais");
++
++    // apoio de teste (persona: a aluna que muda de ideia): troca pra "Na medida" e o Painel deixa de dizer pesado;
++    // desfaz a presença e marca de novo, e a pergunta volta sem resposta (a resposta ia com a presença desfeita)
++    await p.goto(base + "/a/julia-demo");
++    await p.waitForSelector("#presenca.feito [data-esforco]");
++    await p.tap('[data-esforco="na_medida"]');
++    await p.waitForSelector('[data-esforco="na_medida"][aria-pressed="true"]');
++    conferir("apoio: trocar a resposta aperta só a nova", (await escala(p)).filter((b) => b.apertado).map((b) => b.v).join() === "na_medida" && (await p.locator("#esforco-guardado").innerText()) === "Resposta guardada: Na medida.");
++    await abrirPainel(p, base);
++    const trocou = await linhaDoPainel(p, "Júlia Rocha");
++    conferir(`apoio: com "Na medida", a linha da Júlia volta a dizer "treinou hoje" ("${trocou.texto.replace(/\s+/g, " ")}")`, trocou.pesado === null && trocou.texto.includes("treinou hoje"));
++    await p.goto(base + "/a/julia-demo");
++    await p.waitForSelector("#desfazer");
++    await p.tap("#desfazer");
++    await p.waitForSelector("#treinei");
++    conferir("apoio: com a presença desfeita, a pergunta some junto", (await p.locator("[data-esforco]").count()) === 0);
++    await p.tap("#treinei");
++    await p.waitForSelector("#presenca.feito [data-esforco]");
++    conferir("apoio: marcando de novo, a pergunta volta sem nenhuma resposta escolhida e sem o \"guardada\"", (await escala(p)).every((b) => !b.apertado) && (await p.locator("#esforco-guardado").count()) === 0);
++
++    // apoio: quem marcou pelo ranking (a Bianca, no passo 6) também acha a pergunta no plano, sem resposta
++    await p.goto(base + "/a/bianca-demo");
++    await p.waitForSelector("#presenca.feito");
++    conferir("apoio: quem marcou presença pelo ranking acha \"Como foi o treino?\" no plano, sem resposta", (await p.locator("[data-esforco]").count()) === 3 && (await escala(p)).every((b) => !b.apertado));
++  } finally {
++    await ctx.close();
++  }
++}
++
++module.exports = { conferirComoFoiOTreino };

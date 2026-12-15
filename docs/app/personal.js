@@ -40,6 +40,10 @@ function frequencia(a) {
   if (a.dias_sem_treinar >= SUMIU_DIAS) return `<span class="sumiu">há ${a.dias_sem_treinar} dias sem treinar</span>`;
   return "";
 }
+// "Como foi o treino?": quem achou o último treino pesado demais (o personal ajusta a carga antes de o aluno desistir)
+const quando = (dias) => dias === 0 ? "hoje" : dias === 1 ? "ontem" : `há ${dias} dias`;
+const achouPesado = (a) => a.esforco_ultimo_treino === "pesado" && a.dias_sem_treinar !== null
+  ? `<span class="pesado">achou pesado demais ${quando(a.dias_sem_treinar)}</span>` : "";
 // quem sumiu vai no alto: há mais dias primeiro, depois quem ainda não treinou; o resto fica na ordem do nome
 const emOrdem = (lista) => [...lista.filter((a) => a.dias_sem_treinar !== null && sumiu(a)).sort((x, y) => y.dias_sem_treinar - x.dias_sem_treinar),
   ...lista.filter((a) => a.dias_sem_treinar === null), ...lista.filter((a) => !sumiu(a))];
@@ -49,7 +53,9 @@ function linhaAluno(a) {
   const plano = a.treinos ? plural(a.treinos, "treino no plano", "treinos no plano") : "Plano ainda vazio";
   const freq = frequencia(a);
   // quem sumiu e já tem plano: o aviso no lugar da contagem dos treinos, pra a linha caber numa só a 327px
-  const detalhe = sumiu(a) && a.treinos ? freq : `${plano}${freq ? ` · ${freq}` : ""}`;
+  // quem achou pesado demais (e não sumiu): a frase no lugar da contagem dos treinos (e do "treinou hoje", que ela já diz)
+  const pesado = sumiu(a) ? "" : achouPesado(a);
+  const detalhe = sumiu(a) && a.treinos ? freq : pesado ? (a.treinos ? pesado : `${plano} · ${pesado}`) : `${plano}${freq ? ` · ${freq}` : ""}`;
   return `<li${sumiu(a) ? " data-sumiu" : ""}><a class="linha-aluno" href="${esc(painel.link(`/personal/aluno/${a.id}`))}">${icone("pessoas")}
       <span class="aluno-nome"><span class="so-leitor">${a.treinos ? "Editar" : "Montar"} o plano de </span>${esc(a.nome)}<small class="suave">${detalhe}</small></span>
       ${icone("abrir")}</a></li>`;

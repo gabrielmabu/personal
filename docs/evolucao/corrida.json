@@ -707,6 +707,30 @@
    "tipo": "passo",
    "texto": "Lendo instruções, backlog e diário pra começar o 'Como foi o treino?'",
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:08:28.958Z",
+   "tipo": "passo",
+   "texto": "Passo 1: loop verificar na main antes de mexer",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:08:58.142Z",
+   "tipo": "passo",
+   "texto": "Passo 2: escrevendo o teste do servidor do 'Como foi o treino?' antes da entrega",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:09:49.438Z",
+   "tipo": "passo",
+   "texto": "Implementando a resposta no banco, na API (servidor e demonstração) e no Painel",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:13:42.306Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar os prints e o portão",
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -727,5 +751,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:07:31.839Z"
+ "atualizado": "2026-12-15T00:13:42.306Z"
 }

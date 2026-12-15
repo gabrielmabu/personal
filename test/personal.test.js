@@ -49,6 +49,36 @@ test("painel do personal: presença marcada pra depois de hoje não zera os dias
   await s.fechar();
 });
 
+test("painel do personal: a lista diz como o aluno achou o último treino, só com a chave do personal", async () => {
+  // 22h de 14/12 no Brasil. Na demonstração, o Pedro treinou ontem e achou pesado demais; ninguém mais respondeu
+  let agora = Date.parse("2026-12-15T01:00:00Z");
+  const s = await subirComBase({ agora: () => agora });
+  const p = comChave(s, "personal-demo");
+  const esforcos = async () => Object.fromEntries((await p.listar()).corpo.alunos.map((a) => [a.nome, a.esforco_ultimo_treino]));
+  assert.deepEqual(await esforcos(), { "Bianca Alves": null, "Carlos Mendes": null, "Diego Ramos": null, "Júlia Rocha": null, "Marina Souza": null, "Pedro Lima": "pesado" });
+  const aluno = (chave, rota, corpo) => fetch(`${s.base}/api/aluno/${chave}${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  // a Marina treina hoje e acha pesado demais: a lista dela passa a dizer isso
+  await aluno("demo", "/checkin", {});
+  assert.equal((await aluno("demo", "/checkin/esforco", { esforco: "pesado" })).status, 200);
+  assert.equal((await esforcos())["Marina Souza"], "pesado");
+  // é a do ÚLTIMO treino: o Pedro treina hoje e não responde (pulou) — o "pesado" de ontem sai da linha dele
+  await aluno("pedro-demo", "/checkin", {});
+  assert.equal((await esforcos())["Pedro Lima"], null);
+  await aluno("pedro-demo", "/checkin/esforco", { esforco: "na_medida" });
+  assert.equal((await esforcos())["Pedro Lima"], "na_medida");
+  // virou o dia: o último treino da Marina foi ontem, e a resposta continua valendo (a tela diz "ontem")
+  agora = Date.parse("2026-12-15T03:01:00Z");
+  const marina = (await p.listar()).corpo.alunos.find((a) => a.nome === "Marina Souza");
+  assert.deepEqual([marina.esforco_ultimo_treino, marina.dias_sem_treinar], ["pesado", 1]);
+  // sem a chave (ou com a errada), nada: nem a lista, nem a resposta de ninguém
+  for (const chave of [undefined, "chave-errada"]) {
+    const sem = await comChave(s, chave).listar();
+    assert.equal(sem.status, 403);
+    assert.ok(!JSON.stringify(sem.corpo).includes("esforco") && !JSON.stringify(sem.corpo).includes("pesado"));
+  }
+  await s.fechar();
+});
+
 // o painel do personal: cadastra o aluno só com o nome e devolve o link dele
 test("painel do personal: a página /personal é servida", async () => {
   const s = await subir();

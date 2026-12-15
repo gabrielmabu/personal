@@ -74,6 +74,12 @@ const PEDIDOS = [
   ["POST", "/api/personal/alunos/3/link-novo", "{}", true],
   ["POST", "/api/personal/alunos/99/link-novo", "{}", true],
   ["GET", "/api/aluno/julia-demo"],
+  // "Como foi o treino?": a Marina (com a presença de hoje) acha pesado demais; resposta fora das 3 e quem não marcou
+  // presença hoje (a Bianca) são recusados com frase; o personal vê na lista
+  ["POST", "/api/aluno/demo/checkin/esforco", '{"esforco":"pesado"}'],
+  ["POST", "/api/aluno/demo/checkin/esforco", '{"esforco":"muito"}'],
+  ["POST", "/api/aluno/bianca-demo/checkin/esforco", '{"esforco":"leve"}'],
+  ["GET", "/api/personal/alunos", null, true],
   // "Não treinei hoje, desfazer": tira a de hoje; a segunda vez não tira nada; e marca de novo (no fim, pra não mudar a posição dos de cima)
   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
   ["GET", "/api/aluno/demo/ranking"],
@@ -125,6 +131,9 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por 
   assert.equal(servidor[20].corpo.copiado_de.nome, "Rafaela Costa");
   const julia = PEDIDOS.findIndex(([m, c]) => m === "GET" && c === "/api/aluno/julia-demo");
   assert.deepEqual([servidor[julia - 3].status, servidor[julia - 2].status, servidor[julia - 1].status, servidor[julia].status], [403, 201, 404, 404], "link novo: sem a chave recusa, com ela troca, e o link antigo da Júlia dá 404");
+  const esf = PEDIDOS.findIndex(([, c]) => c === "/api/aluno/demo/checkin/esforco");
+  assert.deepEqual([servidor[esf].status, servidor[esf + 1].status, servidor[esf + 2].status], [200, 400, 409], "como foi o treino: responde, recusa fora das 3 e sem presença hoje");
+  assert.deepEqual(servidor[esf + 3].corpo.alunos.filter((a) => a.esforco_ultimo_treino === "pesado").map((a) => a.nome), ["Marina Souza", "Pedro Lima"], "o painel vê quem achou pesado demais");
   const fim = servidor.length;
   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);

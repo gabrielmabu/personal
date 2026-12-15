@@ -106,6 +106,7 @@ const ROTAS = [
   ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
   ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
   ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
@@ -205,7 +206,8 @@ function plano(db, aluno, agora) {
     const i = treinos.findIndex((t) => t.letra === ck.letra);
     sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
   }
-  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
+  const esforcoHoje = checkinHoje ? db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, dia)?.esforco ?? null : null;
+  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, esforco_hoje: esforcoHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
 }
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
@@ -243,6 +245,19 @@ function desfazerPresenca(db, aluno, agora) {
   const dia = hoje(agora);
   const r = db.prepare("DELETE FROM checkins WHERE aluno_id = ? AND dia = ?").run(aluno.id, dia);
   return { ok: true, dia, desfeita: r.changes > 0 };
+}
+
+// "Como foi o treino?": as 3 respostas (o personal vê a do último treino no painel dele)
+const ESFORCOS = ["leve", "na_medida", "pesado"];
+
+// a resposta vai na presença de HOJE (uma por dia: responder de novo troca). Sem presença hoje, não há o que responder;
+// a de ontem não se muda mais (o caminho não recebe dia, e o dia é sempre o de agora)
+function responderEsforco(db, aluno, esforco, agora) {
+  if (!ESFORCOS.includes(esforco)) return { erro: "Escolha uma das respostas: Leve, Na medida ou Pesado demais.", status: 400 };
+  const dia = hoje(agora);
+  const r = db.prepare("UPDATE checkins SET esforco = ? WHERE aluno_id = ? AND dia = ?").run(esforco, aluno.id, dia);
+  if (!r.changes) return { erro: "Marque a presença de hoje antes de dizer como foi o treino.", status: 409 };
+  return { ok: true, dia, esforco };
 }
 
 // Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
@@ -316,7 +331,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   return { ok: true, vai, vao };
 }
 
-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
 
 }],
 "lib/datas.js": [{}, function (module, exports, require) {
@@ -379,6 +394,8 @@ CREATE TABLE IF NOT EXISTS checkins (
   treino_id INTEGER REFERENCES treinos(id),
   -- a letra do treino feito, guardada na presença: o treino pode sair do plano depois, e o histórico continua dizendo "B"
   letra TEXT,
+  -- "Como foi o treino?": a resposta da aluna depois de marcar a presença (null = não respondeu, pulou)
+  esforco TEXT CHECK (esforco IN ('leve', 'na_medida', 'pesado')),
   criado_em TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE (aluno_id, dia)
 );
@@ -424,6 +441,10 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
   if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "letra")) {
     db.exec("ALTER TABLE checkins ADD COLUMN letra TEXT");
     db.exec("UPDATE checkins SET letra = (SELECT t.letra FROM treinos t WHERE t.id = checkins.treino_id) WHERE treino_id IS NOT NULL");
+  }
+  // banco de antes do "Como foi o treino?": acrescenta a resposta na presença
+  if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "esforco")) {
+    db.exec("ALTER TABLE checkins ADD COLUMN esforco TEXT CHECK (esforco IN ('leve', 'na_medida', 'pesado'))");
   }
   return db;
 }
@@ -830,13 +851,16 @@ const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date
 
 // a lista do painel: o nome, quantos treinos o plano tem (0 = o personal ainda não montou), se marcou presença hoje
 // (no fuso do Brasil), pra o resumo no topo do painel ("6 alunos · 2 treinaram hoje"), e há quantos dias não marca
-// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu
+// presença (0 = hoje; null = nunca marcou), pra o painel mostrar quem sumiu, e como o aluno achou o último treino
 function listarAlunos(db, agora) {
   const dia = hoje(agora);
   const alunos = db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
     (SELECT MAX(c.dia) FROM checkins c WHERE c.aluno_id = a.id AND c.dia <= ?) AS ultima
     FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
-  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null })) };
+  // "Como foi o treino?": a resposta do ÚLTIMO treino (null = não respondeu); o painel diz "achou pesado demais ontem"
+  const esforco = db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?");
+  return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null,
+    esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
 }
 
 module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
@@ -914,6 +938,9 @@ function semear(db, agora) {
     ["supino reto com halteres", -17, "12 kg cada"], ["supino reto com halteres", -5, "14 kg cada"],
     ["puxada na frente", -5, "45 kg"], ["remada baixa", -5, "35 kg"],
   ]) insCarga.run(ids.demo, exercicio, diaMais(dia, dias), carga);
+  // "Como foi o treino?": o Pedro (5 dias seguidos) achou o de ontem pesado demais — o painel do personal mostra na
+  // linha dele. Os outros não responderam (pular vale), e ninguém dos momentos que escrevem no banco é o Pedro
+  db.prepare("UPDATE checkins SET esforco = 'pesado' WHERE aluno_id = ? AND dia = ?").run(ids["pedro-demo"], diaMais(dia, -1));
   // a corrida na praia: o próximo sábado depois de hoje, às 6h30
   const semana = new Date(dia + "T12:00:00Z").getUTCDay();
   const sabado = diaMais(dia, ((6 - semana + 7) % 7) || 7);

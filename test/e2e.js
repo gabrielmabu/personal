@@ -8,6 +8,7 @@ const { chromium } = require("playwright");
 const AXE = require.resolve("axe-core/axe.min.js");
 const { conferirDemoEstatica } = require("./demo-estatica");
 const { conferirIconesDoPersonal, conferirIconesDaAluna } = require("./e2e-atividades");
+const { conferirComoFoiOTreino } = require("./e2e-como-foi");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -757,6 +758,9 @@ async function ilustracao(p, sel, tela) {
     await ilustracao(v, "#conteudo", "painel sem aluno");
     await regua(v, "painel sem aluno");
     await ctx4.close();
+
+    // 11a. "Como foi o treino?": a Júlia acha pesado demais e o personal vê no Painel (test/e2e-como-foi.js)
+    await conferirComoFoiOTreino({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
 
     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
     await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });

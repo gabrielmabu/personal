@@ -105,6 +105,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o painel do personal lista os 6 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (6)");
     conferir("demonstração estática: o Diego, que sumiu há 8 dias, vem no alto do painel dizendo isso", (await p.locator(".alunos li").first().innerText()).includes("Diego Ramos") && (await p.locator(".alunos li").first().locator(".sumiu").innerText()) === "há 8 dias sem treinar");
+    conferir("demonstração estática: o Pedro, que achou o treino de ontem pesado demais, tem isso na linha dele no painel", (await p.locator(".alunos li", { hasText: "Pedro Lima" }).locator(".pesado").innerText().catch(() => "")) === "achou pesado demais ontem");
     await p.fill("#nome", "Rafaela Costa");
     await p.tap("#cadastrar");
     await p.waitForSelector("#novo");

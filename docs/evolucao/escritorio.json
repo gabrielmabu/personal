@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T00:06:12.542Z",
+  "atualizado": "2026-12-15T00:14:38.499Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 25,
+      "rodadas": 26,
       "pastas": [
+        "2026-12-14-2114-dev",
         "2026-12-14-2105-dev",
         "2026-12-14-2102-dev",
         "2026-12-14-2051-dev",
@@ -48,9 +49,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O teste do servidor em pedaços, passos 2 e 3: o plano e o painel do personal em arquivos próprios",
-        "data": "2026-12-15T00:05:51.157Z",
-        "pasta": "2026-12-14-2105-dev",
+        "titulo": "\"Como foi o treino?\" depois do check-in, e quem achou pesado demais no Painel",
+        "data": "2026-12-15T00:14:16.678Z",
+        "pasta": "2026-12-14-2114-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -58,8 +59,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 11,
+      "rodadas": 12,
       "pastas": [
+        "2026-12-14-2114-dev",
         "2026-12-14-2102-dev",
         "2026-12-14-2042-dev",
         "2026-12-14-1640-dev",
@@ -73,9 +75,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Um ícone por tipo de atividade, e ilustração na confirmação",
-        "data": "2026-12-15T00:02:16.551Z",
-        "pasta": "2026-12-14-2102-dev",
+        "titulo": "\"Como foi o treino?\" depois do check-in, e quem achou pesado demais no Painel",
+        "data": "2026-12-15T00:14:16.678Z",
+        "pasta": "2026-12-14-2114-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

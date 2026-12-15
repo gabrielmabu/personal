@@ -186,6 +186,26 @@
         ]
       },
       {
+        "arquivo": "2f-plano-como-foi.jpg",
+        "nome": "Plano de treinos — depois de responder Como foi o treino?",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/carlos-demo"
+          },
+          {
+            "esperar": "#presenca.feito [data-esforco]"
+          },
+          {
+            "tocar": "[data-esforco=\"na_medida\"]"
+          },
+          {
+            "esperar": "#esforco-guardado"
+          }
+        ]
+      },
+      {
         "arquivo": "2d-plano-desfeito.jpg",
         "nome": "Plano de treinos — depois de tocar em Não treinei hoje, desfazer",
         "aparelho": "celular",

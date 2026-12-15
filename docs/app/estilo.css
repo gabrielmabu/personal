@@ -148,6 +148,13 @@ textarea.campo { min-height: 96px; resize: vertical; }
 .treinou { color: var(--ok); font-weight: 600; }
 /* quem sumiu do treino (7 dias ou mais, ou nunca marcou): o vermelho dos avisos, não o laranja das ações */
 .sumiu { color: #991b1b; font-weight: 600; }
+/* "Como foi o treino?": as três respostas lado a lado; o texto quebra dentro do botão, nunca é cortado */
+.como-foi { display: grid; gap: 8px; }
+.como-foi p { margin: 0; }
+.escala { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.escala .botao { padding: 8px 6px; line-height: 1.2; }
+/* quem achou o último treino pesado demais, no painel: o vermelho dos avisos */
+.pesado { color: #991b1b; font-weight: 600; }
 .atividade-personal { padding: 4px; gap: 0; }
 .atividade-personal h3 { margin: 0; }
 .abrir-atividade { padding: 8px 8px 8px 12px; border: 0; background: none; cursor: pointer; }
