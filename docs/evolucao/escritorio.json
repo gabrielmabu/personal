@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T09:18:54.560Z",
+  "atualizado": "2026-12-15T09:22:19.467Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -154,8 +154,9 @@
     {
       "papel": "Juiz",
       "faz": "Cego: responde a biblioteca de padrões só com os prints (sem saber o que foi proposto). É por ele que o placar julga o Designer.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-15-0618-dev",
         "2026-12-15-0220-dev",
         "2026-12-15-0137-dev",
         "2026-12-14-2127-dev",
@@ -167,12 +168,17 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "9 itens não atendem, 10 não dá pra ver",
-        "data": "2026-12-15T05:24:05.736Z",
-        "pasta": "2026-12-15-0220-dev",
+        "titulo": "3 itens não atendem, 10 não dá pra ver",
+        "data": "2026-12-15T09:22:19.395Z",
+        "pasta": "2026-12-15-0618-dev",
         "print": "1-inicio.jpg"
       },
       "historico": [
+        {
+          "data": "2026-12-15T09:18:29.301Z",
+          "nao_atende": 3,
+          "nao_se_ve": 10
+        },
         {
           "data": "2026-12-15T05:20:11.921Z",
           "nao_atende": 9,
