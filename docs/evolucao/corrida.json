@@ -731,6 +731,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar os prints e o portão",
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:15:58.048Z",
+   "tipo": "fim_rodada",
+   "texto": "Como foi o treino? (Leve, Na medida, Pesado demais) e no Painel quem achou pesado",
+   "commit": "0e33afc",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 193911,
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -751,5 +761,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:13:42.306Z"
+ "atualizado": "2026-12-15T00:15:58.048Z"
 }
