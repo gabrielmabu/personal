@@ -509,6 +509,18 @@
    "apoio": "arquiteto",
    "item": "Corrigir o nome do aluno",
    "rodada": 13
+  },
+  {
+   "hora": "2026-12-15T09:48:25.053Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — rodando loop verificar antes de mexer",
+   "rodada": 13
+  },
+  {
+   "hora": "2026-12-15T09:49:43.791Z",
+   "tipo": "passo",
+   "texto": "Passo 2: implementando 'Corrigir o nome do aluno' (rota, lib, tela do plano, testes)",
+   "rodada": 13
   }
  ],
  "anteriores": [
@@ -538,5 +550,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:48:03.673Z"
+ "atualizado": "2026-12-15T09:49:43.791Z"
 }
