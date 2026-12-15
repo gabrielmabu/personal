@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:05 — Um ícone por tipo de atividade, e ilustração na confirmação
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, a proposta
+  `docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`.
+  - Nas Atividades extras do personal, cada linha abre com o ícone do tipo, escolhido pelo título
+    (`iconeDaAtividade` em `public/comum.js`, sem acento e sem caixa): trilha/morro/serra → **montanha**,
+    praia/orla/mar → **ondas**, parque/praça/aulão → **árvore**, corrida/pedal → ondas, o resto → **calendário**.
+    O lugar vem antes do jeito ("Corrida na trilha" é montanha). Montanha e árvore são ícones novos, desenhados no
+    traço de 2px do conjunto que o app já usa (nada baixado).
+  - Relógio pequeno antes do dia e hora, pessoas antes de "4 vão · 1 não vai" (inline, pra a frase continuar uma
+    linha só e o e2e de antes seguir igual).
+  - A confirmação "Trilha do Morro marcada" ganhou uma ilustração no tema (a folha do calendário marcada, o sol e o
+    mar). A proposta dizia "a que o vazio do plano já usa", mas essa é a ficha de treino em branco, que não fala de
+    atividade: desenhei uma no mesmo traço e paleta. Decorativa: `aria-hidden`, sem nome (o "texto alternativo vazio"
+    do `Pronto quando:`), porque a frase ao lado já diz tudo.
+  - A aluna vê o mesmo ícone por tipo nas atividades dela (e no aviso de desmarcada).
+  - Testes: `test/e2e-atividades.js` (o `e2e.js` está com 771 linhas), chamado do e2e depois de marcar a trilha e na
+    tela da aluna. Sem a entrega (`git stash push -- public`), as 6 conferências caem com a frase.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → a corrida na praia tem
+  as ondas e o aulão no parque a árvore; preencha "Trilha do Morro", um local, o dia e a hora e toque em **Marcar
+  atividade**: a confirmação ganha a ilustração e a trilha entra com a montanha.
+- **Apoio (teste):** persona: o personal que escreve o título do jeito dele. A 327px marquei "AULÃO NA PRAÇA" (árvore),
+  "Churrasco de fim de ano da turma inteira com amigo secreto" (calendário, 3 linhas sem rolar de lado), "Corrida na
+  trilha da serra" (montanha) e "Marina e o mar" (ondas; "Marina" não engana o "mar"), no personal e na aluna. Sem
+  defeito; o caminho virou uma conferência no e2e.
+- **Portão:** `PASSA — 2026-12-14-2102-dev: nada piorou em relação a 2026-12-14-2051-dev` (conferências no navegador
+  197 → 203; acessibilidade, toque, textos cortados, rolagem lateral e rotas sem teste em 0). O 11 → 9 do juiz cego
+  se confere na próxima rodada de designer.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (`# fail 0`; o e2e termina em `tudo certo`). Commit da
+  entrega: `948810f`; o backlog e o diário no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-14 24:00 — Quem sumiu no Painel + sexta medida do juiz cego
 
 - **O que entrou:** no Painel do personal, quem está há 7 dias ou mais sem treinar lê "há 8 dias sem treinar" (e quem
