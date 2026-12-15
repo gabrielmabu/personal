@@ -345,6 +345,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
    "tokens": 158376,
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-15T05:39:28.367Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "Tirar da turma o aluno que saiu",
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -374,5 +382,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:39:22.733Z"
+ "atualizado": "2026-12-15T05:39:28.367Z"
 }

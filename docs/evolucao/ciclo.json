@@ -1,5 +1,5 @@
 {
-  "topo": "(arquitetura) \"A turma de agora\" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo gan",
-  "rodadas": 38,
+  "topo": "Tirar da turma o aluno que saiu: na tela do plano do aluno, \"Tirar da turma\" (com pergunta antes, frase inteira) tira o aluno do Painel, do ",
+  "rodadas": 39,
   "vezes": 1
 }
