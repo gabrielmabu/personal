@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T05:28:57.127Z",
+  "atualizado": "2026-12-15T05:37:25.281Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 37,
+      "rodadas": 38,
       "pastas": [
+        "2026-12-15-0237-dev",
         "2026-12-15-0228-dev",
         "2026-12-15-0220-dev",
         "2026-12-15-0210-dev",
@@ -60,9 +61,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "A linha diz que a tela se atualiza sozinha",
-        "data": "2026-12-15T05:28:34.065Z",
-        "pasta": "2026-12-15-0228-dev",
+        "titulo": "A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho",
+        "data": "2026-12-15T05:37:02.655Z",
+        "pasta": "2026-12-15-0237-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -70,8 +71,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 14,
+      "rodadas": 15,
       "pastas": [
+        "2026-12-15-0237-dev",
         "2026-12-15-0159-dev",
         "2026-12-14-2147-dev",
         "2026-12-14-2114-dev",
@@ -88,9 +90,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking",
-        "data": "2026-12-15T04:59:27.498Z",
-        "pasta": "2026-12-15-0159-dev",
+        "titulo": "A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho",
+        "data": "2026-12-15T05:37:02.655Z",
+        "pasta": "2026-12-15-0237-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -136,8 +138,8 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 7,
-        "propostas": 5,
+        "rodadas": 8,
+        "propostas": 6,
         "nada_a_propor": 2,
         "acertou": 5,
         "em_parte": 0,

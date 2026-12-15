@@ -317,6 +317,24 @@
    "apoio": "teste",
    "item": "(arquitetura) A turma de agora num lugar só",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-15T05:31:10.846Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — rodo o loop verificar na main antes de mexer",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-15T05:31:47.802Z",
+   "tipo": "passo",
+   "texto": "Passo 2: coluna saiu_em e visão turma no banco, e os 9 lugares de lib/ lendo turma",
+   "rodada": 8
+  },
+  {
+   "hora": "2026-12-15T05:36:24.010Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar, portão, demonstração, diário e commit",
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -346,5 +364,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:30:51.981Z"
+ "atualizado": "2026-12-15T05:36:24.010Z"
 }

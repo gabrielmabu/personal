@@ -187,7 +187,7 @@ const DIAS_DO_RANKING = 30;
 // No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): lib/nomes.js.
 const { nomeCurto } = require("./nomes");
 
-const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
+const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM turma WHERE chave_hash = ?").get(hashDaChave(chave || ""));
 
 function plano(db, aluno, agora) {
   const dia = hoje(agora);
@@ -284,7 +284,7 @@ function ranking(db, aluno, agora) {
   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
   const linhas = db.prepare(`
     SELECT a.id, a.nome, COUNT(d.dia) AS presencas
-    FROM alunos a LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND d.dia BETWEEN ? AND ?
+    FROM turma a LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND d.dia BETWEEN ? AND ?
     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
   const seq = sequencias(db, ate);
   let posicao = 0, anterior = null;
@@ -314,10 +314,10 @@ function ranking(db, aluno, agora) {
 // quem_vai: os OUTROS da turma que confirmaram, só com o primeiro nome e a inicial ("Pedro L."), em ordem de nome —
 // a rota só abre com a chave de um aluno, então só a turma vê; de quem disse que não vai, nada (nem o nome, nem a conta).
 function atividades(db, aluno, agora) {
-  const confirmados = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = 1 AND c.aluno_id <> ? ORDER BY a.nome COLLATE NOCASE, a.id");
+  const confirmados = db.prepare("SELECT a.nome FROM confirmacoes c JOIN turma a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = 1 AND c.aluno_id <> ? ORDER BY a.nome COLLATE NOCASE, a.id");
   const lista = db.prepare(`
     SELECT at.id, at.titulo, at.local, at.quando, at.descricao, at.quando_antes, at.local_antes, at.desmarcada,
-      (SELECT COUNT(*) FROM confirmacoes c WHERE c.atividade_id = at.id AND c.vai = 1) AS vao,
+      (SELECT COUNT(*) FROM confirmacoes c JOIN turma t ON t.id = c.aluno_id WHERE c.atividade_id = at.id AND c.vai = 1) AS vao,
       (SELECT vai FROM confirmacoes c WHERE c.atividade_id = at.id AND c.aluno_id = ?) AS minha
     FROM atividades at WHERE at.quando >= ? ORDER BY at.desmarcada, at.quando, at.id`).all(aluno.id, agoraTexto(agora));
   return lista.filter((a) => !a.desmarcada || a.minha === 1).map(({ quando_antes, local_antes, desmarcada, ...a }) => {
@@ -335,7 +335,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   if (at.desmarcada) return { erro: "Essa atividade foi desmarcada pelo personal: não dá mais pra confirmar.", status: 409 };
   if (at.quando < agoraTexto(agora)) return { erro: "Essa atividade já aconteceu: não dá mais pra confirmar.", status: 409 };
   db.prepare("INSERT INTO confirmacoes (atividade_id, aluno_id, vai) VALUES (?, ?, ?) ON CONFLICT(atividade_id, aluno_id) DO UPDATE SET vai = excluded.vai").run(at.id, aluno.id, vai ? 1 : 0);
-  const { vao } = db.prepare("SELECT COUNT(*) AS vao FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
+  const { vao } = db.prepare("SELECT COUNT(*) AS vao FROM confirmacoes c JOIN turma t ON t.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = 1").get(at.id);
   return { ok: true, vai, vao };
 }
 
@@ -369,7 +369,10 @@ const ESQUEMA = `
 CREATE TABLE IF NOT EXISTS alunos (
   id INTEGER PRIMARY KEY,
   nome TEXT NOT NULL,
-  chave_hash TEXT NOT NULL UNIQUE
+  chave_hash TEXT NOT NULL UNIQUE,
+  -- o dia em que o personal tirou o aluno da turma (null = está na turma). Nada se apaga: as presenças, as
+  -- confirmações e o plano continuam no banco, e o aluno some de tudo pela visão turma (abaixo)
+  saiu_em TEXT
 );
 -- o personal: a chave do painel dele (/personal#k=<chave>) também só com hash
 CREATE TABLE IF NOT EXISTS personais (
@@ -464,6 +467,14 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
   if (!db.prepare("PRAGMA table_info(checkins)").all().some((c) => c.name === "esforco")) {
     db.exec("ALTER TABLE checkins ADD COLUMN esforco TEXT CHECK (esforco IN ('leve', 'na_medida', 'pesado'))");
   }
+  // banco de antes de "tirar da turma": acrescenta saiu_em (todo mundo continua na turma)
+  if (!db.prepare("PRAGMA table_info(alunos)").all().some((c) => c.name === "saiu_em")) {
+    db.exec("ALTER TABLE alunos ADD COLUMN saiu_em TEXT");
+  }
+  // A TURMA DE AGORA: quem ainda não saiu. Todo lugar de lib/ que lê aluno lê esta visão, nunca a tabela alunos
+  // (test/turma.test.js conta): o aluno que saiu some do Painel, do ranking, das atividades e o link dele não abre.
+  // Criada depois das colunas (num banco antigo, saiu_em só existe a partir daqui)
+  db.exec("CREATE VIEW IF NOT EXISTS turma AS SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL");
   return db;
 }
 
@@ -659,7 +670,7 @@ function desmarcar(db, id, agora) {
   const { at, erro, status } = aberta(db, id, agora);
   if (erro) return { erro, status };
   db.prepare("UPDATE atividades SET desmarcada = 1 WHERE id = ?").run(at.id);
-  const { avisados } = db.prepare("SELECT COUNT(*) AS avisados FROM confirmacoes WHERE atividade_id = ? AND vai = 1").get(at.id);
+  const { avisados } = db.prepare("SELECT COUNT(*) AS avisados FROM confirmacoes c JOIN turma t ON t.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = 1").get(at.id);
   return { ok: true, atividade: { id: at.id, titulo: at.titulo, quando: at.quando }, avisados };
 }
 
@@ -669,8 +680,8 @@ const mudou = (a) => (a.quando_antes || a.local_antes ? { quando: !!a.quando_ant
 // as próximas atividades, com o nome inteiro de quem vai e de quem não vai, e quem ainda não respondeu (nem Vou nem
 // Não vou), com o primeiro nome e a inicial — pra o personal lembrar no WhatsApp (só o personal vê isso)
 function listar(db, agora) {
-  const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
-  const calados = db.prepare("SELECT a.nome FROM alunos a WHERE NOT EXISTS (SELECT 1 FROM confirmacoes c WHERE c.atividade_id = ? AND c.aluno_id = a.id) ORDER BY a.nome COLLATE NOCASE, a.id");
+  const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN turma a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
+  const calados = db.prepare("SELECT a.nome FROM turma a WHERE NOT EXISTS (SELECT 1 FROM confirmacoes c WHERE c.atividade_id = ? AND c.aluno_id = a.id) ORDER BY a.nome COLLATE NOCASE, a.id");
   const atividades = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes FROM atividades WHERE quando >= ? AND desmarcada = 0 ORDER BY quando, id").all(agoraTexto(agora)).map(({ quando_antes, local_antes, ...a }) => {
     const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
     const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
@@ -684,7 +695,7 @@ function listar(db, agora) {
 function passadas(db, agora) {
   const de = diaMais(hoje(agora), -(DIAS_QUE_CONTAM - 1));
   const turma = db.prepare(`SELECT a.id, a.nome, c.vai, EXISTS (SELECT 1 FROM idas i WHERE i.atividade_id = ? AND i.aluno_id = a.id) AS foi
-    FROM alunos a LEFT JOIN confirmacoes c ON c.atividade_id = ? AND c.aluno_id = a.id ORDER BY a.nome COLLATE NOCASE, a.id`);
+    FROM turma a LEFT JOIN confirmacoes c ON c.atividade_id = ? AND c.aluno_id = a.id ORDER BY a.nome COLLATE NOCASE, a.id`);
   return db.prepare("SELECT id, titulo, local, quando, presenca_marcada FROM atividades WHERE quando < ? AND quando >= ? AND desmarcada = 0 ORDER BY quando DESC, id DESC")
     .all(agoraTexto(agora), de).map(({ presenca_marcada, ...a }) => {
       const marcada = !!presenca_marcada;
@@ -706,12 +717,13 @@ function marcarQuemFoi(db, id, corpo, agora) {
     return { erro: "Não entendi quem foi. Atualize a página e marque de novo.", status: 400 };
   }
   const ids = [...new Set(lista)];
-  const existe = db.prepare("SELECT 1 FROM alunos WHERE id = ?");
+  const existe = db.prepare("SELECT 1 FROM turma WHERE id = ?");
   if (!ids.every((x) => existe.get(x))) return { erro: "Alguém da lista não é mais seu aluno. Atualize a página e marque de novo.", status: 400 };
   const ins = db.prepare("INSERT INTO idas (atividade_id, aluno_id) VALUES (?, ?)");
   db.exec("BEGIN");
   try {
-    db.prepare("DELETE FROM idas WHERE atividade_id = ?").run(at.id);
+    // troca só a lista de quem está na turma: a ida de quem já saiu é histórico e fica
+    db.prepare("DELETE FROM idas WHERE atividade_id = ? AND aluno_id IN (SELECT id FROM turma)").run(at.id);
     for (const x of ids) ins.run(at.id, x);
     db.prepare("UPDATE atividades SET presenca_marcada = 1 WHERE id = ?").run(at.id);
     db.exec("COMMIT");
@@ -780,7 +792,7 @@ const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60
 // o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
 const LIMITE_CORPO = "64kb";
 
-const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM alunos WHERE id = ?").get(Number(id)) : undefined;
+const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM turma WHERE id = ?").get(Number(id)) : undefined;
 
 // ver(): o plano e, ao lado, a última carga que o aluno anotou em cada exercício (pelo nome normalizado, como em
 // lib/cargas.js) e o dia de hoje — o editor do personal mostra "usou 34 kg ontem" sem mudar o exercício em si.
@@ -931,7 +943,7 @@ function listarAlunos(db, agora) {
   const dia = hoje(agora);
   const alunos = db.prepare(`SELECT a.id, a.nome, (SELECT COUNT(*) FROM treinos t WHERE t.aluno_id = a.id) AS treinos,
     (SELECT MAX(c.dia) FROM checkins c WHERE c.aluno_id = a.id AND c.dia <= ?) AS ultima
-    FROM alunos a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
+    FROM turma a ORDER BY a.nome COLLATE NOCASE, a.id`).all(dia);
   // "Como foi o treino?": a resposta do ÚLTIMO treino (null = não respondeu); o painel diz "achou pesado demais ontem"
   const esforco = db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?");
   return { alunos: alunos.map(({ ultima, ...a }) => ({ ...a, treinou_hoje: ultima === dia, dias_sem_treinar: ultima ? diasEntre(ultima, dia) : null,

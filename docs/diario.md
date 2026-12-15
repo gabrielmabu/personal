@@ -2,6 +2,37 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:38 — A turma de agora num lugar só
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de arquitetura
+  `docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`). Em `lib/banco.js`, a coluna
+  `alunos.saiu_em` (null = está na turma; banco antigo ganha ao abrir, como a letra na presença) e a visão
+  `turma` (`SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL`, criada depois das colunas). Os 9 lugares
+  de `lib/` que liam `alunos` direto (`atividades.js` 4, `turma.js` 3, `personal.js` 1, `plano.js` 1) leem `turma`:
+  **9 → 0**. Nada se apaga: as presenças, as confirmações e as idas de quem sair ficam no banco. É refatoração:
+  nenhuma tela muda (os 26 prints iguais aos da rodada anterior, menos o `5a` e o `6e`, do link sorteado).
+- **Testes novos (77 → 82 no servidor):** `test/turma.test.js` põe `saiu_em` no Pedro, na Júlia e no Diego direto no
+  banco e confere que somem do Painel (11 → 8), do ranking e do recorde da turma (era da Júlia), de quem vai, de
+  "sem resposta" e do "Quem foi?" (a trilha de 3 → 2 marcados de saída), que "Guardar quem foi" recusa a Júlia com a
+  frase, e que o link deles, o plano por id, o link novo e o "copiar de" respondem 404 com a frase; e conta 0 leituras
+  de `alunos` em `lib/` fora `banco.js` e `demo.js`. `test/banco.test.js`: banco antigo com alunos e presenças ganha
+  `saiu_em` ao abrir, todo mundo na turma, aberto duas vezes sem acrescentar de novo; o mesmo no sql.js, com o banco
+  guardado na aba da demonstração do Pages.
+- **Apoio (teste):** tentou quebrar a visão com quem saiu e achou 4 lugares que contavam a turma sem ler a turma
+  (issue #6, `defeito`): a tela da aluna diria **"3 vão"** com 1 nome em "quem vai", a resposta de Vou e o
+  `avisados` do desmarcar contavam quem saiu, e **"Guardar quem foi" apagava a ida de quem saiu** (o histórico).
+  Consertado na rodada: as três contagens juntam com `turma`, e o `DELETE` só troca as idas de quem está na turma.
+  A migração resistiu (banco antigo com dados, aberto duas vezes, no `node:sqlite` e no sql.js). Conferido ao
+  contrário: com o `lib/` de antes, caem os 5 testes novos (os 3 de `turma.test.js` e os 2 de migração).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → o Painel com os mesmos 11 alunos
+  de antes (refatoração: o que muda é o caminho por dentro; a rodada de "Tirar da turma" é que põe o botão).
+- **Portão:** `PASSA — 2026-12-15-0237-dev: nada piorou em relação a 2026-12-15-0228-dev` (acessibilidade,
+  contraste, toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de 600 linhas em 0; testes do
+  servidor 77 → 82; conferências no navegador 267).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`), `tudo verde`.
+  `npm run demo` refeito (`docs/app`, 36 páginas). Medido em 327px. Commit desta entrada.
+- **Atritos novos do loop:** 1 (o papel teste pede o navegador de verdade numa rodada sem caminho na tela).
+
 ## 2026-12-15 05:29 — A linha diz que a tela se atualiza sozinha
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design

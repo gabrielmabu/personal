@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 02:37 — Dev + Teste: A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho
+
+Commit `cf5eed0 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- a tabela alunos era lida direto em 9 lugares de lib/; filtrar lugar por lugar deixava o próximo esquecer
+- Teste: com aluno de saiu_em preenchido, a tela da aluna dizia '3 vão' com 1 nome em 'quem vai', a resposta Vou e o desmarcar contavam quem saiu, e guardar 'Quem foi?' apagava a ida de quem saiu (histórico); migração conferida em banco antigo com dados, aberto duas vezes, no node:sqlite e no sql.js da aba da demonstração
+
+**Implementado**
+
+- lib/banco.js: coluna alunos.saiu_em (banco antigo ganha ao abrir) e a visão turma
+- os 9 lugares de lib/ leem turma (9 → 0, test/turma.test.js conta)
+- as 3 contagens de confirmação e o 'Guardar quem foi' contam/trocam só a turma, com teste que falhava antes
+- nenhuma tela muda
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → o Painel com os mesmos 11 alunos de antes (refatoração: nenhuma tela muda)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3004 linhas · maior arquivo public/atividades.js (318) · 82 testes do servidor · 267 conferências no navegador · 20 rotas (0 sem teste aparente)
+
+**Código:** +191 −14 em 7 arquivo(s) ([o que mudou](2026-12-15-0237-dev/mudancas.diff))
+
+<img src="2026-12-15-0237-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0237-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 02:28 — Dev + Arquiteto: A linha diz que a tela se atualiza sozinha
 
 Commit `7fde253 (a rodada sobe no commit seguinte)`
