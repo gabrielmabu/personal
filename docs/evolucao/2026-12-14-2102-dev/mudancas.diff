@@ -1,0 +1,216 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 67b0ab6..3091b75 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) Um ícone por tipo de atividade, e ilustração na confirmação: nas Atividades extras, ícone escolhido pelo título (praia/corrida → ondas, trilha → montanha, parque/aulão → árvore, o resto → calendário), do mesmo conjunto de traço; ícones pequenos de relógio e de pessoas antes do dia/hora e dos confirmados; na confirmação "… marcada", a ilustração do tema. Serve: tarefa 3. Pronto quando: o e2e confere a 327px que a trilha e a corrida na praia têm ícones diferentes e que a confirmação tem uma imagem com texto alternativo vazio, e o juiz cego cai de 11 para 9 (proposta `docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`).
++- [~] (design) Um ícone por tipo de atividade, e ilustração na confirmação: nas Atividades extras, ícone escolhido pelo título (praia/corrida → ondas, trilha → montanha, parque/aulão → árvore, o resto → calendário), do mesmo conjunto de traço; ícones pequenos de relógio e de pessoas antes do dia/hora e dos confirmados; na confirmação "… marcada", a ilustração do tema. Serve: tarefa 3. Pronto quando: o e2e confere a 327px que a trilha e a corrida na praia têm ícones diferentes e que a confirmação tem uma imagem com texto alternativo vazio, e o juiz cego cai de 11 para 9 (proposta `docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`).
+ - [x] (2026-12-14, `a41a429`; os 10 testes das atividades do personal em `test/atividades.test.js` e os ajudantes em `test/ajuda.js`, `test/servidor.test.js` 1010 → 768 linhas, testes do servidor 56 → 56, e as linhas dos três arquivos juntas são as de antes mais só os cabeçalhos — nenhuma asserção mexida) (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [x] (2026-12-14, `f8ae684`; o teste do servidor devolve só os dias da própria aluna no mês corrente, no fuso do Brasil (22h de 30/11 ainda é novembro), com a letra e o total, e falha sem a entrega; o e2e marca presença a 327px e vê hoje com o B e o total de 5 → 6; também na demonstração do Pages. O teste achou que tirar um treino do plano apagava a letra do histórico: a presença agora guarda a letra, com teste) "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
+ - [x] (2026-12-14, `8902d9d`; `test/personal.test.js` devolve `dias_sem_treinar` só com a chave, vira o dia à meia-noite do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego, no alto, acima de quem treinou hoje, numa linha da altura das outras, e "ainda não treinou" na aluna nova; a demonstração estática também) Quem sumiu, no Painel do personal: "há 8 dias sem treinar" na linha do aluno que não marca presença há 7 dias ou mais (e "ainda não treinou" pro que nunca marcou), e esses no alto da lista. Serve: tarefas 2 e 4. Por quê: o sinal de "cliente esfriando" pela frequência é o alerta de retenção dos softwares de personal (Virtuagym, Wellyx; pedido de "ferramentas de retenção" no fórum de ideias do Trainerize, 2026), e aqui a presença já está no banco. Pronto quando: o teste do servidor devolve na lista do personal os dias desde a última presença (só com a chave do personal), conta no fuso do Brasil e falha sem a entrega; o e2e vê a 327px "há 8 dias sem treinar" na linha do Diego (último treino há 8 dias na demonstração) acima de quem treinou hoje.
+diff --git a/public/aluno.js b/public/aluno.js
+index 5149689..2a73ac7 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -105,7 +105,7 @@ function fraseMudou(a) {
+ // a atividade que o personal desmarcou e que a aluna tinha confirmado: só o aviso, sem os botões de responder
+ const cartaoDesmarcada = (a) => `
+     <article class="cartao" data-desmarcada="${a.id}" aria-labelledby="desm-${a.id}">
+-      <div class="linha">${icone("onda")}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
++      <div class="linha">${iconeAtividade(a.titulo)}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
+       <p class="novidade"><span>Desmarcada pelo personal. Era ${esc(quandoBonito(a.quando))}, em ${esc(a.local)}: não precisa ir.</span></p>
+     </article>`;
+ 
+@@ -113,7 +113,7 @@ function blocoAtividades() {
+   const desmarcadas = atividades.filter((a) => a.desmarcada).map(cartaoDesmarcada).join("");
+   const itens = atividades.filter((a) => !a.desmarcada).map((a) => `
+     <article class="cartao" data-atividade="${a.id}">
+-      <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
++      <div class="linha">${iconeAtividade(a.titulo)}<h3>${esc(a.titulo)}</h3></div>
+       ${fraseMudou(a)}
+       <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
+       <p class="linha suave">${icone("local")} ${esc(a.local)}</p>
+diff --git a/public/atividades.js b/public/atividades.js
+index b053d6d..c8717f8 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -22,6 +22,7 @@ function campo(id, rotulo, extra = "") {
+ function cartaoMarcada() {
+   if (!marcada) return "";
+   return `<section class="cartao feito" id="marcada" aria-labelledby="titulo-marcada" tabindex="-1">
++    ${ilustracao("agenda", "pequena", true)}
+     <p class="etiqueta" id="titulo-marcada">${icone("check")} ${esc(marcada.titulo)} marcada</p>
+     <p>${esc(quandoBonito(marcada.quando))}, em ${esc(marcada.local)}. Já aparece na tela de cada aluno, com os botões Vou e Não vou.</p>
+   </section>`;
+@@ -67,10 +68,10 @@ function cartaoAtividade(a) {
+   const aberto = abertas.has(a.id) || corrigindo === a.id;
+   return `<article class="cartao atividade-personal" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
+     <h3 id="at-${a.id}"><button class="abrir-atividade" type="button" data-abrir-atividade="${a.id}" aria-expanded="${aberto}" aria-controls="det-${a.id}">
+-      ${icone("onda")}
++      ${iconeAtividade(a.titulo)}
+       <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
+-        <span class="suave">${esc(quandoBonito(a.quando))}</span>
+-        <span class="conta-atividade" data-conta><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
++        <span class="suave quando-atividade">${icone("relogio")}${esc(quandoBonito(a.quando))}</span>
++        <span class="conta-atividade" data-conta>${icone("pessoas")}<strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
+       ${icone("abrir")}
+     </button></h3>
+     <div class="pilha detalhes-atividade" id="det-${a.id}" ${aberto ? "" : "hidden"}>
+diff --git a/public/comum.js b/public/comum.js
+index f521a97..47634b0 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -20,11 +20,30 @@ const ICONES = {
+   abrir: '<path d="M9 6l6 6-6 6"/>',
+   // o link do aluno ("Gerar link novo" no plano)
+   corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
++  // o tipo da atividade extra (iconeDaAtividade): a trilha e o aulão no parque, além das ondas da praia
++  montanha: '<path d="M3 20 9.5 8l4 7 2.5-4 5 9H3zM8 12.5l1.5 1.5 1.5-1.5"/>',
++  arvore: '<path d="M12 21v-6M12 15l-3-2M12 3a5 5 0 0 0-4.6 7A4 4 0 0 0 9 17h6a4 4 0 0 0 1.6-7A5 5 0 0 0 12 3z"/>',
+ };
+ // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
+ const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+ const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+ 
++// O ícone de uma atividade extra, pelo título (o personal escreve à vontade, então vale a palavra): o lugar primeiro
++// (trilha/morro → montanha; praia/orla/mar → ondas; parque/praça/aulão → árvore), depois o jeito (corrida, pedal →
++// ondas, o da corrida na praia de sempre), e o resto → calendário. Sem acento e sem caixa.
++const TIPOS_DE_ATIVIDADE = [
++  [/\b(trilha|morro|montanha|serra|cachoeira)/, "montanha"],
++  [/\b(praia|orla|mar|lagoa)\b/, "onda"],
++  [/\b(parque|praca|aulao|bosque)\b/, "arvore"],
++  [/\b(corrida|pedal|caminhada)\b/, "onda"],
++];
++function iconeDaAtividade(titulo) {
++  const t = String(titulo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
++  return (TIPOS_DE_ATIVIDADE.find(([re]) => re.test(t)) || [null, "calendario"])[1];
++}
++// o ícone já desenhado, com o tipo num atributo (o e2e confere que a trilha e a corrida na praia são diferentes)
++const iconeAtividade = (titulo) => icone(iconeDaAtividade(titulo)).replace('class="icone"', `class="icone" data-tipo="${iconeDaAtividade(titulo)}"`);
++
+ // As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
+ // #fff1e8, laranjas #fdba74/#fed7aa/#fb923c, traço #9a3412 de 7px com ponta redonda). Feitas no projeto, sem arte de fora.
+ const TRACO = 'stroke="#9a3412" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+@@ -72,10 +91,25 @@ const ILUSTRACOES = {
+       <path d="M124 78h72M124 98h72M124 118h40" stroke="#fdba74" stroke-dasharray="1 14"/>
+       <path d="M238 124l40-40 12 12-40 40h-12z" fill="#fdba74"/>
+     </g>`],
++  // a atividade extra marcada: a folha do calendário com a marca de feito, o sol e o mar; decorativa (a frase ao
++  // lado já diz o que foi marcado), então sai sem nome pra o leitor de tela
++  agenda: ["Ilustração: a folha do calendário marcada, com o sol e o mar", "0 0 320 120", `
++    <rect width="320" height="120" rx="16" fill="#fff1e8"/>
++    <circle cx="250" cy="44" r="22" fill="#fdba74"/>
++    <path d="M0 96c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v24H0z" fill="#fed7aa"/>
++    <g ${TRACO}>
++      <rect x="112" y="22" width="96" height="84" rx="10" fill="#fff"/>
++      <path d="M112 46h96" stroke="#fb923c"/>
++      <path d="M136 14v16M184 14v16"/>
++      <path d="M140 74l12 12 24-24"/>
++      <path d="M32 92c8 0 8-4 16-4s8 4 16 4M262 104c8 0 8-4 16-4s8 4 16 4" stroke="#fb923c" stroke-width="5"/>
++    </g>`],
+ };
+-const ilustracao = (n, classe = "") => {
++// decorativa: a frase ao lado já diz tudo, então a imagem fica muda pra o leitor de tela (o "texto alternativo vazio")
++const ilustracao = (n, classe = "", decorativa = false) => {
+   const [nome, caixa, desenho] = ILUSTRACOES[n];
+-  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" role="img" aria-label="${nome}">${desenho}</svg>`;
++  const fala = decorativa ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${nome}"`;
++  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" ${fala}>${desenho}</svg>`;
+ };
+ 
+ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+diff --git a/public/estilo.css b/public/estilo.css
+index 276f7fa..335e4f1 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -154,6 +154,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .abrir-atividade .pilha { flex: 1; gap: 0; }
+ .abrir-atividade .titulo-atividade { font-size: 16px; font-weight: 700; }
+ .abrir-atividade .suave, .abrir-atividade .conta-atividade { font-size: 14px; font-weight: 400; }
++/* os ícones pequenos antes do dia/hora e de quantos vão: inline (sem flex), pra a frase continuar uma linha só */
++.quando-atividade .icone, .conta-atividade .icone { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; color: var(--suave); }
+ .abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
+ .detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
+ .detalhes-atividade[hidden] { display: none; }
+diff --git a/test/e2e.js b/test/e2e.js
+index f579568..20c7b82 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -7,6 +7,7 @@ const path = require("node:path");
+ const { chromium } = require("playwright");
+ const AXE = require.resolve("axe-core/axe.min.js");
+ const { conferirDemoEstatica } = require("./demo-estatica");
++const { conferirIconesDoPersonal, conferirIconesDaAluna } = require("./e2e-atividades");
+ 
+ const LARGURA = 327;
+ let falhas = 0;
+@@ -518,6 +519,7 @@ async function ilustracao(p, sel, tela) {
+     await r.tap("#marcar");
+     await r.waitForSelector("#marcada");
+     conferir("atividades: confirma que marcou e que a turma já vê", (await texto(r, "#marcada")).includes("Trilha do Morro marcada") && (await texto(r, "#marcada")).includes("Já aparece na tela de cada aluno"));
++    await conferirIconesDoPersonal(r, conferir, LARGURA);
+     const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
+     const abrirTrilha = () => trilhaP().locator("[data-abrir-atividade]").tap();
+     await abrirTrilha();
+@@ -528,6 +530,7 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#conteudo:not([hidden])");
+     const trilhaA = r.locator("[data-atividade]", { hasText: "Trilha do Morro" });
+     conferir("a aluna vê a atividade que o personal marcou, com local e descrição", (await trilhaA.count()) === 1 && (await trilhaA.innerText()).includes("Portão principal do parque") && (await trilhaA.innerText()).includes("Leve água, boné e protetor."));
++    await conferirIconesDaAluna(r, conferir);
+     await trilhaA.getByRole("button", { name: "Vou", exact: true }).tap();
+     await r.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
+     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
+diff --git a/test/e2e-atividades.js b/test/e2e-atividades.js
+new file
+--- /dev/null
++++ b/test/e2e-atividades.js
+@@ -0,0 +1,46 @@
++"use strict";
++// As conferências do e2e (test/e2e.js) que olham o desenho das atividades extras: um ícone por tipo de atividade
++// (escolhido pelo título), os ícones pequenos de relógio e de pessoas, e a ilustração na confirmação "… marcada".
++// Mora fora do e2e.js pra ele não passar de 800 linhas; quem chama passa a página já aberta e o `conferir`.
++
++// o tipo (data-tipo) e o desenho (o conteúdo do SVG) do ícone que abre a linha da atividade
++// (sem ícone com tipo, "nenhum": a conferência cai com a frase, sem esperar o prazo do Playwright)
++async function iconeDe(local) {
++  const svg = local.locator("svg[data-tipo]").first();
++  if (!(await svg.count())) return { tipo: "nenhum", desenho: "", largura: 0 };
++  return svg.evaluate((el) => ({ tipo: el.dataset.tipo, desenho: el.innerHTML, largura: el.getBoundingClientRect().width }));
++}
++
++// Personal, depois de marcar a "Trilha do Morro": a lista tem a corrida na praia, o aulão no parque e a trilha
++async function conferirIconesDoPersonal(r, conferir, largura) {
++  const linha = (titulo) => r.locator("[data-atividade-personal]", { hasText: titulo });
++  const trilha = await iconeDe(linha("Trilha do Morro"));
++  const corrida = await iconeDe(linha("Corrida na praia"));
++  const aulao = await iconeDe(linha("Aulão funcional no parque"));
++  conferir(`ícones: no personal, a trilha tem a montanha e a corrida na praia as ondas (${trilha.tipo} × ${corrida.tipo})`, trilha.tipo === "montanha" && corrida.tipo === "onda" && trilha.desenho !== corrida.desenho && trilha.largura >= 20);
++  conferir(`ícones: o aulão no parque tem a árvore (${aulao.tipo})`, aulao.tipo === "arvore" && aulao.desenho !== trilha.desenho && aulao.desenho !== corrida.desenho);
++  // cada linha: o relógio antes do dia e hora, as pessoas antes de quantos vão (ícones pequenos, mudos pro leitor de tela)
++  const pequenos = await r.evaluate(() => [...document.querySelectorAll("[data-atividade-personal]")].map((el) => {
++    const antes = (sel) => { const s = el.querySelector(sel); const i = s?.firstElementChild; return i?.tagName === "svg" && i.getAttribute("aria-hidden") === "true" && s.firstChild === i ? i.getBoundingClientRect().width : 0; };
++    return { quando: antes(".quando-atividade"), conta: antes("[data-conta]") };
++  }));
++  conferir(`ícones: em toda linha, relógio antes do dia e pessoas antes de quantos vão (${JSON.stringify(pequenos)})`, pequenos.length === 3 && pequenos.every((x) => x.quando >= 12 && x.quando <= 20 && x.conta >= 12 && x.conta <= 20));
++  // o apoio de teste: o personal escreve do jeito dele (caixa alta, acento, título sem tipo, "Marina" que tem "mar")
++  const regras = { "AULÃO NA PRAÇA": "arvore", "Churrasco de fim de ano da turma": "calendario", "Corrida na trilha da serra": "montanha", "Pedal na orla": "onda", "Marina e a turma no Parque": "arvore", "Treino da Marina": "calendario" };
++  const lidos = await r.evaluate((rs) => Object.fromEntries(Object.keys(rs).map((t) => [t, iconeDaAtividade(t)])), regras);
++  const errados = Object.keys(regras).filter((t) => lidos[t] !== regras[t]).map((t) => `${t} → ${lidos[t]}`);
++  conferir(`ícones: o título escrito de qualquer jeito acha o tipo (lugar antes do jeito; o resto, calendário)${errados.length ? ` (errados: ${errados.join(" | ")})` : ""}`, errados.length === 0);
++  // a confirmação ganha a ilustração do tema, decorativa: sem nome pra o leitor de tela (texto alternativo vazio)
++  const ilus = r.locator("#marcada svg[data-ilustracao]");
++  const info = (await ilus.count()) === 1 && await ilus.evaluate((el) => { const b = el.getBoundingClientRect(); return { mudo: el.getAttribute("aria-hidden") === "true", nome: el.getAttribute("aria-label"), role: el.getAttribute("role"), alto: b.height, direita: b.right }; });
++  conferir(`confirmação: "Trilha do Morro marcada" tem a ilustração, com texto alternativo vazio${info ? ` (${JSON.stringify(info)})` : " (não achei)"}`, !!info && info.mudo && info.nome === null && info.role === null && info.alto > 40 && info.direita <= largura);
++}
++
++// Aluna, na tela dela: a trilha e a corrida na praia com ícones diferentes (o mesmo ícone por tipo do personal)
++async function conferirIconesDaAluna(r, conferir) {
++  const trilha = await iconeDe(r.locator("[data-atividade]", { hasText: "Trilha do Morro" }));
++  const corrida = await iconeDe(r.locator("[data-atividade]", { hasText: "Corrida na praia" }));
++  conferir(`ícones: na tela da aluna, a trilha tem a montanha e a corrida na praia as ondas (${trilha.tipo} × ${corrida.tipo})`, trilha.tipo === "montanha" && corrida.tipo === "onda" && trilha.desenho !== corrida.desenho);
++}
++
++module.exports = { conferirIconesDoPersonal, conferirIconesDaAluna };

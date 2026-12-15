@@ -20,10 +20,29 @@ const ICONES = {
   abrir: '<path d="M9 6l6 6-6 6"/>',
   // o link do aluno ("Gerar link novo" no plano)
   corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  // o tipo da atividade extra (iconeDaAtividade): a trilha e o aulão no parque, além das ondas da praia
+  montanha: '<path d="M3 20 9.5 8l4 7 2.5-4 5 9H3zM8 12.5l1.5 1.5 1.5-1.5"/>',
+  arvore: '<path d="M12 21v-6M12 15l-3-2M12 3a5 5 0 0 0-4.6 7A4 4 0 0 0 9 17h6a4 4 0 0 0 1.6-7A5 5 0 0 0 12 3z"/>',
 };
 // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
 const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 const icone = (n) => `<svg class="icone" viewBox="0 0 24 24" aria-hidden="true">${ICONES[n] || ""}</svg>`;
+
+// O ícone de uma atividade extra, pelo título (o personal escreve à vontade, então vale a palavra): o lugar primeiro
+// (trilha/morro → montanha; praia/orla/mar → ondas; parque/praça/aulão → árvore), depois o jeito (corrida, pedal →
+// ondas, o da corrida na praia de sempre), e o resto → calendário. Sem acento e sem caixa.
+const TIPOS_DE_ATIVIDADE = [
+  [/\b(trilha|morro|montanha|serra|cachoeira)/, "montanha"],
+  [/\b(praia|orla|mar|lagoa)\b/, "onda"],
+  [/\b(parque|praca|aulao|bosque)\b/, "arvore"],
+  [/\b(corrida|pedal|caminhada)\b/, "onda"],
+];
+function iconeDaAtividade(titulo) {
+  const t = String(titulo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return (TIPOS_DE_ATIVIDADE.find(([re]) => re.test(t)) || [null, "calendario"])[1];
+}
+// o ícone já desenhado, com o tipo num atributo (o e2e confere que a trilha e a corrida na praia são diferentes)
+const iconeAtividade = (titulo) => icone(iconeDaAtividade(titulo)).replace('class="icone"', `class="icone" data-tipo="${iconeDaAtividade(titulo)}"`);
 
 // As ilustrações das telas: o mesmo traço e a mesma paleta do boneco correndo na praia da página inicial (fundo
 // #fff1e8, laranjas #fdba74/#fed7aa/#fb923c, traço #9a3412 de 7px com ponta redonda). Feitas no projeto, sem arte de fora.
@@ -72,10 +91,25 @@ const ILUSTRACOES = {
       <path d="M124 78h72M124 98h72M124 118h40" stroke="#fdba74" stroke-dasharray="1 14"/>
       <path d="M238 124l40-40 12 12-40 40h-12z" fill="#fdba74"/>
     </g>`],
+  // a atividade extra marcada: a folha do calendário com a marca de feito, o sol e o mar; decorativa (a frase ao
+  // lado já diz o que foi marcado), então sai sem nome pra o leitor de tela
+  agenda: ["Ilustração: a folha do calendário marcada, com o sol e o mar", "0 0 320 120", `
+    <rect width="320" height="120" rx="16" fill="#fff1e8"/>
+    <circle cx="250" cy="44" r="22" fill="#fdba74"/>
+    <path d="M0 96c40 0 40-8 80-8s40 8 80 8 40-8 80-8 40 8 80 8v24H0z" fill="#fed7aa"/>
+    <g ${TRACO}>
+      <rect x="112" y="22" width="96" height="84" rx="10" fill="#fff"/>
+      <path d="M112 46h96" stroke="#fb923c"/>
+      <path d="M136 14v16M184 14v16"/>
+      <path d="M140 74l12 12 24-24"/>
+      <path d="M32 92c8 0 8-4 16-4s8 4 16 4M262 104c8 0 8-4 16-4s8 4 16 4" stroke="#fb923c" stroke-width="5"/>
+    </g>`],
 };
-const ilustracao = (n, classe = "") => {
+// decorativa: a frase ao lado já diz tudo, então a imagem fica muda pra o leitor de tela (o "texto alternativo vazio")
+const ilustracao = (n, classe = "", decorativa = false) => {
   const [nome, caixa, desenho] = ILUSTRACOES[n];
-  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" role="img" aria-label="${nome}">${desenho}</svg>`;
+  const fala = decorativa ? 'aria-hidden="true" focusable="false"' : `role="img" aria-label="${nome}"`;
+  return `<svg class="ilustracao ${classe}" data-ilustracao="${n}" viewBox="${caixa}" ${fala}>${desenho}</svg>`;
 };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

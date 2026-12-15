@@ -7,6 +7,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 const AXE = require.resolve("axe-core/axe.min.js");
 const { conferirDemoEstatica } = require("./demo-estatica");
+const { conferirIconesDoPersonal, conferirIconesDaAluna } = require("./e2e-atividades");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -518,6 +519,7 @@ async function ilustracao(p, sel, tela) {
     await r.tap("#marcar");
     await r.waitForSelector("#marcada");
     conferir("atividades: confirma que marcou e que a turma já vê", (await texto(r, "#marcada")).includes("Trilha do Morro marcada") && (await texto(r, "#marcada")).includes("Já aparece na tela de cada aluno"));
+    await conferirIconesDoPersonal(r, conferir, LARGURA);
     const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
     const abrirTrilha = () => trilhaP().locator("[data-abrir-atividade]").tap();
     await abrirTrilha();
@@ -528,6 +530,7 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#conteudo:not([hidden])");
     const trilhaA = r.locator("[data-atividade]", { hasText: "Trilha do Morro" });
     conferir("a aluna vê a atividade que o personal marcou, com local e descrição", (await trilhaA.count()) === 1 && (await trilhaA.innerText()).includes("Portão principal do parque") && (await trilhaA.innerText()).includes("Leve água, boné e protetor."));
+    await conferirIconesDaAluna(r, conferir);
     await trilhaA.getByRole("button", { name: "Vou", exact: true }).tap();
     await r.waitForSelector('[data-atividade] [data-vai="1"][aria-pressed="true"]');
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");

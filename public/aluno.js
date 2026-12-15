@@ -105,7 +105,7 @@ function fraseMudou(a) {
 // a atividade que o personal desmarcou e que a aluna tinha confirmado: só o aviso, sem os botões de responder
 const cartaoDesmarcada = (a) => `
     <article class="cartao" data-desmarcada="${a.id}" aria-labelledby="desm-${a.id}">
-      <div class="linha">${icone("onda")}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
+      <div class="linha">${iconeAtividade(a.titulo)}<h3 id="desm-${a.id}">${esc(a.titulo)}</h3></div>
       <p class="novidade"><span>Desmarcada pelo personal. Era ${esc(quandoBonito(a.quando))}, em ${esc(a.local)}: não precisa ir.</span></p>
     </article>`;
 
@@ -113,7 +113,7 @@ function blocoAtividades() {
   const desmarcadas = atividades.filter((a) => a.desmarcada).map(cartaoDesmarcada).join("");
   const itens = atividades.filter((a) => !a.desmarcada).map((a) => `
     <article class="cartao" data-atividade="${a.id}">
-      <div class="linha">${icone("onda")}<h3>${esc(a.titulo)}</h3></div>
+      <div class="linha">${iconeAtividade(a.titulo)}<h3>${esc(a.titulo)}</h3></div>
       ${fraseMudou(a)}
       <p class="linha suave">${icone("relogio")} ${esc(quandoBonito(a.quando))}</p>
       <p class="linha suave">${icone("local")} ${esc(a.local)}</p>

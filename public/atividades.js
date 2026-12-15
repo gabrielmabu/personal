@@ -22,6 +22,7 @@ function campo(id, rotulo, extra = "") {
 function cartaoMarcada() {
   if (!marcada) return "";
   return `<section class="cartao feito" id="marcada" aria-labelledby="titulo-marcada" tabindex="-1">
+    ${ilustracao("agenda", "pequena", true)}
     <p class="etiqueta" id="titulo-marcada">${icone("check")} ${esc(marcada.titulo)} marcada</p>
     <p>${esc(quandoBonito(marcada.quando))}, em ${esc(marcada.local)}. Já aparece na tela de cada aluno, com os botões Vou e Não vou.</p>
   </section>`;
@@ -67,10 +68,10 @@ function cartaoAtividade(a) {
   const aberto = abertas.has(a.id) || corrigindo === a.id;
   return `<article class="cartao atividade-personal" data-atividade-personal="${a.id}" aria-labelledby="at-${a.id}">
     <h3 id="at-${a.id}"><button class="abrir-atividade" type="button" data-abrir-atividade="${a.id}" aria-expanded="${aberto}" aria-controls="det-${a.id}">
-      ${icone("onda")}
+      ${iconeAtividade(a.titulo)}
       <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
-        <span class="suave">${esc(quandoBonito(a.quando))}</span>
-        <span class="conta-atividade" data-conta><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
+        <span class="suave quando-atividade">${icone("relogio")}${esc(quandoBonito(a.quando))}</span>
+        <span class="conta-atividade" data-conta>${icone("pessoas")}<strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")}</span></span>
       ${icone("abrir")}
     </button></h3>
     <div class="pilha detalhes-atividade" id="det-${a.id}" ${aberto ? "" : "hidden"}>

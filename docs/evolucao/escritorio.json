@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-14T23:55:28.381Z",
+  "atualizado": "2026-12-15T00:02:37.625Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 23,
+      "rodadas": 24,
       "pastas": [
+        "2026-12-14-2102-dev",
         "2026-12-14-2051-dev",
         "2026-12-14-2042-dev",
         "2026-12-14-2034-dev",
@@ -46,9 +47,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Quem sumiu, no Painel do personal",
-        "data": "2026-12-14T23:51:13.351Z",
-        "pasta": "2026-12-14-2051-dev",
+        "titulo": "Um ícone por tipo de atividade, e ilustração na confirmação",
+        "data": "2026-12-15T00:02:16.551Z",
+        "pasta": "2026-12-14-2102-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -56,8 +57,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 10,
+      "rodadas": 11,
       "pastas": [
+        "2026-12-14-2102-dev",
         "2026-12-14-2042-dev",
         "2026-12-14-1640-dev",
         "2026-12-14-1634-dev",
@@ -70,9 +72,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Meus treinos do mês na tela da aluna",
-        "data": "2026-12-14T23:42:53.655Z",
-        "pasta": "2026-12-14-2042-dev",
+        "titulo": "Um ícone por tipo de atividade, e ilustração na confirmação",
+        "data": "2026-12-15T00:02:16.551Z",
+        "pasta": "2026-12-14-2102-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -192,14 +194,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 5,
-        "propostas": 5,
+        "rodadas": 6,
+        "propostas": 6,
         "nada_a_propor": 0,
-        "acertou": 2,
+        "acertou": 3,
         "em_parte": 1,
         "nao_mexeu": 0,
         "piorou": 1,
-        "entregas_gastas": 4
+        "entregas_gastas": 5
       }
     }
   ]

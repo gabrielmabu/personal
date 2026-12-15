@@ -154,6 +154,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
 .abrir-atividade .pilha { flex: 1; gap: 0; }
 .abrir-atividade .titulo-atividade { font-size: 16px; font-weight: 700; }
 .abrir-atividade .suave, .abrir-atividade .conta-atividade { font-size: 14px; font-weight: 400; }
+/* os ícones pequenos antes do dia/hora e de quantos vão: inline (sem flex), pra a frase continuar uma linha só */
+.quando-atividade .icone, .conta-atividade .icone { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; color: var(--suave); }
 .abrir-atividade[aria-expanded="true"] > .icone:last-child { transform: rotate(90deg); }
 .detalhes-atividade { gap: 12px; padding: 4px 12px 12px; }
 .detalhes-atividade[hidden] { display: none; }

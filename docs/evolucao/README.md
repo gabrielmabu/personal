@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:02 — Dev + Teste: Um ícone por tipo de atividade, e ilustração na confirmação
+
+Commit `3a0f5cc (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- As Atividades extras tinham o mesmo ícone de ondas em toda atividade (trilha, aulão no parque, corrida na praia), dia/hora e confirmados só em texto, e a confirmação "… marcada" sem ilustração (2 dos 3 "não atende" do juiz nessa tela)
+- Teste: persona o personal que escreve o título do jeito dele (caixa alta, acento, sem tipo, "Marina" que contém "mar"), a 327px: AULÃO NA PRAÇA → árvore, Churrasco → calendário, Corrida na trilha da serra → montanha, Marina e o mar → ondas, título de 3 linhas sem rolar de lado, na tela do personal e da aluna; sem defeito, o caminho virou conferência no e2e
+
+**Implementado**
+
+- iconeDaAtividade(titulo) em public/comum.js: trilha/morro/serra → montanha, praia/orla/mar → ondas, parque/praça/aulão → árvore, corrida/pedal → ondas, o resto → calendário (ícones montanha e árvore novos, no traço de 2px)
+- Atividades do personal: o ícone do tipo na linha, relógio antes do dia e hora, pessoas antes de quantos vão; a aluna vê o mesmo ícone por tipo
+- Confirmação "… marcada": ilustração nova (a folha do calendário marcada, o sol e o mar), decorativa (aria-hidden, texto alternativo vazio)
+- test/e2e-atividades.js (6 conferências novas, chamadas do e2e.js) que falham sem a entrega
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo → a corrida na praia tem ondas e o aulão no parque a árvore; preencha Trilha do Morro e toque em Marcar atividade: a confirmação ganha a ilustração e a trilha, a montanha
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2559 linhas · maior arquivo public/plano.js (283) · 60 testes do servidor · 203 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +94 −8 em 7 arquivo(s) ([o que mudou](2026-12-14-2102-dev/mudancas.diff))
+
+<img src="2026-12-14-2102-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2102-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-14-2102-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-14-2102-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-14-2102-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 20:51 — Dev + Designer: Quem sumiu, no Painel do personal
 
 Commit `81e0089 (a rodada sobe no commit seguinte)`
