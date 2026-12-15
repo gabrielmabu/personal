@@ -219,6 +219,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 235232,
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-15T05:12:57.364Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Ícone e manifesto pra instalar na tela inicial",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -248,5 +256,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:12:52.430Z"
+ "atualizado": "2026-12-15T05:12:57.364Z"
 }
