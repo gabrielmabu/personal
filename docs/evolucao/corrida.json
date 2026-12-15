@@ -407,6 +407,12 @@
    "tipo": "passo",
    "texto": "Passo 2: a tabela de rotas passa a morar em lib/rotas.js e o server.js monta as rotas dela",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-15T09:17:08.059Z",
+   "tipo": "passo",
+   "texto": "Passo 3: rodo o loop verificar, refaço a demonstração do Pages e registro a rodada",
+   "rodada": 10
   }
  ],
  "anteriores": [
@@ -436,5 +442,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:51:44.337Z"
+ "atualizado": "2026-12-15T09:17:08.059Z"
 }

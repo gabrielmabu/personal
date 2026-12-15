@@ -1,0 +1,582 @@
+diff --git a/demo/api.js b/demo/api.js
+index 5ca8095..303636e 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -1,43 +1,9 @@
+ "use strict";
+-// A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
+-// reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
+-// O que mora aqui é só o que o Express faz em server.js: casar o caminho, ler o corpo JSON, a chave do personal no
+-// cabeçalho, e o código de cada resposta. Um teste (test/demo.test.js) confere que as rotas daqui e as de server.js
+-// são as mesmas.
+-const T = require("../lib/turma");
+-const P = require("../lib/personal");
+-const Plano = require("../lib/plano");
+-const Atividades = require("../lib/atividades");
+-const Cargas = require("../lib/cargas");
+-
+-const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
+-const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
+-const KB = 1024;
+-
+-// [método, caminho, quem pode, o que faz, teto do corpo] — "aluno": pela chave do link; "personal": pela chave do painel
+-const ROTAS = [
+-  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
+-  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
+-  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
+-  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+-  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+-  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
+-  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+-  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+-  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+-  ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
+-  ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+-  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
+-  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
+-  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+-  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+-  ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
+-  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
+-];
++// A API do app atendida SEM servidor, pra demonstração estática do Pages (demo/navegador.js), e igual no Node, nos
++// testes. As rotas, quem pode, o código da resposta e as frases de erro moram em lib/rotas.js — a mesma tabela que o
++// server.js monta no Express. Aqui fica só o que o Express faz por lá: casar o caminho e ler o corpo JSON, com o teto
++// de cada rota. Um teste (test/demo.test.js) confere que as duas respondem igual, pedido por pedido.
++const { ROTAS, FRASES, TETO_PADRAO, atenderRota } = require("../lib/rotas");
+ 
+ function casar(molde, caminho) {
+   const a = molde.split("/"), b = caminho.replace(/(.)\/$/, "$1").split("/");
+@@ -59,30 +25,18 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
+   return function atender({ metodo = "GET", caminho, chavePersonal, corpo: texto }) {
+     let rota = null, params = null;
+     for (const r of ROTAS) if (r[0] === metodo && (params = casar(r[1], caminho))) { rota = r; break; }
+-    if (!rota) return resposta(404, { erro: "Esse endereço não existe." });
+-    const [, , quem, fazer, teto = 10 * KB] = rota;
++    if (!rota) return resposta(404, { erro: FRASES.nao_existe });
++    const teto = rota[4] || TETO_PADRAO;
+     let corpo;
+     if (metodo === "POST" && texto != null && texto !== "") {
+-      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
++      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: FRASES.grande_demais });
+       try { corpo = JSON.parse(texto); } catch { corpo = undefined; }
+       // o express.json (strict) só aceita objeto ou lista
+-      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: "Não entendi o que foi enviado. Tente de novo." });
+-    }
+-    const c = { params, corpo, agora: agora() };
+-    if (quem === "aluno") {
+-      c.aluno = T.alunoPorChave(db, params.chave);
+-      if (!c.aluno) return resposta(404, { erro: ERRO_ALUNO });
+-    } else if (quem !== "livre") {
+-      if (!P.personalPorChave(db, chavePersonal)) return resposta(403, { erro: ERRO_PAINEL });
+-      if (quem === "plano") {
+-        c.aluno = Plano.alunoPorId(db, params.id);
+-        if (!c.aluno) return resposta(404, { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." });
+-      }
++      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: FRASES.nao_entendi });
+     }
+-    const r = fazer(db, c);
+-    if (r && r.erro) return resposta(r.status || 400, { erro: r.erro });
+-    if (r && typeof r.link === "string" && base) r.link = base + r.link;
+-    return resposta(quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, r);
++    const r = atenderRota(db, rota, { params, corpo, chavePersonal, agora: agora() });
++    if (r.status < 400 && r.corpo && typeof r.corpo.link === "string" && base) r.corpo.link = base + r.corpo.link;
++    return r;
+   };
+ }
+ 
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index 22f70a8..6e6f4da 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -83,47 +83,13 @@ new MutationObserver((mudancas) => {
+ document.addEventListener("DOMContentLoaded", () => corrigirLinks(document));
+ 
+ }],
+-"demo/api.js": [{"../lib/turma":"lib/turma.js","../lib/personal":"lib/personal.js","../lib/plano":"lib/plano.js","../lib/atividades":"lib/atividades.js","../lib/cargas":"lib/cargas.js"}, function (module, exports, require) {
++"demo/api.js": [{"../lib/rotas":"lib/rotas.js"}, function (module, exports, require) {
+ "use strict";
+-// A API do app atendida SEM servidor: as mesmas rotas de server.js, chamando as MESMAS funções de lib/ (nenhuma regra
+-// reescrita aqui). Serve a demonstração estática do Pages (demo/navegador.js) e roda igual no Node, nos testes.
+-// O que mora aqui é só o que o Express faz em server.js: casar o caminho, ler o corpo JSON, a chave do personal no
+-// cabeçalho, e o código de cada resposta. Um teste (test/demo.test.js) confere que as rotas daqui e as de server.js
+-// são as mesmas.
+-const T = require("../lib/turma");
+-const P = require("../lib/personal");
+-const Plano = require("../lib/plano");
+-const Atividades = require("../lib/atividades");
+-const Cargas = require("../lib/cargas");
+-
+-const ERRO_ALUNO = "Não achei esse aluno. Peça ao seu personal o link de novo.";
+-const ERRO_PAINEL = "Esse link do painel não vale. Abra o link do painel que você guardou.";
+-const KB = 1024;
+-
+-// [método, caminho, quem pode, o que faz, teto do corpo] — "aluno": pela chave do link; "personal": pela chave do painel
+-const ROTAS = [
+-  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
+-  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
+-  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
+-  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
+-  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
+-  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
+-  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
+-  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+-  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+-  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+-  ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
+-  ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+-  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
+-  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
+-  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+-  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+-  ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
+-  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
+-];
++// A API do app atendida SEM servidor, pra demonstração estática do Pages (demo/navegador.js), e igual no Node, nos
++// testes. As rotas, quem pode, o código da resposta e as frases de erro moram em lib/rotas.js — a mesma tabela que o
++// server.js monta no Express. Aqui fica só o que o Express faz por lá: casar o caminho e ler o corpo JSON, com o teto
++// de cada rota. Um teste (test/demo.test.js) confere que as duas respondem igual, pedido por pedido.
++const { ROTAS, FRASES, TETO_PADRAO, atenderRota } = require("../lib/rotas");
+ 
+ function casar(molde, caminho) {
+   const a = molde.split("/"), b = caminho.replace(/(.)\/$/, "$1").split("/");
+@@ -145,35 +111,105 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
+   return function atender({ metodo = "GET", caminho, chavePersonal, corpo: texto }) {
+     let rota = null, params = null;
+     for (const r of ROTAS) if (r[0] === metodo && (params = casar(r[1], caminho))) { rota = r; break; }
+-    if (!rota) return resposta(404, { erro: "Esse endereço não existe." });
+-    const [, , quem, fazer, teto = 10 * KB] = rota;
++    if (!rota) return resposta(404, { erro: FRASES.nao_existe });
++    const teto = rota[4] || TETO_PADRAO;
+     let corpo;
+     if (metodo === "POST" && texto != null && texto !== "") {
+-      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
++      if (new TextEncoder().encode(texto).length > teto) return resposta(413, { erro: FRASES.grande_demais });
+       try { corpo = JSON.parse(texto); } catch { corpo = undefined; }
+       // o express.json (strict) só aceita objeto ou lista
+-      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: "Não entendi o que foi enviado. Tente de novo." });
+-    }
+-    const c = { params, corpo, agora: agora() };
+-    if (quem === "aluno") {
+-      c.aluno = T.alunoPorChave(db, params.chave);
+-      if (!c.aluno) return resposta(404, { erro: ERRO_ALUNO });
+-    } else if (quem !== "livre") {
+-      if (!P.personalPorChave(db, chavePersonal)) return resposta(403, { erro: ERRO_PAINEL });
+-      if (quem === "plano") {
+-        c.aluno = Plano.alunoPorId(db, params.id);
+-        if (!c.aluno) return resposta(404, { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." });
+-      }
++      if (!corpo || typeof corpo !== "object") return resposta(400, { erro: FRASES.nao_entendi });
+     }
+-    const r = fazer(db, c);
+-    if (r && r.erro) return resposta(r.status || 400, { erro: r.erro });
+-    if (r && typeof r.link === "string" && base) r.link = base + r.link;
+-    return resposta(quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, r);
++    const r = atenderRota(db, rota, { params, corpo, chavePersonal, agora: agora() });
++    if (r.status < 400 && r.corpo && typeof r.corpo.link === "string" && base) r.corpo.link = base + r.corpo.link;
++    return r;
+   };
+ }
+ 
+ module.exports = { criarApi, ROTAS };
+ 
++}],
++"lib/rotas.js": [{"./turma":"lib/turma.js","./personal":"lib/personal.js","./plano":"lib/plano.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
++"use strict";
++// A API do app numa tabela só: o servidor (server.js, com o Express) e a demonstração do Pages (demo/api.js, no
++// navegador) montam as rotas DAQUI. O que é de cada um fica com ele — o Express casa o caminho e lê o corpo JSON; a
++// demonstração faz o mesmo à mão —, e o resto mora uma vez só: quem pode, o código da resposta e as frases de erro.
++const T = require("./turma");
++const P = require("./personal");
++const Plano = require("./plano");
++const Atividades = require("./atividades");
++const Cargas = require("./cargas");
++
++// as frases de erro da borda (antes de chegar nas funções de lib/)
++const FRASES = {
++  aluno: "Não achei esse aluno. Peça ao seu personal o link de novo.",
++  painel: "Esse link do painel não vale. Abra o link do painel que você guardou.",
++  aluno_do_painel: "Não achei esse aluno. Volte ao painel e escolha de novo.",
++  nao_existe: "Esse endereço não existe.",
++  nao_entendi: "Não entendi o que foi enviado. Tente de novo.",
++  grande_demais: "O que foi enviado é grande demais. Encurte os textos e tente de novo.",
++};
++// o teto do corpo de toda rota que não diz o seu
++const TETO_PADRAO = 10 * 1024;
++
++// [método, caminho, quem pode, o que faz, teto do corpo] — quem pode: "livre"; "aluno", pela chave do link;
++// "personal", pela chave do painel; "plano", pela chave do painel e o aluno pelo número dele no painel
++const ROTAS = [
++  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
++  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
++  // "Como foi o treino?", depois da presença de hoje: { esforco: "leve" | "na_medida" | "pesado" }
++  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
++  // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
++  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
++  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
++  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
++  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
++  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
++  // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
++  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
++  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
++  // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
++  ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
++  ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
++  // depois que a atividade aconteceu: { alunos: [números] } — quem foi ganha a presença daquele dia no ranking
++  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
++  // o plano inteiro do aluno pode passar dos 10kb: só essa rota aceita mais (o teto mora em lib/plano.js)
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), Plano.LIMITE_CORPO],
++  // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
++  // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
++  ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
++  // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
++  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
++];
++
++// uma rota já casada e com o corpo já lido → { status, corpo }. Quem pode e o código da resposta moram aqui:
++// o link do aluno é a chave dele (sem senha, sem cadastro); a chave do painel vem no cabeçalho X-Chave-Personal
++// (na página ela mora depois do #, que não vai pros registros do servidor); 201 quando o personal cria algo (ok).
++function atenderRota(db, rota, { params, corpo, chavePersonal, agora }) {
++  const [, , quem, fazer] = rota;
++  const c = { params, corpo, agora };
++  if (quem === "aluno") {
++    c.aluno = T.alunoPorChave(db, params.chave);
++    if (!c.aluno) return { status: 404, corpo: { erro: FRASES.aluno } };
++  } else if (quem !== "livre") {
++    if (!P.personalPorChave(db, chavePersonal)) return { status: 403, corpo: { erro: FRASES.painel } };
++    if (quem === "plano") {
++      c.aluno = Plano.alunoPorId(db, params.id);
++      if (!c.aluno) return { status: 404, corpo: { erro: FRASES.aluno_do_painel } };
++    }
++  }
++  const r = fazer(db, c);
++  if (r && r.erro) return { status: r.status || 400, corpo: { erro: r.erro } };
++  return { status: quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, corpo: r };
++}
++
++module.exports = { ROTAS, FRASES, TETO_PADRAO, atenderRota };
++
+ }],
+ "lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js","./nomes":"lib/nomes.js"}, function (module, exports, require) {
+ "use strict";
+@@ -790,8 +826,8 @@ module.exports = { ultimas, anotar, chaveDoNome };
+ const { hoje } = require("./datas");
+ const LETRAS = "ABCDEFG";
+ const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
+-// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
+-const LIMITE_CORPO = "64kb";
++// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb (em bytes)
++const LIMITE_CORPO = 64 * 1024;
+ 
+ const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM turma WHERE id = ?").get(Number(id)) : undefined;
+ 
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 5768850..a9f7dcc 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -12,7 +12,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-15, commit desta entrada; `alunos.saiu_em` e a visão `turma` em `lib/banco.js`, banco antigo ganha ao abrir (conferido no `node:sqlite` e no sql.js da aba, aberto duas vezes); `test/turma.test.js` tira 3 alunos direto no banco e eles somem do Painel, do ranking e do recorde, de quem vai, de "sem resposta" e do "Quem foi?", e o link, o plano por id, o link novo e o "copiar de" dão 404 com a frase; leituras de `alunos` em `lib/` 9 → 0; o apoio de teste achou e consertou 4 contas que contavam quem saiu (issue #6); testes do servidor 77 → 82; nenhum print mudou) (arquitetura) "A turma de agora" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo ganha ao abrir) e a visão `turma` (`SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL`); os 9 lugares de `lib/` que leem `alunos` direto (`atividades.js` 87, 88, 102, 124; `turma.js` 13, 110, 140; `personal.js` 48; `plano.js` 10) passam a ler `turma`. Serve: tarefas 2 e 4 (prepara "Tirar da turma" e "Corrigir o nome"). Por quê: com `foreign_keys = ON`, apagar aluno com presença dá "FOREIGN KEY constraint failed", e filtrar lugar por lugar deixa o próximo esquecer. Pronto quando: um teste do servidor põe `saiu_em` num aluno e ele some do Painel, do ranking, de "sem resposta" e do "Quem foi?", e o link e o plano por id dele não abrem; um teste conta 0 leituras diretas de `alunos` em `lib/` (fora `banco.js` e `demo.js`), eram 9; nenhum print muda; `loop verificar` verde (proposta `docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`).
+ - [x] (2026-12-15, commit desta entrada; `fraseAtualizado` e `SEM_CONEXAO` em `public/comum.js`; o e2e (`test/e2e-atualizado.js`, `test/e2e-sem-rede.js` e a demonstração do Pages) confere os textos novos a 327px e no aparelho do print, e 20 conferências caem sem a entrega; o 9 → 7 do juiz cego se confere na próxima rodada de designer) (design) A linha de atualização diz que a tela se atualiza sozinha: no Plano de treinos e no Ranking, "Atualiza sozinha · agora" (ou "· há 2 min"); sem conexão, "Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar." Serve: tarefas 1 e 2. Pronto quando: o e2e confere os dois textos a 327px, e o juiz cego cai de 9 para 7 (proposta `docs/decisoes/2026-12-15-0540-design-diz-que-atualiza-sozinha.md`).
+ - [x] (2026-12-15, commit desta entrada; a rota `POST /api/personal/alunos/:id/sair` (`tirarDaTurma` em `lib/personal.js`: preenche `saiu_em` com o dia de hoje no Brasil, nada se apaga), também em `demo/api.js`; no plano do aluno, o cartão "<nome> parou de treinar?" com "Tirar da turma", a pergunta antes e o aviso "<nome> saiu da turma" com "Voltar ao painel"; as presenças antigas somem do ranking pela visão `turma`, sem filtro novo (o ranking lendo `alunos` derruba o teste novo); `test/turma.test.js` tira o Pedro só com a chave do personal (403 sem ela, 404 de novo), ele some do Painel (11 → 10) e do ranking com os outros nas mesmas presenças, e o aluno, as presenças e o plano ficam no banco; `test/demo.test.js` confere a demonstração igual ao servidor; o e2e (`test/e2e-tirar.js`) faz a 327px no Pedro, livre dos prints em `QUEM_ESCREVE`, no fim do servidor e da demonstração do Pages; nenhum print novo, pra não mudar a turma das telas seguintes) Tirar da turma o aluno que saiu: na tela do plano do aluno, "Tirar da turma" (com pergunta antes, frase inteira) tira o aluno do Painel, do ranking e das atividades, e o link dele para de abrir; as presenças antigas dele somem do ranking. Serve: tarefas 2 e 4. Por quê: hoje o aluno que saiu fica pra sempre no ranking (`lib/turma.js`), e a turma de personal muda todo mês. Pronto quando: teste do servidor tira só com a chave do personal e o aluno some do ranking e do painel; o e2e faz a 327px num aluno livre do `QUEM_ESCREVE`.
+-- [ ] (arquitetura) Uma tabela de rotas só (proposta `docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md`): o `server.js` monta as rotas da `ROTAS` de `demo/api.js`, com o teto do corpo de cada uma, e as frases de erro da borda moram uma vez; `saude.rotas` em `loop.config.json` passa a ler a tabela. Serve: toda rota nova (uma linha, não duas). Pronto quando: rotas declaradas em `server.js` e em `demo/api.js` 21 → 0 e frases de erro da borda nos dois 6 → 0; `saude.rotas_api` continua 21 e `rotas_sem_teste_aparente` 0; o teste de rotas confere que o Express responde a cada rota da tabela, sem nenhuma conferência a menos; nenhum print muda.
++- [x] (2026-12-15, commit desta rodada; a tabela mora em `lib/rotas.js` — as 21 rotas, quem pode, o código da resposta e as 6 frases de erro da borda (`FRASES`) —, o `server.js` monta cada rota dela no Express e `demo/api.js` só casa o caminho e lê o corpo; `saude.rotas` lê `lib/rotas.js` e continua em 21 rotas, 0 sem teste; o teste de rotas pede cada rota da tabela ao Express e à demonstração sem a chave (403/404 com a frase, nunca "Esse endereço não existe.") e um teste novo cai se `server.js` ou `demo/api.js` voltarem a declarar rota ou frase; testes do servidor 83 → 84; nenhuma resposta muda: o `/plano/copiar` continua com o teto de 64kb no servidor e de 10kb na demonstração, como antes) (arquitetura) Uma tabela de rotas só (proposta `docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md`): o `server.js` monta as rotas da `ROTAS` de `demo/api.js`, com o teto do corpo de cada uma, e as frases de erro da borda moram uma vez; `saude.rotas` em `loop.config.json` passa a ler a tabela. Serve: toda rota nova (uma linha, não duas). Pronto quando: rotas declaradas em `server.js` e em `demo/api.js` 21 → 0 e frases de erro da borda nos dois 6 → 0; `saude.rotas_api` continua 21 e `rotas_sem_teste_aparente` 0; o teste de rotas confere que o Express responde a cada rota da tabela, sem nenhuma conferência a menos; nenhum print muda.
+ - [ ] Corrigir o nome do aluno: na tela do plano do aluno, tocar no nome deixa corrigir (o link continua o mesmo). Serve: tarefa 4. Pronto quando: teste do servidor corrige só com a chave do personal; o e2e corrige a 327px e o novo nome aparece no Painel e no ranking.
+ - [x] (2026-12-15, `7a3fccd`; a metade das pílulas: em "8 sem resposta" cada pessoa é um botão de 48px com o ícone do WhatsApp e o nome, 2 por linha, e a frase "Toque num nome pra lembrar no WhatsApp."; o nome acessível segue "Lembrar Diego R. no WhatsApp"; o e2e confere a 327px que os 8 cabem em 4 linhas de 2, todas de 48px, e cai sem a entrega (3 conferências); a demonstração do Pages também. O canto é o `--raio-toque` dos botões, não pílula redonda: a régua de um arredondamento só manda. A metade do print sem rede virou o item `[!]` logo abaixo) (design) "Lembrar no WhatsApp" em linha: em "N sem resposta", cada pessoa vira um botão-pílula de 48px com o ícone do WhatsApp e o nome ("Diego R."), em linhas de 2 que quebram sozinhas; e um momento de print novo com a rede cortada no Plano de treinos (aluno livre do `QUEM_ESCREVE`), pra o aviso de sem conexão aparecer. Serve: tarefas 1 e 3. Pronto quando: o e2e confere a 327px que os 7 cabem em no máximo 4 linhas de botões de 48px e o print novo mostra o aviso; e o juiz cego cai de 11 para 8 (proposta `docs/decisoes/2026-12-15-0450-design-lembrar-em-linha.md`).
+ - [x] (2026-12-15, commit desta entrada; os momentos `2g-plano-sem-rede` e `3b-ranking-sem-rede` no Pedro, e `test/e2e-sem-rede.js` roda os passos deles e confere o aviso inteiro dentro da tela do print, no aparelho do print e a 327px; o apoio de teste achou e consertou o aviso preso com a carga aberta e a carga digitada perdida sem rede (issue #5); o 11 → 8 do juiz cego se confere na próxima rodada de designer) (design) O print com a rede cortada no Plano de treinos (a outra metade do item acima), pra o juiz cego ver o aviso de sem conexão — o motor ganhou os passos `{ "sem_rede": true }` / `{ "com_rede": true }` na captura (gabrielmabu/loop#9; issue #4). Pronto quando: o motor ganhar o passo, um momento novo num aluno livre do `QUEM_ESCREVE` mostra o aviso.
+diff --git a/lib/plano.js b/lib/plano.js
+index f5536d6..070c9be 100644
+--- a/lib/plano.js
++++ b/lib/plano.js
+@@ -4,8 +4,8 @@
+ const { hoje } = require("./datas");
+ const LETRAS = "ABCDEFG";
+ const TETO = { treinos: LETRAS.length, exercicios: 20, nome_treino: 40, foco: 60, nome: 60, repeticoes: 20, carga: 30, dica: 140, descanso_s: 600 };
+-// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb
+-const LIMITE_CORPO = "64kb";
++// o corpo do POST do plano pode passar dos 10kb do resto da API: 7 treinos × 20 exercícios com dica cabem em 64kb (em bytes)
++const LIMITE_CORPO = 64 * 1024;
+ 
+ const alunoPorId = (db, id) => /^\d+$/.test(String(id)) ? db.prepare("SELECT id, nome FROM turma WHERE id = ?").get(Number(id)) : undefined;
+ 
+diff --git a/loop.config.json b/loop.config.json
+index 81eac79..df30583 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -716,8 +716,8 @@
+       "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
+     },
+     "rotas": {
+-      "arquivo": "server.js",
+-      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
++      "arquivo": "lib/rotas.js",
++      "padrao": "\\[\"(?:GET|POST|PUT|DELETE|PATCH)\", \"([^\"]+)\"",
+       "prefixo": "/api/",
+       "pedacos_ignorados": [
+         "api"
+diff --git a/server.js b/server.js
+index 879af66..db186b5 100644
+--- a/server.js
++++ b/server.js
+@@ -5,11 +5,8 @@
+ const path = require("node:path");
+ const express = require("express");
+ const { abrir } = require("./lib/banco");
+-const T = require("./lib/turma");
+ const P = require("./lib/personal");
+-const Plano = require("./lib/plano");
+-const Atividades = require("./lib/atividades");
+-const Cargas = require("./lib/cargas");
++const { ROTAS, FRASES, TETO_PADRAO, atenderRota } = require("./lib/rotas");
+ 
+ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dados.db")), demo = process.env.DEMO === "1", agora = () => Date.now(), chavePersonal = process.env.PERSONAL_CHAVE } = {}) {
+   if (demo) require("./lib/demo").semear(db, agora());
+@@ -17,9 +14,9 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   const app = express();
+   app.disable("x-powered-by");
+   require("./loop/painel").montar(app, { raiz: __dirname });
+-  // o plano inteiro do aluno pode passar dos 10kb: só essa rota aceita mais (o teto mora em lib/plano.js)
+-  app.use("/api/personal/alunos/:id/plano", express.json({ limit: Plano.LIMITE_CORPO }));
+-  app.use(express.json({ limit: "10kb" }));
++  // a rota que aceita um corpo maior (o plano inteiro do aluno) diz o teto dela na tabela; o resto fica no padrão
++  for (const [, caminho, , , teto] of ROTAS) if (teto) app.use(caminho, express.json({ limit: teto }));
++  app.use(express.json({ limit: TETO_PADRAO }));
+ 
+   const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));
+   app.get("/", pagina("index.html"));
+@@ -30,62 +27,18 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.get("/personal/atividades", pagina("atividades.html"));
+   app.use(express.static(path.join(__dirname, "public"), { index: false }));
+ 
+-  // o link do aluno é a chave dele: sem senha, sem cadastro — o personal manda o link
+-  const comAluno = (fn) => (req, res) => {
+-    const aluno = T.alunoPorChave(db, req.params.chave);
+-    if (!aluno) return res.status(404).json({ erro: "Não achei esse aluno. Peça ao seu personal o link de novo." });
+-    const r = fn(aluno, req);
+-    if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
+-    res.json(r);
+-  };
++  // a API: as rotas de lib/rotas.js (a mesma tabela da demonstração do Pages), com quem pode e o código de cada resposta
++  for (const rota of ROTAS) {
++    app[rota[0].toLowerCase()](rota[1], (req, res) => {
++      const r = atenderRota(db, rota, { params: req.params, corpo: req.body, chavePersonal: req.get("X-Chave-Personal"), agora: agora() });
++      res.status(r.status).json(r.corpo);
++    });
++  }
+ 
+-  app.get("/api/inicio", (req, res) => res.json({ demo: !!T.alunoPorChave(db, "demo") }));
+-  app.get("/api/aluno/:chave", comAluno((a) => T.plano(db, a, agora())));
+-  app.post("/api/aluno/:chave/checkin", comAluno((a, req) => T.marcarPresenca(db, a, (req.body || {}).treino_id, agora())));
+-  app.post("/api/aluno/:chave/checkin/desfazer", comAluno((a) => T.desfazerPresenca(db, a, agora())));
+-  // "Como foi o treino?", depois da presença de hoje: { esforco: "leve" | "na_medida" | "pesado" }
+-  app.post("/api/aluno/:chave/checkin/esforco", comAluno((a, req) => T.responderEsforco(db, a, (req.body || {}).esforco, agora())));
+-  // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
+-  app.post("/api/aluno/:chave/carga", comAluno((a, req) => Cargas.anotar(db, a, req.body, agora())));
+-  app.get("/api/aluno/:chave/ranking", comAluno((a) => T.ranking(db, a, agora())));
+-  app.get("/api/aluno/:chave/atividades", comAluno((a) => T.atividades(db, a, agora())));
+-  app.post("/api/aluno/:chave/atividades/:id/presenca", comAluno((a, req) => T.responderAtividade(db, a, req.params.id, (req.body || {}).vai, agora())));
+-
+-  // o painel do personal: a chave vem no cabeçalho (na página ela mora depois do #, que não vai pros registros do servidor)
+-  const comPersonal = (fn) => (req, res) => {
+-    if (!P.personalPorChave(db, req.get("X-Chave-Personal"))) return res.status(403).json({ erro: "Esse link do painel não vale. Abra o link do painel que você guardou." });
+-    const r = fn(req);
+-    if (r && r.erro) return res.status(r.status || 400).json({ erro: r.erro });
+-    res.status(r.ok ? 201 : 200).json(r);
+-  };
+-  app.get("/api/personal/alunos", comPersonal(() => P.listarAlunos(db, agora())));
+-  app.post("/api/personal/alunos", comPersonal((req) => P.cadastrarAluno(db, (req.body || {}).nome)));
+-  // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
+-  app.get("/api/personal/atividades", comPersonal(() => Atividades.listar(db, agora())));
+-  app.post("/api/personal/atividades", comPersonal((req) => Atividades.marcar(db, req.body, agora())));
+-  // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
+-  app.post("/api/personal/atividades/:id", comPersonal((req) => Atividades.corrigir(db, req.params.id, req.body, agora())));
+-  app.post("/api/personal/atividades/:id/desmarcar", comPersonal((req) => Atividades.desmarcar(db, req.params.id, agora())));
+-  // depois que a atividade aconteceu: { alunos: [números] } — quem foi ganha a presença daquele dia no ranking
+-  app.post("/api/personal/atividades/:id/foram", comPersonal((req) => Atividades.marcarQuemFoi(db, req.params.id, req.body, agora())));
+-  // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
+-  const comAlunoDoPersonal = (fn) => comPersonal((req) => {
+-    const aluno = Plano.alunoPorId(db, req.params.id);
+-    return aluno ? fn(aluno, req) : { erro: "Não achei esse aluno. Volte ao painel e escolha de novo.", status: 404 };
+-  });
+-  app.get("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a) => Plano.ver(db, a, agora())));
+-  app.post("/api/personal/alunos/:id/plano", comAlunoDoPersonal((a, req) => Plano.salvar(db, a, req.body, agora())));
+-  // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
+-  app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de, agora())));
+-  // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
+-  app.post("/api/personal/alunos/:id/link-novo", comAlunoDoPersonal((a) => P.linkNovo(db, a)));
+-  // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
+-  app.post("/api/personal/alunos/:id/sair", comAlunoDoPersonal((a) => P.tirarDaTurma(db, a, agora())));
+-
+-  app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
++  app.use("/api", (req, res) => res.status(404).json({ erro: FRASES.nao_existe }));
+   app.use((err, req, res, next) => {
+-    if (err.type === "entity.parse.failed") return res.status(400).json({ erro: "Não entendi o que foi enviado. Tente de novo." });
+-    if (err.type === "entity.too.large") return res.status(413).json({ erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." });
++    if (err.type === "entity.parse.failed") return res.status(400).json({ erro: FRASES.nao_entendi });
++    if (err.type === "entity.too.large") return res.status(413).json({ erro: FRASES.grande_demais });
+     console.error(err);
+     res.status(500).json({ erro: "Algo deu errado do nosso lado. Tente de novo em instantes." });
+   });
+diff --git a/test/demo.test.js b/test/demo.test.js
+index f28afe4..f8895f8 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -13,6 +13,7 @@ const { criarApp } = require("../server");
+ const { abrir } = require("../lib/banco");
+ const { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS } = require("../lib/demo");
+ const { criarApi, ROTAS } = require("../demo/api");
++const Rotas = require("../lib/rotas");
+ const { criarSqlite } = require("../demo/sqlite-navegador");
+ const cripto = require("../demo/cripto-navegador");
+ const { construir, empacotar } = require("../demo/construir");
+@@ -129,9 +130,51 @@ function pelaDemonstracao(db) {
+   });
+ }
+ 
+-test("demonstração: as rotas da API no navegador são as mesmas de server.js", () => {
+-  const doServidor = [...fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8").matchAll(/app\.(get|post)\("(\/api\/[^"]+)"/g)].map(([, m, c]) => `${m.toUpperCase()} ${c}`).sort();
+-  assert.deepEqual(ROTAS.map(([m, c]) => `${m} ${c}`).sort(), doServidor);
++test("demonstração: as rotas da API no navegador são as mesmas de server.js", async () => {
++  // as duas montam a MESMA tabela (lib/rotas.js); o Express responde a cada rota dela, sem a chave, com a frase de quem
++  // pode (403/404) — nunca "Esse endereço não existe." —, e a demonstração responde igual, rota por rota
++  assert.equal(ROTAS, Rotas.ROTAS, "demo/api.js usa a tabela de lib/rotas.js");
++  assert.equal(ROTAS.length, 21);
++  const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
++  const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
++  const base = `http://127.0.0.1:${srv.address().port}`;
++  const db = abrir(":memory:");
++  semear(db, AGORA);
++  const atender = criarApi({ db, agora: () => AGORA });
++  const esperado = { livre: [200], aluno: [404, Rotas.FRASES.aluno], personal: [403, Rotas.FRASES.painel], plano: [403, Rotas.FRASES.painel] };
++  const pedidos = ROTAS.map(([metodo, molde, quem]) => [metodo, molde.replace(":chave", "link-errado").replace(":id", "99"), quem]);
++  pedidos.push(["GET", "/api/aluno/demo/nada", "nenhuma"], ["POST", "/api/inicio", "nenhuma"]);
++  try {
++    for (const [metodo, caminho, quem] of pedidos) {
++      const corpo = metodo === "POST" ? "{}" : undefined;
++      const r = await fetch(base + caminho, { method: metodo, headers: corpo ? { "Content-Type": "application/json" } : {}, body: corpo });
++      const doServidor = { status: r.status, corpo: await r.json() };
++      assert.deepEqual(atender({ metodo, caminho, corpo }), doServidor, `${metodo} ${caminho}: a demonstração responde igual ao servidor`);
++      if (quem === "nenhuma") { assert.deepEqual(doServidor, { status: 404, corpo: { erro: Rotas.FRASES.nao_existe } }, `${metodo} ${caminho} não é rota`); continue; }
++      assert.notEqual(doServidor.corpo.erro, Rotas.FRASES.nao_existe, `${metodo} ${caminho}: o Express não montou a rota`);
++      assert.equal(doServidor.status, esperado[quem][0], `${metodo} ${caminho}`);
++      if (esperado[quem][1]) assert.equal(doServidor.corpo.erro, esperado[quem][1], `${metodo} ${caminho}`);
++    }
++  } finally {
++    await new Promise((ok) => srv.close(ok));
++  }
++});
++
++test("demonstração: as rotas e as frases de erro da borda moram só em lib/rotas.js", () => {
++  const ler = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
++  const servidor = ler("server.js"), demo = ler("demo/api.js"), tabela = ler("lib/rotas.js");
++  assert.equal([...servidor.matchAll(/app\.(get|post|put|delete|patch)\("\/api\//g)].length, 0, "server.js não declara rota da API à mão");
++  assert.equal([...demo.matchAll(/\["(GET|POST)", "\/api\//g)].length, 0, "demo/api.js não tem outra tabela");
++  assert.equal([...tabela.matchAll(/\["(GET|POST)", "\/api\//g)].length, ROTAS.length, "a tabela de lib/rotas.js é a que vale");
++  assert.equal(Object.keys(Rotas.FRASES).length, 6);
++  for (const frase of Object.values(Rotas.FRASES)) {
++    assert.ok(!servidor.includes(frase), `server.js repete "${frase}"`);
++    assert.ok(!demo.includes(frase), `demo/api.js repete "${frase}"`);
++    assert.equal(tabela.split(frase).length - 1, 1, `"${frase}" mora uma vez em lib/rotas.js`);
++  }
++  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto)
++  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/alunos/:id/plano", 64 * 1024]]);
++  assert.equal(Rotas.TETO_PADRAO, 10 * 1024);
+ });
+ 
+ test("demonstração: a API no navegador responde igual ao servidor, pedido por pedido", async () => {
+diff --git a/lib/rotas.js b/lib/rotas.js
+new file
+--- /dev/null
++++ b/lib/rotas.js
+@@ -0,0 +1,79 @@
++"use strict";
++// A API do app numa tabela só: o servidor (server.js, com o Express) e a demonstração do Pages (demo/api.js, no
++// navegador) montam as rotas DAQUI. O que é de cada um fica com ele — o Express casa o caminho e lê o corpo JSON; a
++// demonstração faz o mesmo à mão —, e o resto mora uma vez só: quem pode, o código da resposta e as frases de erro.
++const T = require("./turma");
++const P = require("./personal");
++const Plano = require("./plano");
++const Atividades = require("./atividades");
++const Cargas = require("./cargas");
++
++// as frases de erro da borda (antes de chegar nas funções de lib/)
++const FRASES = {
++  aluno: "Não achei esse aluno. Peça ao seu personal o link de novo.",
++  painel: "Esse link do painel não vale. Abra o link do painel que você guardou.",
++  aluno_do_painel: "Não achei esse aluno. Volte ao painel e escolha de novo.",
++  nao_existe: "Esse endereço não existe.",
++  nao_entendi: "Não entendi o que foi enviado. Tente de novo.",
++  grande_demais: "O que foi enviado é grande demais. Encurte os textos e tente de novo.",
++};
++// o teto do corpo de toda rota que não diz o seu
++const TETO_PADRAO = 10 * 1024;
++
++// [método, caminho, quem pode, o que faz, teto do corpo] — quem pode: "livre"; "aluno", pela chave do link;
++// "personal", pela chave do painel; "plano", pela chave do painel e o aluno pelo número dele no painel
++const ROTAS = [
++  ["GET", "/api/inicio", "livre", (db) => ({ demo: !!T.alunoPorChave(db, "demo") })],
++  ["GET", "/api/aluno/:chave", "aluno", (db, c) => T.plano(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin", "aluno", (db, c) => T.marcarPresenca(db, c.aluno, (c.corpo || {}).treino_id, c.agora)],
++  ["POST", "/api/aluno/:chave/checkin/desfazer", "aluno", (db, c) => T.desfazerPresenca(db, c.aluno, c.agora)],
++  // "Como foi o treino?", depois da presença de hoje: { esforco: "leve" | "na_medida" | "pesado" }
++  ["POST", "/api/aluno/:chave/checkin/esforco", "aluno", (db, c) => T.responderEsforco(db, c.aluno, (c.corpo || {}).esforco, c.agora)],
++  // a carga que a aluna usou hoje num exercício do plano: { exercicio, carga }
++  ["POST", "/api/aluno/:chave/carga", "aluno", (db, c) => Cargas.anotar(db, c.aluno, c.corpo, c.agora)],
++  ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
++  ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
++  ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
++  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
++  ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
++  // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
++  ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
++  ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
++  // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
++  ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
++  ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
++  // depois que a atividade aconteceu: { alunos: [números] } — quem foi ganha a presença daquele dia no ranking
++  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
++  ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
++  // o plano inteiro do aluno pode passar dos 10kb: só essa rota aceita mais (o teto mora em lib/plano.js)
++  ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), Plano.LIMITE_CORPO],
++  // "Copiar o plano de outro aluno": { de: <número do aluno de origem> } troca o plano deste pelo da origem
++  ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
++  // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
++  ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
++  // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
++  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
++];
++
++// uma rota já casada e com o corpo já lido → { status, corpo }. Quem pode e o código da resposta moram aqui:
++// o link do aluno é a chave dele (sem senha, sem cadastro); a chave do painel vem no cabeçalho X-Chave-Personal
++// (na página ela mora depois do #, que não vai pros registros do servidor); 201 quando o personal cria algo (ok).
++function atenderRota(db, rota, { params, corpo, chavePersonal, agora }) {
++  const [, , quem, fazer] = rota;
++  const c = { params, corpo, agora };
++  if (quem === "aluno") {
++    c.aluno = T.alunoPorChave(db, params.chave);
++    if (!c.aluno) return { status: 404, corpo: { erro: FRASES.aluno } };
++  } else if (quem !== "livre") {
++    if (!P.personalPorChave(db, chavePersonal)) return { status: 403, corpo: { erro: FRASES.painel } };
++    if (quem === "plano") {
++      c.aluno = Plano.alunoPorId(db, params.id);
++      if (!c.aluno) return { status: 404, corpo: { erro: FRASES.aluno_do_painel } };
++    }
++  }
++  const r = fazer(db, c);
++  if (r && r.erro) return { status: r.status || 400, corpo: { erro: r.erro } };
++  return { status: quem === "aluno" || quem === "livre" ? 200 : r.ok ? 201 : 200, corpo: r };
++}
++
++module.exports = { ROTAS, FRASES, TETO_PADRAO, atenderRota };

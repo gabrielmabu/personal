@@ -716,8 +716,8 @@
       "conferencias_navegador": "^\\s*(await\\s+)?conferir\\("
     },
     "rotas": {
-      "arquivo": "server.js",
-      "padrao": "app\\.(?:get|post|put|delete|patch)\\(\"([^\"]+)\"",
+      "arquivo": "lib/rotas.js",
+      "padrao": "\\[\"(?:GET|POST|PUT|DELETE|PATCH)\", \"([^\"]+)\"",
       "prefixo": "/api/",
       "pedacos_ignorados": [
         "api"

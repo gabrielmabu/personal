@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T05:48:48.430Z",
+  "atualizado": "2026-12-15T09:18:54.560Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 39,
+      "rodadas": 40,
       "pastas": [
+        "2026-12-15-0618-dev",
         "2026-12-15-0248-dev",
         "2026-12-15-0237-dev",
         "2026-12-15-0228-dev",
@@ -62,9 +63,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Tirar da turma o aluno que saiu",
-        "data": "2026-12-15T05:48:25.712Z",
-        "pasta": "2026-12-15-0248-dev",
+        "titulo": "Uma tabela de rotas só, pro servidor e pra demonstração",
+        "data": "2026-12-15T09:18:29.301Z",
+        "pasta": "2026-12-15-0618-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -223,8 +224,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-15-0618-dev",
         "2026-12-15-0220-dev",
         "2026-12-15-0137-dev",
         "2026-12-14-2127-dev",
@@ -236,9 +238,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto",
-        "data": "2026-12-15T05:20:11.921Z",
-        "pasta": "2026-12-15-0220-dev",
+        "titulo": "Uma tabela de rotas só, pro servidor e pra demonstração",
+        "data": "2026-12-15T09:18:29.301Z",
+        "pasta": "2026-12-15-0618-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

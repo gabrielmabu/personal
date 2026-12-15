@@ -13,6 +13,7 @@ const { criarApp } = require("../server");
 const { abrir } = require("../lib/banco");
 const { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS } = require("../lib/demo");
 const { criarApi, ROTAS } = require("../demo/api");
+const Rotas = require("../lib/rotas");
 const { criarSqlite } = require("../demo/sqlite-navegador");
 const cripto = require("../demo/cripto-navegador");
 const { construir, empacotar } = require("../demo/construir");
@@ -129,9 +130,51 @@ function pelaDemonstracao(db) {
   });
 }
 
-test("demonstração: as rotas da API no navegador são as mesmas de server.js", () => {
-  const doServidor = [...fs.readFileSync(path.join(__dirname, "..", "server.js"), "utf8").matchAll(/app\.(get|post)\("(\/api\/[^"]+)"/g)].map(([, m, c]) => `${m.toUpperCase()} ${c}`).sort();
-  assert.deepEqual(ROTAS.map(([m, c]) => `${m} ${c}`).sort(), doServidor);
+test("demonstração: as rotas da API no navegador são as mesmas de server.js", async () => {
+  // as duas montam a MESMA tabela (lib/rotas.js); o Express responde a cada rota dela, sem a chave, com a frase de quem
+  // pode (403/404) — nunca "Esse endereço não existe." —, e a demonstração responde igual, rota por rota
+  assert.equal(ROTAS, Rotas.ROTAS, "demo/api.js usa a tabela de lib/rotas.js");
+  assert.equal(ROTAS.length, 21);
+  const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
+  const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const db = abrir(":memory:");
+  semear(db, AGORA);
+  const atender = criarApi({ db, agora: () => AGORA });
+  const esperado = { livre: [200], aluno: [404, Rotas.FRASES.aluno], personal: [403, Rotas.FRASES.painel], plano: [403, Rotas.FRASES.painel] };
+  const pedidos = ROTAS.map(([metodo, molde, quem]) => [metodo, molde.replace(":chave", "link-errado").replace(":id", "99"), quem]);
+  pedidos.push(["GET", "/api/aluno/demo/nada", "nenhuma"], ["POST", "/api/inicio", "nenhuma"]);
+  try {
+    for (const [metodo, caminho, quem] of pedidos) {
+      const corpo = metodo === "POST" ? "{}" : undefined;
+      const r = await fetch(base + caminho, { method: metodo, headers: corpo ? { "Content-Type": "application/json" } : {}, body: corpo });
+      const doServidor = { status: r.status, corpo: await r.json() };
+      assert.deepEqual(atender({ metodo, caminho, corpo }), doServidor, `${metodo} ${caminho}: a demonstração responde igual ao servidor`);
+      if (quem === "nenhuma") { assert.deepEqual(doServidor, { status: 404, corpo: { erro: Rotas.FRASES.nao_existe } }, `${metodo} ${caminho} não é rota`); continue; }
+      assert.notEqual(doServidor.corpo.erro, Rotas.FRASES.nao_existe, `${metodo} ${caminho}: o Express não montou a rota`);
+      assert.equal(doServidor.status, esperado[quem][0], `${metodo} ${caminho}`);
+      if (esperado[quem][1]) assert.equal(doServidor.corpo.erro, esperado[quem][1], `${metodo} ${caminho}`);
+    }
+  } finally {
+    await new Promise((ok) => srv.close(ok));
+  }
+});
+
+test("demonstração: as rotas e as frases de erro da borda moram só em lib/rotas.js", () => {
+  const ler = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+  const servidor = ler("server.js"), demo = ler("demo/api.js"), tabela = ler("lib/rotas.js");
+  assert.equal([...servidor.matchAll(/app\.(get|post|put|delete|patch)\("\/api\//g)].length, 0, "server.js não declara rota da API à mão");
+  assert.equal([...demo.matchAll(/\["(GET|POST)", "\/api\//g)].length, 0, "demo/api.js não tem outra tabela");
+  assert.equal([...tabela.matchAll(/\["(GET|POST)", "\/api\//g)].length, ROTAS.length, "a tabela de lib/rotas.js é a que vale");
+  assert.equal(Object.keys(Rotas.FRASES).length, 6);
+  for (const frase of Object.values(Rotas.FRASES)) {
+    assert.ok(!servidor.includes(frase), `server.js repete "${frase}"`);
+    assert.ok(!demo.includes(frase), `demo/api.js repete "${frase}"`);
+    assert.equal(tabela.split(frase).length - 1, 1, `"${frase}" mora uma vez em lib/rotas.js`);
+  }
+  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto)
+  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/alunos/:id/plano", 64 * 1024]]);
+  assert.equal(Rotas.TETO_PADRAO, 10 * 1024);
 });
 
 test("demonstração: a API no navegador responde igual ao servidor, pedido por pedido", async () => {

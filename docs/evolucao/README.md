@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 06:18 — Dev + Designer: Uma tabela de rotas só, pro servidor e pra demonstração
+
+Commit `7fa3426 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- As 21 rotas da API e 6 frases de erro da borda estavam escritas duas vezes, em server.js e em demo/api.js
+- Produto: refatoração sem mudança de tela; os prints devem sair iguais aos da rodada anterior
+
+**Implementado**
+
+- lib/rotas.js guarda a tabela (rotas, quem pode, código da resposta, frases de erro); server.js monta cada rota dela no Express e demo/api.js só casa o caminho e lê o corpo: rotas declaradas nos dois 21 → 0, frases 6 → 0
+- saude.rotas lê lib/rotas.js: 21 rotas, 0 sem teste
+- Teste: o Express e a demonstração respondem a cada rota da tabela igual, sem a chave (403/404 com a frase); teste novo cai se server.js ou demo/api.js voltarem a declarar rota ou frase (83 → 84 no servidor)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo → tudo igual ao de antes (check-in, ranking, painel em /app/personal#k=personal-demo): a mudança é por dentro, cada rota nova agora é uma linha só
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3042 linhas · maior arquivo public/plano.js (321) · 84 testes do servidor · 277 conferências no navegador · 21 rotas (0 sem teste aparente)
+
+**Código:** +253 −188 em 8 arquivo(s) ([o que mudou](2026-12-15-0618-dev/mudancas.diff))
+
+<img src="2026-12-15-0618-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0618-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 02:48 — Dev + Arquiteto: Tirar da turma o aluno que saiu
 
 Commit `dcfba41 (a rodada sobe no commit seguinte)`
