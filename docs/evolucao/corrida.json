@@ -521,6 +521,12 @@
    "tipo": "passo",
    "texto": "Passo 2: implementando 'Corrigir o nome do aluno' (rota, lib, tela do plano, testes)",
    "rodada": 13
+  },
+  {
+   "hora": "2026-12-15T09:57:55.909Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, diário e commit",
+   "rodada": 13
   }
  ],
  "anteriores": [
@@ -550,5 +556,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:49:43.791Z"
+ "atualizado": "2026-12-15T09:57:55.909Z"
 }

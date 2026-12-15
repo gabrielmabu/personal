@@ -2,6 +2,40 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 10:40 — Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta. No alto do plano do aluno (`/personal/aluno/<n>`), o nome
+  inteiro virou um botão com o lápis ("Toque no nome pra corrigir."); tocar abre "Corrigir o nome", com o nome de agora
+  escrito e o foco nele, "Salvar o nome" e "Cancelar". Salvo, a tela diz "Nome corrigido: Carlos Nogueira já aparece
+  assim no Painel, no ranking e nas atividades. O link continua o mesmo." Nome vazio, só com espaços ou com mais de 60
+  letras: a frase inteira na tela ("Escreva o nome do aluno." / "O nome pode ter até 60 letras. Use o nome e um
+  sobrenome."), o campo marcado e o foco nele. A rota nova `POST /api/personal/alunos/:id/nome` mora na tabela de
+  `lib/rotas.js` (servidor e demonstração do Pages), só com a chave do personal; a conferência do nome saiu do
+  `cadastrarAluno` pra `limparNome` (`lib/personal.js`), a mesma nos dois. A chave do link não muda. Todas as telas leem
+  o nome da tabela na hora, então nenhuma precisou mudar. Print novo `6f-corrigir-nome` (o formulário aberto no plano da
+  Marina, sem gravar: `#corrigir-nome` em `BOTOES_DOS_PRINTS.so_mostram`).
+- **Testes:** `test/personal.test.js` ganhou "corrigir o nome…": sem a chave, com a errada, com a do aluno e com o hash
+  dá 403; aluno que não existe dá 404; vazio, só espaços, sem nome, número, `null` e 61 letras dão 400 com a frase; 60
+  letras com acento cabem; com a chave, o nome limpo vale no Painel, no editor, no ranking da Marina ("Carlos N."), em
+  quem vai à corrida (na tela da Marina), em quem vai e quem não vai (na do personal), em sem resposta ("Camila D.") e
+  em quem foi à trilha, e o link `carlos-demo` continua abrindo. Cai sem a entrega (`# fail 1`). `test/demo.test.js`: a
+  paridade servidor × demonstração ganhou os 6 pedidos do nome, e as contagens exatas passaram com o número novo
+  escrito (rotas 21 → 22, POST 14 → 15, pedidos do teto 28 → 30). `test/e2e-nome.js`, a 327px, no servidor e no Pages
+  (no fim, antes só do "Tirar da turma"; o Carlos e a Camila entraram no `QUEM_ESCREVE`): o botão do nome, o formulário,
+  Cancelar, os 3 erros com a frase inteira, o aviso de salvo, e o nome novo no Painel, no ranking, em quem vai, em quem
+  foi e em sem resposta, com a régua em cada tela. Sem a entrega no `public/plano.js`, o e2e cai. Testes do servidor
+  87 → 88; conferências no navegador 279 → 296.
+- **Apoio (arquiteto):** a proposta "O teto do corpo igual nos dois" **acertou**: 1 → 0 rotas com teto diferente, e a
+  rota nova desta rodada já entrou no mesmo teste (0 de 22). **Nada a propor:** nenhum arquivo acima de 600 linhas (o
+  maior, `test/servidor.test.js`, com 470; `public/plano.js` com 365), 0 rotas sem teste em 22. Placar atualizado.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/4#k=personal-demo → toque em "Carlos Mendes",
+  debaixo de "Plano de Carlos", troque o nome e toque em "Salvar o nome"; depois "Voltar ao painel" e o ranking em
+  https://gabrielmabu.github.io/personal/app/a/demo/ranking. Print: `docs/evolucao/2026-12-15-0658-dev/6f-corrigir-nome.jpg`.
+- **Portão:** PASSA — nada piorou em relação a 2026-12-15-0645-dev (acessibilidade 0, toque 0, cortado 0, rolagem
+  lateral 0, rotas sem teste 0, arquivos acima de 600 linhas 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (88 testes, 0 falhas) · `VERDE — npm run e2e` (…
+  `ok — demonstração estática: nenhum erro de script`, `tudo certo`) · `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 09:50 — O teto do corpo de cada rota igual no servidor e na demonstração
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de arquitetura

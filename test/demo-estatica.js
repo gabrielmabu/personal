@@ -13,6 +13,7 @@ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
 const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
+const { conferirCorrigirONome } = require("./e2e-nome");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
@@ -188,7 +189,11 @@ async function conferirDemoEstatica({ browser }) {
     // 7. "Atualiza sozinha · agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
     await conferirAtualizadoNaDemo({ p, ctx, app });
 
-    // 8. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
+    // 8. "Corrigir o nome" sem servidor: o Carlos e a Camila mudam de nome em todas as telas (test/e2e-nome.js). Perto do
+    // fim: grava nos dois, que os de cima conferem
+    await conferirCorrigirONome(p, (c) => app + c, "demonstração estática: corrigir o nome");
+
+    // 9. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
     // No fim: grava no Pedro, que os de cima conferem
     await tirarOPedroDaTurma(p, (c) => app + c, "demonstração estática: tirar da turma");
   } finally {

@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T09:46:02.732Z",
+  "atualizado": "2026-12-15T09:59:11.002Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 42,
+      "rodadas": 43,
       "pastas": [
+        "2026-12-15-0658-dev",
         "2026-12-15-0645-dev",
         "2026-12-15-0637-dev",
         "2026-12-15-0618-dev",
@@ -65,9 +66,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O teto do corpo de cada rota igual no servidor e na demonstração",
-        "data": "2026-12-15T09:45:39.523Z",
-        "pasta": "2026-12-15-0645-dev",
+        "titulo": "Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)",
+        "data": "2026-12-15T09:58:47.126Z",
+        "pasta": "2026-12-15-0658-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -125,8 +126,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 10,
+      "rodadas": 11,
       "pastas": [
+        "2026-12-15-0658-dev",
         "2026-12-15-0637-dev",
         "2026-12-15-0248-dev",
         "2026-12-15-0228-dev",
@@ -139,9 +141,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "No Plano de treinos, o status de hoje é o título",
-        "data": "2026-12-15T09:37:06.730Z",
-        "pasta": "2026-12-15-0637-dev",
+        "titulo": "Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)",
+        "data": "2026-12-15T09:58:47.126Z",
+        "pasta": "2026-12-15-0658-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

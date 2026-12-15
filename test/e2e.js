@@ -15,6 +15,7 @@ const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
 const { conferirQuemFoi } = require("./e2e-quem-foi");
 const { conferirInstalarNoServidor } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
+const { conferirCorrigirONome } = require("./e2e-nome");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
@@ -382,7 +383,12 @@ async function subir() {
     await conferirQuemFoi({ browser, base: srv.base });
     // 11e. instalar na tela inicial: o manifesto e o ícone, lidos pelo Chromium, no link da aluna e no painel (test/e2e-instalar.js)
     await conferirInstalarNoServidor({ browser, base: srv.base });
-    // 11f. "Tirar da turma": o personal tira o Pedro, e ele some do Painel e do ranking, e o link não abre (test/e2e-tirar.js).
+    // 11f. "Corrigir o nome": o Carlos e a Camila mudam de nome, e o novo aparece no Painel, no ranking, em quem vai, em
+    // quem foi e em sem resposta (test/e2e-nome.js). Perto do fim: grava nos dois, que os de cima conferem
+    const ctxNome = await browser.newContext(celular);
+    await conferirCorrigirONome(await ctxNome.newPage(), (c) => srv.base + c, "corrigir o nome");
+    await ctxNome.close();
+    // 11g. "Tirar da turma": o personal tira o Pedro, e ele some do Painel e do ranking, e o link não abre (test/e2e-tirar.js).
     // No fim do servidor: grava no Pedro, que os de cima conferem
     const ctxTirar = await browser.newContext(celular);
     await tirarOPedroDaTurma(await ctxTirar.newPage(), (c) => srv.base + c, "tirar da turma");

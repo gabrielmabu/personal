@@ -216,6 +216,67 @@ test("link novo: o personal troca a chave do aluno, o link antigo dá 404 e o no
   await s.fechar();
 });
 
+test("corrigir o nome: só com a chave do personal; o link continua o mesmo e o nome novo aparece no Painel, no ranking, em quem vai, em quem não respondeu e em quem foi", async () => {
+  // o Carlos (o 4): disse Vou na corrida e na trilha que já aconteceu; a Bianca disse Não vou na corrida; a Camila não
+  // respondeu nenhuma — o nome dos três passa por todas as listas que mostram nome
+  const s = await subirComBase({});
+  const corrigir = (chave, id, corpo) => fetch(s.base + `/api/personal/alunos/${id}/nome`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+  const ler = (caminho, chave) => fetch(s.base + caminho, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then((r) => r.json());
+  const idDe = (nome) => s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get(nome).id;
+  const carlos = idDe("Carlos Mendes"), bianca = idDe("Bianca Alves"), camila = idDe("Camila Torres");
+  const nomeNoBanco = (id) => s.db.prepare("SELECT nome FROM alunos WHERE id = ?").get(id).nome;
+  // sem a chave do personal (ou com a errada, ou com a do próprio aluno) recusa com frase, e o nome não muda
+  for (const chave of [undefined, "", "errada", "carlos-demo", "demo", hashDaChave("personal-demo")]) {
+    const r = await corrigir(chave, carlos, { nome: "Intruso Silva" });
+    assert.equal(r.status, 403, `chave ${chave}`);
+    assert.equal(r.corpo.erro, "Esse link do painel não vale. Abra o link do painel que você guardou.");
+  }
+  assert.equal(nomeNoBanco(carlos), "Carlos Mendes", "sem a chave do personal, o nome fica");
+  // aluno que não existe (ou que já saiu da turma): frase
+  const nao = await corrigir("personal-demo", 999, { nome: "Fulano" });
+  assert.deepEqual(nao, { status: 404, corpo: { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." } });
+  // vazio, só espaços, sem nome, não-texto e longo demais: frase inteira, e o nome não muda
+  for (const corpo of [{ nome: "" }, { nome: "   " }, {}, { nome: 42 }, { nome: null }]) {
+    const r = await corrigir("personal-demo", carlos, corpo);
+    assert.deepEqual(r, { status: 400, corpo: { erro: "Escreva o nome do aluno." } }, JSON.stringify(corpo));
+  }
+  const longo = await corrigir("personal-demo", carlos, { nome: "A".repeat(61) });
+  assert.deepEqual(longo, { status: 400, corpo: { erro: "O nome pode ter até 60 letras. Use o nome e um sobrenome." } });
+  assert.equal(nomeNoBanco(carlos), "Carlos Mendes", "nome recusado não muda nada");
+  const chaveAntes = s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(carlos).chave_hash;
+  // com a chave: o nome limpo (sem espaço sobrando), 60 letras com acento ainda cabem
+  assert.deepEqual(await corrigir("personal-demo", camila, { nome: "É".repeat(60) }), { status: 200, corpo: { corrigido: true, aluno: { id: camila, nome: "É".repeat(60) } } });
+  const r = await corrigir("personal-demo", carlos, { nome: "  Carlos   Nogueira " });
+  assert.deepEqual(r, { status: 200, corpo: { corrigido: true, aluno: { id: carlos, nome: "Carlos Nogueira" } } });
+  assert.equal((await corrigir("personal-demo", bianca, { nome: "Bianca Teixeira" })).status, 200);
+  assert.equal((await corrigir("personal-demo", camila, { nome: "Camila Duarte" })).status, 200);
+  // a chave não muda: o link de antes abre, com o nome novo
+  assert.equal(s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(carlos).chave_hash, chaveAntes, "a chave do link fica a mesma");
+  const plano = await ler("/api/aluno/carlos-demo");
+  assert.deepEqual(plano.aluno, { nome: "Carlos Nogueira", primeiro_nome: "Carlos" });
+  // o Painel e o editor do plano
+  const painel = (await ler("/api/personal/alunos", "personal-demo")).alunos.map((a) => a.nome);
+  assert.ok(painel.includes("Carlos Nogueira") && painel.includes("Bianca Teixeira") && painel.includes("Camila Duarte"), painel.join(", "));
+  assert.ok(!painel.includes("Carlos Mendes") && !painel.includes("Bianca Alves") && !painel.includes("Camila Torres"));
+  assert.equal((await ler(`/api/personal/alunos/${carlos}/plano`, "personal-demo")).aluno.nome, "Carlos Nogueira");
+  // o ranking da Marina (nome curto)
+  const ranking = (await ler("/api/aluno/demo/ranking")).lista.map((l) => l.nome);
+  assert.ok(ranking.includes("Carlos N.") && ranking.includes("Bianca T.") && ranking.includes("Camila D."), ranking.join(", "));
+  assert.ok(!ranking.includes("Carlos M.") && !ranking.includes("Bianca A.") && !ranking.includes("Camila T."));
+  // quem vai, na tela da Marina (a corrida)
+  const corrida = (await ler("/api/aluno/demo/atividades")).find((a) => a.titulo.includes("praia"));
+  assert.ok(corrida.quem_vai.includes("Carlos N.") && !corrida.quem_vai.includes("Carlos M."), corrida.quem_vai.join(", "));
+  // na tela do personal: quem vai, quem não vai e quem não respondeu
+  const atividades = await ler("/api/personal/atividades", "personal-demo");
+  const daCorrida = atividades.atividades.find((a) => a.titulo.includes("praia"));
+  assert.ok(daCorrida.vao.includes("Carlos Nogueira") && daCorrida.nao_vao.includes("Bianca Teixeira"), JSON.stringify(daCorrida));
+  assert.ok(daCorrida.sem_resposta_nomes.includes("Camila D.") && !daCorrida.sem_resposta_nomes.includes("Camila T."), daCorrida.sem_resposta_nomes.join(", "));
+  // quem foi (a trilha que já aconteceu)
+  const trilha = atividades.passadas.find((a) => a.titulo.includes("Trilha"));
+  assert.ok(trilha.turma.some((l) => l.nome === "Carlos Nogueira" && l.vai === true) && !trilha.turma.some((l) => l.nome === "Carlos Mendes"), JSON.stringify(trilha.turma));
+  await s.fechar();
+});
+
 test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
   const sem = await subirComBase({ demo: false });
   assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");

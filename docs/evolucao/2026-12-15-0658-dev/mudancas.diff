@@ -1,0 +1,566 @@
+diff --git a/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md b/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md
+index e969348..4ae1842 100644
+--- a/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md
++++ b/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md
+@@ -42,3 +42,9 @@ debaixo de `/plano/…` (ou de qualquer rota com teto próprio) herda o teto sem
+ 
+ Rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente: **1 → 0** (das 21). `saude.rotas_api`
+ continua **21**, `saude.rotas_sem_teste_aparente` **0**, `saude.testes_servidor` sobe 1.
++
++**Veredito (2026-12-15):** acertou — rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente:
++1 → 0 (o `/plano/copiar` com 10kb nos dois; o teste "o teto do corpo de cada rota POST é o mesmo no servidor e na
++demonstração" de `test/demo.test.js` confere todas no teto e um byte acima). A rota que entrou na rodada seguinte
++(`POST /api/personal/alunos/:id/nome`, "Corrigir o nome") mora debaixo de `/alunos/:id`, sem teto próprio, e o mesmo
++teste já pegou ela: 15 rotas POST, 30 pedidos, as mesmas respostas nos dois — 0 de 22. Nenhum defeito voltou na área.
+diff --git a/lib/demo.js b/lib/demo.js
+index 9162baa..382167e 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -74,13 +74,14 @@ const QUEM_ESCREVE = {
+     prints: ["2d-plano-desfeito"],
+     navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
+   },
+-  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages"] },
++  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages",
++    "test/e2e-nome.js: o personal corrige o nome dele pra Carlos Nogueira (no fim do e2e e da demonstração estática, antes só do tirar da turma)"] },
+   "bianca-demo": { prints: ["3a-ranking-checkin"], navegador: ["test/e2e.js: presença pelo ranking", "test/e2e-atividades.js: carga longa"] },
+   "diego-demo": { prints: ["2e-plano-carga-anotada"], navegador: [] },
+   "lucas-demo": { prints: ["2b-plano-vou-corrida"], navegador: [] },
+   "fernanda-demo": { prints: ["2f-plano-como-foi"], navegador: [] },
+   "rodrigo-demo": { prints: ["6a-plano-salvo"], navegador: [] },
+-  "camila-demo": { prints: ["6e-link-novo"], navegador: [] },
++  "camila-demo": { prints: ["6e-link-novo"], navegador: ["test/e2e-nome.js: o personal corrige o nome dela pra Camila Duarte (no fim, como o do Carlos)"] },
+   "gustavo-demo": { prints: ["6d-copiar-plano"], navegador: [] },
+   // a Rafaela, que o 5a cadastra (o aluno 12): nenhum momento depois grava nela
+   "novo:12": { prints: ["5a-personal-cadastrou"], navegador: [] },
+@@ -97,7 +98,7 @@ const BOTOES_DOS_PRINTS = {
+   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
+     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
+   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
+-    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]"],
++    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome"],
+ };
+ 
+ function semear(db, agora) {
+diff --git a/lib/personal.js b/lib/personal.js
+index 4d6a8e1..e33b351 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -16,11 +16,17 @@ function garantirPersonal(db, chave) {
+ // a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
+ const novaChave = () => crypto.randomBytes(9).toString("base64url");
+ 
+-function cadastrarAluno(db, nomeBruto) {
+-  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
+-  const nome = nomeBruto.trim().replace(/\s+/g, " ");
++// o nome do aluno, no cadastro e na correção: sem espaço sobrando, nem vazio, nem com mais de NOME_MAX letras
++function limparNome(nomeBruto) {
++  const nome = typeof nomeBruto === "string" ? nomeBruto.trim().replace(/\s+/g, " ") : "";
+   if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
+   if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
++  return { nome };
++}
++
++function cadastrarAluno(db, nomeBruto) {
++  const { nome, erro, status } = limparNome(nomeBruto);
++  if (erro) return { erro, status };
+   const chave = novaChave();
+   const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
+   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
+@@ -34,6 +40,16 @@ function linkNovo(db, aluno) {
+   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
+ }
+ 
++// "Corrigir o nome" (o personal escreveu errado, ou o aluno prefere outro): troca só o nome — a chave fica, então o
++// link continua o mesmo. Todas as telas leem o nome da tabela na hora (o Painel, o ranking, quem vai, quem não
++// respondeu, quem foi): nenhuma guarda cópia, então o nome novo aparece em todas sem mais nada.
++function corrigirNome(db, aluno, nomeBruto) {
++  const { nome, erro, status } = limparNome(nomeBruto);
++  if (erro) return { erro, status };
++  db.prepare("UPDATE alunos SET nome = ? WHERE id = ?").run(nome, aluno.id);
++  return { corrigido: true, aluno: { id: aluno.id, nome } };
++}
++
+ // "Tirar da turma" (o aluno parou de treinar com o personal): preenche alunos.saiu_em com o dia de hoje (no fuso do
+ // Brasil). Nada se apaga: o aluno some de tudo que lê a visão turma (lib/banco.js) — o Painel, o ranking (com as
+ // presenças antigas dele), as atividades — e o link dele para de abrir; o plano e o histórico ficam no banco.
+@@ -61,4 +77,4 @@ function listarAlunos(db, agora) {
+     esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
+ }
+ 
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, corrigirNome, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
+diff --git a/lib/rotas.js b/lib/rotas.js
+index 7437cf1..b034994 100644
+--- a/lib/rotas.js
++++ b/lib/rotas.js
+@@ -51,6 +51,8 @@ const ROTAS = [
+   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+   // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
+   ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
++  // "Corrigir o nome": { nome } troca o nome do aluno em todas as telas; a chave fica (o link continua o mesmo)
++  ["POST", "/api/personal/alunos/:id/nome", "plano", (db, c) => P.corrigirNome(db, c.aluno, (c.corpo || {}).nome)],
+   // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
+   ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
+ ];
+diff --git a/loop.config.json b/loop.config.json
+index df30583..4ce88ec 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -564,6 +564,26 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "6f-corrigir-nome.jpg",
++        "nome": "Montar o plano do aluno — tocando no nome pra corrigir",
++        "aparelho": "celular",
++        "momento_de": "Montar o plano do aluno",
++        "passos": [
++          {
++            "ir": "/personal/aluno/1#k=personal-demo"
++          },
++          {
++            "esperar": "#corrigir-nome"
++          },
++          {
++            "tocar": "#corrigir-nome"
++          },
++          {
++            "esperar": "#form-nome"
++          }
++        ]
++      },
+       {
+         "arquivo": "7-atividades.jpg",
+         "nome": "Atividades extras do personal",
+diff --git a/public/estilo.css b/public/estilo.css
+index e415299..2954fa6 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -82,6 +82,9 @@ main { max-width: 560px; margin: 0 auto; padding: 16px; display: grid; gap: 16px
+ .ilustracao.pequena { max-width: 240px; margin: 0 auto; clip-path: inset(0 round 12px); }
+ .par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+ a.link { color: var(--marca-escura); font-weight: 600; display: inline-flex; align-items: center; min-height: 48px; }
++/* o nome do aluno no alto do plano: tocar nele corrige (lápis + o nome inteiro, que quebra na largura do celular) */
++.nome-aluno { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; max-width: 100%; padding: 0; border: 0; border-radius: var(--raio-toque); background: none; color: var(--marca-escura); font: inherit; font-weight: 600; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
++.nome-aluno:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
+ 
+ label { font-weight: 600; }
+ .campo { width: 100%; min-height: 48px; padding: 12px; border: 2px solid var(--borda); border-radius: var(--raio); font: inherit; color: var(--texto); background: var(--superficie); }
+diff --git a/public/plano.js b/public/plano.js
+index b1b1067..79617a2 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -15,6 +15,8 @@ let outros = [], copiarDe = "", erroCopiar = "";
+ let linkGerado = null, erroLink = "";
+ // "Tirar da turma": o nome de quem acabou de sair (null = está na turma) e a frase do erro
+ let saiu = null, erroSair = "";
++// "Corrigir o nome": se o formulário está aberto, o que está escrito nele, a frase do erro e a do nome corrigido
++let editandoNome = false, rascunhoNome = "", erroNome = "", avisoNome = "";
+ // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
+ let ultimas = {}, hoje = "";
+ 
+@@ -147,22 +149,40 @@ function desenharSaiu() {
+   alvo.focus({ preventScroll: true });
+ }
+ 
++// o nome inteiro do aluno, no alto do plano: tocar nele abre o formulário pra corrigir (o personal escreveu errado, ou
++// o aluno prefere outro). Só o nome muda — a chave fica, então o link que o aluno já tem continua abrindo.
++function blocoNome() {
++  if (!editandoNome) {
++    return `<button class="nome-aluno" id="corrigir-nome" type="button" aria-label="${esc(aluno.nome)}: corrigir o nome">${icone("lapis")} ${esc(aluno.nome)}</button>
++      ${avisoNome ? `<p class="etiqueta" id="nome-corrigido" role="status" tabindex="-1">${icone("check")} ${esc(avisoNome)}</p>` : ""}
++      <p class="suave">Toque no nome pra corrigir. Monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>`;
++  }
++  return `<form class="cartao destaque" id="form-nome" novalidate aria-labelledby="titulo-nome">
++      <h2 id="titulo-nome">${icone("lapis")} Corrigir o nome</h2>
++      ${campo("campo-nome", "Nome do aluno", rascunhoNome, `placeholder="Ex.: Marina Souza" autocapitalize="words"${erroNome ? ' aria-invalid="true" aria-describedby="erro-nome"' : ""}`)}
++      <p class="suave">O nome muda no Painel, no ranking e nas atividades. O link de ${esc(primeiro())} continua o mesmo.</p>
++      ${erroNome ? `<p class="aviso" id="erro-nome" role="alert">${esc(erroNome)}</p>` : ""}
++      <button class="botao largo" id="salvar-nome" type="submit">${icone("check")} Salvar o nome</button>
++      <button class="botao secundario largo" id="cancelar-nome" type="button">Cancelar</button>
++    </form>`;
++}
++
+ function desenhar() {
+   if (saiu) return desenharSaiu();
+   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
+   // manda) ou no meio de uma correção ("Guardar a correção" manda)
+-  const podeSalvar = treinos.length > 0 || sujo;
++  const podeSalvar = treinos.length > 0 || sujo, cheio = podeSalvar && editando === null && !editandoNome;
+   document.getElementById("conteudo").innerHTML = `
+     <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
+     <div>
+       <h1>Plano de ${esc(primeiro())}</h1>
+-      <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
++      ${blocoNome()}
+     </div>
+     <section class="cartao" aria-label="Treinos do plano">${blocoTreino()}</section>
+     ${treinos.length ? "" : blocoCopiar()}
+     <section class="cartao" aria-label="Salvar">
+       ${sujo ? `<p class="suave" id="sujo">Tem mudança ainda não salva.</p>` : ""}
+-      <button class="botao largo${podeSalvar && editando === null ? "" : " secundario"}" id="salvar" type="button" ${podeSalvar ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
++      <button class="botao largo${cheio ? "" : " secundario"}" id="salvar" type="button" ${podeSalvar ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
+       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
+       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
+     </section>
+@@ -175,6 +195,7 @@ const mudou = () => { sujo = true; salvo = ""; };
+ 
+ document.addEventListener("input", (ev) => {
+   const id = ev.target.id, v = ev.target.value;
++  if (id === "campo-nome") { rascunhoNome = v; return; }
+   if (id === "treino-nome" || id === "treino-foco") { treinos[atual][id === "treino-nome" ? "nome" : "foco"] = v; mudou(); return; }
+   const chaves = { "ex-nome": "nome", "ex-series": "series", "ex-repeticoes": "repeticoes", "ex-carga": "carga", "ex-descanso": "descanso_s", "ex-dica": "dica" };
+   if (chaves[id]) rascunho[chaves[id]] = v;
+@@ -182,7 +203,22 @@ document.addEventListener("input", (ev) => {
+ 
+ document.addEventListener("change", (ev) => { if (ev.target.id === "copiar-de") copiarDe = ev.target.value; });
+ 
++// "Salvar o nome": quem confere é o servidor (vazio, só espaços, longo demais), e a frase dele aparece no formulário
++async function salvarNome() {
++  document.getElementById("salvar-nome").disabled = true;
++  try {
++    aluno.nome = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/nome`, { nome: rascunhoNome })).aluno.nome;
++    editandoNome = false; erroNome = "";
++    avisoNome = `Nome corrigido: ${aluno.nome} já aparece assim no Painel, no ranking e nas atividades. O link continua o mesmo.`;
++  } catch (e) { erroNome = e.message; }
++  desenhar();
++  const alvo = document.getElementById(erroNome ? "campo-nome" : "nome-corrigido");
++  alvo.scrollIntoView({ block: "center" });
++  alvo.focus({ preventScroll: true });
++}
++
+ document.addEventListener("submit", (ev) => {
++  if (ev.target.id === "form-nome") { ev.preventDefault(); salvarNome(); return; }
+   if (ev.target.id !== "form-ex") return;
+   ev.preventDefault();
+   const r = Object.fromEntries(Object.entries(rascunho).map(([k, v]) => [k, v.trim()]));
+@@ -228,6 +264,15 @@ function mover(j, passo) {
+ 
+ document.addEventListener("click", async (ev) => {
+   const el = (sel) => ev.target.closest(sel);
++  if (el("#corrigir-nome")) {
++    editandoNome = true; rascunhoNome = aluno.nome; erroNome = ""; avisoNome = ""; desenhar();
++    const campoNome = document.getElementById("campo-nome");
++    campoNome.focus(); campoNome.select(); return;
++  }
++  if (el("#cancelar-nome")) {
++    editandoNome = false; erroNome = ""; desenhar();
++    document.getElementById("corrigir-nome").focus(); return;
++  }
+   if (el("[data-treino]")) { atual = Number(el("[data-treino]").dataset.treino); parouDeCorrigir(); avisoLista = ""; desenhar(); return; }
+   if (el("#novo-treino")) {
+     treinos.push({ nome: "", foco: "", exercicios: [] }); atual = treinos.length - 1; parouDeCorrigir(); avisoLista = ""; mudou(); desenhar();
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index b5201cd..0b4f312 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -13,6 +13,7 @@ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+ const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
+ const { conferirInstalavel } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
++const { conferirCorrigirONome } = require("./e2e-nome");
+ 
+ const PREFIXO = "/personal";
+ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+@@ -188,7 +189,11 @@ async function conferirDemoEstatica({ browser }) {
+     // 7. "Atualiza sozinha · agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
+     await conferirAtualizadoNaDemo({ p, ctx, app });
+ 
+-    // 8. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
++    // 8. "Corrigir o nome" sem servidor: o Carlos e a Camila mudam de nome em todas as telas (test/e2e-nome.js). Perto do
++    // fim: grava nos dois, que os de cima conferem
++    await conferirCorrigirONome(p, (c) => app + c, "demonstração estática: corrigir o nome");
++
++    // 9. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
+     // No fim: grava no Pedro, que os de cima conferem
+     await tirarOPedroDaTurma(p, (c) => app + c, "demonstração estática: tirar da turma");
+   } finally {
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 3371f76..4f3fed9 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -102,6 +102,14 @@ const PEDIDOS = [
+   ["GET", "/api/aluno/diego-demo"],
+   ["GET", "/api/aluno/demo/ranking"],
+   ["GET", "/api/personal/alunos", null, true],
++  // "Corrigir o nome" do Carlos (o 4): sem a chave recusa; só espaços e longo demais, com frase; com a chave troca, e o
++  // link dele continua abrindo, com o nome novo no ranking e no painel
++  ["POST", "/api/personal/alunos/4/nome", '{"nome":"Carlos Nogueira"}'],
++  ["POST", "/api/personal/alunos/4/nome", '{"nome":"   "}', true],
++  ["POST", "/api/personal/alunos/4/nome", JSON.stringify({ nome: "A".repeat(61) }), true],
++  ["POST", "/api/personal/alunos/4/nome", '{"nome":"  Carlos   Nogueira "}', true],
++  ["GET", "/api/aluno/carlos-demo/ranking"],
++  ["GET", "/api/personal/alunos", null, true],
+ ];
+ 
+ // a chave do aluno novo é sorteada: troca por um marcador pra comparar
+@@ -134,7 +142,7 @@ test("demonstração: as rotas da API no navegador são as mesmas de server.js",
+   // as duas montam a MESMA tabela (lib/rotas.js); o Express responde a cada rota dela, sem a chave, com a frase de quem
+   // pode (403/404) — nunca "Esse endereço não existe." —, e a demonstração responde igual, rota por rota
+   assert.equal(ROTAS, Rotas.ROTAS, "demo/api.js usa a tabela de lib/rotas.js");
+-  assert.equal(ROTAS.length, 21);
++  assert.equal(ROTAS.length, 22);
+   const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
+   const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
+   const base = `http://127.0.0.1:${srv.address().port}`;
+@@ -202,6 +210,12 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   assert.deepEqual(servidor[fim + 1].corpo, { tirado: true, aluno: { id: 6, nome: "Diego Ramos" } });
+   assert.ok(!servidor[fim + 4].corpo.lista.some((l) => l.nome === "Diego R.") && servidor[fim + 4].corpo.lista.length === 11, "o Diego some do ranking (eram 12, com a Rafaela)");
+   assert.ok(!servidor[fim + 5].corpo.alunos.some((a) => a.nome === "Diego Ramos") && servidor[fim + 5].corpo.alunos.length === 11, "e do painel (a Rafaela entrou no começo)");
++  const nome = PEDIDOS.findIndex(([, c]) => c === "/api/personal/alunos/4/nome");
++  assert.deepEqual([0, 1, 2, 3].map((k) => servidor[nome + k].status), [403, 400, 400, 200], "corrigir o nome: sem a chave recusa, só espaços e longo demais com frase, com a chave troca");
++  assert.deepEqual([servidor[nome + 1].corpo.erro, servidor[nome + 2].corpo.erro], ["Escreva o nome do aluno.", "O nome pode ter até 60 letras. Use o nome e um sobrenome."]);
++  assert.deepEqual(servidor[nome + 3].corpo, { corrigido: true, aluno: { id: 4, nome: "Carlos Nogueira" } });
++  assert.ok(servidor[nome + 4].corpo.lista.some((l) => l.nome === "Carlos N." && l.eu) && !servidor[nome + 4].corpo.lista.some((l) => l.nome === "Carlos M."), "o link do Carlos continua abrindo, com o nome novo no ranking");
++  assert.ok(servidor[nome + 5].corpo.alunos.some((a) => a.nome === "Carlos Nogueira") && !servidor[nome + 5].corpo.alunos.some((a) => a.nome === "Carlos Mendes"), "e no painel");
+ });
+ 
+ // um objeto JSON com exatamente `bytes` bytes (só ASCII): {"x":"aaa…"}
+@@ -219,7 +233,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
+   semear(db, AGORA);
+   const atender = criarApi({ db, agora: () => AGORA });
+   const posts = ROTAS.filter((r) => r[0] === "POST");
+-  assert.equal(posts.length, 14);
++  assert.equal(posts.length, 15);
+   const vistas = [];
+   try {
+     for (const [metodo, molde, quem, , tetoDaRota] of posts) {
+@@ -241,7 +255,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
+   } finally {
+     await new Promise((ok) => srv.close(ok));
+   }
+-  assert.equal(vistas.length, 28, "as 14 rotas POST, duas vezes cada");
++  assert.equal(vistas.length, 30, "as 15 rotas POST, duas vezes cada");
+ });
+ 
+ test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
+diff --git a/test/e2e.js b/test/e2e.js
+index 96e9d03..2893e5e 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -15,6 +15,7 @@ const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
+ const { conferirQuemFoi } = require("./e2e-quem-foi");
+ const { conferirInstalarNoServidor } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
++const { conferirCorrigirONome } = require("./e2e-nome");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -382,7 +383,12 @@ async function subir() {
+     await conferirQuemFoi({ browser, base: srv.base });
+     // 11e. instalar na tela inicial: o manifesto e o ícone, lidos pelo Chromium, no link da aluna e no painel (test/e2e-instalar.js)
+     await conferirInstalarNoServidor({ browser, base: srv.base });
+-    // 11f. "Tirar da turma": o personal tira o Pedro, e ele some do Painel e do ranking, e o link não abre (test/e2e-tirar.js).
++    // 11f. "Corrigir o nome": o Carlos e a Camila mudam de nome, e o novo aparece no Painel, no ranking, em quem vai, em
++    // quem foi e em sem resposta (test/e2e-nome.js). Perto do fim: grava nos dois, que os de cima conferem
++    const ctxNome = await browser.newContext(celular);
++    await conferirCorrigirONome(await ctxNome.newPage(), (c) => srv.base + c, "corrigir o nome");
++    await ctxNome.close();
++    // 11g. "Tirar da turma": o personal tira o Pedro, e ele some do Painel e do ranking, e o link não abre (test/e2e-tirar.js).
+     // No fim do servidor: grava no Pedro, que os de cima conferem
+     const ctxTirar = await browser.newContext(celular);
+     await tirarOPedroDaTurma(await ctxTirar.newPage(), (c) => srv.base + c, "tirar da turma");
+diff --git a/test/personal.test.js b/test/personal.test.js
+index ad1b238..4bea088 100644
+--- a/test/personal.test.js
++++ b/test/personal.test.js
+@@ -216,6 +216,67 @@ test("link novo: o personal troca a chave do aluno, o link antigo dá 404 e o no
+   await s.fechar();
+ });
+ 
++test("corrigir o nome: só com a chave do personal; o link continua o mesmo e o nome novo aparece no Painel, no ranking, em quem vai, em quem não respondeu e em quem foi", async () => {
++  // o Carlos (o 4): disse Vou na corrida e na trilha que já aconteceu; a Bianca disse Não vou na corrida; a Camila não
++  // respondeu nenhuma — o nome dos três passa por todas as listas que mostram nome
++  const s = await subirComBase({});
++  const corrigir = (chave, id, corpo) => fetch(s.base + `/api/personal/alunos/${id}/nome`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave === undefined ? {} : { "X-Chave-Personal": chave }) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() }));
++  const ler = (caminho, chave) => fetch(s.base + caminho, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then((r) => r.json());
++  const idDe = (nome) => s.db.prepare("SELECT id FROM alunos WHERE nome = ?").get(nome).id;
++  const carlos = idDe("Carlos Mendes"), bianca = idDe("Bianca Alves"), camila = idDe("Camila Torres");
++  const nomeNoBanco = (id) => s.db.prepare("SELECT nome FROM alunos WHERE id = ?").get(id).nome;
++  // sem a chave do personal (ou com a errada, ou com a do próprio aluno) recusa com frase, e o nome não muda
++  for (const chave of [undefined, "", "errada", "carlos-demo", "demo", hashDaChave("personal-demo")]) {
++    const r = await corrigir(chave, carlos, { nome: "Intruso Silva" });
++    assert.equal(r.status, 403, `chave ${chave}`);
++    assert.equal(r.corpo.erro, "Esse link do painel não vale. Abra o link do painel que você guardou.");
++  }
++  assert.equal(nomeNoBanco(carlos), "Carlos Mendes", "sem a chave do personal, o nome fica");
++  // aluno que não existe (ou que já saiu da turma): frase
++  const nao = await corrigir("personal-demo", 999, { nome: "Fulano" });
++  assert.deepEqual(nao, { status: 404, corpo: { erro: "Não achei esse aluno. Volte ao painel e escolha de novo." } });
++  // vazio, só espaços, sem nome, não-texto e longo demais: frase inteira, e o nome não muda
++  for (const corpo of [{ nome: "" }, { nome: "   " }, {}, { nome: 42 }, { nome: null }]) {
++    const r = await corrigir("personal-demo", carlos, corpo);
++    assert.deepEqual(r, { status: 400, corpo: { erro: "Escreva o nome do aluno." } }, JSON.stringify(corpo));
++  }
++  const longo = await corrigir("personal-demo", carlos, { nome: "A".repeat(61) });
++  assert.deepEqual(longo, { status: 400, corpo: { erro: "O nome pode ter até 60 letras. Use o nome e um sobrenome." } });
++  assert.equal(nomeNoBanco(carlos), "Carlos Mendes", "nome recusado não muda nada");
++  const chaveAntes = s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(carlos).chave_hash;
++  // com a chave: o nome limpo (sem espaço sobrando), 60 letras com acento ainda cabem
++  assert.deepEqual(await corrigir("personal-demo", camila, { nome: "É".repeat(60) }), { status: 200, corpo: { corrigido: true, aluno: { id: camila, nome: "É".repeat(60) } } });
++  const r = await corrigir("personal-demo", carlos, { nome: "  Carlos   Nogueira " });
++  assert.deepEqual(r, { status: 200, corpo: { corrigido: true, aluno: { id: carlos, nome: "Carlos Nogueira" } } });
++  assert.equal((await corrigir("personal-demo", bianca, { nome: "Bianca Teixeira" })).status, 200);
++  assert.equal((await corrigir("personal-demo", camila, { nome: "Camila Duarte" })).status, 200);
++  // a chave não muda: o link de antes abre, com o nome novo
++  assert.equal(s.db.prepare("SELECT chave_hash FROM alunos WHERE id = ?").get(carlos).chave_hash, chaveAntes, "a chave do link fica a mesma");
++  const plano = await ler("/api/aluno/carlos-demo");
++  assert.deepEqual(plano.aluno, { nome: "Carlos Nogueira", primeiro_nome: "Carlos" });
++  // o Painel e o editor do plano
++  const painel = (await ler("/api/personal/alunos", "personal-demo")).alunos.map((a) => a.nome);
++  assert.ok(painel.includes("Carlos Nogueira") && painel.includes("Bianca Teixeira") && painel.includes("Camila Duarte"), painel.join(", "));
++  assert.ok(!painel.includes("Carlos Mendes") && !painel.includes("Bianca Alves") && !painel.includes("Camila Torres"));
++  assert.equal((await ler(`/api/personal/alunos/${carlos}/plano`, "personal-demo")).aluno.nome, "Carlos Nogueira");
++  // o ranking da Marina (nome curto)
++  const ranking = (await ler("/api/aluno/demo/ranking")).lista.map((l) => l.nome);
++  assert.ok(ranking.includes("Carlos N.") && ranking.includes("Bianca T.") && ranking.includes("Camila D."), ranking.join(", "));
++  assert.ok(!ranking.includes("Carlos M.") && !ranking.includes("Bianca A.") && !ranking.includes("Camila T."));
++  // quem vai, na tela da Marina (a corrida)
++  const corrida = (await ler("/api/aluno/demo/atividades")).find((a) => a.titulo.includes("praia"));
++  assert.ok(corrida.quem_vai.includes("Carlos N.") && !corrida.quem_vai.includes("Carlos M."), corrida.quem_vai.join(", "));
++  // na tela do personal: quem vai, quem não vai e quem não respondeu
++  const atividades = await ler("/api/personal/atividades", "personal-demo");
++  const daCorrida = atividades.atividades.find((a) => a.titulo.includes("praia"));
++  assert.ok(daCorrida.vao.includes("Carlos Nogueira") && daCorrida.nao_vao.includes("Bianca Teixeira"), JSON.stringify(daCorrida));
++  assert.ok(daCorrida.sem_resposta_nomes.includes("Camila D.") && !daCorrida.sem_resposta_nomes.includes("Camila T."), daCorrida.sem_resposta_nomes.join(", "));
++  // quem foi (a trilha que já aconteceu)
++  const trilha = atividades.passadas.find((a) => a.titulo.includes("Trilha"));
++  assert.ok(trilha.turma.some((l) => l.nome === "Carlos Nogueira" && l.vai === true) && !trilha.turma.some((l) => l.nome === "Carlos Mendes"), JSON.stringify(trilha.turma));
++  await s.fechar();
++});
++
+ test("painel do personal: fora da demonstração, a chave vem de PERSONAL_CHAVE", async () => {
+   const sem = await subirComBase({ demo: false });
+   assert.equal((await comChave(sem, "personal-demo").listar()).status, 403, "sem demonstração não existe personal-demo");
+diff --git a/test/e2e-nome.js b/test/e2e-nome.js
+new file
+--- /dev/null
++++ b/test/e2e-nome.js
+@@ -0,0 +1,125 @@
++"use strict";
++// As conferências do e2e de "Corrigir o nome": o personal abre o plano do Carlos pelo Painel, toca no nome dele,
++// tenta salvar vazio, só espaços e longo demais (a frase inteira na tela, cada vez) e salva "Carlos Nogueira"; o
++// nome novo aparece no Painel, no ranking da Marina, em quem vai à corrida (na tela da Marina) e em quem foi à trilha
++// (na tela do personal), e o link do Carlos continua o mesmo. Depois, a Camila (que não respondeu à corrida) vira
++// "Camila Duarte", e é assim que ela aparece em "sem resposta". A 327px, no servidor (test/e2e.js) e na demonstração
++// do Pages (test/demo-estatica.js). Grava no Carlos e na Camila (lib/demo.js → QUEM_ESCREVE): roda no FIM de cada um,
++// antes só do "Tirar da turma" (que lê o ranking na hora e não confere nenhum dos dois).
++const { LARGURA, conferir, regua } = require("./e2e-ajuda");
++
++const LONGO = "Carlos Eduardo Mendes de Albuquerque Cavalcanti Wanderley Neto"; // 62 letras: passa das 60
++
++// p: a página (num contexto a 327px); url(caminho): o endereço completo do caminho do app; onde: o rótulo das conferências
++async function conferirCorrigirONome(p, url, onde) {
++  const abrir = async (caminho) => { await p.goto(url(caminho)); await p.waitForSelector("#conteudo:not([hidden])"); };
++  // o nome de cada linha do Painel (o texto logo depois do "Editar o plano de " só pro leitor de tela)
++  const nomesDoPainel = () => p.locator(".alunos li .aluno-nome").evaluateAll((els) => els.map((el) => el.querySelector(".so-leitor").nextSibling.textContent.trim()));
++  const abrirPlanoDe = async (nome) => {
++    await abrir("/personal#k=personal-demo");
++    await p.locator(".alunos li", { hasText: nome }).locator("a").tap();
++    await p.waitForSelector("#corrigir-nome");
++  };
++  // salva o que está no campo e espera a tela responder (o erro ou o nome corrigido): o erro de antes sai primeiro,
++  // pra não confundir com o novo
++  const salvar = async (valor) => {
++    await p.fill("#campo-nome", valor);
++    await p.evaluate(() => document.getElementById("erro-nome")?.remove());
++    await p.tap("#salvar-nome");
++    await p.waitForSelector("#erro-nome, #nome-corrigido");
++  };
++  // a frase (o erro ou o aviso) inteira, dentro da largura, sem cortar
++  const frase = (sel) => p.locator(sel).evaluate((el) => {
++    const r = el.getBoundingClientRect();
++    return { texto: el.textContent.trim(), inteira: el.scrollWidth <= el.clientWidth + 1 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight, foco: document.activeElement.id };
++  });
++
++  await abrir("/personal#k=personal-demo");
++  const antes = await nomesDoPainel();
++  await abrirPlanoDe("Carlos Mendes");
++  const botao = await p.locator("#corrigir-nome").evaluate((b) => { const r = b.getBoundingClientRect(); return { texto: b.textContent.trim(), nome: b.getAttribute("aria-label"), alto: r.height, dentro: r.left >= 0 && r.right <= innerWidth, lapis: !!b.querySelector("svg.icone") }; });
++  conferir(`${onde}: no alto do plano, o nome inteiro do Carlos é um botão com o lápis, de 48px ou mais, dentro dos ${LARGURA}px ("${botao.texto}", "${botao.nome}")`,
++    botao.texto === "Carlos Mendes" && botao.nome === "Carlos Mendes: corrigir o nome" && botao.lapis && botao.alto >= 48 && botao.dentro);
++  conferir(`${onde}: a tela diz que tocar no nome corrige`, (await p.locator("#conteudo").innerText()).includes("Toque no nome pra corrigir."));
++  await regua(p, `${onde}: plano do Carlos com o nome pra corrigir`);
++
++  // tocar no nome: o formulário, com o nome de agora já escrito e o foco nele
++  await p.tap("#corrigir-nome");
++  await p.waitForSelector("#form-nome");
++  const aberto = await p.evaluate(() => ({ foco: document.activeElement.id, valor: document.getElementById("campo-nome").value, rotulo: document.querySelector("label[for=campo-nome]").textContent.trim() }));
++  conferir(`${onde}: tocar no nome abre o formulário com o nome de agora e o foco nele (${JSON.stringify(aberto)})`, aberto.foco === "campo-nome" && aberto.valor === "Carlos Mendes" && aberto.rotulo === "Nome do aluno");
++  conferir(`${onde}: o formulário diz que o link continua o mesmo`, (await p.locator("#form-nome").innerText()).includes("O link de Carlos continua o mesmo."));
++  const largos = await p.locator("#salvar-nome, #cancelar-nome").evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return r.height >= 48 && r.left >= 0 && r.right <= innerWidth; }));
++  conferir(`${onde}: "Salvar o nome" e "Cancelar" com 48px ou mais, inteiros a ${LARGURA}px`, largos.length === 2 && largos.every(Boolean));
++  await regua(p, `${onde}: formulário de corrigir o nome`);
++
++  // Cancelar: nada muda, e o foco volta pro nome
++  await p.tap("#cancelar-nome");
++  conferir(`${onde}: Cancelar fecha o formulário sem mudar o nome, com o foco de volta no nome`, (await p.locator("#form-nome").count()) === 0
++    && (await p.locator("#corrigir-nome").innerText()).trim() === "Carlos Mendes" && await p.evaluate(() => document.activeElement.id === "corrigir-nome"));
++  await p.tap("#corrigir-nome");
++
++  // vazio, só espaços e longo demais: a frase inteira na tela, o campo marcado e o foco nele
++  conferir(`${onde}: o nome longo do teste passa das 60 letras (${[...LONGO].length})`, [...LONGO].length > 60);
++  for (const [valor, esperada, qual] of [["", "Escreva o nome do aluno.", "vazio"], ["    ", "Escreva o nome do aluno.", "só com espaços"],
++    [LONGO, "O nome pode ter até 60 letras. Use o nome e um sobrenome.", "longo demais"]]) {
++    await salvar(valor);
++    const e = await frase("#erro-nome");
++    const invalido = await p.getAttribute("#campo-nome", "aria-invalid");
++    conferir(`${onde}: nome ${qual}: a frase inteira na tela a ${LARGURA}px ("${e.texto}"), com o campo marcado e o foco nele`, e.texto === esperada && e.inteira && e.foco === "campo-nome" && invalido === "true");
++  }
++  await regua(p, `${onde}: corrigir o nome com o nome longo demais`);
++  await abrir("/personal#k=personal-demo");
++  conferir(`${onde}: o nome recusado não mudou nada no Painel`, (await nomesDoPainel()).join("|") === antes.join("|"));
++
++  // salvo: o aviso inteiro, com o foco nele, e o nome novo no alto
++  await abrirPlanoDe("Carlos Mendes");
++  await p.tap("#corrigir-nome");
++  await salvar("  Carlos   Nogueira ");
++  const aviso = await frase("#nome-corrigido");
++  conferir(`${onde}: salvo, a tela diz que o nome mudou e onde ("${aviso.texto}"), inteira a ${LARGURA}px e com o foco nela`,
++    aviso.texto === "Nome corrigido: Carlos Nogueira já aparece assim no Painel, no ranking e nas atividades. O link continua o mesmo." && aviso.inteira && aviso.foco === "nome-corrigido");
++  conferir(`${onde}: no alto, o nome novo (sem os espaços a mais)`, (await p.locator("#corrigir-nome").innerText()).trim() === "Carlos Nogueira" && (await p.locator("h1").innerText()).trim() === "Plano de Carlos");
++  await regua(p, `${onde}: nome do Carlos corrigido`);
++
++  // o Painel: o nome novo no lugar do velho, ninguém a mais nem a menos
++  await abrir("/personal#k=personal-demo");
++  const depois = await nomesDoPainel();
++  conferir(`${onde}: o Painel mostra "Carlos Nogueira" no lugar de "Carlos Mendes" (${antes.length} → ${depois.length} alunos)`,
++    depois.includes("Carlos Nogueira") && !depois.includes("Carlos Mendes") && depois.length === antes.length);
++
++  // o ranking da Marina (primeiro nome e a inicial)
++  await abrir("/a/demo/ranking");
++  const ranking = await p.locator(".ranking li .nome").evaluateAll((els) => els.map((el) => el.firstChild.textContent.trim()));
++  conferir(`${onde}: o ranking da Marina mostra "Carlos N." e não "Carlos M." (${ranking.join(", ")})`, ranking.includes("Carlos N.") && !ranking.includes("Carlos M."));
++  await regua(p, `${onde}: ranking com o nome novo do Carlos`);
++
++  // quem vai à corrida, na tela da Marina
++  await abrir("/a/demo");
++  const quemVai = await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).locator(".quem-vai").innerText();
++  conferir(`${onde}: em quem vai à corrida, na tela da Marina, "Carlos N." ("${quemVai}")`, quemVai.includes("Carlos N.") && !quemVai.includes("Carlos M."));
++
++  // o link do Carlos continua o mesmo: abre, com o primeiro nome
++  await abrir("/a/carlos-demo");
++  conferir(`${onde}: o link de antes do Carlos continua abrindo ("${await p.locator("#saudacao").innerText()}")`, (await p.locator("#saudacao").innerText()).trim() === "Oi, Carlos");
++
++  // quem foi à trilha, na tela do personal
++  await abrir("/personal/atividades#k=personal-demo");
++  const trilha = p.locator("[data-atividade-passada]", { hasText: "Trilha no Catucá" });
++  await trilha.locator("[data-abrir-passada]").tap();
++  const daTrilha = await trilha.locator("[data-nome]").evaluateAll((els) => els.map((el) => el.textContent.trim()));
++  conferir(`${onde}: em quem foi à trilha, "Carlos Nogueira" e não "Carlos Mendes"`, daTrilha.includes("Carlos Nogueira") && !daTrilha.includes("Carlos Mendes"));
++
++  // sem resposta à corrida: a Camila (que não respondeu) vira Camila Duarte, e é assim que aparece
++  await abrirPlanoDe("Camila Torres");
++  await p.tap("#corrigir-nome");
++  await salvar("Camila Duarte");
++  await abrir("/personal/atividades#k=personal-demo");
++  const corrida = p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" });
++  await corrida.locator("[data-abrir-atividade]").tap();
++  const semResposta = await corrida.locator("[data-sem-resposta] .lembrar a").evaluateAll((as) => as.map((a) => a.dataset.nome));
++  conferir(`${onde}: em sem resposta à corrida, "Camila D." e não "Camila T." (${semResposta.join(", ")})`, semResposta.includes("Camila D.") && !semResposta.includes("Camila T."));
++  await regua(p, `${onde}: sem resposta com o nome novo da Camila`);
++}
++
++module.exports = { conferirCorrigirONome };

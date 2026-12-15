@@ -15,6 +15,8 @@ let outros = [], copiarDe = "", erroCopiar = "";
 let linkGerado = null, erroLink = "";
 // "Tirar da turma": o nome de quem acabou de sair (null = está na turma) e a frase do erro
 let saiu = null, erroSair = "";
+// "Corrigir o nome": se o formulário está aberto, o que está escrito nele, a frase do erro e a do nome corrigido
+let editandoNome = false, rascunhoNome = "", erroNome = "", avisoNome = "";
 // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
 let ultimas = {}, hoje = "";
 
@@ -147,22 +149,40 @@ function desenharSaiu() {
   alvo.focus({ preventScroll: true });
 }
 
+// o nome inteiro do aluno, no alto do plano: tocar nele abre o formulário pra corrigir (o personal escreveu errado, ou
+// o aluno prefere outro). Só o nome muda — a chave fica, então o link que o aluno já tem continua abrindo.
+function blocoNome() {
+  if (!editandoNome) {
+    return `<button class="nome-aluno" id="corrigir-nome" type="button" aria-label="${esc(aluno.nome)}: corrigir o nome">${icone("lapis")} ${esc(aluno.nome)}</button>
+      ${avisoNome ? `<p class="etiqueta" id="nome-corrigido" role="status" tabindex="-1">${icone("check")} ${esc(avisoNome)}</p>` : ""}
+      <p class="suave">Toque no nome pra corrigir. Monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>`;
+  }
+  return `<form class="cartao destaque" id="form-nome" novalidate aria-labelledby="titulo-nome">
+      <h2 id="titulo-nome">${icone("lapis")} Corrigir o nome</h2>
+      ${campo("campo-nome", "Nome do aluno", rascunhoNome, `placeholder="Ex.: Marina Souza" autocapitalize="words"${erroNome ? ' aria-invalid="true" aria-describedby="erro-nome"' : ""}`)}
+      <p class="suave">O nome muda no Painel, no ranking e nas atividades. O link de ${esc(primeiro())} continua o mesmo.</p>
+      ${erroNome ? `<p class="aviso" id="erro-nome" role="alert">${esc(erroNome)}</p>` : ""}
+      <button class="botao largo" id="salvar-nome" type="submit">${icone("check")} Salvar o nome</button>
+      <button class="botao secundario largo" id="cancelar-nome" type="button">Cancelar</button>
+    </form>`;
+}
+
 function desenhar() {
   if (saiu) return desenharSaiu();
   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
   // manda) ou no meio de uma correção ("Guardar a correção" manda)
-  const podeSalvar = treinos.length > 0 || sujo;
+  const podeSalvar = treinos.length > 0 || sujo, cheio = podeSalvar && editando === null && !editandoNome;
   document.getElementById("conteudo").innerHTML = `
     <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
     <div>
       <h1>Plano de ${esc(primeiro())}</h1>
-      <p class="suave">${esc(aluno.nome)} · monte os treinos e salve: eles aparecem na hora na tela de ${esc(primeiro())}.</p>
+      ${blocoNome()}
     </div>
     <section class="cartao" aria-label="Treinos do plano">${blocoTreino()}</section>
     ${treinos.length ? "" : blocoCopiar()}
     <section class="cartao" aria-label="Salvar">
       ${sujo ? `<p class="suave" id="sujo">Tem mudança ainda não salva.</p>` : ""}
-      <button class="botao largo${podeSalvar && editando === null ? "" : " secundario"}" id="salvar" type="button" ${podeSalvar ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
+      <button class="botao largo${cheio ? "" : " secundario"}" id="salvar" type="button" ${podeSalvar ? "" : "disabled"}>${icone("check")} Salvar o plano</button>
       ${erroSalvar ? `<p class="aviso" id="erro-salvar" role="alert">${esc(erroSalvar)}</p>` : ""}
       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
     </section>
@@ -175,6 +195,7 @@ const mudou = () => { sujo = true; salvo = ""; };
 
 document.addEventListener("input", (ev) => {
   const id = ev.target.id, v = ev.target.value;
+  if (id === "campo-nome") { rascunhoNome = v; return; }
   if (id === "treino-nome" || id === "treino-foco") { treinos[atual][id === "treino-nome" ? "nome" : "foco"] = v; mudou(); return; }
   const chaves = { "ex-nome": "nome", "ex-series": "series", "ex-repeticoes": "repeticoes", "ex-carga": "carga", "ex-descanso": "descanso_s", "ex-dica": "dica" };
   if (chaves[id]) rascunho[chaves[id]] = v;
@@ -182,7 +203,22 @@ document.addEventListener("input", (ev) => {
 
 document.addEventListener("change", (ev) => { if (ev.target.id === "copiar-de") copiarDe = ev.target.value; });
 
+// "Salvar o nome": quem confere é o servidor (vazio, só espaços, longo demais), e a frase dele aparece no formulário
+async function salvarNome() {
+  document.getElementById("salvar-nome").disabled = true;
+  try {
+    aluno.nome = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/nome`, { nome: rascunhoNome })).aluno.nome;
+    editandoNome = false; erroNome = "";
+    avisoNome = `Nome corrigido: ${aluno.nome} já aparece assim no Painel, no ranking e nas atividades. O link continua o mesmo.`;
+  } catch (e) { erroNome = e.message; }
+  desenhar();
+  const alvo = document.getElementById(erroNome ? "campo-nome" : "nome-corrigido");
+  alvo.scrollIntoView({ block: "center" });
+  alvo.focus({ preventScroll: true });
+}
+
 document.addEventListener("submit", (ev) => {
+  if (ev.target.id === "form-nome") { ev.preventDefault(); salvarNome(); return; }
   if (ev.target.id !== "form-ex") return;
   ev.preventDefault();
   const r = Object.fromEntries(Object.entries(rascunho).map(([k, v]) => [k, v.trim()]));
@@ -228,6 +264,15 @@ function mover(j, passo) {
 
 document.addEventListener("click", async (ev) => {
   const el = (sel) => ev.target.closest(sel);
+  if (el("#corrigir-nome")) {
+    editandoNome = true; rascunhoNome = aluno.nome; erroNome = ""; avisoNome = ""; desenhar();
+    const campoNome = document.getElementById("campo-nome");
+    campoNome.focus(); campoNome.select(); return;
+  }
+  if (el("#cancelar-nome")) {
+    editandoNome = false; erroNome = ""; desenhar();
+    document.getElementById("corrigir-nome").focus(); return;
+  }
   if (el("[data-treino]")) { atual = Number(el("[data-treino]").dataset.treino); parouDeCorrigir(); avisoLista = ""; desenhar(); return; }
   if (el("#novo-treino")) {
     treinos.push({ nome: "", foco: "", exercicios: [] }); atual = treinos.length - 1; parouDeCorrigir(); avisoLista = ""; mudou(); desenhar();

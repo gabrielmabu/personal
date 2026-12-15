@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 06:58 — Dev + Arquiteto: Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)
+
+Commit `27233d2 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O nome do aluno, escrito errado no cadastro, não tinha como ser corrigido: só tirando da turma e cadastrando de novo, com link novo
+- Arquiteto: a proposta do teto do corpo igual nos dois acertou (1 → 0; a rota nova já entrou no teste, 0 de 22); nada a propor — nenhum arquivo acima de 600 linhas (o maior, test/servidor.test.js, com 470), 0 rotas sem teste em 22
+
+**Implementado**
+
+- No alto do plano do aluno, o nome inteiro é um botão com o lápis; tocar abre 'Corrigir o nome' e 'Salvar o nome' troca o nome no Painel, no ranking, em quem vai, em sem resposta e em quem foi, sem mexer na chave (o link continua o mesmo); vazio, só espaços ou com mais de 60 letras: a frase inteira na tela
+- POST /api/personal/alunos/:id/nome na tabela de lib/rotas.js (servidor e demonstração do Pages), só com a chave do personal; teste do servidor em test/personal.test.js, a paridade em test/demo.test.js, e o e2e a 327px em test/e2e-nome.js (servidor e Pages); print novo 6f, sem gravar
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/4#k=personal-demo → toque em 'Carlos Mendes', debaixo de 'Plano de Carlos'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3121 linhas · maior arquivo public/plano.js (366) · 88 testes do servidor · 296 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +319 −15 em 12 arquivo(s) ([o que mudou](2026-12-15-0658-dev/mudancas.diff))
+
+<img src="2026-12-15-0658-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0658-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-15-0658-dev/6c-treino-sem-exercicio.jpg" width="160" alt="Montar o plano do aluno — treino novo, ainda sem exercício"> <img src="2026-12-15-0658-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0658-dev/6f-corrigir-nome.jpg" width="160" alt="Montar o plano do aluno — tocando no nome pra corrigir">
+
 ## 2026-12-15 06:45 — Dev + Teste: O teto do corpo de cada rota igual no servidor e na demonstração
 
 Commit `225f1c7 (a rodada sobe no commit seguinte)`

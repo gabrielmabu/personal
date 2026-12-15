@@ -42,3 +42,9 @@ debaixo de `/plano/…` (ou de qualquer rota com teto próprio) herda o teto sem
 
 Rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente: **1 → 0** (das 21). `saude.rotas_api`
 continua **21**, `saude.rotas_sem_teste_aparente` **0**, `saude.testes_servidor` sobe 1.
+
+**Veredito (2026-12-15):** acertou — rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente:
+1 → 0 (o `/plano/copiar` com 10kb nos dois; o teste "o teto do corpo de cada rota POST é o mesmo no servidor e na
+demonstração" de `test/demo.test.js` confere todas no teto e um byte acima). A rota que entrou na rodada seguinte
+(`POST /api/personal/alunos/:id/nome`, "Corrigir o nome") mora debaixo de `/alunos/:id`, sem teto próprio, e o mesmo
+teste já pegou ela: 15 rotas POST, 30 pedidos, as mesmas respostas nos dois — 0 de 22. Nenhum defeito voltou na área.

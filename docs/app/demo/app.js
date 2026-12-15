@@ -183,6 +183,8 @@ const ROTAS = [
   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
   // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
   ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
+  // "Corrigir o nome": { nome } troca o nome do aluno em todas as telas; a chave fica (o link continua o mesmo)
+  ["POST", "/api/personal/alunos/:id/nome", "plano", (db, c) => P.corrigirNome(db, c.aluno, (c.corpo || {}).nome)],
   // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
   ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
 ];
@@ -951,11 +953,17 @@ function garantirPersonal(db, chave) {
 // a chave do link do aluno: 12 letras aleatórias (72 bits), devolvida uma vez — o banco guarda só o hash
 const novaChave = () => crypto.randomBytes(9).toString("base64url");
 
-function cadastrarAluno(db, nomeBruto) {
-  if (typeof nomeBruto !== "string") return { erro: "Escreva o nome do aluno.", status: 400 };
-  const nome = nomeBruto.trim().replace(/\s+/g, " ");
+// o nome do aluno, no cadastro e na correção: sem espaço sobrando, nem vazio, nem com mais de NOME_MAX letras
+function limparNome(nomeBruto) {
+  const nome = typeof nomeBruto === "string" ? nomeBruto.trim().replace(/\s+/g, " ") : "";
   if (!nome) return { erro: "Escreva o nome do aluno.", status: 400 };
   if ([...nome].length > NOME_MAX) return { erro: `O nome pode ter até ${NOME_MAX} letras. Use o nome e um sobrenome.`, status: 400 };
+  return { nome };
+}
+
+function cadastrarAluno(db, nomeBruto) {
+  const { nome, erro, status } = limparNome(nomeBruto);
+  if (erro) return { erro, status };
   const chave = novaChave();
   const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES (?, ?)").run(nome, hashDaChave(chave)).lastInsertRowid);
   return { ok: true, aluno: { id, nome }, chave, link: `/a/${chave}` };
@@ -967,6 +975,16 @@ function linkNovo(db, aluno) {
   const chave = novaChave();
   db.prepare("UPDATE alunos SET chave_hash = ? WHERE id = ?").run(hashDaChave(chave), aluno.id);
   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
+}
+
+// "Corrigir o nome" (o personal escreveu errado, ou o aluno prefere outro): troca só o nome — a chave fica, então o
+// link continua o mesmo. Todas as telas leem o nome da tabela na hora (o Painel, o ranking, quem vai, quem não
+// respondeu, quem foi): nenhuma guarda cópia, então o nome novo aparece em todas sem mais nada.
+function corrigirNome(db, aluno, nomeBruto) {
+  const { nome, erro, status } = limparNome(nomeBruto);
+  if (erro) return { erro, status };
+  db.prepare("UPDATE alunos SET nome = ? WHERE id = ?").run(nome, aluno.id);
+  return { corrigido: true, aluno: { id: aluno.id, nome } };
 }
 
 // "Tirar da turma" (o aluno parou de treinar com o personal): preenche alunos.saiu_em com o dia de hoje (no fuso do
@@ -996,7 +1014,7 @@ function listarAlunos(db, agora) {
     esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
 }
 
-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
+module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, corrigirNome, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
 
 }],
 "lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
@@ -1076,13 +1094,14 @@ const QUEM_ESCREVE = {
     prints: ["2d-plano-desfeito"],
     navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
   },
-  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages"] },
+  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages",
+    "test/e2e-nome.js: o personal corrige o nome dele pra Carlos Nogueira (no fim do e2e e da demonstração estática, antes só do tirar da turma)"] },
   "bianca-demo": { prints: ["3a-ranking-checkin"], navegador: ["test/e2e.js: presença pelo ranking", "test/e2e-atividades.js: carga longa"] },
   "diego-demo": { prints: ["2e-plano-carga-anotada"], navegador: [] },
   "lucas-demo": { prints: ["2b-plano-vou-corrida"], navegador: [] },
   "fernanda-demo": { prints: ["2f-plano-como-foi"], navegador: [] },
   "rodrigo-demo": { prints: ["6a-plano-salvo"], navegador: [] },
-  "camila-demo": { prints: ["6e-link-novo"], navegador: [] },
+  "camila-demo": { prints: ["6e-link-novo"], navegador: ["test/e2e-nome.js: o personal corrige o nome dela pra Camila Duarte (no fim, como o do Carlos)"] },
   "gustavo-demo": { prints: ["6d-copiar-plano"], navegador: [] },
   // a Rafaela, que o 5a cadastra (o aluno 12): nenhum momento depois grava nela
   "novo:12": { prints: ["5a-personal-cadastrou"], navegador: [] },
@@ -1099,7 +1118,7 @@ const BOTOES_DOS_PRINTS = {
   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
-    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]"],
+    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome"],
 };
 
 function semear(db, agora) {
