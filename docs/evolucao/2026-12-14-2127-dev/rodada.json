@@ -704,7 +704,7 @@
     "referencias_visuais": [],
     "juiz": {
       "cego": true,
-      "juizes": 2,
+      "juizes": 3,
       "quando": "2026-12-15T00:31:21.588Z",
       "por_tela": {
         "Início": {
@@ -767,7 +767,7 @@
         "Plano de treinos": {
           "nao_atende": 2,
           "nao_se_ve": 1,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -791,21 +791,31 @@
             },
             {
               "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Ao marcar presença só o card do topo muda (fica verde com ilustração) e o subtítulo; abas, seletor A/B/C e a lista de exercícios continuam iguais — não é a tela inteira. / juiz 2: true — Ao marcar presença, o cartão do topo troca de laranja-claro pra verde, ganha uma ilustração de haltere com o sinal de feito, e o subtítulo vira 'Treino de hoje feito. Bom descanso!': muda bem mais que um texto.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Ao marcar presença (tela-2), o bloco do alto não só troca o texto: o cartão laranja com o botão 'Treinei hoje' vira um cartão verde com ilustração (haltere e check), selo 'Presença de hoje marcada', a pergunta 'Como foi o treino?' com três botões e o 'desfazer'; o subtítulo da saudação também muda para 'Treino de hoje feito. Bom descanso!'. Ao desfazer (tela-4) o cartão volta todo ao laranja com o botão cheio. A lista de exercícios e o calendário abaixo seguem iguais, mas a mudança ocupa o topo inteiro e não é só um texto."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Além do laranja, o verde também destaca: dias treinados no calendário em verde, 'Você confirmou que vai' e o card de presença verde — são duas cores de destaque. / juiz 2: true — O laranja marca o botão 'Treinei hoje', a aba ativa, o treino B selecionado e o 'Vou' escolhido; o verde só aparece como sinal de feito (presença, dias treinados) e o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "O laranja é a única cor de destaque: barra do topo, aba 'Treinos' ativa, botão cheio 'Treinei hoje', treino B/A selecionado, 'Vou' escolhido (tela-6/7), 'Na medida' escolhido (tela-3) e os links. Os botões 'Anotar a carga de hoje', 'Vou'/'Não vou' e 'Não treinei hoje, desfazer' são contornos neutros, e os cartões ficam em branco e cinza. O verde aparece só como sinal de feito/confirmado (presença marcada, carga anotada, dias treinados no calendário), não em ações."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -842,7 +852,7 @@
         "Ranking de presença": {
           "nao_atende": 1,
           "nao_se_ve": 1,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -866,21 +876,31 @@
             },
             {
               "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Depois do check-in só o card de cima muda de cor (laranja pra verde) e ganha a mensagem; título, 'A turma', ilustração e lista ficam iguais. / juiz 2: true — Depois do check-in, o cartão inteiro passa de laranja-claro a verde, o botão principal dá lugar à confirmação 'Presença marcada! Você ganhou mais um ponto.' e ao 'desfazer'.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Depois do check-in (tela-10), o cartão do alto troca de fundo (salmão para verde), perde o botão laranja cheio 'Marcar presença de hoje', ganha o selo 'Presença marcada! Você ganhou mais um ponto.' e um botão de contorno 'Não treinei hoje, desfazer'. É o bloco principal da tela que muda de cara, não só um texto; a ilustração do pódio e a lista da turma seguem iguais."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Além do laranja (botão, posição, linha 'você'), o verde destaca '5 dias seguidos', '3 dias seguidos' e o card de presença marcada — duas cores de destaque. / juiz 2: true — O laranja fica na posição, no botão, na aba ativa e na linha 'Marina S. (você)'; o verde só aparece em 'dias seguidos' e na confirmação, e o resto da lista é branco e cinza.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "O laranja marca só a aba 'Ranking' ativa, o '3º lugar', o botão 'Marcar presença de hoje' e a sua linha na lista (selo '3º' cheio e borda laranja). As outras linhas são brancas com selos cinza. O verde fica para o sinal de feito ('5 dias seguidos', cartão de presença marcada)."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -917,7 +937,7 @@
         "Painel do personal": {
           "nao_atende": 0,
           "nao_se_ve": 2,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -956,12 +976,17 @@
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Além do laranja do botão, há vermelho ('há 8 dias sem treinar', 'achou pesado demais ontem') e verde ('treinou hoje', card de cadastrado) destacando. / juiz 2: true — O laranja fica no botão principal e na marca; o vermelho ('há 8 dias sem treinar') e o verde ('treinou hoje') aparecem só em textos curtos de alerta, e o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "O laranja aparece só na barra do topo e no botão cheio 'Cadastrar aluno' (tela-11), e depois no 'Copiar link' (tela-12), quando o 'Cadastrar aluno' passa a ser contorno neutro. A lista de alunos é branca e cinza, com ícones pretos. O verde e o vermelho são só texto de situação ('treinou hoje', 'há 8 dias sem treinar') e o cartão de sucesso."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -980,12 +1005,17 @@
             },
             {
               "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: true — Ícones de linha do mesmo conjunto: pessoas em cada aluno, seta, mais, copiar e halter; mas o ícone de pessoas é o mesmo em todas as linhas e pouco informa. / juiz 2: false — Todo aluno leva o mesmo ícone de grupo de pessoas, igual pra todos e indicando grupo onde há uma pessoa só: o ícone não diz nada a mais sobre cada linha.",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Ícones de traço fino do mesmo estilo acompanham as linhas e as ações: pessoas em cada aluno, seta '>' em cada linha, '+' em 'Cadastrar aluno', copiar em 'Copiar link' e haltere em 'Montar o plano de Rafaela'. Há ainda uma ilustração no cartão de sucesso. Ressalva: é o mesmo ícone de pessoas repetido em todos os alunos, e 'Mandar pelo WhatsApp' está sem ícone."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
@@ -1002,7 +1032,7 @@
         "Montar o plano do aluno": {
           "nao_atende": 0,
           "nao_se_ve": 3,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1026,21 +1056,31 @@
             },
             {
               "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Há muitas ações concorrentes ('Pôr no Treino A', 'Tirar', 'Salvar o plano', 'Copiar pra Marina', 'Gerar link novo') e, corrigindo (tela-15), 'Guardar a correção' e 'Salvar o plano' ficam os dois laranja cheios na mesma tela. / juiz 2: true — Um único botão laranja cheio por bloco, com o verbo: 'Salvar o plano' (ou 'Guardar a correção' na edição); 'Pôr no Treino A' e os outros são contornados.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Em cada momento há um só botão cheio laranja com verbo: 'Salvar o plano' (tela-13, 16, 17) ou 'Guardar a correção' durante a edição (tela-14). Os outros ('Pôr no Treino A', 'Tirar', 'Copiar pra Marina', 'Gerar link novo', 'Cancelar a correção') são contornos neutros, e na tela-18 o 'Copiar link' do link novo também é contorno."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — O laranja marca ações e o treino ativo, mas o verde também destaca ('Plano salvo...', card 'Link novo de Bianca pronto') — duas cores de destaque. / juiz 2: true — O laranja fica no botão principal, no treino A/D ativo, no campo em foco e nos links 'Toque pra corrigir'; o verde só aparece nas confirmações e o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "O laranja aparece no topo, no treino ativo (A ou D, com fundo salmão), no botão 'Salvar o plano'/'Guardar a correção', nos links 'Toque pra corrigir'/'Voltar ao painel', no anel do campo em foco e na caixa de pôr exercício. Os cartões dos exercícios, as setas e os botões 'Tirar' são cinza e branco. O verde é só a mensagem de salvo/pronto."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -1077,7 +1117,7 @@
         "Atividades extras do personal": {
           "nao_atende": 0,
           "nao_se_ve": 2,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1116,12 +1156,17 @@
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Além do laranja das ações, o card verde 'Trilha do Morro marcada' e o check verde em 'Confirmaram' destacam; e o botão do rodapé na tela-21 está num laranja mais escuro que na tela-20. / juiz 2: true — O laranja fica no botão principal e em 'Guardar a correção'; o verde só aparece na confirmação 'Trilha do Morro marcada' e o resto é branco e cinza.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "O laranja aparece só no topo, no link 'Voltar ao painel' e no botão fixo 'Marcar atividade'; na correção (tela-21) o laranja passa para 'Guardar a correção', e 'Marcar atividade' e 'Cancelar' viram contorno neutro. Os cartões das atividades são brancos, com ícones e textos em preto e cinza, e o verde é só o aviso 'Trilha do Morro marcada'. Na tela-20 o botão laranja está num tom mais escuro, que parece ser o estado de botão tocado, do mesmo matiz."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -1158,7 +1203,10 @@
       },
       "nao_atende": 4,
       "nao_se_ve": 10,
-      "divergentes": 9
+      "divergentes": 0,
+      "desempatados": 9,
+      "desempate_quando": "2026-12-15T00:32:25.262Z"
     }
-  }
+  },
+  "portao": "PASSA"
 }

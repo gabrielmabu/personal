@@ -27,14 +27,14 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 6 |
-| propostas | 6 |
+| rodadas | 7 |
+| propostas | 7 |
 | nada a propor | 0 |
-| acertou | 3 |
+| acertou | 4 |
 | cumpriu em parte | 1 |
 | não mexeu | 0 |
 | piorou | 1 |
-| rodadas de entrega gastas | 5 |
+| rodadas de entrega gastas | 6 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
@@ -43,4 +43,5 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | [Um arredondamento só](2026-12-14-1545-design-um-arredondamento.md) | juiz: não atende | 18 | 13 | acertou (prometeu 15) |
 | [Resumo no topo e lista compacta](2026-12-14-1630-design-resumo-no-topo-e-lista-compacta.md) | juiz: não atende | 13 | 15 | piorou (prometeu 9: os itens visados passaram, mas a ação principal foi pro fim da página) |
 | [A ação principal no alcance do polegar](2026-12-14-2330-design-acao-principal-no-polegar.md) | juiz: não atende | 15 | 11 | acertou (prometeu 11) |
-| [Um ícone por tipo de atividade](2026-12-14-2400-design-icone-por-tipo-de-atividade.md) | juiz: não atende | 11 | — | a julgar |
+| [Um ícone por tipo de atividade](2026-12-14-2400-design-icone-por-tipo-de-atividade.md) | juiz: não atende | 11 | 4 | acertou (prometeu 9; parte da queda é leitura do tira-teima) |
+| ["Atualizado agora" e o aviso sem conexão](2026-12-15-0040-design-atualizado-agora.md) | juiz: não atende | 4 | — | a julgar |

@@ -2,6 +2,19 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:40 — Mapa dos alunos da demonstração, passo 1 + sétima medida do juiz cego
+
+- **O que entrou:** `QUEM_ESCREVE` em `lib/demo.js`, o mapa de cada aluno da demonstração para os momentos de print e
+  testes que gravam nele, e um teste que cai quando um momento novo escreve num aluno já usado (a armadilha 1 agora
+  tem guarda). Lista hoje os 5 conflitos que o passo 2 vai desfazer. Nenhuma tela mudou.
+- **Pra ver:** https://github.com/gabrielmabu/personal/blob/main/lib/demo.js (o mapa `QUEM_ESCREVE`).
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 9 divergências) contou **4 não atendem**,
+  contra 11. A proposta do ícone por tipo de atividade **acertou** (prometia 9); parte da queda é leitura do
+  tira-teima. Proposta nova: "atualizado agora" e o aviso sem conexão no Plano e no Ranking, de 4 para 2
+  (`docs/decisoes/2026-12-15-0040-design-atualizado-agora.md`).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (66 testes do servidor, 220 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-14-2122-dev`. Commit da entrega: `1650e1f`.
+
 ## 2026-12-15 21:25 — Quem vai na atividade extra: o primeiro nome e a inicial, pra turma
 
 - **O que entrou:** o primeiro item aberto (Prioridade alta vazia → o primeiro da média).
