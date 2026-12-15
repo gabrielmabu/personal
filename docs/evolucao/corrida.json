@@ -707,6 +707,16 @@
    "tipo": "passo",
    "texto": "Verificar de novo, commit e push pra main",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:25:50.246Z",
+   "tipo": "fim_rodada",
+   "texto": "A mensagem do WhatsApp ensina a pôr o app na tela inicial; teste: wa.me conferido inteiro e a frase do cadastro sem gênero",
+   "commit": "b635601",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal#k=personal-demo",
+   "tokens": 117844,
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -736,5 +746,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:24:44.628Z"
+ "atualizado": "2026-12-15T10:25:50.246Z"
 }
