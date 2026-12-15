@@ -13,6 +13,7 @@ const { conferirComoFoiOTreino } = require("./e2e-como-foi");
 const { conferirAtualizado } = require("./e2e-atualizado");
 const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
 const { conferirQuemFoi } = require("./e2e-quem-foi");
+const { conferirInstalarNoServidor } = require("./e2e-instalar");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
@@ -369,6 +370,8 @@ async function subir() {
     await conferirAtualizado({ browser, base: srv.base });
     // 11d. quem foi à trilha que já aconteceu: o personal marca o Pedro e o ranking dele sobe um (test/e2e-quem-foi.js)
     await conferirQuemFoi({ browser, base: srv.base });
+    // 11e. instalar na tela inicial: o manifesto e o ícone, lidos pelo Chromium, no link da aluna e no painel (test/e2e-instalar.js)
+    await conferirInstalarNoServidor({ browser, base: srv.base });
 
     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
     await conferirDemoEstatica({ browser });

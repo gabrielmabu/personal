@@ -1,0 +1,17 @@
+{
+  "name": "Treino em Dia",
+  "short_name": "Treino em Dia",
+  "description": "O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#c2410c",
+  "background_color": "#fafaf9",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

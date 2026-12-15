@@ -227,6 +227,36 @@
    "apoio": "designer",
    "item": "Ícone e manifesto pra instalar na tela inicial",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:13:18.084Z",
+   "tipo": "passo",
+   "texto": "Lendo backlog, diário e o app pra entender onde entra o manifesto",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:14:41.991Z",
+   "tipo": "passo",
+   "texto": "Passo 1: verificar a sanidade da main antes de mexer",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:15:19.388Z",
+   "tipo": "passo",
+   "texto": "Passo 2: desenhar o ícone, escrever o manifesto e os testes que conferem os dois no servidor e no Pages",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:19:00.352Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar verde, gerar a demonstração do Pages e registrar a rodada com os prints",
+   "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:21:08.380Z",
+   "tipo": "passo",
+   "texto": "Designer: olhando os prints e as tarefas do dono pra avaliação de produto (sem proposta)",
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -256,5 +286,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:12:57.364Z"
+ "atualizado": "2026-12-15T05:21:08.380Z"
 }

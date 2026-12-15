@@ -1,0 +1,1169 @@
+diff --git a/docs/app/a/bianca-demo/index.html b/docs/app/a/bianca-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/bianca-demo/index.html
++++ b/docs/app/a/bianca-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/bianca-demo/ranking/index.html b/docs/app/a/bianca-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/bianca-demo/ranking/index.html
++++ b/docs/app/a/bianca-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/camila-demo/index.html b/docs/app/a/camila-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/camila-demo/index.html
++++ b/docs/app/a/camila-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/camila-demo/ranking/index.html b/docs/app/a/camila-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/camila-demo/ranking/index.html
++++ b/docs/app/a/camila-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/carlos-demo/index.html b/docs/app/a/carlos-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/carlos-demo/index.html
++++ b/docs/app/a/carlos-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/carlos-demo/ranking/index.html b/docs/app/a/carlos-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/carlos-demo/ranking/index.html
++++ b/docs/app/a/carlos-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/demo/index.html b/docs/app/a/demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/demo/index.html
++++ b/docs/app/a/demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/demo/ranking/index.html b/docs/app/a/demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/demo/ranking/index.html
++++ b/docs/app/a/demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/diego-demo/index.html b/docs/app/a/diego-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/diego-demo/index.html
++++ b/docs/app/a/diego-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/diego-demo/ranking/index.html b/docs/app/a/diego-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/diego-demo/ranking/index.html
++++ b/docs/app/a/diego-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/fernanda-demo/index.html b/docs/app/a/fernanda-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/fernanda-demo/index.html
++++ b/docs/app/a/fernanda-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/fernanda-demo/ranking/index.html b/docs/app/a/fernanda-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/fernanda-demo/ranking/index.html
++++ b/docs/app/a/fernanda-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/gustavo-demo/index.html b/docs/app/a/gustavo-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/gustavo-demo/index.html
++++ b/docs/app/a/gustavo-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/gustavo-demo/ranking/index.html b/docs/app/a/gustavo-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/gustavo-demo/ranking/index.html
++++ b/docs/app/a/gustavo-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/julia-demo/index.html b/docs/app/a/julia-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/julia-demo/index.html
++++ b/docs/app/a/julia-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/julia-demo/ranking/index.html b/docs/app/a/julia-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/julia-demo/ranking/index.html
++++ b/docs/app/a/julia-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/lucas-demo/index.html b/docs/app/a/lucas-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/lucas-demo/index.html
++++ b/docs/app/a/lucas-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/lucas-demo/ranking/index.html b/docs/app/a/lucas-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/lucas-demo/ranking/index.html
++++ b/docs/app/a/lucas-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/pedro-demo/index.html b/docs/app/a/pedro-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/pedro-demo/index.html
++++ b/docs/app/a/pedro-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/pedro-demo/ranking/index.html b/docs/app/a/pedro-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/pedro-demo/ranking/index.html
++++ b/docs/app/a/pedro-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/rodrigo-demo/index.html b/docs/app/a/rodrigo-demo/index.html
+index f9df93d..771e60f 100644
+--- a/docs/app/a/rodrigo-demo/index.html
++++ b/docs/app/a/rodrigo-demo/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+ <script src="../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/a/rodrigo-demo/ranking/index.html b/docs/app/a/rodrigo-demo/ranking/index.html
+index 5959c79..08ad54f 100644
+--- a/docs/app/a/rodrigo-demo/ranking/index.html
++++ b/docs/app/a/rodrigo-demo/ranking/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+ <script src="../../../demo/sql-wasm.js"></script>
+diff --git a/docs/app/index.html b/docs/app/index.html
+index 3e87028..652abac 100644
+--- a/docs/app/index.html
++++ b/docs/app/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="./manifest.webmanifest">
++<link rel="icon" href="./icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="./icone-180.png">
+ <title>Treino em Dia — o treino do seu personal no celular</title>
+ <meta name="description" content="O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.">
+ <link rel="stylesheet" href="./estilo.css">
+diff --git a/docs/app/personal/aluno/1/index.html b/docs/app/personal/aluno/1/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/1/index.html
++++ b/docs/app/personal/aluno/1/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/10/index.html b/docs/app/personal/aluno/10/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/10/index.html
++++ b/docs/app/personal/aluno/10/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/11/index.html b/docs/app/personal/aluno/11/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/11/index.html
++++ b/docs/app/personal/aluno/11/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/2/index.html b/docs/app/personal/aluno/2/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/2/index.html
++++ b/docs/app/personal/aluno/2/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/3/index.html b/docs/app/personal/aluno/3/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/3/index.html
++++ b/docs/app/personal/aluno/3/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/4/index.html b/docs/app/personal/aluno/4/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/4/index.html
++++ b/docs/app/personal/aluno/4/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/5/index.html b/docs/app/personal/aluno/5/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/5/index.html
++++ b/docs/app/personal/aluno/5/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/6/index.html b/docs/app/personal/aluno/6/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/6/index.html
++++ b/docs/app/personal/aluno/6/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/7/index.html b/docs/app/personal/aluno/7/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/7/index.html
++++ b/docs/app/personal/aluno/7/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/8/index.html b/docs/app/personal/aluno/8/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/8/index.html
++++ b/docs/app/personal/aluno/8/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/aluno/9/index.html b/docs/app/personal/aluno/9/index.html
+index 6c08037..b8409f0 100644
+--- a/docs/app/personal/aluno/9/index.html
++++ b/docs/app/personal/aluno/9/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../../manifest.webmanifest">
++<link rel="icon" href="../../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="../../../estilo.css">
+diff --git a/docs/app/personal/atividades/index.html b/docs/app/personal/atividades/index.html
+index ce97b08..a5b39da 100644
+--- a/docs/app/personal/atividades/index.html
++++ b/docs/app/personal/atividades/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../../manifest.webmanifest">
++<link rel="icon" href="../../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Atividades extras — Treino em Dia</title>
+ <link rel="stylesheet" href="../../estilo.css">
+diff --git a/docs/app/personal/index.html b/docs/app/personal/index.html
+index 7ddbcb7..50146a2 100644
+--- a/docs/app/personal/index.html
++++ b/docs/app/personal/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="../manifest.webmanifest">
++<link rel="icon" href="../icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="../icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Painel do personal — Treino em Dia</title>
+ <link rel="stylesheet" href="../estilo.css">
+diff --git a/docs/backlog.md b/docs/backlog.md
+index c024a01..4cee925 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -51,7 +51,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade baixa
+ 
+-- [ ] Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
++- [x] (2026-12-15, commit desta rodada; `public/manifest.webmanifest` com nome, cor, `display: standalone`, escopo `./` e ícones relativos a ele — vale igual em `/` e em `/personal/app/` no Pages —, sem `start_url` de propósito: o ícone abre o link de quem instalou (o da aluna, `/a/<chave>`, ou o painel com `#k=`), não o início, que não sabe quem é; o ícone é o haltere da marca, branco no laranja, desenhado na rodada em `public/icone.svg` e tirado em PNG 180/192/512 (maskable) por `scripts/icones.js` no Chromium local; toda página aponta o manifesto, o ícone da aba e o apple-touch-icon. O teste do servidor confere o manifesto servido, os PNG do tamanho dito e os links de cada página; o e2e lê o manifesto pelo próprio Chromium (sem erro, escopo, ícone abrindo a página de onde instalou, os 3 ícones PNG servidos, e nenhum motivo pra não instalar) no link da aluna, no painel e na demonstração do Pages; com `start_url: "./"` cai "o ícone abre a página de onde instalou". Sem service worker) Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
+ 
+ ## Ideias pra pesquisar (a rotina de produto preenche)
+ 
+diff --git a/public/aluno.html b/public/aluno.html
+index 7bfca8a..d53f896 100644
+--- a/public/aluno.html
++++ b/public/aluno.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <title>Meus treinos — Treino em Dia</title>
+ <link rel="stylesheet" href="/estilo.css">
+ </head>
+diff --git a/public/atividades.html b/public/atividades.html
+index b93f694..0092635 100644
+--- a/public/atividades.html
++++ b/public/atividades.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Atividades extras — Treino em Dia</title>
+ <link rel="stylesheet" href="/estilo.css">
+diff --git a/public/index.html b/public/index.html
+index ec1ecbe..2ccaf28 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <title>Treino em Dia — o treino do seu personal no celular</title>
+ <meta name="description" content="O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.">
+ <link rel="stylesheet" href="/estilo.css">
+diff --git a/public/personal.html b/public/personal.html
+index 56736b5..9fcfd52 100644
+--- a/public/personal.html
++++ b/public/personal.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Painel do personal — Treino em Dia</title>
+ <link rel="stylesheet" href="/estilo.css">
+diff --git a/public/plano.html b/public/plano.html
+index 23259c0..3edb634 100644
+--- a/public/plano.html
++++ b/public/plano.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <meta name="referrer" content="no-referrer">
+ <title>Plano do aluno — Treino em Dia</title>
+ <link rel="stylesheet" href="/estilo.css">
+diff --git a/public/ranking.html b/public/ranking.html
+index adfb59f..1e51b0e 100644
+--- a/public/ranking.html
++++ b/public/ranking.html
+@@ -4,6 +4,10 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#c2410c">
++<meta name="apple-mobile-web-app-title" content="Treino em Dia">
++<link rel="manifest" href="/manifest.webmanifest">
++<link rel="icon" href="/icone.svg" type="image/svg+xml">
++<link rel="apple-touch-icon" href="/icone-180.png">
+ <title>Ranking de presença — Treino em Dia</title>
+ <link rel="stylesheet" href="/estilo.css">
+ </head>
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index df571d0..581ecef 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -11,9 +11,10 @@ const { construir } = require("../demo/construir");
+ const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+ const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
++const { conferirInstalavel } = require("./e2e-instalar");
+ 
+ const PREFIXO = "/personal";
+-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
++const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+ 
+ function servirComoOPages(site) {
+   const srv = http.createServer((req, res) => {
+@@ -59,6 +60,8 @@ async function conferirDemoEstatica({ browser }) {
+     await p.tap("#ver-demo");
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o link da aluna fica dentro do site (/personal/app/a/demo/)", caminho() === "/personal/app/a/demo/");
++    // instalar na tela inicial pelo Pages: o manifesto, o escopo e os ícones sob /personal/app/, não na raiz do site
++    await conferirInstalavel(p, app + "/", "demonstração estática: instalar (aluna)");
+ 
+     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
+     conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
+diff --git a/test/e2e.js b/test/e2e.js
+index 8e5b2da..018acbe 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -13,6 +13,7 @@ const { conferirComoFoiOTreino } = require("./e2e-como-foi");
+ const { conferirAtualizado } = require("./e2e-atualizado");
+ const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
+ const { conferirQuemFoi } = require("./e2e-quem-foi");
++const { conferirInstalarNoServidor } = require("./e2e-instalar");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -369,6 +370,8 @@ async function subir() {
+     await conferirAtualizado({ browser, base: srv.base });
+     // 11d. quem foi à trilha que já aconteceu: o personal marca o Pedro e o ranking dele sobe um (test/e2e-quem-foi.js)
+     await conferirQuemFoi({ browser, base: srv.base });
++    // 11e. instalar na tela inicial: o manifesto e o ícone, lidos pelo Chromium, no link da aluna e no painel (test/e2e-instalar.js)
++    await conferirInstalarNoServidor({ browser, base: srv.base });
+ 
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser });
+diff --git a/docs/app/icone-180.png b/docs/app/icone-180.png
+new file
+--- /dev/null
++++ b/docs/app/icone-180.png
+@@ -0,0 +1,29 @@
++�PNG
++
++   IHDR   �   �   ���e   IDATx�]	���k��eX�E@4�2��!(eR)��F-���*MYB�RZ	��M�x�E-�`R1���0(H��U.���^s��o�avgz��t�~�����������������zVi��Z^8��g�\E��͂���UP�.����.���pq��wpqT�������HW����҂r
++GP"]N.�
++H�)\A�t8�8* -(�pq%��U��Oa�.���k\nG����8�ۮqq�����`88n����v������0<?��q�5.�#���\�m׸8܎ ��sq0�]��p;����pp�v�]q�����V�k�8A\9ҚЭ
++�iioJޝ�w&��	yk��ڣ���C4�0�qF/N�{!�1ޚ��������pk"�3��M��2r{F�P�.M��$Tp�Ft� f0��;�=�K� ����$#�84��̈;��]
++Ԁw�rڨ
++/N� �R�1,�ʈ��0���UE�T$TagRn�mK��U%S� �aİ|k2��0&-f��v��CՍ���GK"ܞ�5Z�6&�t���+Ԗ���w���s?��"Vx�{�
++V�>��q�8�ad��ڴGLdő���=�+VxC�����tAD&�uwך�^����Uq`�ޙ�6w+�̈,��(�Z��4ͳ�8�؇ܢ��"�L�G�"� Q��n7�p;��u���G7��w�]`[y�GƊi���=P��8����M"��=#����m8�3)H~;�uo�#�[zB�:Y���7$" 8$Ʈ�x@2H<C)����@6w� ���]�7aWRޑT��q�侳@ ��c�]q膰=����,�e�/���i砶�Ũ84ChM(�*��� L��k@{�a�}<o�Q����>FL�d�Y+� O�[zp�ʜc�E.�K���MQ��l� 춤��|�QY ̳ ��<d�!q 5k�Q�5b��n 8����ZLǊ8pS�-�$��0Âq�.�ߞP@���.ZoĔ��;�}������4	T0����Sq��#��*:3Ld]�#�;��!a�<?-���8p}ݚ(o�}ԅ��q�|aܽ�O��!���:�rʙ߹�Wp���c'4+ب"20�S��Z���ؕ��E��a��)/-�t�+g�����4�i�͸o���p� �A(���������痞{�l8	W��G^�����Q�:�����C"��	�nUlϐ^P������V>�������US~4�������<~���r�i��X5����wlA��
++v�i��L����J�*#TS;~�����Z�C�.��x����ų��>,7{>�X�w�J) *��f�5qdTH�$t���Y�2�`������('������x��fH����fk��uD:b�8�����؋sٕ$�3�l�uP ~5D�.�|��q�J�H�-���>*�Т�z�ml�^~W�~P��ED�N��E���.đ�D<$w4\[Gh�@h鐙C�v�Hs�g�a]Ǿ4&-|��EnLn�o{�A��b/i���X��S�u�
++� �~�A[�� �W�`	��̃�8���}a�2�6t�g$�o�)��`����Q�����@�*{T�q@��0�ٳ��	�'��*��E����9Î�����j���l�ls��i$�{�C�y�ܷ˿?�)���8:�~�r���؝�v6�ܱ�}�ԟ_t׼i��<���G�����D���Z@��W\Z�����uѤ���W_J�0�����u���<ؘlV�H켙��4��0h�X*ι�9�<6��҇_Ʀ��~ #�L���'%q`1��n�=���~6��1'M�na��.���8��v�/no<�t�F��
++�BI=Z6�V��	s��l�۹3f*��;z4���Q'������$�5qd'~օ$Q�j�u���32>�8��˕~W��)F�t�X4����h6f��Ѣ����Ql���ź��H��kn;�L:iq$5��j��x���)e�һ�2�4���X"�8h���[����!K:iq$)>��N�?�}#<�"3���WE��2@�R�Ł�)��?Y42t`����0��HI����{�š�>-?r����V��X�@%~WtN��?WAAA�'�b@5JYT��8t�+G�lxi 
++�:.�o�y)���J�X.��B���~��}����V�G�E�����(�c����{٧�����Zi��S���N��D�U�S�f��!�����!�բ��t����ǩ��U���&��΋��ܠ"�����!��2W� ?�(�X�ˮ��'
++�^V��q(�8(�gQ'�CaIv\��y!�>3�@���K�.+���O�=���I����#����>
++��w�H8z�uX6t�΀�
++w���R�c�� �<� �����
++FCу��.�o�����9�������]rK���B6g���Q�4�$P�ѹm>IJ���$f�����B���� ���t�!Ibr���m�ZB<{�}Nh����_�س�3X�LP��Ӆ�8�!�+���۷�Z�C�ұm˶�˭m��N�vn-��e�����03�D��"P�9�!~(�X��m��A�E������Z��KϤ?��]֠�tj���M���s��V����H&>��<<��k{����-����������>����� 
++��8��f�r�哿�}���}{���R�������\ߧ= ����j��R�>x��mKf\��s���d�u�?)�0��?����,�v��Y7}����_�ʟ?���+����'a�b��p�y̙��է@��]6�ƅ��Ӻ��'�4���GT"���`R�oz����g�-�>z����_$I�p��K׎��[��|�ؽ��^��h�A��1w�t��8����1��
++e�#|�i���F�}Շ���(�eNAU�(4�_YL<��àҜ]�9�FZJU������,uT��GH���
++��Շ4�v�h=!�Mc���� �Ė���X/Á�\5�II�u5
++B��ţs�7��jk��.���N�N, 7�4��
++��8�phD��ς����qV�bnZ�4s�`��������7��эe,�#\>�el�m��K�պ蚶���m��]�֋�Q:��c.rO��]�6L���6�_������p�EY��sZ6YP�ڷqm����l����:����ن鞍�0$����Q���so�;���?�Z��'�K����n���� �먨��[h�]@�(���\P-]v��pѕ�*�G�h�鮎ң8o�=#8�=��S�m��)g��bu���- ���|A�Bf����޼a�u��M���K��U���������$���ʰ��x�%����,��'O=��̟�y���ޗ@I� - ���9�Ł5��J~�"������z4��KO��j,{����J��z�g�~���� ���>�]��iS�4��}
++-�#u_��.d4�I�����
++�F&�"�L}�����'T�
+++� MQ��{՘��r���hr��!q �B�\{��j ��>Hp׍��ܒEaDL��7k0S�G�T�g�+��j���j�K: 8�3U��M��*�������Dʢ8@X��Џ(����^MrT3*�'���ě/8�[�^ѐ`&�n�+P���v�"�H�f�b� v��b ��-����!��������<\����]e�q OD6F�2��`B*� @�_�!�(IⰘ>2�	S����׮�G�2â:��5���xF&5�ql<=4�������'\Q�v\)�z)Sp<&p'�⠈q\M����:��n"\��6��V�8L~I<:���������O�ǎ�Q��4�ʎcey�Uq� ��0<�W��U���O���.�1�$���8LTx��\���̠Pyo����)zcX��:�]Ö1ϯ�  �IDAT�ݦ~�ɉ,	C����2���!�2۝��D����S#:�pzFj��G9�b�0,�!T#���!5&ٟ��ځa�P��e0�ä9|S�8r��C��15�	XN�i�O�+j\�Cb��ᔸ�7�TrL<��F�BU뵻�9$?�#Lp?��GըߪUO�KO����G2�7րzE����]0��	��#�� *d׃"��!�B�"�7ր��62�-����AD�jPZ�+��D�
++�\U���S!��)|\N1�q�8|D� pq8Ŭ����A������>���At
++�S�z}\���x)� Ga^x+�� 	�f���0/�pq�^
++3��Q��
++�8@/���(�K�� �pq(��B��(�� �sq(��B��(�� �sq(��B��(�� �sq(��B�O����g������ �{�3?3�!r�A.��g~f.�C䞃�  ��R4�   IDAT L��O���8    IEND�B`�
+diff --git a/docs/app/icone-192.png b/docs/app/icone-192.png
+new file
+--- /dev/null
++++ b/docs/app/icone-192.png
+@@ -0,0 +1,15 @@
++�PNG
++
++   IHDR   �   �   ݾ�P   IDATx�]y�$U��{���=ٝ=8�0��c�j 1��p��1B�5Ab4$x�$�����1bdc�첊(DE�v�]vgvggw�������=��l������^՛����������wUu���c�*):f��ԟb���� O�4% ���P�>UX	Hi�+����O�X@�:�@ȀPȂ�t̀P�ԩ�!J@!��1J@S�
++�(�,�O�(uL�*2@/�Ъ���%�Ԅ��#J@|xO�U%�Ԅ��#J@|xO�U%�Ԅ��#J@|xO�U���S�P��I�=穲���p�;�D�y�,*�*���(�s�*�YP�&�3J@�ED2<J@�L4�J@�ED2<J@�L4�J@�ED2<J@��\զ}혧O���ku��J����)W�%d@���d~/�r��V �%s����1gO��_r�푊}�b�V�17L�����ِEPš*��]eK@~-@Cr�lvC�@"�|��y@Dq�jW�A��Ɣ�W3&&f⤻�Q4��a3�N!��d�3=vŴvNx�p�~{�F�s0ZZJ��4ȯiG*ƾ��Fb�뤙�$º��	�`t_� ��IʤP@؄k�-��Lۇ]�R��c%0  0 � LU0��F.��Y� ��+Z+V�fj��h�u` �ݢ5�� ��1�S"�Z���!zj��C�4R�Pk����� �i_�]p0��H6Z(��ժ~�T��U>I��- ���_�_��@��*r��^�5$Y�>�p��_�.Teub���6fjp�2&)�Gó�h�@���i�H�똩�-�p����g�Ф6<.��yA�ZÞ�ג�<�:e&.�%s�����9�5M�k#%n6_��4�T�=Ek�7��2`����hIԝ�!���'e��|�ϡ;'��;	4��K��B����� .K�P$���i�l���xN�9��}��Z@X �#$M��������B�H\px`���OQ��<�7L�"C����	Wt����c���EP���,-�=������RU�y�p�z�B6��� O^A�����X�ԃ5Yn|l��P$F���|/��$f 	�C ��Ӿ@x���E JT�#�Qgf���:�{.{�w7l݉��$C�Y ����C�d�@S��2! ��eh,Ӯu�/��;>t�ͫ>ra~�2$��'qI��  ����C��%��L���B�p�@��A���ǜ��Ep�κ�s͗���3��;� �Oxk�K6�q�-w�Vù�ܹh��y(�&��U��;�mF�t]�P�:��M�o�İڌ�L۹��#s��b� 0������!����,�IW/�������-:��S�����5x����Or��������S@;cB�����u�����9���b�X�19�mk�)�q׬2.��j�R#C��5�}�;�b�}�����Y�Qv�ӌ.���gN.�a&�y���>7M�:�$��ԌFh��G>��@;�YىqҞuMP�������Д�㾙����7�y�q�A@�W�{u�p�+��q�O�����z��4Kk3��A@�i�vi�+����a����?O���x�'�7��ۋ�}�ˮ����6�u��0��P��7������������-W,�x����v�+?z׃8�����
++� !m��� �R���C-������ǟ_{�� s���+��o`��,1ՠ��)vu���l?����W�ܢ��Uk/��}-2d�Q�$S2C* L��>~���K����W1��׶J�2�zA2���*�~5n���WG��B��u@T�dO�4cn �[���A�f+U���љ�6C����o�_�X�f}�H$���@2�&�N@��C�9�YC T��O' ���y�qC�Z�w̻'�N@B���E��) �&uPd�ޫt-�����L+%�D¼��t�9��ٯrO�Q�C�� �������Fvu�V�}��7}�{�:­����xOᓲ�id��	HE���j@d�H@]����H�2©��`��L� :����g� m ���.��d��k]�X$j����{���«l�r�/�� ��1PWե��Mɾ�K��Zp<M�v\V��q9hR-�	���q��v��`\wlۻ�L@�@A�o���$܋���n��R	�=�#N��iD�=NvT]mH��������2�0�'j�����F^���#�� �T�m��������1�����4����7�A��g��'p�U��x���N@d�jꑼ
++�@d�	(Gޅ��(�!J���7��Q-��x�)���E'�q4u��gh�&b�Y¼�לi���|5�ݱ7�1g*�u@H�dl�	.�7l��v��(i�ͨ9��&]��j�L�,��f��ן|4���%���Oi��JD��3$�xD* �������������d]|�5�zAr��TF* �����0��=}pt��҃��Ȑ�KLD�^�L����؂Yy�駮�h�[q�9��������/�/e�Q�����%j�YA�A�{l��ۮ���[wm��ѷ_�V�G��ﮭO?��~�zwz���E$
++���������6!�G���ǟ��3h��`���o~������8��	�%
++Ă�J%}H- ��Ъb�R�p!����3���أ%Z���ң�  8��Q�h8.u�ˋR>�[�Եh�LP�8���# ��x�1�����������5��=x�>a�2�����	�е�6�H��V��ɔ9z��9�`0e�#Yj��oMq�_�07B�w�`�tt�s&�-Q�h�:�OOO����L][�c��r��� ��$��F8�+�|���ٷ�p�6x��n����s��#�ធ��l����,  ��L?%�����r	[$d�~ϭ-2_J3H̳��Ix�_@9ScMF�_z��������Q����,$�y�S��& M[��9,7^���[�|ü��+x����^��z���Ƌ�1�%b��! C�V�h���{��|��_��C���^��(���c۫���7W��o�����f�:�4J�dK\�V��z�¡����37_��K6>��g>ŋ߻#����$R,�A��$�uP�(t�g,Poz���	���YH/
++$ ��"_�sA�4/���y/1����XB����74�k1qs5�eu�E1��]ub	�`0tr/��J�>a�Z@�h�
++' �c�z0�V�Ȩ���R?j+��@Ѐ��3?�G�T&PB�tMP���vm�ke �1�����#�֦�p/�U��ewL���KsBAhAC���eBb?S	.��E�x����V *1��~F�]���q���@@ ��
++@���/r��u���s.��$�� :o�z�^���PJ��z=�{>�IilC[��:��ǩ�_��p�AK����>C�u}I�6���܁Sᄋ���b0'�Tj�E��l}���N�ju�������O��6t}y��^�QF<pa0_�;pJ��  �˙fg�r�)��W�=��������	6�����	p���[[�* /����XXJ��@��%�PF��s�����^[��6�y�
++������#��:n�������c�0�Ǭ��{���N �u��ئJ@��������>w���o�'ށ�0��VR�a5�N��Ċܲ\��PO8�7����f�C�.Lci0�xR�M���[�������?`U��ń
++Q��0��y�l�O���D�O���NmuOuӀ���Ÿ}���$�� ��T�
++Q�b'�	M��s=�nt�?K�K�cj���C��ל>�OkzBUaa	�`·>���CL��d@��(��(�JP�ܺ3t�]5�G��
++K����} a��@A+Ȁl�e3{�Ȭ���XP����V������P,4f���ݰ���<����a���<����a���<����a�T:$��0+iq   �IDAT#U�>�|P�˿�֕��!_����/�u% �C��% ��Ko]	hN�+J@����sP�C�:`e@	��1�J@s�P�(�2���a@	hꀕ% V��ϟٳJ@�}<�+��cfkQ�l��q\	(3[�PfC��J@���Z��8�^v��  ��8Vӊ   IDAT ���*k�.�    IEND�B`�
+diff --git a/docs/app/icone-512.png b/docs/app/icone-512.png
+new file
+--- /dev/null
++++ b/docs/app/icone-512.png
+@@ -0,0 +1,66 @@
++�PNG
++
++   IHDR         {C�   IDATx�y�$W}��ꞙ����]�z��9l&�ba'
++
++ �7�H�DG���	�(�H�PB���p&"���B(���z��w�=fzz��ȯg����WU���X���W�������W߮��k�o>u�@ �����  XI �2��q�`=��!  @�V���'n@�z��C��! �	  �� � �%� X�z� l%p.n�	��  `���.  �s�s$�� N�%� ��?� l#� ؖq�  p� p�=�)  �3�3�@�:�u)'`@�V��F V�=  K  �$�0! �&� �&�{ԕ qA``�B �� `K����*�* �}Kd� .%� \ʃw� �!� X�j� l%0(n`�! Ԝ P�  �A�Ad(�@]@ ���@�	  u�0�A @  �>�D@ � �΅R@ �'� �>��J`T��(B�  PS@MKX� F@ F�8L%��A ��� �J �kf����@��s@ �	  ��p�@m	  �M-�A ��7���  Ԍ P��  ������S�'2@ 2��  ��@ �Q�  �� ��9���@6@6NԂ  P;@�RJ@����ƍ �%F}@ 5!� �$��@ / /1�C@W�������@�.��d�8  �$� ��ou<�  �� ���! Ԇ P�T `+�q�F �%G;@ �@ O �C � 0.9�A@��1	  c��  �	  �g�! �I �>����x���
++��� �SH ���&��� �! J 04q�@`R��i���/&$� L��� L%� ��9��  0!`B��5�g@ �@ &�Gk@ �@ �M�C �P7��$v  F 0,a�@@@I�@�,�E E 1@�4�i�_@ �  �@�g��  �!� ��@ �@ �KC �P7��(�  B 0$Q�	@@5@5Q�A�(؅�b�b���  `
++��L�'  � �@�3�e@ j	  jyb��1 cR�������(�,v! hN �<A�@�(@Qd�U���  ��,  �	  �g�2H��9�s���w��]���w��^�����������W�}��O?;ݔy!o�PI�&���4��bDL�A1+ƥ�(�KT��� ��88�F ��v�?������/�{O7���,5v�:�#������^�P�?�"!�۱׉�nⅉ;g����R(���T���D����)1(fŸt!Iwҩ(�h���i.R�	��������O�ˑs��_�-�{��g�ũ���g��{�b���qݒ��t'�>��Eč���ҾE�В'N.�n/v�����K��!� P �n�캇��=���S{���ƃ��d�wb_>���X�ť��?��K�_.6�n/��|	D��*�l'Pt�@ф�����%�\)gLY`�U�yh�!�����!*�K��#AIh����� P0�gW�d0_9�9QΌr~����+�),e�]n��&J���,�K��zAo�� p	ޔ@@�zr�3���l(�D93�����5�B���%p	_ 
++"XV��{L (0���ܱeO���'�>9�y��A{��B��#{��Sd�h(=r�t�u(����ݽ�����uY�@�p��!߷�ط��z�.Gc�B ? ?��Z��M''{����b�h��1y/��L��R�^� ��l���y.+J9U����_,6u���8eݞ���?W 
++F�)HO�\�[� ��B@����u�$=���|�o�4N�~�y_]z� =�iܷ�ȋ=W��3�%���P�Z�����pxɻo��@�q*�c��E&Z�
++����#��N��!�kN �y��o)t����aq�/t�e�p��:�$"�
++eM ͈�,�9��[j.��S�xV9Q緙cs�ӡ/����̭��s�s$�wYw�}Ƚ���N�1rF�*��b��_jJjd^�Tb�te6����+�{9���{�ه��r��ы��@��g�q��.��ll� h�u����e�����ˍ.��k���t�����Ɖ��m� Q|� p��"%αe��+_�
++��_�G����;������eOR����W�"�w+>w�_-Ǻ~�0B4N�(���}�H*�j@�:�:�+'P�Lﲉk��R��]�����S���잤R�$��(s*�A �#������K��v�̩?.�HZE�t��8�q�(@Qd�+�g�|Nq_�i+�s�}��"T8gs:@ ��U1���SW}��_����%��B (����q���)�)Y��CK��A[�> mRS�#���в���&k>%Rׯ+�=�"�_^J�(�]Ʌ�l�6b����HI�^�"T)��;G *N@�ݳ�S&m��bE��|U�;P���m���v�5�����ʊО�@��A^��$�I��6I�-{������X�n� ��"��O�T����F �"]Q?��s�R�X7HX�(��լ�02ld�h��(&� (����������Z��gڑ'�G��1�h~@~f&�H��h�{��y��	���G<2�d �p��C��� 0!�ɛ�������^����]]W�'TvnG�@��|���j1X���F<���$����2PT�@Qd˷+�釗��F����׼GT,��q�9ST�E�wcg_�q"���XY�a�r�4�  �f�b��Bg�b����
++��! �l�bC�\1�Z*�T�Etv����nD��E�-Ԧ��e�ɐ[r�f���yF�xh�=��'��cd�vZ�܁��D08��: ��I�#�h��p�73��{�8��N����#�����O�q�$����s��U@�X78����e&�
++�O�e�8,5NG�nB�4WC�D�?�ȇ5�R"N"%�V�U/�˷��_Ll�"���-Ū��ގ." �d"�ˑ�o����Y`Q�\�����h@��'��`y�ۑ���	�]�ǜ�r�%޾E�"��Yŕ�����S=o;�y�CF^zW��w|E���" �������H.&�+{�|E���� 螦]���uO�]J Y���|p���w�@ JOI�O���n�σ���8���qڤ#� ����=�	��E6p"?�=�,��Ң,@Y�s��:,�ú������K����{��9@�������� ��߇��f�a�����zf�./a������h��@���Cz�ִ*� g��a:���K�g�1����beH��𶘁��# eE�����QFpE!�N���湡
++�Nn
++���21v��&V�$ ��P'����w6:� ����������a�	�
++��ˁ�Q��@�T[�O��
++-r�Ex��_��S4�L�IC&L�V:���u��_(c��E��np�k�w\�����J^u"��=TB�N�%p�,��js��x�J�΁���a�f��+!��<(B�@%���\��P�o�����jؗ�+}���x���t8�" �pN��D�;�m?)`(����З�`Q���� T����9�s��aO�z8���t��'k�A 
++O���$9�	dt�!J `���?�\&�m��/PAw�����K=	�t�� =}��W����艹{*d�l���9���t��������(5C�H�����o|�3_x��x����E����ȏ�x��>��7�~�3^0�nC���L)��{���Q
++ c#  # )<��,��|�bf��o{���_��=�=��ᕈ���   IDAT����go����:������ǿ�O���O��?���w����!M��T�$Y&�W�Fo,I
++���	  �(����S�ҿ�n~�{_���=��$'�,o���O��7K������[�4����6=�2A�%��$؋=��^�K�7��u����>�e�OM�[�<��}ŗ(��~9�߇��bX0z�`9$�qrp�Qa���?�����M����x�_|XNh��
++	H:�_�=�iȔQ�S�p0����8�DIew84��?����g��"�&zy��^���}Qv&�BcE�_�,2e���0�0:J��������t=�~n��oT�y#۞x��~�3b�|	/*! )�e~e�Ȫi%H��(6�q�T�Y���A�g�3ȶ=��|�_�y���8�2qd�Tv�~Mi� ����~��;��?���"����z�_]�},'P��vO��p�� 0!�a���9^ݟ��ݺ��7�1�?�~�m=�y�
++K��G������I����@ ���Y�Ȳ;���>�ַy�fN�sW�.�t�[r7�w�R��!�2}d����N��_�ޯ|<,t��bj׿��f���E�ݺݒ��\�XB 
++�+�W��U��lF��׺~I�;���Ǿ��E-5�ʯL���C�8��  ��L��o@6�*���y�s�wi?�>�y��EGB�����s������z��m%�W��f�����_������;�ް��
++a"�{�ȴ���*�  �xe�-�V�y��fAu�~�-Yb��N��S�C������I�	%���[}_���8c����	�����e��r}���>}ٙ_v����J�����	��eۙe���|y���ܗ��e7X��G T"}����������of� �|�}am~�V>� eH���~��9��JeQe6T�Y)�w��hs~�u}�h�Jg��hqª����O���т��ʢ�l�1;��.'"`s~e��D��/"��	�"L}�$�C�=��Tj���d����ǖ�H璷�dϏ�{�O^o�s	��+��\���P��<r�I$1�,�z2��,����p�R��S=��@RIL@ �n��qYP����FN�c����D�$�L:�71Q`R��I����B4�=�O�s��:0)���IdR�� r`��F���I��v��'�<-��! SO&�[�ZA &�|�"4� �'�E���VZ" +������c��TXݥP�![mp�?�ǹ�|x���
++�{��M81Ti��r�,p'��hedv#e�l3� �������1�  U\����Y" �K��4��!W�6D���)��/�y� �������o㐣��W��z�XD �I�����FD�)9XNd���q��q#wC@ �)�IA�klȝ܅�w��͍�(���-7_ 7�Sl��fFN�|2+��s��_ _&{����#S�7>�/��w<�������x�]{�G^<�}�z�n��/�Z�!�Ԇ������|! �@ �;�˺�3�y덷�SN��������O����v�γ7_wCsn��ȋ]O}��_��O�'_���|��~�u�&���6L# ���y�*P��� �cv*��/�7��/�����o�}�6_��'�ᛥ��o~���-Y�P�:�<��˳y� � �	�n<���xݫ����{ٟ�S�9L�T�&�{�k_����~A�&ʙ˱'��&�J	c����d�.���O���nzӻ'�Gd@������9*' ø�y1|�VNC7��I������R4��?����g�$����=����e�`��4��&ʟ�C�I�B@��# YI-�^�o ��w�?���7f���޶'������V�ZЋ����E��W:r +�!�K���*?��qk�n�ͷ�ՙ����Y��'_�O�n�lM����<��$�5٬�S��^r��/|�8-i��T8/CWl�ݤ��L��Dn줰�ݺ��7ޑ���~�m=�y�h
++�R	T;/"�[��WkK�`Bg)'5�.�������[��5�E{#]<�ַ��G�BF�ϋA6���TC 2�����9�.�\���/��٭;..�5�$0�u{��"u�ꉫZ�R�k�:�c�I����q/{����8,�}����@`:̋��m�L9D Fc:����5O{�}��
++��i("�ü` c2�ѠR?�o����W�n������7�z�:{X��z�̋�i�>`�-" ��N� ��)��n��F%��{u&P�M�4uڎ����Q��p�c~}TK�Ƿ\_A����b}	�3/���0���m ��lѲ��3�//�*&!���>�m�,IE FP����R�7�Z��ts��	h5/M���Կ"0"ǋ��Zcnە��V2�
++��5#�ռh�������  � �6 �������|�=�r�j^,�0*y�0B��K*2� �-�F����%�0<�����!`F�0:���&��}�:� ؉�� �9>�O0�O;�``@ ��),Y3�4r��n���@8v �:`"�"0N7x���)��C2� ����@6��1z	g����@4]` @��\��0�M/a` @�|��) N�$��t4�B�(�x�?iT�8� ����+�t8�B� ���t6��2]E �i��?��0�@�r! �`�qz9�6 ƚ�rCǀ�" �`�u,��0��20 k@:>2�sZ���=�O	�&��)z\ЧP�! }
++����ˈY��/Ԁ@�=�YD R�$I®Q
++� `&�w�H��+Å{@S�P#	$�+�:���A R2q��B�"L�I��< K��R�K�I��; �)Pl("��`R��H���B�"L�I��< K�P
++� `0�8aV��8��[�.���@�I��E R�P�	pY��= �E)P(���FLj�C��w �^�&p
++� `06�S�� �`a�(
++E0�@b����� ��M�N�R�"B�?� Rs� �`���B�  s	0�Ss� �`a�(
++E0� �:5{���W�k�P�	����> �H�BL&�����> �J�%E0�@��dn@j<�L���u��R�  c	�����8�B�g��P�`R�&H��@
++�:�=�ԩ�F R�p���"�L�I��= PR�P�	0�S�g1�T+�,�`��C�I��K ˅)P(���<�[�R� �@a�0
++E0���;�LE��@
++M�)T(����HM��()P(����ԩ�K
++��R�ԩ�X�#��N�9���M�(A�d@j��,��)T(����T��< ��%��]��70� �Rs� �`J
++� `2&uj�������*A�`g� ������H�B&��{R�� �`ix	[F)\(���d:ˤ6��b�F R����pI�b|XJ@��LjK�6����*P:J!`��! �d�I3��n��O	��ci��iT�e����f���᱙aQz`:��N�� ����`:��N�;AӹP
++	4��@��pH����a(�0�������0 �˝��`(��a��0` �w�dc�ܵ�  C�� �ø��0��'��ɂ�@6�:6 `�����lY  cq�	��80��$���@8,D��C��<$W�@8��x��p ��D&��~V�!0���?�(�  �	��x��a|Z>�ƇcМ Sxx��a|Z>K@���~��'�>�a|���u���cЖ���M�nhz�ax<ϝ�
++�k/kY̱J:-&�֓@%CtP�-?�\���EUcPCH�P����#���<\�}�C`BZ͋�G�Ah�Z:~tD���! `Ť:Z͋ր�wJ�:   IDATu�o	��A� �J� ��t C�"����%�i�Ԥ�D R�\(�p�g?�P��W���euE?��>����Q9D Fr��HZSk�}}MY�{��J�}�& �ϼh��!��hH�#�Ğ{O�7���'�ݷph�:{5�Dh��g^�X��0
++�ѐm���WG7VWc������ P���7 ���# �6����X�F�WQ#Z�ܳ�#*,a��a^�?���!�5�Q��Ok-=���||Mq!?���;+�4F!�����@��" �8O����tNe21A�������&0@S�J��y�b [��L�mȩ���_�����z�m��h
++�R	�p�h^��d�O!��@&N������{�W����LVƪ��ྻ�6VSA�2΋� q� Ȗy '�Y��h�o�]��������;𝻿����ӂ�Ѕ@U�b]0p��F?����bУ����o}����OV[�ꉨ���_�$I���r@��*�LR��zq�� kr\�]��ɢ{��W^��{����F����>���^ k��*r�(^�$���/�<C r$d��eE߼�Ͼ��?�9����D�����x�mI�9H# ø�y1|�Ʈxwk$ �Ú��;�"�L�?��'>��'���w��1ir�v��7���<c����r�LO��� VN@ή��1zE��{����}������v�'�/=��O}H�|�7H�<>Qf��]���OO�5�^" ��eܕ�s��?���~�c�t�-?��cG����}�X:�gd�ŉ�?�B���g�����ۥI>o��� /b^�1$ɺ�U�>���# �Y�k6<'�_�����~��"�������Í��G^|�%7K�L��}���(�� i�6T+��"�2r#��'��������5⌫@�M�`<��@������� ��,�\�i�� P$��>'���a�����/�iG@��庼�57Z� C�~�z,D��%�&�9�\X�`���q���˂�8�h����u����8Ԥ͖f�/He~  �B��$�,�Q^� ���J����玕��� *# �p����ŏ �K�q67G<h|Ӵ� �`f�^H璥t&HZ>�UAu0k;��2m�0A���gS�g�L����@+n��ַE &��8�q0CC`<2�Z���gܒV�r]�@�"8a���9G &e8��Q%f�>h\J���2�.-�]n@nd�p���!P4���ϗ�&ƌ L�p��@O�P �D�w�Ǖ�ԨJ�(B�����f�H@@���P&�C֛@ �����s�H̑V�`3��/��f
++cG ����#��ܑ�&V 0���f$�mHe'� dg5���F��3�{��p��N�� �����ӵɐ��<�-�qK�qC-���ܙPt7췏�PKq����[�� 6�ws3��6 Ź	  ��i���𝀥�G�8YС�1� ���Z�ߦ�[���@ &����纗OU�t�v%W Ut�&VX��˛�L1+r\V��b�s�dίX������`���~?C-�( `g~eZ��R�@ .�����ȫ�{a����B�af�]_�Q���0�2�dZM�����t.�����Y�E��=��>�o��=�ﾅC���]�+,̯L(�V+��K%@%��d��������ygJx���-��8O�����{>��_  ʑ��VU���?��cq��R���r��)�z�@���n�
++eB]�W�$ �.ŒlXɶU)]�t�x���?������<|� ØH�����l0�&$� LpXsٶ�ͫa5�<��O�Mw�T�=�m�O�?�����!�2}�jp_u��-�7�@ܲm%�Wv0Դ�����C�(8x׻n���DN������#�����!� ����jw�����{v��/����?}p��_So���;���f�B &�7��l^U��������5��1*������w�ѐ&
++	�8�[��U8P�B �QW\�n��$_���Է$���o��)�:L���e�wp�UA T�dk�t軕�����_y����ҧ����_��Wo{��A�mH�"�/������"Xas`�B���}�W���$��yǟ}��./&�0���~�ۿ�ے�ʯ:OB-�J:��$�b�'S����-(@7d��3�p�L��U��'����_����1�#&M����Ͽ���~ᓪ���Z�ȯLn�W;0�XC ��Q|hs3l�k����}��?��'ݳ���lO�_<z�����4��o�抡`N)I���my�L�H06� 0���c��n��yN� A�9����O?�_������#�|��_,��32���ޟK��Ŀ��3�|������D�cI�������3=�&A�e��b���.+�WLk�z.g����;Edmg�-���7ˏ���Kn�B9�<���[o"`R~Y��b`! eS�o$i@����lj�̟4.�! N3�T8�U���^exc	���̟*�� T@]V9�O�:lT<]B�R2d:Ȥ���we@ ʠ�����h���CJ P��ӑL�r���U4�U���-��K)�& �as�ʾ$����5@ �L�lL�Pe�J��/S�J���rȺ����M�Te�×�+q��N���>�;�[��'���%�\1�����zC Ҩ�[6$WL���+�A�:2�e�W�?=�%� �Q�?�ɖ&�;���5�˚��Z�hLp�.��2m�ºd?�"��m����E�f�]@��m�
++��4���% Û�~�"�К�0aD7���S"N �#����S��a�8V.�\ޣz�<wg+���8q�02������6�ﺻ� h�a�uv��n�.384&�2�3����fc@ �Wh����ЀB)c���l�dH����#� ��UZ�)��1�sр҈�Qd �	e0`�
++  
++ db6p�τN�d_?�xT/I"xگWP���:��A�msZg���+x�q�TO �>�=�4�l��:`8$�jF I�M�d�j��&�� �v���lh�r)-˩�
++�����}&��S��M���,t~���\9�}A:���<'��
++�5���מ �}��9({�W�z>��¿���yu+l�I~�hQ����:�;W�zM��W��U�n|�l�;>D\�i� �E�l��\�E2�vn�^��69��&Wq2Vq��>����v����h���ˇ�s�>)��	IˌJ��2ٮl��<;Z��X�˼�oOp]+�7>h��z��}:��$M�`��؈v��d(� ;C�@ ��$j��6_�D���H>�7{[�#������U�+cx�y*�U��C�`G���_��~� �r�ߣ����0�����h�����3ᆆ�����N}� �<+��
++�kZ�U�[@@�3l�jE�@}ҼrkP�u*�+��DE$z�A%+�W�"fzx�
++  
++ jebc3���M�-����`2�dP�J��*1� `dچ;=�;W��-��8���� ��$�*k�C 0'Wy<�<w�Lt�T25�^J�s�ӽm3��K��&*���9������4�A:'IW�f����p��}tM�� %�5����[�M����9��3���Ҍ�j���r��2���~�\׽|:���\���/=�y��Ιp�T$æ@�0�@�<��\��ju[~\|W�`*n�75s��� �K��v���u}���3l`�
++uyʍe`\�m��R��8�_N
++�h&Hv���M�~e2Pp���C@��֩P���<��[@��7Y��Ќ������1��_]�'ɺ����f,C�.QG@X5���3�խP.�k�$ I��o��d��L���@ ��и��_.�Y24}c�͚�����kfs�%�����en�$����ǚ��9T�9�����d)��F�  	IDAT!��7�uY��_��Ē�Qu�;�e�  z�roX�<�8��3�+��A�	  f��ϯ]��<\�lJ�$�����ۼ~ �rV�ǲP�y*��ս����xN/B���[�BI�$QR)%�@`-`-J.�<w�T���S�&_� F�WM/�6ջv�';�����(�i@ � 	ڻ �Bg�,�c��K뛭i/�>ݻ����L$e�:�g�(Q ��G�# ��F�k6�9ӝ�r�A,�UˏwNw%5����A\S�@M[dX����^=ӝ�IErm;I�HqU+�m��N�"� ��۬fg�Lt�\oC�
++e���^���𯜉$��f�z@ �̋1^5=g�tt�|w�tO.\'1�u��~�c�'������A�F ��a�+g���Q��+�{�^�CFUf3Id�助����
++��Uҵ�`s����y��F�s6|�\���猪���M7�l�S6]�7�kK��Y
++���ux������VwS#�e�A ����v.�܌f��T�@f@fTT����\>?r�wՌl�J0������h�np]�@@�@���0��붂d�t�����3=Y��#�c�s~$@�/p��r\����	 �T#]ם	Y�ي5��5���\ b�(��xN<�G�7{�Z]�pe+ r�8#ZrJ	  Jqb,9�MΦ��ʙ����݂�S�:?
++��R	JB�6�S��ъ$�i_>����~��@��	  �3��t�佱ooE�~�lw�to]M{qzmJ�y	A��Օ�$��X�4�w|�� `E����9���h�lx���#f�;g�r}��ɊyÍ]���qI��IqU�w͆F��� [A��"J�����^]��9��#�[�#Y1�\�蹮\%���'oh�-?ʒ�H����7�3�kZ]qF\��=qR\�eqGQ���@Q���b�P� W	�D�O�M�W��G����[~�l_dsU>��<\1Փ��-�pS#�Ј�h֏eeF>��+�!�兼�B9$��T�&�P��1%Eo�x����t�m&�4��,�3��qD (,f+  '��sDdsU>��<�o&���-S���Ѷ�h�L���ʌ|`�|����u�=y!o�PI�&���4��bDL�A1+ƥ�
++�KC�@(�a�B ����X�  `����0�'��f@ ��^B PN P��� � � ��'���[@��i�I@ �	  �b��
++ #��I@ �@ � � l%� ؚy�@0i��|�-  e e(1@�,�Y���[�� �"� �.��  �� ��%�  E@� 7�B �� `�   `+���7��� 3��� &&� L�� �$� ��7���@�H��i�i@ �@ &g�@ FP  Fƍ�� �'� X?  �J �5��0a6����=  ��	  c��!  �	  f�Z��0� `t�p����������& ���y@ �@ � � l%� ؚy��hZ@=�H� r@ r#�  �z@ ��r��7@��Z��   �'� �gF@ � 0� �"n��  `=��!  @�V���'n�A�&�"� �+�D@ 3 3**B ��^�,6�C �"� �*�@ ; ;+jB ��P��	��� �    [	  �f��!�� U�I �g^�
++��H�HDT�  PO@=�6*�A �$� �2�@`4`4#j@ �%�P˸	
++��� �    [	  �f��!�� U�M �w~���@�@4�  Po@��;Yt�� jM �uz	��`�`6�  PkC��q  �	  � @ �@ l�<qC`�A �#�D	@``
++  �A �#����6 `��4$  ����L(�  `��"n��  `=��!  @�V���'n���.�]�&Z@ �	  �Q���] ��=<Z�B V@ �J7�B �@ ���W� �"p� X7�B �� `�   `+���7."�K;	  v杨! 8 � ��� KIؼ� �$� X�v��  �� �  `+�ql��! �M�% ��O���� ��O�����  ����%�   IDAT ^åM�n�    IEND�B`�
+diff --git a/docs/app/icone.svg b/docs/app/icone.svg
+new file
+--- /dev/null
++++ b/docs/app/icone.svg
+@@ -0,0 +1,12 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
++  <!-- o ícone do Treino em Dia: o haltere da marca, branco no laranja. Desenhado na rodada (sem licença de terceiro).
++       O fundo vai até a borda e o desenho cabe no círculo seguro do Android (80% do lado), pra servir de maskable.
++       Os PNG (icone-180, -192, -512) saem daqui: node scripts/icones.js -->
++  <rect width="512" height="512" fill="#c2410c"/>
++  <circle cx="256" cy="256" r="164" fill="#9a3412"/>
++  <g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round">
++    <path d="M176 180v152M336 180v152"/>
++    <path d="M124 220v72M388 220v72"/>
++    <path d="M176 256h160"/>
++  </g>
++</svg>
+diff --git a/docs/app/manifest.webmanifest b/docs/app/manifest.webmanifest
+new file
+--- /dev/null
++++ b/docs/app/manifest.webmanifest
+@@ -0,0 +1,17 @@
++{
++  "name": "Treino em Dia",
++  "short_name": "Treino em Dia",
++  "description": "O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.",
++  "lang": "pt-BR",
++  "dir": "ltr",
++  "scope": "./",
++  "display": "standalone",
++  "orientation": "portrait",
++  "theme_color": "#c2410c",
++  "background_color": "#fafaf9",
++  "icons": [
++    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
++    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
++    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
++  ]
++}
+diff --git a/public/icone-180.png b/public/icone-180.png
+new file
+--- /dev/null
++++ b/public/icone-180.png
+@@ -0,0 +1,29 @@
++�PNG
++
++   IHDR   �   �   ���e   IDATx�]	���k��eX�E@4�2��!(eR)��F-���*MYB�RZ	��M�x�E-�`R1���0(H��U.���^s��o�avgz��t�~�����������������zVi��Z^8��g�\E��͂���UP�.����.���pq��wpqT�������HW����҂r
++GP"]N.�
++H�)\A�t8�8* -(�pq%��U��Oa�.���k\nG����8�ۮqq�����`88n����v������0<?��q�5.�#���\�m׸8܎ ��sq0�]��p;����pp�v�]q�����V�k�8A\9ҚЭ
++�iioJޝ�w&��	yk��ڣ���C4�0�qF/N�{!�1ޚ��������pk"�3��M��2r{F�P�.M��$Tp�Ft� f0��;�=�K� ����$#�84��̈;��]
++Ԁw�rڨ
++/N� �R�1,�ʈ��0���UE�T$TagRn�mK��U%S� �aİ|k2��0&-f��v��CՍ���GK"ܞ�5Z�6&�t���+Ԗ���w���s?��"Vx�{�
++V�>��q�8�ad��ڴGLdő���=�+VxC�����tAD&�uwך�^����Uq`�ޙ�6w+�̈,��(�Z��4ͳ�8�؇ܢ��"�L�G�"� Q��n7�p;��u���G7��w�]`[y�GƊi���=P��8����M"��=#����m8�3)H~;�uo�#�[zB�:Y���7$" 8$Ʈ�x@2H<C)����@6w� ���]�7aWRޑT��q�侳@ ��c�]q膰=����,�e�/���i砶�Ũ84ChM(�*��� L��k@{�a�}<o�Q����>FL�d�Y+� O�[zp�ʜc�E.�K���MQ��l� 춤��|�QY ̳ ��<d�!q 5k�Q�5b��n 8����ZLǊ8pS�-�$��0Âq�.�ߞP@���.ZoĔ��;�}������4	T0����Sq��#��*:3Ld]�#�;��!a�<?-���8p}ݚ(o�}ԅ��q�|aܽ�O��!���:�rʙ߹�Wp���c'4+ب"20�S��Z���ؕ��E��a��)/-�t�+g�����4�i�͸o���p� �A(���������痞{�l8	W��G^�����Q�:�����C"��	�nUlϐ^P������V>�������US~4�������<~���r�i��X5����wlA��
++v�i��L����J�*#TS;~�����Z�C�.��x����ų��>,7{>�X�w�J) *��f�5qdTH�$t���Y�2�`������('������x��fH����fk��uD:b�8�����؋sٕ$�3�l�uP ~5D�.�|��q�J�H�-���>*�Т�z�ml�^~W�~P��ED�N��E���.đ�D<$w4\[Gh�@h鐙C�v�Hs�g�a]Ǿ4&-|��EnLn�o{�A��b/i���X��S�u�
++� �~�A[�� �W�`	��̃�8���}a�2�6t�g$�o�)��`����Q�����@�*{T�q@��0�ٳ��	�'��*��E����9Î�����j���l�ls��i$�{�C�y�ܷ˿?�)���8:�~�r���؝�v6�ܱ�}�ԟ_t׼i��<���G�����D���Z@��W\Z�����uѤ���W_J�0�����u���<ؘlV�H켙��4��0h�X*ι�9�<6��҇_Ʀ��~ #�L���'%q`1��n�=���~6��1'M�na��.���8��v�/no<�t�F��
++�BI=Z6�V��	s��l�۹3f*��;z4���Q'������$�5qd'~օ$Q�j�u���32>�8��˕~W��)F�t�X4����h6f��Ѣ����Ql���ź��H��kn;�L:iq$5��j��x���)e�һ�2�4���X"�8h���[����!K:iq$)>��N�?�}#<�"3���WE��2@�R�Ł�)��?Y42t`����0��HI����{�š�>-?r����V��X�@%~WtN��?WAAA�'�b@5JYT��8t�+G�lxi 
++�:.�o�y)���J�X.��B���~��}����V�G�E�����(�c����{٧�����Zi��S���N��D�U�S�f��!�����!�բ��t����ǩ��U���&��΋��ܠ"�����!��2W� ?�(�X�ˮ��'
++�^V��q(�8(�gQ'�CaIv\��y!�>3�@���K�.+���O�=���I����#����>
++��w�H8z�uX6t�΀�
++w���R�c�� �<� �����
++FCу��.�o�����9�������]rK���B6g���Q�4�$P�ѹm>IJ���$f�����B���� ���t�!Ibr���m�ZB<{�}Nh����_�س�3X�LP��Ӆ�8�!�+���۷�Z�C�ұm˶�˭m��N�vn-��e�����03�D��"P�9�!~(�X��m��A�E������Z��KϤ?��]֠�tj���M���s��V����H&>��<<��k{����-����������>����� 
++��8��f�r�哿�}���}{���R�������\ߧ= ����j��R�>x��mKf\��s���d�u�?)�0��?����,�v��Y7}����_�ʟ?���+����'a�b��p�y̙��է@��]6�ƅ��Ӻ��'�4���GT"���`R�oz����g�-�>z����_$I�p��K׎��[��|�ؽ��^��h�A��1w�t��8����1��
++e�#|�i���F�}Շ���(�eNAU�(4�_YL<��àҜ]�9�FZJU������,uT��GH���
++��Շ4�v�h=!�Mc���� �Ė���X/Á�\5�II�u5
++B��ţs�7��jk��.���N�N, 7�4��
++��8�phD��ς����qV�bnZ�4s�`��������7��эe,�#\>�el�m��K�պ蚶���m��]�֋�Q:��c.rO��]�6L���6�_������p�EY��sZ6YP�ڷqm����l����:����ن鞍�0$����Q���so�;���?�Z��'�K����n���� �먨��[h�]@�(���\P-]v��pѕ�*�G�h�鮎ң8o�=#8�=��S�m��)g��bu���- ���|A�Bf����޼a�u��M���K��U���������$���ʰ��x�%����,��'O=��̟�y���ޗ@I� - ���9�Ł5��J~�"������z4��KO��j,{����J��z�g�~���� ���>�]��iS�4��}
++-�#u_��.d4�I�����
++�F&�"�L}�����'T�
+++� MQ��{՘��r���hr��!q �B�\{��j ��>Hp׍��ܒEaDL��7k0S�G�T�g�+��j���j�K: 8�3U��M��*�������Dʢ8@X��Џ(����^MrT3*�'���ě/8�[�^ѐ`&�n�+P���v�"�H�f�b� v��b ��-����!��������<\����]e�q OD6F�2��`B*� @�_�!�(IⰘ>2�	S����׮�G�2â:��5���xF&5�ql<=4�������'\Q�v\)�z)Sp<&p'�⠈q\M����:��n"\��6��V�8L~I<:���������O�ǎ�Q��4�ʎcey�Uq� ��0<�W��U���O���.�1�$���8LTx��\���̠Pyo����)zcX��:�]Ö1ϯ�  �IDAT�ݦ~�ɉ,	C����2���!�2۝��D����S#:�pzFj��G9�b�0,�!T#���!5&ٟ��ځa�P��e0�ä9|S�8r��C��15�	XN�i�O�+j\�Cb��ᔸ�7�TrL<��F�BU뵻�9$?�#Lp?��GըߪUO�KO����G2�7րzE����]0��	��#�� *d׃"��!�B�"�7ր��62�-����AD�jPZ�+��D�
++�\U���S!��)|\N1�q�8|D� pq8Ŭ����A������>���At
++�S�z}\���x)� Ga^x+�� 	�f���0/�pq�^
++3��Q��
++�8@/���(�K�� �pq(��B��(�� �sq(��B��(�� �sq(��B��(�� �sq(��B�O����g������ �{�3?3�!r�A.��g~f.�C䞃�  ��R4�   IDAT L��O���8    IEND�B`�
+diff --git a/public/icone-192.png b/public/icone-192.png
+new file
+--- /dev/null
++++ b/public/icone-192.png
+@@ -0,0 +1,15 @@
++�PNG
++
++   IHDR   �   �   ݾ�P   IDATx�]y�$U��{���=ٝ=8�0��c�j 1��p��1B�5Ab4$x�$�����1bdc�첊(DE�v�]vgvggw�������=��l������^՛����������wUu���c�*):f��ԟb���� O�4% ���P�>UX	Hi�+����O�X@�:�@ȀPȂ�t̀P�ԩ�!J@!��1J@S�
++�(�,�O�(uL�*2@/�Ъ���%�Ԅ��#J@|xO�U%�Ԅ��#J@|xO�U%�Ԅ��#J@|xO�U���S�P��I�=穲���p�;�D�y�,*�*���(�s�*�YP�&�3J@�ED2<J@�L4�J@�ED2<J@�L4�J@�ED2<J@��\զ}혧O���ku��J����)W�%d@���d~/�r��V �%s����1gO��_r�푊}�b�V�17L�����ِEPš*��]eK@~-@Cr�lvC�@"�|��y@Dq�jW�A��Ɣ�W3&&f⤻�Q4��a3�N!��d�3=vŴvNx�p�~{�F�s0ZZJ��4ȯiG*ƾ��Fb�뤙�$º��	�`t_� ��IʤP@؄k�-��Lۇ]�R��c%0  0 � LU0��F.��Y� ��+Z+V�fj��h�u` �ݢ5�� ��1�S"�Z���!zj��C�4R�Pk����� �i_�]p0��H6Z(��ժ~�T��U>I��- ���_�_��@��*r��^�5$Y�>�p��_�.Teub���6fjp�2&)�Gó�h�@���i�H�똩�-�p����g�Ф6<.��yA�ZÞ�ג�<�:e&.�%s�����9�5M�k#%n6_��4�T�=Ek�7��2`����hIԝ�!���'e��|�ϡ;'��;	4��K��B����� .K�P$���i�l���xN�9��}��Z@X �#$M��������B�H\px`���OQ��<�7L�"C����	Wt����c���EP���,-�=������RU�y�p�z�B6��� O^A�����X�ԃ5Yn|l��P$F���|/��$f 	�C ��Ӿ@x���E JT�#�Qgf���:�{.{�w7l݉��$C�Y ����C�d�@S��2! ��eh,Ӯu�/��;>t�ͫ>ra~�2$��'qI��  ����C��%��L���B�p�@��A���ǜ��Ep�κ�s͗���3��;� �Oxk�K6�q�-w�Vù�ܹh��y(�&��U��;�mF�t]�P�:��M�o�İڌ�L۹��#s��b� 0������!����,�IW/�������-:��S�����5x����Or��������S@;cB�����u�����9���b�X�19�mk�)�q׬2.��j�R#C��5�}�;�b�}�����Y�Qv�ӌ.���gN.�a&�y���>7M�:�$��ԌFh��G>��@;�YىqҞuMP�������Д�㾙����7�y�q�A@�W�{u�p�+��q�O�����z��4Kk3��A@�i�vi�+����a����?O���x�'�7��ۋ�}�ˮ����6�u��0��P��7������������-W,�x����v�+?z׃8�����
++� !m��� �R���C-������ǟ_{�� s���+��o`��,1ՠ��)vu���l?����W�ܢ��Uk/��}-2d�Q�$S2C* L��>~���K����W1��׶J�2�zA2���*�~5n���WG��B��u@T�dO�4cn �[���A�f+U���љ�6C����o�_�X�f}�H$���@2�&�N@��C�9�YC T��O' ���y�qC�Z�w̻'�N@B���E��) �&uPd�ޫt-�����L+%�D¼��t�9��ٯrO�Q�C�� �������Fvu�V�}��7}�{�:­����xOᓲ�id��	HE���j@d�H@]����H�2©��`��L� :����g� m ���.��d��k]�X$j����{���«l�r�/�� ��1PWե��Mɾ�K��Zp<M�v\V��q9hR-�	���q��v��`\wlۻ�L@�@A�o���$܋���n��R	�=�#N��iD�=NvT]mH��������2�0�'j�����F^���#�� �T�m��������1�����4����7�A��g��'p�U��x���N@d�jꑼ
++�@d�	(Gޅ��(�!J���7��Q-��x�)���E'�q4u��gh�&b�Y¼�לi���|5�ݱ7�1g*�u@H�dl�	.�7l��v��(i�ͨ9��&]��j�L�,��f��ן|4���%���Oi��JD��3$�xD* �������������d]|�5�zAr��TF* �����0��=}pt��҃��Ȑ�KLD�^�L����؂Yy�駮�h�[q�9��������/�/e�Q�����%j�YA�A�{l��ۮ���[wm��ѷ_�V�G��ﮭO?��~�zwz���E$
++���������6!�G���ǟ��3h��`���o~������8��	�%
++Ă�J%}H- ��Ъb�R�p!����3���أ%Z���ң�  8��Q�h8.u�ˋR>�[�Եh�LP�8���# ��x�1�����������5��=x�>a�2�����	�е�6�H��V��ɔ9z��9�`0e�#Yj��oMq�_�07B�w�`�tt�s&�-Q�h�:�OOO����L][�c��r��� ��$��F8�+�|���ٷ�p�6x��n����s��#�ធ��l����,  ��L?%�����r	[$d�~ϭ-2_J3H̳��Ix�_@9ScMF�_z��������Q����,$�y�S��& M[��9,7^���[�|ü��+x����^��z���Ƌ�1�%b��! C�V�h���{��|��_��C���^��(���c۫���7W��o�����f�:�4J�dK\�V��z�¡����37_��K6>��g>ŋ߻#����$R,�A��$�uP�(t�g,Poz���	���YH/
++$ ��"_�sA�4/���y/1����XB����74�k1qs5�eu�E1��]ub	�`0tr/��J�>a�Z@�h�
++' �c�z0�V�Ȩ���R?j+��@Ѐ��3?�G�T&PB�tMP���vm�ke �1�����#�֦�p/�U��ewL���KsBAhAC���eBb?S	.��E�x����V *1��~F�]���q���@@ ��
++@���/r��u���s.��$�� :o�z�^���PJ��z=�{>�IilC[��:��ǩ�_��p�AK����>C�u}I�6���܁Sᄋ���b0'�Tj�E��l}���N�ju�������O��6t}y��^�QF<pa0_�;pJ��  �˙fg�r�)��W�=��������	6�����	p���[[�* /����XXJ��@��%�PF��s�����^[��6�y�
++������#��:n�������c�0�Ǭ��{���N �u��ئJ@��������>w���o�'ށ�0��VR�a5�N��Ċܲ\��PO8�7����f�C�.Lci0�xR�M���[�������?`U��ń
++Q��0��y�l�O���D�O���NmuOuӀ���Ÿ}���$�� ��T�
++Q�b'�	M��s=�nt�?K�K�cj���C��ל>�OkzBUaa	�`·>���CL��d@��(��(�JP�ܺ3t�]5�G��
++K����} a��@A+Ȁl�e3{�Ȭ���XP����V������P,4f���ݰ���<����a���<����a���<����a�T:$��0+iq   �IDAT#U�>�|P�˿�֕��!_����/�u% �C��% ��Ko]	hN�+J@����sP�C�:`e@	��1�J@s�P�(�2���a@	hꀕ% V��ϟٳJ@�}<�+��cfkQ�l��q\	(3[�PfC��J@���Z��8�^v��  ��8Vӊ   IDAT ���*k�.�    IEND�B`�
+diff --git a/public/icone-512.png b/public/icone-512.png
+new file
+--- /dev/null
++++ b/public/icone-512.png
+@@ -0,0 +1,66 @@
++�PNG
++
++   IHDR         {C�   IDATx�y�$W}��ꞙ����]�z��9l&�ba'
++
++ �7�H�DG���	�(�H�PB���p&"���B(���z��w�=fzz��ȯg����WU���X���W�������W߮��k�o>u�@ �����  XI �2��q�`=��!  @�V���'n@�z��C��! �	  �� � �%� X�z� l%p.n�	��  `���.  �s�s$�� N�%� ��?� l#� ؖq�  p� p�=�)  �3�3�@�:�u)'`@�V��F V�=  K  �$�0! �&� �&�{ԕ qA``�B �� `K����*�* �}Kd� .%� \ʃw� �!� X�j� l%0(n`�! Ԝ P�  �A�Ad(�@]@ ���@�	  u�0�A @  �>�D@ � �΅R@ �'� �>��J`T��(B�  PS@MKX� F@ F�8L%��A ��� �J �kf����@��s@ �	  ��p�@m	  �M-�A ��7���  Ԍ P��  ������S�'2@ 2��  ��@ �Q�  �� ��9���@6@6NԂ  P;@�RJ@����ƍ �%F}@ 5!� �$��@ / /1�C@W�������@�.��d�8  �$� ��ou<�  �� ���! Ԇ P�T `+�q�F �%G;@ �@ O �C � 0.9�A@��1	  c��  �	  �g�! �I �>����x���
++��� �SH ���&��� �! J 04q�@`R��i���/&$� L��� L%� ��9��  0!`B��5�g@ �@ &�Gk@ �@ �M�C �P7��$v  F 0,a�@@@I�@�,�E E 1@�4�i�_@ �  �@�g��  �!� ��@ �@ �KC �P7��(�  B 0$Q�	@@5@5Q�A�(؅�b�b���  `
++��L�'  � �@�3�e@ j	  jyb��1 cR�������(�,v! hN �<A�@�(@Qd�U���  ��,  �	  �g�2H��9�s���w��]���w��^�����������W�}��O?;ݔy!o�PI�&���4��bDL�A1+ƥ�(�KT��� ��88�F ��v�?������/�{O7���,5v�:�#������^�P�?�"!�۱׉�nⅉ;g����R(���T���D����)1(fŸt!Iwҩ(�h���i.R�	��������O�ˑs��_�-�{��g�ũ���g��{�b���qݒ��t'�>��Eč���ҾE�В'N.�n/v�����K��!� P �n�캇��=���S{���ƃ��d�wb_>���X�ť��?��K�_.6�n/��|	D��*�l'Pt�@ф�����%�\)gLY`�U�yh�!�����!*�K��#AIh����� P0�gW�d0_9�9QΌr~����+�),e�]n��&J���,�K��zAo�� p	ޔ@@�zr�3���l(�D93�����5�B���%p	_ 
++"XV��{L (0���ܱeO���'�>9�y��A{��B��#{��Sd�h(=r�t�u(����ݽ�����uY�@�p��!߷�ط��z�.Gc�B ? ?��Z��M''{����b�h��1y/��L��R�^� ��l���y.+J9U����_,6u���8eݞ���?W 
++F�)HO�\�[� ��B@����u�$=���|�o�4N�~�y_]z� =�iܷ�ȋ=W��3�%���P�Z�����pxɻo��@�q*�c��E&Z�
++����#��N��!�kN �y��o)t����aq�/t�e�p��:�$"�
++eM ͈�,�9��[j.��S�xV9Q緙cs�ӡ/����̭��s�s$�wYw�}Ƚ���N�1rF�*��b��_jJjd^�Tb�te6����+�{9���{�ه��r��ы��@��g�q��.��ll� h�u����e�����ˍ.��k���t�����Ɖ��m� Q|� p��"%αe��+_�
++��_�G����;������eOR����W�"�w+>w�_-Ǻ~�0B4N�(���}�H*�j@�:�:�+'P�Lﲉk��R��]�����S���잤R�$��(s*�A �#������K��v�̩?.�HZE�t��8�q�(@Qd�+�g�|Nq_�i+�s�}��"T8gs:@ ��U1���SW}��_����%��B (����q���)�)Y��CK��A[�> mRS�#���в���&k>%Rׯ+�=�"�_^J�(�]Ʌ�l�6b����HI�^�"T)��;G *N@�ݳ�S&m��bE��|U�;P���m���v�5�����ʊО�@��A^��$�I��6I�-{������X�n� ��"��O�T����F �"]Q?��s�R�X7HX�(��լ�02ld�h��(&� (����������Z��gڑ'�G��1�h~@~f&�H��h�{��y��	���G<2�d �p��C��� 0!�ɛ�������^����]]W�'TvnG�@��|���j1X���F<���$����2PT�@Qd˷+�釗��F����׼GT,��q�9ST�E�wcg_�q"���XY�a�r�4�  �f�b��Bg�b����
++��! �l�bC�\1�Z*�T�Etv����nD��E�-Ԧ��e�ɐ[r�f���yF�xh�=��'��cd�vZ�܁��D08��: ��I�#�h��p�73��{�8��N����#�����O�q�$����s��U@�X78����e&�
++�O�e�8,5NG�nB�4WC�D�?�ȇ5�R"N"%�V�U/�˷��_Ll�"���-Ū��ގ." �d"�ˑ�o����Y`Q�\�����h@��'��`y�ۑ���	�]�ǜ�r�%޾E�"��Yŕ�����S=o;�y�CF^zW��w|E���" �������H.&�+{�|E���� 螦]���uO�]J Y���|p���w�@ JOI�O���n�σ���8���qڤ#� ����=�	��E6p"?�=�,��Ң,@Y�s��:,�ú������K����{��9@�������� ��߇��f�a�����zf�./a������h��@���Cz�ִ*� g��a:���K�g�1����beH��𶘁��# eE�����QFpE!�N���湡
++�Nn
++���21v��&V�$ ��P'����w6:� ����������a�	�
++��ˁ�Q��@�T[�O��
++-r�Ex��_��S4�L�IC&L�V:���u��_(c��E��np�k�w\�����J^u"��=TB�N�%p�,��js��x�J�΁���a�f��+!��<(B�@%���\��P�o�����jؗ�+}���x���t8�" �pN��D�;�m?)`(����З�`Q���� T����9�s��aO�z8���t��'k�A 
++O���$9�	dt�!J `���?�\&�m��/PAw�����K=	�t�� =}��W����艹{*d�l���9���t��������(5C�H�����o|�3_x��x����E����ȏ�x��>��7�~�3^0�nC���L)��{���Q
++ c#  # )<��,��|�bf��o{���_��=�=��ᕈ���   IDAT����go����:������ǿ�O���O��?���w����!M��T�$Y&�W�Fo,I
++���	  �(����S�ҿ�n~�{_���=��$'�,o���O��7K������[�4����6=�2A�%��$؋=��^�K�7��u����>�e�OM�[�<��}ŗ(��~9�߇��bX0z�`9$�qrp�Qa���?�����M����x�_|XNh��
++	H:�_�=�iȔQ�S�p0����8�DIew84��?����g��"�&zy��^���}Qv&�BcE�_�,2e���0�0:J��������t=�~n��oT�y#۞x��~�3b�|	/*! )�e~e�Ȫi%H��(6�q�T�Y���A�g�3ȶ=��|�_�y���8�2qd�Tv�~Mi� ����~��;��?���"����z�_]�},'P��vO��p�� 0!�a���9^ݟ��ݺ��7�1�?�~�m=�y�
++K��G������I����@ ���Y�Ȳ;���>�ַy�fN�sW�.�t�[r7�w�R��!�2}d����N��_�ޯ|<,t��bj׿��f���E�ݺݒ��\�XB 
++�+�W��U��lF��׺~I�;���Ǿ��E-5�ʯL���C�8��  ��L��o@6�*���y�s�wi?�>�y��EGB�����s������z��m%�W��f�����_������;�ް��
++a"�{�ȴ���*�  �xe�-�V�y��fAu�~�-Yb��N��S�C������I�	%���[}_���8c����	�����e��r}���>}ٙ_v����J�����	��eۙe���|y���ܗ��e7X��G T"}����������of� �|�}am~�V>� eH���~��9��JeQe6T�Y)�w��hs~�u}�h�Jg��hqª����O���т��ʢ�l�1;��.'"`s~e��D��/"��	�"L}�$�C�=��Tj���d����ǖ�H璷�dϏ�{�O^o�s	��+��\���P��<r�I$1�,�z2��,����p�R��S=��@RIL@ �n��qYP����FN�c����D�$�L:�71Q`R��I����B4�=�O�s��:0)���IdR�� r`��F���I��v��'�<-��! SO&�[�ZA &�|�"4� �'�E���VZ" +������c��TXݥP�![mp�?�ǹ�|x���
++�{��M81Ti��r�,p'��hedv#e�l3� �������1�  U\����Y" �K��4��!W�6D���)��/�y� �������o㐣��W��z�XD �I�����FD�)9XNd���q��q#wC@ �)�IA�klȝ܅�w��͍�(���-7_ 7�Sl��fFN�|2+��s��_ _&{����#S�7>�/��w<�������x�]{�G^<�}�z�n��/�Z�!�Ԇ������|! �@ �;�˺�3�y덷�SN��������O����v�γ7_wCsn��ȋ]O}��_��O�'_���|��~�u�&���6L# ���y�*P��� �cv*��/�7��/�����o�}�6_��'�ᛥ��o~���-Y�P�:�<��˳y� � �	�n<���xݫ����{ٟ�S�9L�T�&�{�k_����~A�&ʙ˱'��&�J	c����d�.���O���nzӻ'�Gd@������9*' ø�y1|�VNC7��I������R4��?����g�$����=����e�`��4��&ʟ�C�I�B@��# YI-�^�o ��w�?���7f���޶'������V�ZЋ����E��W:r +�!�K���*?��qk�n�ͷ�ՙ����Y��'_�O�n�lM����<��$�5٬�S��^r��/|�8-i��T8/CWl�ݤ��L��Dn줰�ݺ��7ޑ���~�m=�y�h
++�R	T;/"�[��WkK�`Bg)'5�.�������[��5�E{#]<�ַ��G�BF�ϋA6���TC 2�����9�.�\���/��٭;..�5�$0�u{��"u�ꉫZ�R�k�:�c�I����q/{����8,�}����@`:̋��m�L9D Fc:����5O{�}��
++��i("�ü` c2�ѠR?�o����W�n������7�z�:{X��z�̋�i�>`�-" ��N� ��)��n��F%��{u&P�M�4uڎ����Q��p�c~}TK�Ƿ\_A����b}	�3/���0���m ��lѲ��3�//�*&!���>�m�,IE FP����R�7�Z��ts��	h5/M���Կ"0"ǋ��Zcnە��V2�
++��5#�ռh�������  � �6 �������|�=�r�j^,�0*y�0B��K*2� �-�F����%�0<�����!`F�0:���&��}�:� ؉�� �9>�O0�O;�``@ ��),Y3�4r��n���@8v �:`"�"0N7x���)��C2� ����@6��1z	g����@4]` @��\��0�M/a` @�|��) N�$��t4�B�(�x�?iT�8� ����+�t8�B� ���t6��2]E �i��?��0�@�r! �`�qz9�6 ƚ�rCǀ�" �`�u,��0��20 k@:>2�sZ���=�O	�&��)z\ЧP�! }
++����ˈY��/Ԁ@�=�YD R�$I®Q
++� `&�w�H��+Å{@S�P#	$�+�:���A R2q��B�"L�I��< K��R�K�I��; �)Pl("��`R��H���B�"L�I��< K�P
++� `0�8aV��8��[�.���@�I��E R�P�	pY��= �E)P(���FLj�C��w �^�&p
++� `06�S�� �`a�(
++E0�@b����� ��M�N�R�"B�?� Rs� �`���B�  s	0�Ss� �`a�(
++E0� �:5{���W�k�P�	����> �H�BL&�����> �J�%E0�@��dn@j<�L���u��R�  c	�����8�B�g��P�`R�&H��@
++�:�=�ԩ�F R�p���"�L�I��= PR�P�	0�S�g1�T+�,�`��C�I��K ˅)P(���<�[�R� �@a�0
++E0���;�LE��@
++M�)T(����HM��()P(����ԩ�K
++��R�ԩ�X�#��N�9���M�(A�d@j��,��)T(����T��< ��%��]��70� �Rs� �`J
++� `2&uj�������*A�`g� ������H�B&��{R�� �`ix	[F)\(���d:ˤ6��b�F R����pI�b|XJ@��LjK�6����*P:J!`��! �d�I3��n��O	��ci��iT�e����f���᱙aQz`:��N�� ����`:��N�;AӹP
++	4��@��pH����a(�0�������0 �˝��`(��a��0` �w�dc�ܵ�  C�� �ø��0��'��ɂ�@6�:6 `�����lY  cq�	��80��$���@8,D��C��<$W�@8��x��p ��D&��~V�!0���?�(�  �	��x��a|Z>�ƇcМ Sxx��a|Z>K@���~��'�>�a|���u���cЖ���M�nhz�ax<ϝ�
++�k/kY̱J:-&�֓@%CtP�-?�\���EUcPCH�P����#���<\�}�C`BZ͋�G�Ah�Z:~tD���! `Ť:Z͋ր�wJ�:   IDATu�o	��A� �J� ��t C�"����%�i�Ԥ�D R�\(�p�g?�P��W���euE?��>����Q9D Fr��HZSk�}}MY�{��J�}�& �ϼh��!��hH�#�Ğ{O�7���'�ݷph�:{5�Dh��g^�X��0
++�ѐm���WG7VWc������ P���7 ���# �6����X�F�WQ#Z�ܳ�#*,a��a^�?���!�5�Q��Ok-=���||Mq!?���;+�4F!�����@��" �8O����tNe21A�������&0@S�J��y�b [��L�mȩ���_�����z�m��h
++�R	�p�h^��d�O!��@&N������{�W����LVƪ��ྻ�6VSA�2΋� q� Ȗy '�Y��h�o�]��������;𝻿����ӂ�Ѕ@U�b]0p��F?����bУ����o}����OV[�ꉨ���_�$I���r@��*�LR��zq�� kr\�]��ɢ{��W^��{����F����>���^ k��*r�(^�$���/�<C r$d��eE߼�Ͼ��?�9����D�����x�mI�9H# ø�y1|�Ʈxwk$ �Ú��;�"�L�?��'>��'���w��1ir�v��7���<c����r�LO��� VN@ή��1zE��{����}������v�'�/=��O}H�|�7H�<>Qf��]���OO�5�^" ��eܕ�s��?���~�c�t�-?��cG����}�X:�gd�ŉ�?�B���g�����ۥI>o��� /b^�1$ɺ�U�>���# �Y�k6<'�_�����~��"�������Í��G^|�%7K�L��}���(�� i�6T+��"�2r#��'��������5⌫@�M�`<��@������� ��,�\�i�� P$��>'���a�����/�iG@��庼�57Z� C�~�z,D��%�&�9�\X�`���q���˂�8�h����u����8Ԥ͖f�/He~  �B��$�,�Q^� ���J����玕��� *# �p����ŏ �K�q67G<h|Ӵ� �`f�^H璥t&HZ>�UAu0k;��2m�0A���gS�g�L����@+n��ַE &��8�q0CC`<2�Z���gܒV�r]�@�"8a���9G &e8��Q%f�>h\J���2�.-�]n@nd�p���!P4���ϗ�&ƌ L�p��@O�P �D�w�Ǖ�ԨJ�(B�����f�H@@���P&�C֛@ �����s�H̑V�`3��/��f
++cG ����#��ܑ�&V 0���f$�mHe'� dg5���F��3�{��p��N�� �����ӵɐ��<�-�qK�qC-���ܙPt7췏�PKq����[�� 6�ws3��6 Ź	  ��i���𝀥�G�8YС�1� ���Z�ߦ�[���@ &����纗OU�t�v%W Ut�&VX��˛�L1+r\V��b�s�dίX������`���~?C-�( `g~eZ��R�@ .�����ȫ�{a����B�af�]_�Q���0�2�dZM�����t.�����Y�E��=��>�o��=�ﾅC���]�+,̯L(�V+��K%@%��d��������ygJx���-��8O�����{>��_  ʑ��VU���?��cq��R���r��)�z�@���n�
++eB]�W�$ �.ŒlXɶU)]�t�x���?������<|� ØH�����l0�&$� LpXsٶ�ͫa5�<��O�Mw�T�=�m�O�?�����!�2}�jp_u��-�7�@ܲm%�Wv0Դ�����C�(8x׻n���DN������#�����!� ����jw�����{v��/����?}p��_So���;���f�B &�7��l^U��������5��1*������w�ѐ&
++	�8�[��U8P�B �QW\�n��$_���Է$���o��)�:L���e�wp�UA T�dk�t軕�����_y����ҧ����_��Wo{��A�mH�"�/������"Xas`�B���}�W���$��yǟ}��./&�0���~�ۿ�ے�ʯ:OB-�J:��$�b�'S����-(@7d��3�p�L��U��'����_����1�#&M����Ͽ���~ᓪ���Z�ȯLn�W;0�XC ��Q|hs3l�k����}��?��'ݳ���lO�_<z�����4��o�抡`N)I���my�L�H06� 0���c��n��yN� A�9����O?�_������#�|��_,��32���ޟK��Ŀ��3�|������D�cI�������3=�&A�e��b���.+�WLk�z.g����;Edmg�-���7ˏ���Kn�B9�<���[o"`R~Y��b`! eS�o$i@����lj�̟4.�! N3�T8�U���^exc	���̟*�� T@]V9�O�:lT<]B�R2d:Ȥ���we@ ʠ�����h���CJ P��ӑL�r���U4�U���-��K)�& �as�ʾ$����5@ �L�lL�Pe�J��/S�J���rȺ����M�Te�×�+q��N���>�;�[��'���%�\1�����zC Ҩ�[6$WL���+�A�:2�e�W�?=�%� �Q�?�ɖ&�;���5�˚��Z�hLp�.��2m�ºd?�"��m����E�f�]@��m�
++��4���% Û�~�"�К�0aD7���S"N �#����S��a�8V.�\ޣz�<wg+���8q�02������6�ﺻ� h�a�uv��n�.384&�2�3����fc@ �Wh����ЀB)c���l�dH����#� ��UZ�)��1�sр҈�Qd �	e0`�
++  
++ db6p�τN�d_?�xT/I"xگWP���:��A�msZg���+x�q�TO �>�=�4�l��:`8$�jF I�M�d�j��&�� �v���lh�r)-˩�
++�����}&��S��M���,t~���\9�}A:���<'��
++�5���מ �}��9({�W�z>��¿���yu+l�I~�hQ����:�;W�zM��W��U�n|�l�;>D\�i� �E�l��\�E2�vn�^��69��&Wq2Vq��>����v����h���ˇ�s�>)��	IˌJ��2ٮl��<;Z��X�˼�oOp]+�7>h��z��}:��$M�`��؈v��d(� ;C�@ ��$j��6_�D���H>�7{[�#������U�+cx�y*�U��C�`G���_��~� �r�ߣ����0�����h�����3ᆆ�����N}� �<+��
++�kZ�U�[@@�3l�jE�@}ҼrkP�u*�+��DE$z�A%+�W�"fzx�
++  
++ jebc3���M�-����`2�dP�J��*1� `dچ;=�;W��-��8���� ��$�*k�C 0'Wy<�<w�Lt�T25�^J�s�ӽm3��K��&*���9������4�A:'IW�f����p��}tM�� %�5����[�M����9��3���Ҍ�j���r��2���~�\׽|:���\���/=�y��Ιp�T$æ@�0�@�<��\��ju[~\|W�`*n�75s��� �K��v���u}���3l`�
++uyʍe`\�m��R��8�_N
++�h&Hv���M�~e2Pp���C@��֩P���<��[@��7Y��Ќ������1��_]�'ɺ����f,C�.QG@X5���3�խP.�k�$ I��o��d��L���@ ��и��_.�Y24}c�͚�����kfs�%�����en�$����ǚ��9T�9�����d)��F�  	IDAT!��7�uY��_��Ē�Qu�;�e�  z�roX�<�8��3�+��A�	  f��ϯ]��<\�lJ�$�����ۼ~ �rV�ǲP�y*��ս����xN/B���[�BI�$QR)%�@`-`-J.�<w�T���S�&_� F�WM/�6ջv�';�����(�i@ � 	ڻ �Bg�,�c��K뛭i/�>ݻ����L$e�:�g�(Q ��G�# ��F�k6�9ӝ�r�A,�UˏwNw%5����A\S�@M[dX����^=ӝ�IErm;I�HqU+�m��N�"� ��۬fg�Lt�\oC�
++e���^���𯜉$��f�z@ �̋1^5=g�tt�|w�tO.\'1�u��~�c�'������A�F ��a�+g���Q��+�{�^�CFUf3Id�助����
++��Uҵ�`s����y��F�s6|�\���猪���M7�l�S6]�7�kK��Y
++���ux������VwS#�e�A ����v.�܌f��T�@f@fTT����\>?r�wՌl�J0������h�np]�@@�@���0��붂d�t�����3=Y��#�c�s~$@�/p��r\����	 �T#]ם	Y�ي5��5���\ b�(��xN<�G�7{�Z]�pe+ r�8#ZrJ	  Jqb,9�MΦ��ʙ����݂�S�:?
++��R	JB�6�S��ъ$�i_>����~��@��	  �3��t�佱ooE�~�lw�to]M{qzmJ�y	A��Օ�$��X�4�w|�� `E����9���h�lx���#f�;g�r}��ɊyÍ]���qI��IqU�w͆F��� [A��"J�����^]��9��#�[�#Y1�\�蹮\%���'oh�-?ʒ�H����7�3�kZ]qF\��=qR\�eqGQ���@Q���b�P� W	�D�O�M�W��G����[~�l_dsU>��<\1Փ��-�pS#�Ј�h֏eeF>��+�!�兼�B9$��T�&�P��1%Eo�x����t�m&�4��,�3��qD (,f+  '��sDdsU>��<�o&���-S���Ѷ�h�L���ʌ|`�|����u�=y!o�PI�&���4��bDL�A1+ƥ�
++�KC�@(�a�B ����X�  `����0�'��f@ ��^B PN P��� � � ��'���[@��i�I@ �	  �b��
++ #��I@ �@ � � l%� ؚy�@0i��|�-  e e(1@�,�Y���[�� �"� �.��  �� ��%�  E@� 7�B �� `�   `+���7��� 3��� &&� L�� �$� ��7���@�H��i�i@ �@ &g�@ FP  Fƍ�� �'� X?  �J �5��0a6����=  ��	  c��!  �	  f�Z��0� `t�p����������& ���y@ �@ � � l%� ؚy��hZ@=�H� r@ r#�  �z@ ��r��7@��Z��   �'� �gF@ � 0� �"n��  `=��!  @�V���'n�A�&�"� �+�D@ 3 3**B ��^�,6�C �"� �*�@ ; ;+jB ��P��	��� �    [	  �f��!�� U�I �g^�
++��H�HDT�  PO@=�6*�A �$� �2�@`4`4#j@ �%�P˸	
++��� �    [	  �f��!�� U�M �w~���@�@4�  Po@��;Yt�� jM �uz	��`�`6�  PkC��q  �	  � @ �@ l�<qC`�A �#�D	@``
++  �A �#����6 `��4$  ����L(�  `��"n��  `=��!  @�V���'n���.�]�&Z@ �	  �Q���] ��=<Z�B V@ �J7�B �@ ���W� �"p� X7�B �� `�   `+���7."�K;	  v杨! 8 � ��� KIؼ� �$� X�v��  �� �  `+�ql��! �M�% ��O���� ��O�����  ����%�   IDAT ^åM�n�    IEND�B`�
+diff --git a/public/icone.svg b/public/icone.svg
+new file
+--- /dev/null
++++ b/public/icone.svg
+@@ -0,0 +1,12 @@
++<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
++  <!-- o ícone do Treino em Dia: o haltere da marca, branco no laranja. Desenhado na rodada (sem licença de terceiro).
++       O fundo vai até a borda e o desenho cabe no círculo seguro do Android (80% do lado), pra servir de maskable.
++       Os PNG (icone-180, -192, -512) saem daqui: node scripts/icones.js -->
++  <rect width="512" height="512" fill="#c2410c"/>
++  <circle cx="256" cy="256" r="164" fill="#9a3412"/>
++  <g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round">
++    <path d="M176 180v152M336 180v152"/>
++    <path d="M124 220v72M388 220v72"/>
++    <path d="M176 256h160"/>
++  </g>
++</svg>
+diff --git a/public/manifest.webmanifest b/public/manifest.webmanifest
+new file
+--- /dev/null
++++ b/public/manifest.webmanifest
+@@ -0,0 +1,17 @@
++{
++  "name": "Treino em Dia",
++  "short_name": "Treino em Dia",
++  "description": "O plano de treinos do aluno, o ranking de presença da turma e a confirmação nas atividades extras do personal.",
++  "lang": "pt-BR",
++  "dir": "ltr",
++  "scope": "./",
++  "display": "standalone",
++  "orientation": "portrait",
++  "theme_color": "#c2410c",
++  "background_color": "#fafaf9",
++  "icons": [
++    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
++    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
++    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
++  ]
++}
+diff --git a/scripts/icones.js b/scripts/icones.js
+new file
+--- /dev/null
++++ b/scripts/icones.js
+@@ -0,0 +1,24 @@
++"use strict";
++// node scripts/icones.js — tira os PNG do ícone (public/icone-180.png, -192, -512) de public/icone.svg, no Chromium do
++// Playwright (o mesmo dos testes): nada baixado, nada de serviço de fora. Rode de novo quando mudar o SVG.
++const fs = require("node:fs");
++const path = require("node:path");
++const { chromium } = require("playwright");
++
++const PUBLIC = path.join(__dirname, "..", "public");
++
++(async () => {
++  const svg = fs.readFileSync(path.join(PUBLIC, "icone.svg"), "utf8");
++  const browser = await chromium.launch();
++  try {
++    for (const lado of [180, 192, 512]) {
++      const p = await browser.newPage({ viewport: { width: lado, height: lado }, deviceScaleFactor: 1 });
++      await p.setContent(`<style>html,body{margin:0}svg{display:block;width:${lado}px;height:${lado}px}</style>${svg}`);
++      await p.screenshot({ path: path.join(PUBLIC, `icone-${lado}.png`), clip: { x: 0, y: 0, width: lado, height: lado } });
++      await p.close();
++      console.log(`public/icone-${lado}.png`);
++    }
++  } finally {
++    await browser.close();
++  }
++})();
+diff --git a/test/e2e-instalar.js b/test/e2e-instalar.js
+new file
+--- /dev/null
++++ b/test/e2e-instalar.js
+@@ -0,0 +1,49 @@
++"use strict";
++// Instalar na tela inicial, como o Chrome do celular vê: o manifesto que a página aponta, lido pelo próprio Chromium
++// (Page.getAppManifest), sem erro e sem motivo pra não instalar (Page.getInstallabilityErrors); o ícone abre o link
++// de quem instalou (sem start_url, ele é a própria página) e o escopo é o começo do app — / no servidor,
++// /personal/app/ na demonstração do Pages. Chamado pelo test/e2e.js e pelo test/demo-estatica.js.
++const { celular, conferir } = require("./e2e-ajuda");
++
++// p: a página já aberta no endereço a instalar; inicio: o endereço completo do começo do app (com a barra no fim)
++async function conferirInstalavel(p, inicio, rotulo) {
++  const cdp = await p.context().newCDPSession(p);
++  try {
++    const { url, errors, data, manifest } = await cdp.send("Page.getAppManifest");
++    conferir(`${rotulo}: a página aponta o manifesto do app (${url || "nenhum"})`, url === inicio + "manifest.webmanifest");
++    conferir(`${rotulo}: o Chrome lê o manifesto sem erro${errors.length ? ` (${errors.map((e) => e.message).join("; ")})` : ""}`, errors.length === 0);
++    const m = manifest || {};
++    conferir(`${rotulo}: o nome embaixo do ícone é "Treino em Dia"`, m.name === "Treino em Dia" && JSON.parse(data || "{}").short_name === "Treino em Dia");
++    conferir(`${rotulo}: o app instalado abre sem a barra do navegador`, m.display === "kStandalone");
++    conferir(`${rotulo}: o escopo é o começo do app (${m.scope})`, m.scope === inicio);
++    conferir(`${rotulo}: o ícone abre a página de onde instalou, não o início (${m.startUrl})`, m.startUrl === p.url());
++    const icones = m.icons || [];
++    conferir(`${rotulo}: os ícones moram no começo do app`, icones.length >= 3 && icones.every((i) => i.url.startsWith(inicio + "icone-")));
++    for (const i of icones) {
++      const r = await p.request.get(i.url);
++      conferir(`${rotulo}: o ícone ${i.url.slice(inicio.length)} (${i.sizes}) abre e é PNG`, r.ok() && (r.headers()["content-type"] || "").startsWith("image/png"));
++    }
++    const { installabilityErrors } = await cdp.send("Page.getInstallabilityErrors");
++    conferir(`${rotulo}: o Chrome deixa instalar na tela inicial${installabilityErrors.length ? ` (não: ${installabilityErrors.map((e) => e.errorId).join(", ")})` : ""}`, installabilityErrors.length === 0);
++  } finally {
++    await cdp.detach();
++  }
++}
++
++// no servidor: a aluna instala pelo link dela, e o personal pelo painel (a chave depois do # vai junto pro ícone)
++async function conferirInstalarNoServidor({ browser, base }) {
++  const ctx = await browser.newContext(celular);
++  try {
++    const p = await ctx.newPage();
++    await p.goto(base + "/a/demo");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    await conferirInstalavel(p, base + "/", "instalar (aluna)");
++    await p.goto(base + "/personal#k=personal-demo");
++    await p.waitForSelector("#conteudo:not([hidden])");
++    await conferirInstalavel(p, base + "/", "instalar (personal)");
++  } finally {
++    await ctx.close();
++  }
++}
++
++module.exports = { conferirInstalavel, conferirInstalarNoServidor };
+diff --git a/test/instalar.test.js b/test/instalar.test.js
+new file
+--- /dev/null
++++ b/test/instalar.test.js
+@@ -0,0 +1,64 @@
++"use strict";
++// Instalar o Treino em Dia na tela inicial do celular: o manifesto, o ícone e o link de cada página pros dois.
++// Os caminhos do manifesto são relativos a ele, pra valer igual no servidor (/) e na demonstração do Pages
++// (/personal/app/). Sem start_url de propósito: o navegador usa a página de onde a pessoa instalou — o link da aluna
++// (/a/<chave>) ou o painel do personal (/personal#k=…) —, senão o ícone abriria o início, que não sabe quem ela é.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const fs = require("node:fs");
++const path = require("node:path");
++const { subir } = require("./ajuda");
++
++const PUBLIC = path.join(__dirname, "..", "public");
++
++// largura e altura de um PNG, lidas do cabeçalho IHDR
++function tamanhoDoPng(buf) {
++  assert.equal(buf.subarray(1, 4).toString("latin1"), "PNG", "não é um PNG");
++  return `${buf.readUInt32BE(16)}x${buf.readUInt32BE(20)}`;
++}
++
++test("o manifesto é servido, com nome, cor e caminhos relativos a ele", async () => {
++  const s = await subir();
++  const res = await s.pedir("/manifest.webmanifest");
++  assert.equal(res.status, 200);
++  const m = typeof res.corpo === "string" ? JSON.parse(res.corpo) : res.corpo;
++  assert.equal(m.name, "Treino em Dia");
++  assert.equal(m.short_name, "Treino em Dia");
++  assert.equal(m.lang, "pt-BR");
++  assert.equal(m.display, "standalone");
++  assert.equal(m.theme_color, "#c2410c", "a mesma cor do theme-color das páginas");
++  assert.equal(m.scope, "./", "o escopo é a pasta do manifesto: / no servidor, /personal/app/ no Pages");
++  assert.ok(!("start_url" in m), "sem start_url: o ícone abre o link de quem instalou, não o início");
++  for (const i of m.icons) assert.ok(!i.src.startsWith("/") && !/^[a-z]+:/i.test(i.src), `ícone com caminho absoluto: ${i.src}`);
++  await s.fechar();
++});
++
++test("os ícones do manifesto existem, são PNG do tamanho dito, e há um maskable pro Android", async () => {
++  const s = await subir();
++  const m = JSON.parse(fs.readFileSync(path.join(PUBLIC, "manifest.webmanifest"), "utf8"));
++  const tamanhos = new Set();
++  for (const i of m.icons) {
++    const res = await s.pedir("/" + i.src);
++    assert.equal(res.status, 200, `${i.src} não é servido`);
++    assert.equal(i.type, "image/png");
++    assert.equal(tamanhoDoPng(fs.readFileSync(path.join(PUBLIC, i.src))), i.sizes, `${i.src} não tem ${i.sizes}`);
++    tamanhos.add(i.sizes);
++  }
++  assert.ok(tamanhos.has("192x192") && tamanhos.has("512x512"), "o Android pede 192 e 512");
++  assert.ok(m.icons.some((i) => i.purpose === "maskable"), "sem ícone maskable, o Android encolhe o ícone num círculo branco");
++  assert.equal(tamanhoDoPng(fs.readFileSync(path.join(PUBLIC, "icone-180.png"))), "180x180", "o iPhone usa o apple-touch-icon de 180");
++  assert.equal((await s.pedir("/icone.svg")).status, 200);
++  await s.fechar();
++});
++
++test("toda página do app aponta pro manifesto e pros ícones", () => {
++  const paginas = fs.readdirSync(PUBLIC).filter((a) => a.endsWith(".html"));
++  assert.ok(paginas.length >= 6);
++  for (const a of paginas) {
++    const html = fs.readFileSync(path.join(PUBLIC, a), "utf8");
++    assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest">/, `${a} sem o manifesto`);
++    assert.match(html, /<link rel="icon" href="\/icone\.svg" type="image\/svg\+xml">/, `${a} sem o ícone da aba`);
++    assert.match(html, /<link rel="apple-touch-icon" href="\/icone-180\.png">/, `${a} sem o ícone do iPhone`);
++    assert.match(html, /<meta name="apple-mobile-web-app-title" content="Treino em Dia">/, `${a} sem o nome embaixo do ícone no iPhone`);
++  }
++});

@@ -51,7 +51,7 @@ enquanto a visão do dono não vier.
 
 ## Prioridade baixa
 
-- [ ] Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
+- [x] (2026-12-15, commit desta rodada; `public/manifest.webmanifest` com nome, cor, `display: standalone`, escopo `./` e ícones relativos a ele — vale igual em `/` e em `/personal/app/` no Pages —, sem `start_url` de propósito: o ícone abre o link de quem instalou (o da aluna, `/a/<chave>`, ou o painel com `#k=`), não o início, que não sabe quem é; o ícone é o haltere da marca, branco no laranja, desenhado na rodada em `public/icone.svg` e tirado em PNG 180/192/512 (maskable) por `scripts/icones.js` no Chromium local; toda página aponta o manifesto, o ícone da aba e o apple-touch-icon. O teste do servidor confere o manifesto servido, os PNG do tamanho dito e os links de cada página; o e2e lê o manifesto pelo próprio Chromium (sem erro, escopo, ícone abrindo a página de onde instalou, os 3 ícones PNG servidos, e nenhum motivo pra não instalar) no link da aluna, no painel e na demonstração do Pages; com `start_url: "./"` cai "o ícone abre a página de onde instalou". Sem service worker) Ícone e manifesto pra instalar o Treino em Dia na tela inicial do celular. Serve: tarefa 1. Pronto quando: o e2e confere o manifesto servido e o ícone.
 
 ## Ideias pra pesquisar (a rotina de produto preenche)
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- o ícone do Treino em Dia: o haltere da marca, branco no laranja. Desenhado na rodada (sem licença de terceiro).
+       O fundo vai até a borda e o desenho cabe no círculo seguro do Android (80% do lado), pra servir de maskable.
+       Os PNG (icone-180, -192, -512) saem daqui: node scripts/icones.js -->
+  <rect width="512" height="512" fill="#c2410c"/>
+  <circle cx="256" cy="256" r="164" fill="#9a3412"/>
+  <g fill="none" stroke="#fff" stroke-width="40" stroke-linecap="round">
+    <path d="M176 180v152M336 180v152"/>
+    <path d="M124 220v72M388 220v72"/>
+    <path d="M176 256h160"/>
+  </g>
+</svg>

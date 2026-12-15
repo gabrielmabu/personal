@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T05:11:17.574Z",
+  "atualizado": "2026-12-15T05:20:36.333Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 35,
+      "rodadas": 36,
       "pastas": [
+        "2026-12-15-0220-dev",
         "2026-12-15-0210-dev",
         "2026-12-15-0159-dev",
         "2026-12-15-0151-dev",
@@ -58,9 +59,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Ir à atividade extra conta presença no ranking",
-        "data": "2026-12-15T05:10:45.644Z",
-        "pasta": "2026-12-15-0210-dev",
+        "titulo": "Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto",
+        "data": "2026-12-15T05:20:11.921Z",
+        "pasta": "2026-12-15-0220-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -133,9 +134,9 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 6,
+        "rodadas": 7,
         "propostas": 5,
-        "nada_a_propor": 1,
+        "nada_a_propor": 2,
         "acertou": 5,
         "em_parte": 0,
         "nao_mexeu": 0,
@@ -210,8 +211,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 8,
+      "rodadas": 9,
       "pastas": [
+        "2026-12-15-0220-dev",
         "2026-12-15-0137-dev",
         "2026-12-14-2127-dev",
         "2026-12-14-2051-dev",
@@ -222,9 +224,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "O e2e em pedaços: os ajudantes num arquivo, o painel e as atividades extras em arquivos próprios",
-        "data": "2026-12-15T04:37:56.228Z",
-        "pasta": "2026-12-15-0137-dev",
+        "titulo": "Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto",
+        "data": "2026-12-15T05:20:11.921Z",
+        "pasta": "2026-12-15-0220-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

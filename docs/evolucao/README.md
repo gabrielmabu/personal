@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 02:20 — Dev + Designer: Instalar o Treino em Dia na tela inicial: ícone do haltere e manifesto
+
+Commit `1fbf66b (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O item aberto da Prioridade baixa (tarefa 1): a aluna abre o plano pelo link toda vez no navegador, sem ícone na tela inicial; e o ícone instalado precisa abrir o link DELA, não o início, que não sabe quem ela é
+- Produto: as 3 tarefas do dono estão servidas (plano A/B/C com carga e Treinei; ranking de 30 dias com check-in e atividade extra contando; Vou/Não vou, quem não respondeu e lembrete no WhatsApp); pra um personal usar de verdade falta tirar da turma o aluno que saiu (hoje não há como, e ele fica no ranking) e hospedar o servidor com a chave do painel, que pede serviço de fora
+
+**Implementado**
+
+- public/manifest.webmanifest com nome, cor, display standalone, escopo ./ e ícones relativos — vale em / e em /personal/app/ no Pages —, sem start_url de propósito: o ícone abre a página de onde instalou (o link da aluna ou o painel com #k=)
+- Ícone desenhado na rodada (public/icone.svg, haltere branco no laranja, cabe no círculo seguro do Android) e tirado em PNG 180/192/512 maskable por scripts/icones.js no Chromium local; toda página aponta manifesto, ícone da aba e apple-touch-icon; sem service worker
+- Teste: test/instalar.test.js confere o manifesto servido, os PNG do tamanho dito e os links de cada página; test/e2e-instalar.js lê o manifesto pelo próprio Chromium (sem erro, escopo, start da página de onde instalou, ícones PNG servidos, nenhum motivo pra não instalar) no link da aluna, no painel e na demonstração do Pages; com start_url ./ cai
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → no celular, menu do navegador › Adicionar à tela inicial: aparece o haltere laranja "Treino em Dia", e tocar nele abre o plano da Marina, não o início
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2991 linhas · maior arquivo public/atividades.js (318) · 77 testes do servidor · 267 conferências no navegador · 20 rotas (0 sem teste aparente)
+
+**Código:** +591 −2 em 58 arquivo(s) ([o que mudou](2026-12-15-0220-dev/mudancas.diff))
+
+<img src="2026-12-15-0220-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0220-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 02:10 — Dev + Arquiteto: Ir à atividade extra conta presença no ranking
 
 Commit `1019335 (a rodada sobe no commit seguinte)`

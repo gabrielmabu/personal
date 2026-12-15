@@ -11,9 +11,10 @@ const { construir } = require("../demo/construir");
 const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
 const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
 const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
+const { conferirInstalavel } = require("./e2e-instalar");
 
 const PREFIXO = "/personal";
-const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
+const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
 
 function servirComoOPages(site) {
   const srv = http.createServer((req, res) => {
@@ -59,6 +60,8 @@ async function conferirDemoEstatica({ browser }) {
     await p.tap("#ver-demo");
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o link da aluna fica dentro do site (/personal/app/a/demo/)", caminho() === "/personal/app/a/demo/");
+    // instalar na tela inicial pelo Pages: o manifesto, o escopo e os ícones sob /personal/app/, não na raiz do site
+    await conferirInstalavel(p, app + "/", "demonstração estática: instalar (aluna)");
 
     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
     conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
