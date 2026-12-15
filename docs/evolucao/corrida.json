@@ -657,6 +657,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo",
    "tokens": 144513,
    "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T10:21:00.689Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "A mensagem do WhatsApp ensina a pôr o app na tela inicial",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -686,5 +694,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:18:50.596Z"
+ "atualizado": "2026-12-15T10:21:00.689Z"
 }
