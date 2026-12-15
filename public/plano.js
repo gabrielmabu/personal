@@ -170,7 +170,7 @@ function blocoNome() {
 function desenhar() {
   if (saiu) return desenharSaiu();
   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
-  // manda) ou no meio de uma correção ("Guardar a correção" manda)
+  // manda), no meio de uma correção ("Guardar a correção" manda) ou com o nome aberto pra corrigir ("Salvar o nome" manda)
   const podeSalvar = treinos.length > 0 || sujo, cheio = podeSalvar && editando === null && !editandoNome;
   document.getElementById("conteudo").innerHTML = `
     <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>

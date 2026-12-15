@@ -444,6 +444,7 @@
         "arquivo": "6b-corrigir-exercicio.jpg",
         "nome": "Montar o plano do aluno — corrigindo um exercício já posto",
         "aparelho": "celular",
+        "pagina_inteira": true,
         "momento_de": "Montar o plano do aluno",
         "passos": [
           {
@@ -568,6 +569,7 @@
         "arquivo": "6f-corrigir-nome.jpg",
         "nome": "Montar o plano do aluno — tocando no nome pra corrigir",
         "aparelho": "celular",
+        "pagina_inteira": true,
         "momento_de": "Montar o plano do aluno",
         "passos": [
           {

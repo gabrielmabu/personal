@@ -6,7 +6,7 @@
 // "Camila Duarte", e é assim que ela aparece em "sem resposta". A 327px, no servidor (test/e2e.js) e na demonstração
 // do Pages (test/demo-estatica.js). Grava no Carlos e na Camila (lib/demo.js → QUEM_ESCREVE): roda no FIM de cada um,
 // antes só do "Tirar da turma" (que lê o ranking na hora e não confere nenhum dos dois).
-const { LARGURA, conferir, regua } = require("./e2e-ajuda");
+const { LARGURA, conferir, regua, coresDosBotoes } = require("./e2e-ajuda");
 
 const LONGO = "Carlos Eduardo Mendes de Albuquerque Cavalcanti Wanderley Neto"; // 62 letras: passa das 60
 
@@ -52,9 +52,16 @@ async function conferirCorrigirONome(p, url, onde) {
   const largos = await p.locator("#salvar-nome, #cancelar-nome").evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return r.height >= 48 && r.left >= 0 && r.right <= innerWidth; }));
   conferir(`${onde}: "Salvar o nome" e "Cancelar" com 48px ou mais, inteiros a ${LARGURA}px`, largos.length === 2 && largos.every(Boolean));
   await regua(p, `${onde}: formulário de corrigir o nome`);
+  // um só botão cheio por vez (proposta docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md):
+  // com o formulário aberto, o "Salvar o nome" é o único cheio da página inteira e o "Salvar o plano" fica de contorno
+  const comONome = (await coresDosBotoes(p)).cheios;
+  conferir(`${onde}: com o nome aberto, "Salvar o nome" é o único botão cheio da página a ${LARGURA}px (cheios: ${comONome.join(" | ") || "nenhum"})`,
+    comONome.length === 1 && comONome[0] === "Salvar o nome" && (await p.getAttribute("#salvar", "class")).split(" ").includes("secundario"));
 
   // Cancelar: nada muda, e o foco volta pro nome
   await p.tap("#cancelar-nome");
+  const fechado = (await coresDosBotoes(p)).cheios;
+  conferir(`${onde}: fechado o nome, "Salvar o plano" volta a ser o único botão cheio (cheios: ${fechado.join(" | ") || "nenhum"})`, fechado.length === 1 && fechado[0] === "Salvar o plano");
   conferir(`${onde}: Cancelar fecha o formulário sem mudar o nome, com o foco de volta no nome`, (await p.locator("#form-nome").count()) === 0
     && (await p.locator("#corrigir-nome").innerText()).trim() === "Carlos Mendes" && await p.evaluate(() => document.activeElement.id === "corrigir-nome"));
   await p.tap("#corrigir-nome");

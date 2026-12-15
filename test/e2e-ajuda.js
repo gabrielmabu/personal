@@ -18,15 +18,10 @@ function conferir(descricao, ok) {
 }
 const quantasFalharam = () => falhas;
 
-// a régua: sem rolar de lado a 327px, e todo botão/link de ação com pelo menos 48px de altura
-async function regua(p, tela) {
-  const largura = await p.evaluate(() => document.documentElement.scrollWidth);
-  conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
-  const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
-    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
-  conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
-  // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
-  const { cheios, laranjaNoSecundario } = await p.evaluate(() => {
+// os botões desenhados na página inteira (o que está fora da vista também, e o fixo no rodapé): os cheios de laranja
+// (a ação principal; o nome de cada um) e os secundários com laranja no contorno ou na letra
+function coresDosBotoes(p) {
+  return p.evaluate(() => {
     const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
     const laranjas = [cor("--marca"), cor("--marca-escura")];
     const nome = (el) => el.textContent.trim() || el.getAttribute("aria-label");
@@ -39,6 +34,17 @@ async function regua(p, tela) {
         .filter((el) => { const s = getComputedStyle(el); return laranjas.includes(s.borderTopColor) || laranjas.includes(s.color); }).map(nome),
     };
   });
+}
+
+// a régua: sem rolar de lado a 327px, e todo botão/link de ação com pelo menos 48px de altura
+async function regua(p, tela) {
+  const largura = await p.evaluate(() => document.documentElement.scrollWidth);
+  conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
+  const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
+    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
+  conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+  // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
+  const { cheios, laranjaNoSecundario } = await coresDosBotoes(p);
   conferir(`${tela}: no máximo um botão cheio de laranja${cheios.length > 1 ? ` (cheios: ${cheios.join(" | ")})` : ""}`, cheios.length <= 1);
   conferir(`${tela}: botão secundário com contorno neutro${laranjaNoSecundario.length ? ` (laranja em: ${laranjaNoSecundario.join(" | ")})` : ""}`, laranjaNoSecundario.length === 0);
   // um arredondamento só: todo botão e toda aba (A/B/C, setas, "Corrigir") com o mesmo canto; cartões e campos com o
@@ -132,4 +138,4 @@ async function zapDoLink(p, sel, primeiro, link, tela) {
 // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
 const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
 
-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };
+module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, coresDosBotoes, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };

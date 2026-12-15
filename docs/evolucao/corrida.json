@@ -851,6 +851,54 @@
    "apoio": "arquiteto",
    "item": "Um botão cheio só ao corrigir o nome",
    "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:49:39.994Z",
+   "tipo": "passo",
+   "texto": "Passo 0: li rotina, backlog, diário e a proposta; o código já põe o Salvar o plano de contorno com o nome aberto — o juiz não viu porque o print 6f é cortado",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:49:42.288Z",
+   "tipo": "passo",
+   "texto": "Passo 1: loop verificar na main antes de mexer",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:50:30.985Z",
+   "tipo": "passo",
+   "texto": "Passo 2: escrevo o teste do botão cheio único com o nome aberto (e2e-nome, servidor e Pages) antes de mexer",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:51:54.665Z",
+   "tipo": "passo",
+   "texto": "Passo 2: os prints 6b e 6f viram de página inteira, pra o juiz ver o Salvar o plano de contorno; agora o verificar",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:52:50.813Z",
+   "tipo": "passo",
+   "texto": "Passo 3: registrar a rodada (prints, saúde e design)",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:53:22.541Z",
+   "tipo": "passo",
+   "texto": "Passo 3: o portão compara com a rodada anterior",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:53:34.760Z",
+   "tipo": "passo",
+   "texto": "Arquiteto: confere a saúde e registra nada a propor no placar",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:54:13.435Z",
+   "tipo": "passo",
+   "texto": "Fechar: verificar de novo, commit e push",
+   "rodada": 19
   }
  ],
  "anteriores": [
@@ -880,5 +928,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:48:44.557Z"
+ "atualizado": "2026-12-15T10:54:13.435Z"
 }

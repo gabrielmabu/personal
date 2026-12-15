@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:47:32.804Z",
+  "atualizado": "2026-12-15T10:53:22.286Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 48,
+      "rodadas": 49,
       "pastas": [
+        "2026-12-15-0752-dev",
         "2026-12-15-0742-dev",
         "2026-12-15-0736-dev",
         "2026-12-15-0723-dev",
@@ -71,9 +72,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Desafio do mês no Painel do personal: a turma fez 35 de 88 presenças em dezembro",
-        "data": "2026-12-15T10:42:51.534Z",
-        "pasta": "2026-12-15-0742-dev",
+        "titulo": "Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira",
+        "data": "2026-12-15T10:52:50.891Z",
+        "pasta": "2026-12-15-0752-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -132,8 +133,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 13,
+      "rodadas": 14,
       "pastas": [
+        "2026-12-15-0752-dev",
         "2026-12-15-0736-dev",
         "2026-12-15-0716-dev",
         "2026-12-15-0658-dev",
@@ -149,9 +151,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta",
-        "data": "2026-12-15T10:36:17.101Z",
-        "pasta": "2026-12-15-0736-dev",
+        "titulo": "Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira",
+        "data": "2026-12-15T10:52:50.891Z",
+        "pasta": "2026-12-15-0752-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
@@ -278,14 +280,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 11,
-        "propostas": 11,
+        "rodadas": 12,
+        "propostas": 12,
         "nada_a_propor": 0,
         "acertou": 5,
         "em_parte": 3,
         "nao_mexeu": 0,
-        "piorou": 2,
-        "entregas_gastas": 10
+        "piorou": 3,
+        "entregas_gastas": 11
       }
     }
   ]

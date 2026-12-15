@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:52 — Dev + Arquiteto: Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira
+
+Commit `896be02 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O 'Salvar o plano' já ficava de contorno com o nome aberto (desde d7d356a, a regra em public/plano.js); o juiz contou dois cheios porque os prints 6b e 6f cortavam a página e não mostravam o 'Salvar o plano'
+- Arquiteto: nada a propor — a saúde sem sinal (nenhum arquivo acima de 600; 0 rotas sem teste em 22); o vigia chamou por corridas caídas, que são o limite de uso do plano, não o código
+
+**Implementado**
+
+- e2e a 327px, no servidor e no Pages: com o nome aberto, 'Salvar o nome' é o único botão cheio da página inteira e o 'Salvar o plano' é de contorno; fechado, o 'Salvar o plano' volta a ser o único cheio — cai sem a regra
+- coresDosBotoes() em test/e2e-ajuda.js, usada pela régua e pelo teste novo (a conta dos cheios num lugar só)
+- os prints 6b (corrigir exercício) e 6f (corrigir o nome) viram de página inteira, com teste que caiu antes
+- o comentário da regra em public/plano.js cita o nome
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → toque em "Marina Souza": só o "Salvar o nome" é laranja cheio; role até o fim: o "Salvar o plano" fica de contorno
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3183 linhas · maior arquivo public/plano.js (366) · 93 testes do servidor · 317 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +40 −13 em 6 arquivo(s) ([o que mudou](2026-12-15-0752-dev/mudancas.diff))
+
+<img src="2026-12-15-0752-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0752-dev/6b-corrigir-exercicio.jpg" width="160" alt="Montar o plano do aluno — corrigindo um exercício já posto"> <img src="2026-12-15-0752-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0752-dev/6f-corrigir-nome.jpg" width="160" alt="Montar o plano do aluno — tocando no nome pra corrigir">
+
 ## 2026-12-15 07:42 — Dev + Designer: Desafio do mês no Painel do personal: a turma fez 35 de 88 presenças em dezembro
 
 Commit `c301370 (a rodada sobe no commit seguinte)`

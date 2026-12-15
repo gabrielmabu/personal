@@ -2,6 +2,32 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 12:20 — Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira; arquiteto: nada a propor
+
+- **O que achei:** a regra "um só botão cheio por vez" em `public/plano.js` já valia pro nome desde `d7d356a`
+  (`cheio = podeSalvar && editando === null && !editandoNome`): com "Corrigir o nome" aberto, o "Salvar o plano" já
+  ficava de contorno. O juiz cego contou dois cheios porque os prints `6b-corrigir-exercicio.jpg` e
+  `6f-corrigir-nome.jpg` cortavam a página no primeiro cartão e não mostravam o "Salvar o plano", lá embaixo.
+- **O que entrou:** os dois prints viram de página inteira (`pagina_inteira` em `config.app.telas`; nenhuma tela some),
+  e agora o print mostra o "Salvar o plano" de contorno com o nome aberto. A regra continua uma só (só o comentário
+  dela passou a citar o nome). A conta dos botões cheios virou `coresDosBotoes()` em `test/e2e-ajuda.js`, usada pela
+  régua e pelo teste novo, em vez de uma segunda cópia.
+- **Testes (antes da mudança, e caíram sem ela):** no e2e a 327px, no servidor e no Pages, "com o nome aberto, 'Salvar
+  o nome' é o único botão cheio da página" e "fechado o nome, 'Salvar o plano' volta a ser o único" — tirado o
+  `!editandoNome`, caíram (`FALHOU — corrigir o nome: com o nome aberto, "Salvar o nome" é o único botão cheio da
+  página a 327px (cheios: Salvar o nome | Salvar o plano)`, e o mesmo na demonstração estática); e
+  `test/plano.test.js` confere que os dois prints de correção são de página inteira (caiu antes:
+  `6b-corrigir-exercicio.jpg: o print é da página inteira`). Testes do servidor 92 → 93; conferências no navegador
+  315 → 317.
+- **Arquiteto:** nada a propor. A saúde sem sinal: nenhum arquivo acima de 600 linhas (o maior `public/plano.js`, 366),
+  0 rotas sem teste em 22, `saude.linhas_total` 3183. O vigia chamou de novo por corridas caídas, que são o limite de
+  uso do plano, não o código. Placar: 14 rodadas, 6 "nada a propor".
+- **Portão:** PASSA, nada piorou em relação a `2026-12-15-0742-dev`. O juiz cego (7 → 6) fica pra próxima medida.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo → toque em "Marina Souza":
+  só o "Salvar o nome" é laranja cheio; role até o fim: o "Salvar o plano" fica de contorno.
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# fail 0`), `VERDE — npm run e2e` (`tudo certo`),
+  `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 12:00 — Desafio do mês, pedaço 2: o Painel do personal mostra o desafio; designer: um botão cheio só
 
 - **O que entrou:** no Painel do personal, logo abaixo de "11 alunos · …", a frase "A turma fez 33 de 88 presenças em

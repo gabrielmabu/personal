@@ -7,9 +7,9 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 13 |
+| rodadas | 14 |
 | propostas | 8 |
-| nada a propor | 5 |
+| nada a propor | 6 |
 | acertou | 8 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |
@@ -31,6 +31,7 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | (rodada 2026-12-15-0658-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `test/servidor.test.js` com 470 e `public/plano.js` com 365; 0 rotas sem teste em 22; 88 testes do servidor); o nome do aluno é lido da tabela na hora por todas as telas, nenhuma cópia a juntar | — | — | — | nada a propor |
 | (rodada 2026-12-15-0716-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/plano.js` com 366 e `test/servidor.test.js` com 470; 0 rotas sem teste em 22; 88 testes do servidor; conferências no navegador 299 → 302); a borda de contorno declarada em dois lugares do `estilo.css` (`.botao.secundario` e `.escolha button`) ficou vigiada pelo `umaBorda()` do e2e, sem cópia a juntar | — | — | — | nada a propor |
 | (rodada 2026-12-15-0736-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/plano.js` com 366; 0 rotas sem teste em 22 — o desafio entrou na rota do ranking, sem rota nova; testes do servidor 88 → 91; conferências no navegador 305 → 312); o vigia chamou o arquiteto por 2 corridas caídas, que são o limite de uso do plano acabando, não o código — o freio é `ciclo.max_rodadas_por_corrida`, que é do dono | — | — | — | nada a propor |
+| (rodada 2026-12-15-0752-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/plano.js` com 366; 0 rotas sem teste em 22; testes do servidor 92 → 93; conferências no navegador 315 → 317; `saude.linhas_total` 3183); a conta dos botões cheios, que a régua e o teste novo do nome usavam, ficou num lugar só (`coresDosBotoes()` no `test/e2e-ajuda.js`); o vigia chamou de novo por corridas caídas, que são o limite de uso do plano, não o código | — | — | — | nada a propor |
 
 ## Designer
 

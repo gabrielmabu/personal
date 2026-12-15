@@ -269,3 +269,15 @@ test("copiar plano: recusa com frase (sem a chave, origem que não existe, o pr�
   assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(vazio).n, 0, "nem no do aluno sem plano");
   await s.fechar();
 });
+
+// um só botão cheio por vez, visto pelo juiz cego (proposta docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md):
+// os prints do Montar o plano com uma correção aberta (o exercício e o nome) são da página inteira, senão o juiz só vê
+// o cheio do formulário, não vê que o "Salvar o plano", lá embaixo, ficou de contorno, e conta dois principais
+test("plano: os prints de corrigir o exercício e o nome mostram a página inteira, com o Salvar o plano de contorno", () => {
+  const telas = require("../loop.config.json").app.telas;
+  for (const arquivo of ["6b-corrigir-exercicio.jpg", "6f-corrigir-nome.jpg"]) {
+    const t = telas.find((x) => x.arquivo === arquivo);
+    assert.ok(t, `${arquivo} continua em config.app.telas`);
+    assert.equal(t.pagina_inteira, true, `${arquivo}: o print é da página inteira, pra o "Salvar o plano" de contorno aparecer`);
+  }
+});

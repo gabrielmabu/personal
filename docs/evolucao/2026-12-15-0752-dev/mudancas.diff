@@ -1,0 +1,144 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index c4ab833..f92b002 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) Um botão cheio só ao corrigir o nome: no Montar o plano, com "Corrigir o nome" aberto, o "Salvar o plano" fica de contorno, como já fica no meio de uma correção de exercício. Serve: tarefa 4. Pronto quando: o e2e confere a 327px que, com o formulário do nome aberto, há um único botão cheio visível, e o juiz cego cai de 7 para 6 (proposta `docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md`).
++- [~] (design) Um botão cheio só ao corrigir o nome: no Montar o plano, com "Corrigir o nome" aberto, o "Salvar o plano" fica de contorno, como já fica no meio de uma correção de exercício. Serve: tarefa 4. Pronto quando: o e2e confere a 327px que, com o formulário do nome aberto, há um único botão cheio visível, e o juiz cego cai de 7 para 6 (proposta `docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md`).
+ - [x] (2026-12-15, commit desta entrada; `.escolha button` em `public/estilo.css` com a borda de 2px na cor `--suave`, a mesma do `.botao.secundario` (e o mesmo hover); o escolhido continua com o preenchimento laranja-claro (e a borda laranja, como o Vou/Não vou escolhido); `umaBorda()` em `test/e2e-ajuda.js` confere a 327px no Plano de treinos (antes e depois do Vou), no Montar o plano da Marina e da Rafaela e na demonstração estática que os contornos não escolhidos têm a mesma cor e espessura de borda, e o escolhido a mesma espessura e o fundo preenchido; sem a mudança caem 6 conferências; o 6 → 4 do juiz cego se confere na próxima rodada de designer) (design) Uma borda só nos botões de contorno: os seletores A/B/C do Plano de treinos e as abas A/B/C/+ do Montar o plano usam a mesma borda dos outros botões de contorno; o selecionado continua marcado pelo preenchimento. Serve: tarefas 1 e 4. Pronto quando: o e2e confere a 327px que todo botão de contorno das duas telas tem a mesma cor e espessura de borda, e o juiz cego cai de 6 para 4 (proposta `docs/decisoes/2026-12-15-1100-design-uma-borda-nos-contornos.md`).
+ - [x] (2026-12-15, commit desta entrada; `topoDeHoje()` em `public/aluno.js`: o `h1` é o status de hoje — "Hoje é dia do Treino B", "Treino de hoje feito" depois da presença (o texto que já existia, pra não repetir o "Presença de hoje marcada" do cartão logo abaixo) ou "Bom treino!" sem plano — e "Oi, Marina" é a linha `.saudacao` (16px) acima; o e2e confere a 327px que o título tem a maior fonte da tela (28px; a maior fora dele, 22px) e a saudação é menor (16px), e que depois da presença o título vira "Treino de hoje feito"; os testes que conferiam "Oi, …" no `h1` passam a conferir no `#saudacao` e o `h1` no status; o 9 → 8 do juiz cego se confere na próxima rodada de designer) (design) No Plano de treinos, o status de hoje é o título: o título grande do cartão do alto vira "Hoje é dia de Treino B" (ou "Presença de hoje marcada") e "Oi, Marina" desce pra uma linha pequena acima. Serve: tarefa 1. Pronto quando: o e2e confere a 327px que o status tem a maior fonte da tela e a saudação é menor, e o juiz cego cai de 9 para 8 (proposta `docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`).
+ - [x] (2026-12-15, commit desta entrada; no `server.js` o teto próprio de uma rota vale só pra rota exata (`app.post(caminho, express.json({ limit }))` no lugar do `app.use`, que casava o começo do caminho); `test/demo.test.js` manda a cada uma das 14 rotas `POST` um corpo com exatamente o teto dela e um com um byte a mais, ao servidor e à demonstração, e confere o mesmo código e a mesma frase (o de cima nunca 413, o de baixo 413 com "O que foi enviado é grande demais…"); com o servidor de antes cai no `/plano/copiar` com 10241 bytes (400 contra 413); rotas com teto diferente nos dois 1 → 0; `saude.rotas_api` 21; testes do servidor 84 → 87; nenhum print mudou. O apoio de teste pôs o nome de cada conferência do e2e numa linha só, pro `caiu:` do `loop verificar` sair inteiro) (arquitetura) O teto do corpo de cada rota igual no servidor e na demonstração (proposta `docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md`): no `server.js`, o teto próprio de uma rota (5º campo da `ROTAS`) vale só pra ela, não pra quem começa com o caminho dela — hoje o `POST …/plano/copiar` aceita 64kb no servidor e 10kb na demonstração. Serve: a demonstração do Pages igual ao app por construção. Pronto quando: um teste em `test/demo.test.js` manda a cada rota `POST` da tabela um corpo logo acima e logo abaixo do teto dela e confere o mesmo código e a mesma frase no servidor e na demonstração (cai com o servidor de hoje: 200 contra 413 no `/plano/copiar`); rotas com teto diferente nos dois 1 → 0; `saude.rotas_api` continua 21; nenhuma tela muda.
+diff --git a/loop.config.json b/loop.config.json
+index 4ce88ec..74c21f7 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -444,6 +444,7 @@
+         "arquivo": "6b-corrigir-exercicio.jpg",
+         "nome": "Montar o plano do aluno — corrigindo um exercício já posto",
+         "aparelho": "celular",
++        "pagina_inteira": true,
+         "momento_de": "Montar o plano do aluno",
+         "passos": [
+           {
+@@ -568,6 +569,7 @@
+         "arquivo": "6f-corrigir-nome.jpg",
+         "nome": "Montar o plano do aluno — tocando no nome pra corrigir",
+         "aparelho": "celular",
++        "pagina_inteira": true,
+         "momento_de": "Montar o plano do aluno",
+         "passos": [
+           {
+diff --git a/public/plano.js b/public/plano.js
+index 79617a2..537fa11 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -170,7 +170,7 @@ function blocoNome() {
+ function desenhar() {
+   if (saiu) return desenharSaiu();
+   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
+-  // manda) ou no meio de uma correção ("Guardar a correção" manda)
++  // manda), no meio de uma correção ("Guardar a correção" manda) ou com o nome aberto pra corrigir ("Salvar o nome" manda)
+   const podeSalvar = treinos.length > 0 || sujo, cheio = podeSalvar && editando === null && !editandoNome;
+   document.getElementById("conteudo").innerHTML = `
+     <a class="link" href="${painel.link("/personal")}">Voltar ao painel</a>
+diff --git a/test/e2e-ajuda.js b/test/e2e-ajuda.js
+index 363d22f..c27b0f0 100644
+--- a/test/e2e-ajuda.js
++++ b/test/e2e-ajuda.js
+@@ -18,15 +18,10 @@ function conferir(descricao, ok) {
+ }
+ const quantasFalharam = () => falhas;
+ 
+-// a régua: sem rolar de lado a 327px, e todo botão/link de ação com pelo menos 48px de altura
+-async function regua(p, tela) {
+-  const largura = await p.evaluate(() => document.documentElement.scrollWidth);
+-  conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
+-  const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
+-    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
+-  conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
+-  // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
+-  const { cheios, laranjaNoSecundario } = await p.evaluate(() => {
++// os botões desenhados na página inteira (o que está fora da vista também, e o fixo no rodapé): os cheios de laranja
++// (a ação principal; o nome de cada um) e os secundários com laranja no contorno ou na letra
++function coresDosBotoes(p) {
++  return p.evaluate(() => {
+     const cor = (v) => { const el = document.createElement("i"); el.style.color = `var(${v})`; document.body.append(el); const c = getComputedStyle(el).color; el.remove(); return c; };
+     const laranjas = [cor("--marca"), cor("--marca-escura")];
+     const nome = (el) => el.textContent.trim() || el.getAttribute("aria-label");
+@@ -39,6 +34,17 @@ async function regua(p, tela) {
+         .filter((el) => { const s = getComputedStyle(el); return laranjas.includes(s.borderTopColor) || laranjas.includes(s.color); }).map(nome),
+     };
+   });
++}
++
++// a régua: sem rolar de lado a 327px, e todo botão/link de ação com pelo menos 48px de altura
++async function regua(p, tela) {
++  const largura = await p.evaluate(() => document.documentElement.scrollWidth);
++  conferir(`${tela}: não rola de lado a ${LARGURA}px (largura ${largura})`, largura <= LARGURA);
++  const pequenos = await p.evaluate(() => [...document.querySelectorAll("button, a.botao, a.link, .abas a")]
++    .filter((el) => el.getClientRects().length && el.getBoundingClientRect().height < 48).map((el) => el.textContent.trim()));
++  conferir(`${tela}: todo botão tem 48px ou mais${pequenos.length ? ` (pequenos: ${pequenos.join(", ")})` : ""}`, pequenos.length === 0);
++  // uma cor de destaque: no máximo UM botão cheio de laranja por tela (a ação principal); o resto é contorno neutro
++  const { cheios, laranjaNoSecundario } = await coresDosBotoes(p);
+   conferir(`${tela}: no máximo um botão cheio de laranja${cheios.length > 1 ? ` (cheios: ${cheios.join(" | ")})` : ""}`, cheios.length <= 1);
+   conferir(`${tela}: botão secundário com contorno neutro${laranjaNoSecundario.length ? ` (laranja em: ${laranjaNoSecundario.join(" | ")})` : ""}`, laranjaNoSecundario.length === 0);
+   // um arredondamento só: todo botão e toda aba (A/B/C, setas, "Corrigir") com o mesmo canto; cartões e campos com o
+@@ -132,4 +138,4 @@ async function zapDoLink(p, sel, primeiro, link, tela) {
+ // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
+ const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
+ 
+-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };
++module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, coresDosBotoes, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };
+diff --git a/test/e2e-nome.js b/test/e2e-nome.js
+index ff6f79c..65f3717 100644
+--- a/test/e2e-nome.js
++++ b/test/e2e-nome.js
+@@ -6,7 +6,7 @@
+ // "Camila Duarte", e é assim que ela aparece em "sem resposta". A 327px, no servidor (test/e2e.js) e na demonstração
+ // do Pages (test/demo-estatica.js). Grava no Carlos e na Camila (lib/demo.js → QUEM_ESCREVE): roda no FIM de cada um,
+ // antes só do "Tirar da turma" (que lê o ranking na hora e não confere nenhum dos dois).
+-const { LARGURA, conferir, regua } = require("./e2e-ajuda");
++const { LARGURA, conferir, regua, coresDosBotoes } = require("./e2e-ajuda");
+ 
+ const LONGO = "Carlos Eduardo Mendes de Albuquerque Cavalcanti Wanderley Neto"; // 62 letras: passa das 60
+ 
+@@ -52,9 +52,16 @@ async function conferirCorrigirONome(p, url, onde) {
+   const largos = await p.locator("#salvar-nome, #cancelar-nome").evaluateAll((bs) => bs.map((b) => { const r = b.getBoundingClientRect(); return r.height >= 48 && r.left >= 0 && r.right <= innerWidth; }));
+   conferir(`${onde}: "Salvar o nome" e "Cancelar" com 48px ou mais, inteiros a ${LARGURA}px`, largos.length === 2 && largos.every(Boolean));
+   await regua(p, `${onde}: formulário de corrigir o nome`);
++  // um só botão cheio por vez (proposta docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md):
++  // com o formulário aberto, o "Salvar o nome" é o único cheio da página inteira e o "Salvar o plano" fica de contorno
++  const comONome = (await coresDosBotoes(p)).cheios;
++  conferir(`${onde}: com o nome aberto, "Salvar o nome" é o único botão cheio da página a ${LARGURA}px (cheios: ${comONome.join(" | ") || "nenhum"})`,
++    comONome.length === 1 && comONome[0] === "Salvar o nome" && (await p.getAttribute("#salvar", "class")).split(" ").includes("secundario"));
+ 
+   // Cancelar: nada muda, e o foco volta pro nome
+   await p.tap("#cancelar-nome");
++  const fechado = (await coresDosBotoes(p)).cheios;
++  conferir(`${onde}: fechado o nome, "Salvar o plano" volta a ser o único botão cheio (cheios: ${fechado.join(" | ") || "nenhum"})`, fechado.length === 1 && fechado[0] === "Salvar o plano");
+   conferir(`${onde}: Cancelar fecha o formulário sem mudar o nome, com o foco de volta no nome`, (await p.locator("#form-nome").count()) === 0
+     && (await p.locator("#corrigir-nome").innerText()).trim() === "Carlos Mendes" && await p.evaluate(() => document.activeElement.id === "corrigir-nome"));
+   await p.tap("#corrigir-nome");
+diff --git a/test/plano.test.js b/test/plano.test.js
+index aafa21b..5adc47f 100644
+--- a/test/plano.test.js
++++ b/test/plano.test.js
+@@ -269,3 +269,15 @@ test("copiar plano: recusa com frase (sem a chave, origem que não existe, o pr
+   assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(vazio).n, 0, "nem no do aluno sem plano");
+   await s.fechar();
+ });
++
++// um só botão cheio por vez, visto pelo juiz cego (proposta docs/decisoes/2026-12-15-1200-design-um-botao-cheio-ao-corrigir-o-nome.md):
++// os prints do Montar o plano com uma correção aberta (o exercício e o nome) são da página inteira, senão o juiz só vê
++// o cheio do formulário, não vê que o "Salvar o plano", lá embaixo, ficou de contorno, e conta dois principais
++test("plano: os prints de corrigir o exercício e o nome mostram a página inteira, com o Salvar o plano de contorno", () => {
++  const telas = require("../loop.config.json").app.telas;
++  for (const arquivo of ["6b-corrigir-exercicio.jpg", "6f-corrigir-nome.jpg"]) {
++    const t = telas.find((x) => x.arquivo === arquivo);
++    assert.ok(t, `${arquivo} continua em config.app.telas`);
++    assert.equal(t.pagina_inteira, true, `${arquivo}: o print é da página inteira, pra o "Salvar o plano" de contorno aparecer`);
++  }
++});
