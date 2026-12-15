@@ -4,6 +4,8 @@
 const painel = painelDoPersonal();
 const NOME_MAX = 60;
 let alunos = [], desafio = null, novo = null, erro = "", nomeDigitado = "";
+// "Mudar a meta" do desafio do mês: o campo aberto (com o que foi digitado), a frase da recusa e o aviso de salva
+let metaAberta = false, metaDigitada = "", erroMeta = "", metaSalva = "";
 
 function cartaoNovo() {
   if (!novo) return "";
@@ -61,6 +63,29 @@ function linhaAluno(a) {
       ${icone("abrir")}</a></li>`;
 }
 
+// o cartão do desafio do mês: a meta e de onde ela vem (a calculada ou a escolhida); "Mudar a meta" abre o campo, que
+// vale só no mês de hoje (lib/turma.js). Aberto, "Salvar a meta" é o único botão cheio (o "Cadastrar aluno" fica de contorno)
+function cartaoMeta() {
+  if (!desafio || !alunos.length) return "";
+  const mes = desafio.mes;
+  const corpo = !metaAberta
+    ? `${metaSalva ? `<p class="etiqueta" id="meta-salva" role="status" tabindex="-1">${icone("check")} ${esc(metaSalva)}</p>` : ""}
+      <button class="botao secundario largo" id="mudar-meta" type="button" aria-expanded="false" aria-controls="cartao-meta">${icone("lapis")} Mudar a meta</button>`
+    : `<form id="form-meta" novalidate>
+        <label for="meta-campo">Meta de ${esc(mes)}, em presenças</label>
+        <input class="campo" id="meta-campo" name="meta" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(metaDigitada)}" aria-describedby="meta-ajuda${erroMeta ? " erro-meta" : ""}" ${erroMeta ? 'aria-invalid="true"' : ""}>
+        <p class="suave" id="meta-ajuda">A turma inteira soma as presenças do mês. Vale só em ${esc(mes)}: no mês seguinte, volta a ser ${desafio.por_aluno} por aluno da turma.</p>
+        ${erroMeta ? `<p class="aviso" id="erro-meta" role="alert">${esc(erroMeta)}</p>` : ""}
+        <button class="botao largo" id="salvar-meta" type="submit">${icone("check")} Salvar a meta</button>
+        <button class="botao secundario largo" id="cancelar-meta" type="button">Cancelar</button>
+      </form>`;
+  return `<section class="cartao" id="cartao-meta" aria-labelledby="titulo-meta">
+      <h2 id="titulo-meta">Desafio de ${esc(mes)}</h2>
+      <p id="meta-frase">${esc(desafio.frase_meta)}</p>
+      ${corpo}
+    </section>`;
+}
+
 function desenhar() {
   // o estado no topo (resumo e a lista), o cadastro embaixo: a 327px cabem pelo menos 4 alunos sem rolar
   document.getElementById("conteudo").innerHTML = `
@@ -73,6 +98,7 @@ function desenhar() {
       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
       ${alunos.length ? `<ul class="alunos">${emOrdem(alunos).map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
     </section>
+    ${cartaoMeta()}
     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
     <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
     <form class="cartao" id="form-aluno" novalidate>
@@ -84,13 +110,46 @@ function desenhar() {
       <!-- a ação principal fica fixa no rodapé, no alcance do polegar, a tela inteira: com o nome vazio ela leva ao
            campo (foco e a frase do que fazer); com o nome, cadastra e gera o link -->
       <div class="barra-polegar">
-        <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
+        <button class="botao largo${novo || metaAberta ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
       </div>
     </form>
     ${cartaoNovo()}`;
 }
 
+// a meta vai pro servidor como foi digitada: quem recusa (vazia, zero, negativa, texto, acima de 9999) é lib/turma.js,
+// e a frase dele aparece inteira debaixo do campo
+async function salvarMeta() {
+  const b = document.getElementById("salvar-meta");
+  metaDigitada = document.getElementById("meta-campo").value;
+  b.disabled = true;
+  try {
+    ({ desafio } = await painel.api("/api/personal/desafio/meta", { meta: metaDigitada }));
+    metaAberta = false; erroMeta = "";
+    metaSalva = `Meta salva: a turma já vê ${desafio.meta} no ranking.`;
+  } catch (e) { erroMeta = e.message; }
+  desenhar();
+  const foco = document.getElementById(metaAberta ? "meta-campo" : "meta-salva");
+  foco.focus();
+  if (!metaAberta) foco.scrollIntoView({ block: "center" });
+}
+
+document.addEventListener("click", (ev) => {
+  const b = ev.target.closest("button");
+  if (!b) return;
+  if (b.id === "mudar-meta") {
+    metaAberta = true; erroMeta = ""; metaSalva = ""; metaDigitada = String(desafio.meta);
+    desenhar();
+    const c = document.getElementById("meta-campo");
+    c.focus(); c.scrollIntoView({ block: "center" });
+  } else if (b.id === "cancelar-meta") {
+    metaAberta = false; erroMeta = "";
+    desenhar();
+    document.getElementById("mudar-meta").focus();
+  }
+});
+
 document.addEventListener("submit", async (ev) => {
+  if (ev.target.id === "form-meta") { ev.preventDefault(); salvarMeta(); return; }
   if (ev.target.id !== "form-aluno") return;
   ev.preventDefault();
   const b = document.getElementById("cadastrar");

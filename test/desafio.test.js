@@ -130,3 +130,92 @@ test("desafio do mês no Painel: a lista do personal traz o desafio da turma, co
   }
   await s.fechar();
 });
+
+// O personal muda a meta do mês (backlog: "Desafio do mês, pedaço 3"): POST /api/personal/desafio/meta { meta }, só
+// com a chave do painel. A meta escolhida vale só pro mês de hoje (no fuso do Brasil), no Painel e no ranking de cada
+// aluna (a mesma soma de lib/turma.js); sem meta escolhida, e no mês seguinte, vale a calculada (8 por aluno da turma).
+const mudarMeta = (s, corpo, chave = "personal-demo") => fetch(`${s.base}/api/personal/desafio/meta`, {
+  method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo),
+}).then(async (r) => ({ status: r.status, corpo: await r.json() }));
+const doPainel = async (s) => (await (await lista(s, "personal-demo")).json()).desafio;
+
+test("meta do mês: o personal muda a meta, e ela vale no Painel e no ranking de cada aluna; sem ela, a calculada", async () => {
+  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
+  // sem meta escolhida: a calculada, e o Painel diz de onde ela vem
+  let d = await doPainel(s);
+  assert.deepEqual([d.meta, d.meta_calculada, d.meta_escolhida], [88, 88, false]);
+  assert.equal(d.frase_meta, "Meta de março: 88 presenças, 8 por aluno da turma.");
+  // o personal muda pra 120: 201, com o desafio novo na resposta
+  const r = await mudarMeta(s, { meta: 120 });
+  assert.equal(r.status, 201);
+  assert.deepEqual([r.corpo.ok, r.corpo.desafio.meta, r.corpo.desafio.frase], [true, 120, "A turma fez 24 de 120 presenças em março."]);
+  d = await doPainel(s);
+  assert.deepEqual([d.meta, d.meta_calculada, d.meta_escolhida, d.faltam], [120, 88, true, 96]);
+  assert.equal(d.frase, "A turma fez 24 de 120 presenças em março.");
+  assert.equal(d.frase_meta, "Meta de março: 120 presenças, escolhida por você.");
+  // o ranking de cada aluna vê a mesma meta, com a parte dela
+  const daAluna = await desafio(s, "demo");
+  assert.deepEqual([daAluna.meta, daAluna.faltam], [120, 96]);
+  assert.equal(daAluna.frase, "Desafio de março: a turma já fez 24 de 120 presenças.");
+  assert.equal(daAluna.detalhe, "Faltam 96 presenças. Você fez 4 delas.");
+  // mudar de novo troca (uma meta por mês), e o texto com números ("90", com espaços) vale, como vem do campo
+  assert.equal((await mudarMeta(s, { meta: " 90 " })).status, 201);
+  assert.equal((await desafio(s, "bianca-demo")).meta, 90);
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM metas").get().n, 1);
+  await s.fechar();
+});
+
+test("meta do mês: só com a chave do painel, e a vazia, zero, negativa, quebrada, texto ou acima de 9999 é recusada com a frase inteira", async () => {
+  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
+  for (const chave of [null, "chave-errada", "demo"]) {
+    const r = await mudarMeta(s, { meta: 120 }, chave);
+    assert.deepEqual([r.status, r.corpo], [403, { erro: "Esse link do painel não vale. Abra o link do painel que você guardou." }], String(chave));
+  }
+  const vazia = "Escreva a meta do mês: quantas presenças a turma vai somar.";
+  const numero = "Escreva a meta só com números, sem vírgula, como 120.";
+  const pouca = "A meta tem que ser de pelo menos 1 presença.";
+  const muita = "A meta pode ser de no máximo 9999 presenças.";
+  for (const [corpo, frase] of [
+    [{}, vazia], [{ meta: "" }, vazia], [{ meta: "   " }, vazia], [{ meta: null }, vazia],
+    [{ meta: 0 }, pouca], [{ meta: "0" }, pouca], [{ meta: -5 }, pouca], [{ meta: "-5" }, pouca],
+    [{ meta: 10000 }, muita], [{ meta: "99999999999999999999" }, muita], [{ meta: 1e300 }, muita],
+    [{ meta: "cem" }, numero], [{ meta: "12a" }, numero], [{ meta: 12.5 }, numero], [{ meta: "12,5" }, numero], [{ meta: true }, numero], [{ meta: [120] }, numero],
+  ]) {
+    const r = await mudarMeta(s, corpo);
+    assert.deepEqual([r.status, r.corpo], [400, { erro: frase }], JSON.stringify(corpo));
+  }
+  // os limites valem: 1 e 9999
+  assert.equal((await mudarMeta(s, { meta: 1 })).status, 201);
+  assert.equal((await doPainel(s)).frase_meta, "Meta de março: 1 presença, escolhida por você.");
+  assert.equal((await mudarMeta(s, { meta: 9999 })).status, 201);
+  // o corpo tem teto (a meta é um número): o grande demais volta com a frase, sem chegar à meta
+  const grande = await mudarMeta(s, JSON.stringify({ meta: 120, sobra: "x".repeat(2000) }));
+  assert.deepEqual([grande.status, grande.corpo], [413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." }]);
+  // nenhuma recusada mudou a meta
+  assert.equal((await doPainel(s)).meta, 9999);
+  await s.fechar();
+});
+
+// Teste (apoio): a virada do mês. A meta escolhida às 23h30 do dia 31 (no fuso do Brasil, já 1º em UTC) é a do mês
+// que acaba; meia hora depois da meia-noite, o mês novo começa com a calculada — e a meta de um mês não vale pro outro.
+test("meta do mês: a escolhida vale só no mês dela, no fuso do Brasil; o mês seguinte volta à calculada", async () => {
+  let agora = Date.parse("2026-04-01T02:30:00Z"); // 31/03, 23h30 no Brasil
+  const s = await subirComBase({ agora: () => agora });
+  const r = await mudarMeta(s, { meta: 150 });
+  assert.equal(r.status, 201);
+  assert.equal(r.corpo.desafio.mes, "março", "às 23h30 do dia 31 ainda é março");
+  assert.deepEqual(s.db.prepare("SELECT mes, presencas FROM metas").all().map((m) => ({ ...m })), [{ mes: "2026-03", presencas: 150 }]);
+  assert.equal((await desafio(s, "demo")).meta, 150);
+  agora = Date.parse("2026-04-01T03:30:00Z"); // 1º/04, 0h30 no Brasil
+  let d = await doPainel(s);
+  assert.deepEqual([d.mes, d.meta, d.meta_escolhida], ["abril", 88, false]);
+  assert.equal((await desafio(s, "demo")).meta, 88);
+  // a de abril, escolhida agora, não muda a de março (que continua guardada) nem vale pra maio
+  assert.equal((await mudarMeta(s, { meta: 40 })).status, 201);
+  assert.equal((await doPainel(s)).meta, 40);
+  agora = Date.parse("2026-05-01T03:30:00Z");
+  d = await doPainel(s);
+  assert.deepEqual([d.mes, d.meta, d.meta_escolhida], ["maio", 88, false]);
+  assert.deepEqual(s.db.prepare("SELECT mes, presencas FROM metas ORDER BY mes").all().map((m) => ({ ...m })), [{ mes: "2026-03", presencas: 150 }, { mes: "2026-04", presencas: 40 }]);
+  await s.fechar();
+});

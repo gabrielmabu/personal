@@ -2,6 +2,42 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 11:31 — Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel; teste: a virada do mês e a meta inválida
+
+- **O que entrou:** no Painel do personal, depois da lista, o cartão "Desafio de dezembro" diz "Meta de dezembro: 88
+  presenças, 8 por aluno da turma." e oferece "Mudar a meta" (contorno). Aberto, o campo vem com a meta de agora, diz que
+  ela "Vale só em dezembro: no mês seguinte, volta a ser 8 por aluno da turma.", e "Salvar a meta" é o único botão cheio
+  (o "Cadastrar aluno" fica de contorno enquanto isso). Salva, o resumo do alto diz "A turma fez 33 de 120 presenças em
+  dezembro.", o cartão diz "…120 presenças, escolhida por você." e o ranking de cada aluna mostra a meta nova.
+- **Como:** a rota `POST /api/personal/desafio/meta` em `lib/rotas.js` (só com a chave do personal, teto de 1kb);
+  `mudarMeta()` em `lib/turma.js` guarda na tabela nova `metas` (uma linha por mês, `"2026-12"`), sempre no mês de hoje
+  no fuso do Brasil (o caminho não recebe mês); `somaDoDesafio()` — a soma única das duas telas — usa a escolhida do mês
+  ou, sem ela, a calculada. O banco antigo ganha a tabela ao abrir (`CREATE TABLE IF NOT EXISTS`), no node:sqlite e no
+  sql.js da aba. Toda recusa é frase inteira debaixo do campo: "Escreva a meta do mês: quantas presenças a turma vai
+  somar.", "A meta tem que ser de pelo menos 1 presença.", "A meta pode ser de no máximo 9999 presenças.", "Escreva a
+  meta só com números, sem vírgula, como 120."
+- **Print novo:** `5b-mudar-meta.jpg` (página inteira; só abre o campo, `#mudar-meta` em `BOTOES_DOS_PRINTS.so_mostram`).
+  Não grava: a meta é da turma inteira, e gravada num print mudaria o desafio de toda tela depois dele (armadilha 1). Quem
+  grava a meta é o e2e (`test/e2e-meta.js`, no fim do servidor e do Pages, depois de todos que conferem o desafio),
+  anotado em `QUEM_ESCREVE` no personal. Nenhuma tela sumiu (28 prints).
+- **Testes (antes da mudança, e caíram sem ela):** `test/desafio.test.js` +3 (a meta vale no Painel e no ranking; só com
+  a chave, recusas com frase e teto do corpo; a virada do mês) e `test/banco.test.js` +2 (banco antigo no node:sqlite e
+  no sql.js) — sem a entrega, os 5 caíam; `test/e2e-meta.js` a 327px no servidor e no Pages — sem a tela, `FALHOU —
+  mudar a meta: "Mudar a meta" é um botão de contorno, fechado`. `test/demo.test.js` ganhou os pedidos da meta (servidor
+  e Pages respondem igual) e o inventário da tabela passou de 22 rotas/15 POST pra 23/16, com o teto de 1kb da meta na
+  lista dos tetos (a conta de cada rota nova; nenhuma conferência saiu). Testes do servidor 93 → 98; conferências no
+  navegador 317 → 328.
+- **Teste (apoio):** a virada do mês (a meta escolhida às 23h30 do dia 31 no Brasil, já 1º em UTC, é a de março; à 0h30
+  volta a calculada), a meta de abril que não vale em maio, e a inválida: vazia, só espaços, `null`, 0, "0", -5, 12.5,
+  "12,5", "cem", "12a", `true`, `[120]`, 10000, "99999999999999999999" e 1e300 — todas com a frase, nenhuma mudou a meta;
+  os limites 1 ("1 presença", no singular) e 9999 valem. Nenhum defeito; viraram os testes acima.
+- **Portão:** PASSA, nada piorou em relação a `2026-12-15-0752-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → role até "Desafio de dezembro",
+  toque em "Mudar a meta", escreva 120 e salve; depois abra https://gabrielmabu.github.io/personal/app/a/demo/ranking/
+  pelo link "Abrir o link do aluno" ou navegando (sem recarregar: recarregar volta a demonstração ao começo).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# fail 0`), `VERDE — npm run e2e` (`tudo certo`),
+  `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 12:20 — Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira; arquiteto: nada a propor
 
 - **O que achei:** a regra "um só botão cheio por vez" em `public/plano.js` já valia pro nome desde `d7d356a`

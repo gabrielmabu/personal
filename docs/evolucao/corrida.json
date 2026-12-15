@@ -923,6 +923,60 @@
    "tipo": "passo",
    "texto": "Passo 0 e 1: leio as instruções e rodo o verificar na main",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:21:49.038Z",
+   "tipo": "passo",
+   "texto": "Leio o item, o código do desafio e os testes do pedaço 2",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:22:45.805Z",
+   "tipo": "passo",
+   "texto": "Marco o item [~] e escrevo os testes do servidor e do banco antes da mudança",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:25:40.011Z",
+   "tipo": "passo",
+   "texto": "Implemento a tabela metas, a soma com a meta escolhida e a rota nova em lib/rotas.js",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:26:02.454Z",
+   "tipo": "passo",
+   "texto": "Escrevo o e2e da meta a 327px (servidor e Pages) antes da tela",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:27:46.078Z",
+   "tipo": "passo",
+   "texto": "Faço o cartão da meta no Painel (Mudar a meta, campo, erros em frase) e o print novo",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:29:56.488Z",
+   "tipo": "passo",
+   "texto": "Rodo o verificar e registro a rodada com os prints",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:31:22.190Z",
+   "tipo": "passo",
+   "texto": "Rodo o portão da rodada",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:31:24.151Z",
+   "tipo": "passo",
+   "texto": "Gero a demonstração, escrevo o diário, fecho o item e os atritos",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:32:00.280Z",
+   "tipo": "passo",
+   "texto": "Verifico de novo, faço o commit e o push",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -952,5 +1006,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:58:30.144Z"
+ "atualizado": "2026-12-15T14:32:00.280Z"
 }

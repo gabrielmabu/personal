@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 11:30 — Dev + Teste: Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel
+
+Commit `70d72eb (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Desafio do mês, pedaço 3: a meta era sempre a calculada (8 por aluno da turma) e o personal não tinha como mudar
+- Teste: virada do mês às 23h30 do dia 31 no fuso do Brasil, meta vazia, zero, negativa, texto, quebrada (12,5) e acima de 9999 (até 1e300), corpo acima do teto de 1kb, e a meta de março não valendo em abril nem a de abril em maio — nenhum defeito; viraram testes
+
+**Implementado**
+
+- POST /api/personal/desafio/meta em lib/rotas.js (só com a chave do personal, teto de 1kb) e mudarMeta() em lib/turma.js; a tabela metas (uma por mês), que o banco antigo ganha ao abrir no node:sqlite e no sql.js
+- somaDoDesafio() usa a meta escolhida do mês ou a calculada: vale no Painel e no ranking da aluna
+- Painel: cartão 'Desafio de dezembro' com 'Meta de dezembro: 88 presenças, 8 por aluno da turma.' e 'Mudar a meta'; toda recusa aparece em frase inteira debaixo do campo
+- print novo 5b-mudar-meta (página inteira, só abre o campo, não grava)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → role até 'Desafio de dezembro' e toque em 'Mudar a meta'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3280 linhas · maior arquivo public/plano.js (366) · 98 testes do servidor · 328 conferências no navegador · 23 rotas (0 sem teste aparente)
+
+**Código:** +343 −13 em 13 arquivo(s) ([o que mudou](2026-12-15-1130-dev/mudancas.diff))
+
+<img src="2026-12-15-1130-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-1130-dev/5b-mudar-meta.jpg" width="160" alt="Painel do personal — mudar a meta do desafio do mês"> <img src="2026-12-15-1130-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 07:52 — Dev + Arquiteto: Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira
 
 Commit `896be02 (a rodada sobe no commit seguinte)`

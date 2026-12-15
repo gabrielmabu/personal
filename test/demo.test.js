@@ -110,6 +110,15 @@ const PEDIDOS = [
   ["POST", "/api/personal/alunos/4/nome", '{"nome":"  Carlos   Nogueira "}', true],
   ["GET", "/api/aluno/carlos-demo/ranking"],
   ["GET", "/api/personal/alunos", null, true],
+  // "Mudar a meta" do desafio do mês: sem a chave recusa; zero, texto e o corpo acima do teto (1kb) com frase igual nos
+  // dois; com a chave guarda, e o ranking da aluna e o Painel mostram a nova
+  ["POST", "/api/personal/desafio/meta", '{"meta":120}'],
+  ["POST", "/api/personal/desafio/meta", '{"meta":0}', true],
+  ["POST", "/api/personal/desafio/meta", '{"meta":"cem"}', true],
+  ["POST", "/api/personal/desafio/meta", JSON.stringify({ meta: 120, sobra: "x".repeat(2000) }), true],
+  ["POST", "/api/personal/desafio/meta", '{"meta":"120"}', true],
+  ["GET", "/api/aluno/demo/ranking"],
+  ["GET", "/api/personal/alunos", null, true],
 ];
 
 // a chave do aluno novo é sorteada: troca por um marcador pra comparar
@@ -142,7 +151,7 @@ test("demonstração: as rotas da API no navegador são as mesmas de server.js",
   // as duas montam a MESMA tabela (lib/rotas.js); o Express responde a cada rota dela, sem a chave, com a frase de quem
   // pode (403/404) — nunca "Esse endereço não existe." —, e a demonstração responde igual, rota por rota
   assert.equal(ROTAS, Rotas.ROTAS, "demo/api.js usa a tabela de lib/rotas.js");
-  assert.equal(ROTAS.length, 22);
+  assert.equal(ROTAS.length, 23);
   const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
   const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
   const base = `http://127.0.0.1:${srv.address().port}`;
@@ -180,8 +189,8 @@ test("demonstração: as rotas e as frases de erro da borda moram só em lib/rot
     assert.ok(!demo.includes(frase), `demo/api.js repete "${frase}"`);
     assert.equal(tabela.split(frase).length - 1, 1, `"${frase}" mora uma vez em lib/rotas.js`);
   }
-  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto)
-  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/alunos/:id/plano", 64 * 1024]]);
+  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto; a meta do mês, só um número, fica em 1kb)
+  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/desafio/meta", 1024], ["/api/personal/alunos/:id/plano", 64 * 1024]]);
   assert.equal(Rotas.TETO_PADRAO, 10 * 1024);
 });
 
@@ -233,7 +242,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
   semear(db, AGORA);
   const atender = criarApi({ db, agora: () => AGORA });
   const posts = ROTAS.filter((r) => r[0] === "POST");
-  assert.equal(posts.length, 15);
+  assert.equal(posts.length, 16);
   const vistas = [];
   try {
     for (const [metodo, molde, quem, , tetoDaRota] of posts) {
@@ -255,7 +264,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
   } finally {
     await new Promise((ok) => srv.close(ok));
   }
-  assert.equal(vistas.length, 30, "as 15 rotas POST, duas vezes cada");
+  assert.equal(vistas.length, 32, "as 16 rotas POST, duas vezes cada");
 });
 
 test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {

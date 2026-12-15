@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:53:22.286Z",
+  "atualizado": "2026-12-15T14:31:17.845Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 49,
+      "rodadas": 50,
       "pastas": [
+        "2026-12-15-1130-dev",
         "2026-12-15-0752-dev",
         "2026-12-15-0742-dev",
         "2026-12-15-0736-dev",
@@ -72,9 +73,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira",
-        "data": "2026-12-15T10:52:50.891Z",
-        "pasta": "2026-12-15-0752-dev",
+        "titulo": "Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel",
+        "data": "2026-12-15T14:30:50.057Z",
+        "pasta": "2026-12-15-1130-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -82,8 +83,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 17,
+      "rodadas": 18,
       "pastas": [
+        "2026-12-15-1130-dev",
         "2026-12-15-0723-dev",
         "2026-12-15-0645-dev",
         "2026-12-15-0237-dev",
@@ -103,9 +105,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O WhatsApp do link ensina a pôr o app na tela inicial",
-        "data": "2026-12-15T10:23:32.723Z",
-        "pasta": "2026-12-15-0723-dev",
+        "titulo": "Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel",
+        "data": "2026-12-15T14:30:50.057Z",
+        "pasta": "2026-12-15-1130-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -157,9 +159,9 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 13,
+        "rodadas": 14,
         "propostas": 8,
-        "nada_a_propor": 5,
+        "nada_a_propor": 6,
         "acertou": 8,
         "em_parte": 0,
         "nao_mexeu": 0,

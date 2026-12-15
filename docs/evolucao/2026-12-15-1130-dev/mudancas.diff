@@ -1,0 +1,581 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index aed1305..87433d2 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -51,7 +51,7 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-15, `0e33afc`; o teste do servidor aceita só as 3 respostas, uma por dia e só com a presença de hoje (responder de novo troca; desfazer a presença leva a resposta; a de ontem não muda mais), devolve a do último treino na lista do personal só com a chave dele (`esforco_ultimo_treino`), e os dois falham sem a entrega; o e2e, em `test/e2e-como-foi.js`, marca "Pesado demais" a 327px como a Júlia e vê "achou pesado demais hoje" na linha dela no Painel, numa linha só; na demonstração do Pages o Pedro "achou pesado demais ontem") "Como foi o treino?" depois do check-in: logo depois de "Treinei hoje", a aluna toca em **Leve**, **Na medida** ou **Pesado demais** (pode pular), e no Painel do personal a linha de quem marcou "Pesado demais" no último treino diz isso ("achou pesado demais ontem"). Serve: tarefas 1 e 4 (o personal ajusta a carga do plano antes de o aluno desistir; o personal online não vê o aluno sofrer na máquina). Por quê: escala curta de esforço depois do treino é o padrão dos apps de treinador (CoachRx, Freeletics) e "dizer que a carga estava pesada" é pedido no fórum de ideias do Trainerize (14/12/2026). Pronto quando: o teste do servidor aceita só as 3 respostas, uma por dia e só com presença marcada hoje (troca, não duplica), devolve a do último treino na lista do personal só com a chave dele, e falha sem a entrega; o e2e marca "Pesado demais" a 327px como a aluna e vê a frase na linha dela no Painel; a demonstração do Pages tem um aluno com "Pesado demais" pra o dono ver.
+ - [x] (2026-12-15, commit desta entrada; `desafio()` em `lib/turma.js` soma, na resposta do ranking, as presenças do mês de hoje no fuso do Brasil — uma por dia por aluno, check-in ou atividade em que foi — só da visão `turma`, com a meta de 8 por aluno da turma e as frases prontas; `public/ranking.js` mostra o cartão no alto de "A turma", logo abaixo da minha posição (no alto da tela empurrava o aviso sem conexão do cartão da minha posição pra fora da tela a 327px, e `test/e2e-sem-rede.js` caiu); `test/desafio.test.js` (3 testes: fuso na virada do mês, quem saiu fora da soma e da meta, singular e meta batida) e `test/e2e-desafio.js` a 327px no ranking da Marina, no da Bianca depois do check-in (+1) e na demonstração do Pages; sem a entrega caem os 3 do servidor e 18 conferências) Desafio do mês, pedaço 1: o Ranking de presença mostra no alto de "A turma", logo abaixo da minha posição, o desafio da turma inteira — "Desafio de dezembro: a turma já fez 33 de 88 presenças.", uma barra do quanto já foi e "Faltam 55 presenças. Você fez 5 delas." —, além do ranking individual. A meta é calculada: 8 presenças por aluno da turma no mês (2 treinos por semana). Serve: tarefa 2 (quem está no fim do ranking também ajuda a turma). Pronto quando: o teste do servidor soma as presenças do mês no fuso do Brasil, uma por dia por aluno (check-in e atividade extra em que foi), só de quem está na turma (a visão `turma`: quem saiu não conta, nem na soma nem na meta), e o e2e vê a frase inteira a 327px no servidor e na demonstração do Pages. (Subiu das "Ideias pra pesquisar"; fonte: desafios da turma inteira no plano de 2026 do Trainerize.)
+ - [x] (2026-12-15, commit 7c62f4d; `somaDoDesafio()` em `lib/turma.js` faz a conta uma vez só pras duas telas — o ranking da aluna (`desafio()`, com a parte dela) e o Painel (`desafioDaTurma()`, sem a parte de ninguém, com a frase "A turma fez 35 de 88 presenças em dezembro.") —; `GET /api/personal/alunos` traz o `desafio`, sem rota nova, e com a turma vazia vem sem ele ("0 de 0" não diz nada; `test/personal.test.js` já exigia `{ alunos: [] }`); `public/personal.js` mostra a frase logo abaixo de "11 alunos · …", antes da lista; `test/desafio.test.js` (+1: os números iguais aos do ranking, +1 com o check-in da Bianca, 403 com a frase inteira sem chave, com chave errada e com a chave de aluno) e `conferirDesafioNoPainel()` em `test/e2e-desafio.js` a 327px no Painel do servidor e no da demonstração do Pages; sem a entrega caem o teste do servidor (`TypeError`) e 6 conferências) Desafio do mês, pedaço 2: o Painel do personal mostra o desafio no resumo do alto ("A turma fez 33 de 88 presenças em dezembro."), pra ele puxar a turma no grupo. Serve: tarefa 2. Pronto quando: o teste do servidor devolve o desafio na lista do personal só com a chave dele (403 sem ela), com os mesmos números do ranking da aluna, e o e2e vê a frase inteira a 327px no Painel.
+-- [ ] Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel ("Meta de dezembro: 88 presenças", "Mudar a meta"); sem meta escolhida, vale a calculada. Serve: tarefa 2. Pronto quando: o teste do servidor guarda a meta só com a chave do personal, recusa meta vazia, zero, negativa ou acima de 9999 com a frase inteira, e a do mês seguinte volta à calculada; o e2e muda a meta a 327px e o ranking da aluna mostra a nova.
++- [~] Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel ("Meta de dezembro: 88 presenças", "Mudar a meta"); sem meta escolhida, vale a calculada. Serve: tarefa 2. Pronto quando: o teste do servidor guarda a meta só com a chave do personal, recusa meta vazia, zero, negativa ou acima de 9999 com a frase inteira, e a do mês seguinte volta à calculada; o e2e muda a meta a 327px e o ranking da aluna mostra a nova.
+ - [ ] Desafio do mês, pedaço 4: no Plano de treinos, depois do check-in, a aluna vê quanto a presença dela ajudou ("Sua presença de hoje levou a turma a 34 de 88 no desafio de dezembro."). Serve: tarefa 2. Pronto quando: o e2e marca a presença a 327px e vê a frase inteira com a soma um a mais, no servidor e no Pages.
+ - [ ] Desafio do mês, pedaço 5: meta batida — quando a soma chega na meta, o Ranking e o Painel trocam a frase por "A turma bateu a meta de dezembro: 90 de 88 presenças!", e o mês seguinte começa do zero. Serve: tarefa 2. Pronto quando: o teste do servidor marca a meta batida exatamente quando a soma alcança a meta e zera no dia 1º do mês seguinte (no fuso do Brasil); o e2e vê a frase a 327px.
+ 
+diff --git a/lib/banco.js b/lib/banco.js
+index 6bd8a71..0da9530 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -87,6 +87,13 @@ CREATE TABLE IF NOT EXISTS idas (
+   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
+   PRIMARY KEY (atividade_id, aluno_id)
+ );
++-- a meta do desafio do mês que o personal escolheu ("2026-12" → 120 presenças): uma por mês, e só vale no mês dela.
++-- Mês sem linha aqui fica com a calculada (8 por aluno da turma, lib/turma.js). Num banco de antes dela, o CREATE
++-- TABLE IF NOT EXISTS acima já acrescenta a tabela, vazia (test/banco.test.js, no node:sqlite e no sql.js)
++CREATE TABLE IF NOT EXISTS metas (
++  mes TEXT PRIMARY KEY,
++  presencas INTEGER NOT NULL CHECK (presencas BETWEEN 1 AND 9999)
++);
+ `;
+ 
+ // Banco: o node:sqlite (o normal); a demonstração do Pages e o teste dela passam o sql.js (demo/sqlite-navegador.js)
+diff --git a/lib/demo.js b/lib/demo.js
+index 2fc1c76..c37698e 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -90,7 +90,8 @@ const QUEM_ESCREVE = {
+   [CHAVE_PERSONAL]: {
+     prints: ["7a-atividade-marcada"],
+     navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo",
+-      "test/e2e-quem-foi.js: guarda quem foi à trilha"],
++      "test/e2e-quem-foi.js: guarda quem foi à trilha",
++      "test/e2e-meta.js: muda a meta do desafio do mês, que vale pra turma inteira (no fim do e2e e da demonstração estática, depois de todos que conferem o desafio)"],
+   },
+ };
+ 
+@@ -100,7 +101,7 @@ const BOTOES_DOS_PRINTS = {
+   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
+     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
+   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
+-    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome"],
++    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome", "#mudar-meta"],
+ };
+ 
+ function semear(db, agora) {
+diff --git a/lib/rotas.js b/lib/rotas.js
+index 7d31bf4..cbc09b1 100644
+--- a/lib/rotas.js
++++ b/lib/rotas.js
+@@ -19,6 +19,8 @@ const FRASES = {
+ };
+ // o teto do corpo de toda rota que não diz o seu
+ const TETO_PADRAO = 10 * 1024;
++// o teto da meta do mês, que é só um número
++const TETO_META = 1024;
+ 
+ // [método, caminho, quem pode, o que faz, teto do corpo] — quem pode: "livre"; "aluno", pela chave do link;
+ // "personal", pela chave do painel; "plano", pela chave do painel e o aluno pelo número dele no painel
+@@ -37,6 +39,8 @@ const ROTAS = [
+   // a lista do Painel, com o desafio do mês da turma pro resumo do alto (a mesma soma do ranking da aluna); com a
+   // turma vazia não há desafio ("0 de 0 presenças" não diz nada): a lista vem sem ele
+   ["GET", "/api/personal/alunos", "personal", (db, c) => { const r = P.listarAlunos(db, c.agora); return r.alunos.length ? { ...r, desafio: T.desafioDaTurma(db, c.agora) } : r; }],
++  // "Mudar a meta" do desafio do mês: { meta } vale só no mês de hoje (lib/turma.js). O corpo é um número: teto de 1kb
++  ["POST", "/api/personal/desafio/meta", "personal", (db, c) => T.mudarMeta(db, c.corpo, c.agora), TETO_META],
+   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
+   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
+   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
+diff --git a/lib/turma.js b/lib/turma.js
+index d6a1699..e0c2867 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -112,8 +112,12 @@ function somaDoDesafio(db, dia) {
+   const linhas = db.prepare(`SELECT a.id, COUNT(d.dia) AS n FROM turma a
+     LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND substr(d.dia, 1, 7) = ? AND d.dia <= ? GROUP BY a.id`).all(mes, dia);
+   const presencas = linhas.reduce((t, l) => t + l.n, 0);
+-  const meta = linhas.length * DESAFIO_POR_ALUNO;
+-  const total = { mes: MESES[Number(mes.slice(5, 7)) - 1], ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, faltam: Math.max(0, meta - presencas) };
++  // a meta: a que o personal escolheu pra ESTE mês (tabela metas) ou, sem ela, a calculada
++  const calculada = linhas.length * DESAFIO_POR_ALUNO;
++  const escolhida = db.prepare("SELECT presencas FROM metas WHERE mes = ?").get(mes)?.presencas ?? null;
++  const meta = escolhida ?? calculada;
++  const total = { mes: MESES[Number(mes.slice(5, 7)) - 1], ano: Number(mes.slice(0, 4)), presencas, meta, meta_calculada: calculada, meta_escolhida: escolhida !== null,
++    alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, faltam: Math.max(0, meta - presencas) };
+   return { linhas, total };
+ }
+ 
+@@ -134,7 +138,29 @@ function desafio(db, aluno, dia) {
+ // a turma no grupo). Vem na lista do personal (GET /api/personal/alunos), que só abre com a chave do painel.
+ function desafioDaTurma(db, agora) {
+   const { total } = somaDoDesafio(db, hoje(agora));
+-  return { ...total, frase: `A turma fez ${total.presencas} de ${total.meta} presenças em ${total.mes}.` };
++  const { mes, meta, meta_escolhida: escolhida } = total;
++  return {
++    ...total, frase: `A turma fez ${total.presencas} de ${meta} presenças em ${mes}.`,
++    frase_meta: `Meta de ${mes}: ${meta === 1 ? "1 presença" : `${meta} presenças`}, ${escolhida ? "escolhida por você" : `${DESAFIO_POR_ALUNO} por aluno da turma`}.`,
++  };
++}
++
++// "Mudar a meta", no Painel: { meta } vira a meta do desafio do mês de HOJE (no fuso do Brasil) — o caminho não recebe
++// mês, então a de um mês não vale pro outro, e o mês seguinte começa com a calculada. Uma por mês: mudar de novo troca.
++// Vem do campo do Painel (texto) ou de quem chama a API (número): só inteiro de 1 a 9999.
++const META_MAX = 9999;
++function mudarMeta(db, corpo, agora) {
++  const v = (corpo || {}).meta;
++  const texto = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : null;
++  if (v == null || texto === "") return { erro: "Escreva a meta do mês: quantas presenças a turma vai somar.", status: 400 };
++  if (texto === null || (typeof v === "number" ? !Number.isInteger(v) && Number.isFinite(v) : !/^-?\d+$/.test(texto))) {
++    return { erro: "Escreva a meta só com números, sem vírgula, como 120.", status: 400 };
++  }
++  const n = Number(texto);
++  if (n < 1) return { erro: "A meta tem que ser de pelo menos 1 presença.", status: 400 };
++  if (!(n <= META_MAX)) return { erro: `A meta pode ser de no máximo ${META_MAX} presenças.`, status: 400 };
++  db.prepare("INSERT INTO metas (mes, presencas) VALUES (?, ?) ON CONFLICT(mes) DO UPDATE SET presencas = excluded.presencas").run(hoje(agora).slice(0, 7), n);
++  return { ok: true, desafio: desafioDaTurma(db, agora) };
+ }
+ 
+ // O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
+@@ -198,4 +224,4 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
+   return { ok: true, vai, vao };
+ }
+ 
+-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, desafioDaTurma, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
++module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, desafioDaTurma, mudarMeta, META_MAX, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
+diff --git a/loop.config.json b/loop.config.json
+index 74c21f7..a85137c 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -426,6 +426,27 @@
+           }
+         ]
+       },
++      {
++        "arquivo": "5b-mudar-meta.jpg",
++        "nome": "Painel do personal — mudar a meta do desafio do mês",
++        "aparelho": "celular",
++        "momento_de": "Painel do personal",
++        "pagina_inteira": true,
++        "passos": [
++          {
++            "ir": "/personal#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "#mudar-meta"
++          },
++          {
++            "esperar": "#form-meta"
++          }
++        ]
++      },
+       {
+         "arquivo": "6-montar-plano.jpg",
+         "nome": "Montar o plano do aluno",
+diff --git a/public/personal.js b/public/personal.js
+index ac40ae9..4fd2dc6 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -4,6 +4,8 @@
+ const painel = painelDoPersonal();
+ const NOME_MAX = 60;
+ let alunos = [], desafio = null, novo = null, erro = "", nomeDigitado = "";
++// "Mudar a meta" do desafio do mês: o campo aberto (com o que foi digitado), a frase da recusa e o aviso de salva
++let metaAberta = false, metaDigitada = "", erroMeta = "", metaSalva = "";
+ 
+ function cartaoNovo() {
+   if (!novo) return "";
+@@ -61,6 +63,29 @@ function linhaAluno(a) {
+       ${icone("abrir")}</a></li>`;
+ }
+ 
++// o cartão do desafio do mês: a meta e de onde ela vem (a calculada ou a escolhida); "Mudar a meta" abre o campo, que
++// vale só no mês de hoje (lib/turma.js). Aberto, "Salvar a meta" é o único botão cheio (o "Cadastrar aluno" fica de contorno)
++function cartaoMeta() {
++  if (!desafio || !alunos.length) return "";
++  const mes = desafio.mes;
++  const corpo = !metaAberta
++    ? `${metaSalva ? `<p class="etiqueta" id="meta-salva" role="status" tabindex="-1">${icone("check")} ${esc(metaSalva)}</p>` : ""}
++      <button class="botao secundario largo" id="mudar-meta" type="button" aria-expanded="false" aria-controls="cartao-meta">${icone("lapis")} Mudar a meta</button>`
++    : `<form id="form-meta" novalidate>
++        <label for="meta-campo">Meta de ${esc(mes)}, em presenças</label>
++        <input class="campo" id="meta-campo" name="meta" inputmode="numeric" autocomplete="off" maxlength="12" value="${esc(metaDigitada)}" aria-describedby="meta-ajuda${erroMeta ? " erro-meta" : ""}" ${erroMeta ? 'aria-invalid="true"' : ""}>
++        <p class="suave" id="meta-ajuda">A turma inteira soma as presenças do mês. Vale só em ${esc(mes)}: no mês seguinte, volta a ser ${desafio.por_aluno} por aluno da turma.</p>
++        ${erroMeta ? `<p class="aviso" id="erro-meta" role="alert">${esc(erroMeta)}</p>` : ""}
++        <button class="botao largo" id="salvar-meta" type="submit">${icone("check")} Salvar a meta</button>
++        <button class="botao secundario largo" id="cancelar-meta" type="button">Cancelar</button>
++      </form>`;
++  return `<section class="cartao" id="cartao-meta" aria-labelledby="titulo-meta">
++      <h2 id="titulo-meta">Desafio de ${esc(mes)}</h2>
++      <p id="meta-frase">${esc(desafio.frase_meta)}</p>
++      ${corpo}
++    </section>`;
++}
++
+ function desenhar() {
+   // o estado no topo (resumo e a lista), o cadastro embaixo: a 327px cabem pelo menos 4 alunos sem rolar
+   document.getElementById("conteudo").innerHTML = `
+@@ -73,6 +98,7 @@ function desenhar() {
+       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
+       ${alunos.length ? `<ul class="alunos">${emOrdem(alunos).map(linhaAluno).join("")}</ul>` : `${ilustracao("prancheta", "pequena")}<p class="suave" id="sem-alunos">Nenhum aluno ainda. Cadastre o primeiro aqui embaixo.</p>`}
+     </section>
++    ${cartaoMeta()}
+     <a class="botao secundario largo" id="ir-atividades" href="${painel.link("/personal/atividades")}">${icone("onda")} Atividades extras: marcar e ver quem vai</a>
+     <!-- um só botão cheio por vez: "Cadastrar aluno" (fixo no rodapé); logo depois do cadastro, o cheio passa a ser "Copiar link" -->
+     <form class="cartao" id="form-aluno" novalidate>
+@@ -84,13 +110,46 @@ function desenhar() {
+       <!-- a ação principal fica fixa no rodapé, no alcance do polegar, a tela inteira: com o nome vazio ela leva ao
+            campo (foco e a frase do que fazer); com o nome, cadastra e gera o link -->
+       <div class="barra-polegar">
+-        <button class="botao largo${novo ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
++        <button class="botao largo${novo || metaAberta ? " secundario" : ""}" id="cadastrar" type="submit">${icone("mais")} Cadastrar aluno</button>
+       </div>
+     </form>
+     ${cartaoNovo()}`;
+ }
+ 
++// a meta vai pro servidor como foi digitada: quem recusa (vazia, zero, negativa, texto, acima de 9999) é lib/turma.js,
++// e a frase dele aparece inteira debaixo do campo
++async function salvarMeta() {
++  const b = document.getElementById("salvar-meta");
++  metaDigitada = document.getElementById("meta-campo").value;
++  b.disabled = true;
++  try {
++    ({ desafio } = await painel.api("/api/personal/desafio/meta", { meta: metaDigitada }));
++    metaAberta = false; erroMeta = "";
++    metaSalva = `Meta salva: a turma já vê ${desafio.meta} no ranking.`;
++  } catch (e) { erroMeta = e.message; }
++  desenhar();
++  const foco = document.getElementById(metaAberta ? "meta-campo" : "meta-salva");
++  foco.focus();
++  if (!metaAberta) foco.scrollIntoView({ block: "center" });
++}
++
++document.addEventListener("click", (ev) => {
++  const b = ev.target.closest("button");
++  if (!b) return;
++  if (b.id === "mudar-meta") {
++    metaAberta = true; erroMeta = ""; metaSalva = ""; metaDigitada = String(desafio.meta);
++    desenhar();
++    const c = document.getElementById("meta-campo");
++    c.focus(); c.scrollIntoView({ block: "center" });
++  } else if (b.id === "cancelar-meta") {
++    metaAberta = false; erroMeta = "";
++    desenhar();
++    document.getElementById("mudar-meta").focus();
++  }
++});
++
+ document.addEventListener("submit", async (ev) => {
++  if (ev.target.id === "form-meta") { ev.preventDefault(); salvarMeta(); return; }
+   if (ev.target.id !== "form-aluno") return;
+   ev.preventDefault();
+   const b = document.getElementById("cadastrar");
+diff --git a/test/banco.test.js b/test/banco.test.js
+index 39bb4bc..d536de9 100644
+--- a/test/banco.test.js
++++ b/test/banco.test.js
+@@ -64,3 +64,36 @@ test("banco de antes de tirar da turma no sql.js (o guardado na aba da demonstra
+   const outra = abrir(":memory:", criarSqlite(SQL, () => db.exportar()).DatabaseSync);
+   assert.deepEqual(turmaDe(outra), [{ id: 2, nome: "Bruno Reis" }]);
+ });
++
++// a meta do mês (backlog: "Desafio do mês, pedaço 3") mora na tabela metas: o banco de antes dela ganha a tabela ao
++// abrir — no node:sqlite (o dados.db) e no sql.js (o guardado na aba da demonstração) —, vazia (vale a calculada)
++const metasDe = (db) => db.prepare("SELECT mes, presencas FROM metas ORDER BY mes").all().map((r) => ({ ...r }));
++
++test("banco de antes da meta do mês: ganha a tabela metas ao abrir, vazia, e abrir de novo guarda a que foi escolhida", () => {
++  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
++  const velho = new DatabaseSync(arq);
++  velho.exec(ALUNOS_DE_ANTES);
++  velho.close();
++  let db = abrir(arq);
++  assert.deepEqual(metasDe(db), []);
++  db.prepare("INSERT INTO metas (mes, presencas) VALUES ('2026-12', 120)").run();
++  db.close();
++  db = abrir(arq);
++  assert.deepEqual(metasDe(db), [{ mes: "2026-12", presencas: 120 }]);
++  db.close();
++});
++
++test("banco de antes da meta do mês no sql.js (o guardado na aba da demonstração): ganha a tabela metas", async () => {
++  const initSqlJs = require("sql.js");
++  const { criarSqlite } = require("../demo/sqlite-navegador");
++  const SQL = await initSqlJs();
++  const velho = new SQL.Database();
++  velho.exec(ALUNOS_DE_ANTES);
++  const bytes = velho.export();
++  velho.close();
++  const db = abrir(":memory:", criarSqlite(SQL, () => bytes).DatabaseSync);
++  assert.deepEqual(metasDe(db), []);
++  db.prepare("INSERT INTO metas (mes, presencas) VALUES ('2026-12', 120)").run();
++  const outra = abrir(":memory:", criarSqlite(SQL, () => db.exportar()).DatabaseSync);
++  assert.deepEqual(metasDe(outra), [{ mes: "2026-12", presencas: 120 }]);
++});
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 04316cc..17d0285 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -15,6 +15,7 @@ const { conferirInstalavel } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
+ const { conferirDesafio, conferirDesafioNoPainel } = require("./e2e-desafio");
++const { conferirMudarAMeta } = require("./e2e-meta");
+ 
+ const PREFIXO = "/personal";
+ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+@@ -209,6 +210,10 @@ async function conferirDemoEstatica({ browser }) {
+     // 9. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
+     // No fim: grava no Pedro, que os de cima conferem
+     await tirarOPedroDaTurma(p, (c) => app + c, "demonstração estática: tirar da turma");
++
++    // 10. "Mudar a meta" sem servidor: o personal muda a meta do mês e o ranking da Marina mostra a nova (test/e2e-meta.js).
++    // No fim: a meta vale pra turma inteira, e os de cima conferem a calculada
++    await conferirMudarAMeta(p, (c) => app + c, "demonstração estática: mudar a meta");
+   } finally {
+     await ctx.close();
+     srv.parar();
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 4f3fed9..ec314c9 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -110,6 +110,15 @@ const PEDIDOS = [
+   ["POST", "/api/personal/alunos/4/nome", '{"nome":"  Carlos   Nogueira "}', true],
+   ["GET", "/api/aluno/carlos-demo/ranking"],
+   ["GET", "/api/personal/alunos", null, true],
++  // "Mudar a meta" do desafio do mês: sem a chave recusa; zero, texto e o corpo acima do teto (1kb) com frase igual nos
++  // dois; com a chave guarda, e o ranking da aluna e o Painel mostram a nova
++  ["POST", "/api/personal/desafio/meta", '{"meta":120}'],
++  ["POST", "/api/personal/desafio/meta", '{"meta":0}', true],
++  ["POST", "/api/personal/desafio/meta", '{"meta":"cem"}', true],
++  ["POST", "/api/personal/desafio/meta", JSON.stringify({ meta: 120, sobra: "x".repeat(2000) }), true],
++  ["POST", "/api/personal/desafio/meta", '{"meta":"120"}', true],
++  ["GET", "/api/aluno/demo/ranking"],
++  ["GET", "/api/personal/alunos", null, true],
+ ];
+ 
+ // a chave do aluno novo é sorteada: troca por um marcador pra comparar
+@@ -142,7 +151,7 @@ test("demonstração: as rotas da API no navegador são as mesmas de server.js",
+   // as duas montam a MESMA tabela (lib/rotas.js); o Express responde a cada rota dela, sem a chave, com a frase de quem
+   // pode (403/404) — nunca "Esse endereço não existe." —, e a demonstração responde igual, rota por rota
+   assert.equal(ROTAS, Rotas.ROTAS, "demo/api.js usa a tabela de lib/rotas.js");
+-  assert.equal(ROTAS.length, 22);
++  assert.equal(ROTAS.length, 23);
+   const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
+   const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
+   const base = `http://127.0.0.1:${srv.address().port}`;
+@@ -180,8 +189,8 @@ test("demonstração: as rotas e as frases de erro da borda moram só em lib/rot
+     assert.ok(!demo.includes(frase), `demo/api.js repete "${frase}"`);
+     assert.equal(tabela.split(frase).length - 1, 1, `"${frase}" mora uma vez em lib/rotas.js`);
+   }
+-  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto)
+-  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/alunos/:id/plano", 64 * 1024]]);
++  // o teto de cada rota é o mesmo nos dois (o plano inteiro passa dos 10kb do resto; a meta do mês, só um número, fica em 1kb)
++  assert.deepEqual(ROTAS.filter((r) => r[4]).map((r) => [r[1], r[4]]), [["/api/personal/desafio/meta", 1024], ["/api/personal/alunos/:id/plano", 64 * 1024]]);
+   assert.equal(Rotas.TETO_PADRAO, 10 * 1024);
+ });
+ 
+@@ -233,7 +242,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
+   semear(db, AGORA);
+   const atender = criarApi({ db, agora: () => AGORA });
+   const posts = ROTAS.filter((r) => r[0] === "POST");
+-  assert.equal(posts.length, 15);
++  assert.equal(posts.length, 16);
+   const vistas = [];
+   try {
+     for (const [metodo, molde, quem, , tetoDaRota] of posts) {
+@@ -255,7 +264,7 @@ test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e
+   } finally {
+     await new Promise((ok) => srv.close(ok));
+   }
+-  assert.equal(vistas.length, 30, "as 15 rotas POST, duas vezes cada");
++  assert.equal(vistas.length, 32, "as 16 rotas POST, duas vezes cada");
+ });
+ 
+ test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
+diff --git a/test/desafio.test.js b/test/desafio.test.js
+index 011968b..67c0be1 100644
+--- a/test/desafio.test.js
++++ b/test/desafio.test.js
+@@ -130,3 +130,92 @@ test("desafio do mês no Painel: a lista do personal traz o desafio da turma, co
+   }
+   await s.fechar();
+ });
++
++// O personal muda a meta do mês (backlog: "Desafio do mês, pedaço 3"): POST /api/personal/desafio/meta { meta }, só
++// com a chave do painel. A meta escolhida vale só pro mês de hoje (no fuso do Brasil), no Painel e no ranking de cada
++// aluna (a mesma soma de lib/turma.js); sem meta escolhida, e no mês seguinte, vale a calculada (8 por aluno da turma).
++const mudarMeta = (s, corpo, chave = "personal-demo") => fetch(`${s.base}/api/personal/desafio/meta`, {
++  method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: typeof corpo === "string" ? corpo : JSON.stringify(corpo),
++}).then(async (r) => ({ status: r.status, corpo: await r.json() }));
++const doPainel = async (s) => (await (await lista(s, "personal-demo")).json()).desafio;
++
++test("meta do mês: o personal muda a meta, e ela vale no Painel e no ranking de cada aluna; sem ela, a calculada", async () => {
++  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
++  // sem meta escolhida: a calculada, e o Painel diz de onde ela vem
++  let d = await doPainel(s);
++  assert.deepEqual([d.meta, d.meta_calculada, d.meta_escolhida], [88, 88, false]);
++  assert.equal(d.frase_meta, "Meta de março: 88 presenças, 8 por aluno da turma.");
++  // o personal muda pra 120: 201, com o desafio novo na resposta
++  const r = await mudarMeta(s, { meta: 120 });
++  assert.equal(r.status, 201);
++  assert.deepEqual([r.corpo.ok, r.corpo.desafio.meta, r.corpo.desafio.frase], [true, 120, "A turma fez 24 de 120 presenças em março."]);
++  d = await doPainel(s);
++  assert.deepEqual([d.meta, d.meta_calculada, d.meta_escolhida, d.faltam], [120, 88, true, 96]);
++  assert.equal(d.frase, "A turma fez 24 de 120 presenças em março.");
++  assert.equal(d.frase_meta, "Meta de março: 120 presenças, escolhida por você.");
++  // o ranking de cada aluna vê a mesma meta, com a parte dela
++  const daAluna = await desafio(s, "demo");
++  assert.deepEqual([daAluna.meta, daAluna.faltam], [120, 96]);
++  assert.equal(daAluna.frase, "Desafio de março: a turma já fez 24 de 120 presenças.");
++  assert.equal(daAluna.detalhe, "Faltam 96 presenças. Você fez 4 delas.");
++  // mudar de novo troca (uma meta por mês), e o texto com números ("90", com espaços) vale, como vem do campo
++  assert.equal((await mudarMeta(s, { meta: " 90 " })).status, 201);
++  assert.equal((await desafio(s, "bianca-demo")).meta, 90);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM metas").get().n, 1);
++  await s.fechar();
++});
++
++test("meta do mês: só com a chave do painel, e a vazia, zero, negativa, quebrada, texto ou acima de 9999 é recusada com a frase inteira", async () => {
++  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
++  for (const chave of [null, "chave-errada", "demo"]) {
++    const r = await mudarMeta(s, { meta: 120 }, chave);
++    assert.deepEqual([r.status, r.corpo], [403, { erro: "Esse link do painel não vale. Abra o link do painel que você guardou." }], String(chave));
++  }
++  const vazia = "Escreva a meta do mês: quantas presenças a turma vai somar.";
++  const numero = "Escreva a meta só com números, sem vírgula, como 120.";
++  const pouca = "A meta tem que ser de pelo menos 1 presença.";
++  const muita = "A meta pode ser de no máximo 9999 presenças.";
++  for (const [corpo, frase] of [
++    [{}, vazia], [{ meta: "" }, vazia], [{ meta: "   " }, vazia], [{ meta: null }, vazia],
++    [{ meta: 0 }, pouca], [{ meta: "0" }, pouca], [{ meta: -5 }, pouca], [{ meta: "-5" }, pouca],
++    [{ meta: 10000 }, muita], [{ meta: "99999999999999999999" }, muita], [{ meta: 1e300 }, muita],
++    [{ meta: "cem" }, numero], [{ meta: "12a" }, numero], [{ meta: 12.5 }, numero], [{ meta: "12,5" }, numero], [{ meta: true }, numero], [{ meta: [120] }, numero],
++  ]) {
++    const r = await mudarMeta(s, corpo);
++    assert.deepEqual([r.status, r.corpo], [400, { erro: frase }], JSON.stringify(corpo));
++  }
++  // os limites valem: 1 e 9999
++  assert.equal((await mudarMeta(s, { meta: 1 })).status, 201);
++  assert.equal((await doPainel(s)).frase_meta, "Meta de março: 1 presença, escolhida por você.");
++  assert.equal((await mudarMeta(s, { meta: 9999 })).status, 201);
++  // o corpo tem teto (a meta é um número): o grande demais volta com a frase, sem chegar à meta
++  const grande = await mudarMeta(s, JSON.stringify({ meta: 120, sobra: "x".repeat(2000) }));
++  assert.deepEqual([grande.status, grande.corpo], [413, { erro: "O que foi enviado é grande demais. Encurte os textos e tente de novo." }]);
++  // nenhuma recusada mudou a meta
++  assert.equal((await doPainel(s)).meta, 9999);
++  await s.fechar();
++});
++
++// Teste (apoio): a virada do mês. A meta escolhida às 23h30 do dia 31 (no fuso do Brasil, já 1º em UTC) é a do mês
++// que acaba; meia hora depois da meia-noite, o mês novo começa com a calculada — e a meta de um mês não vale pro outro.
++test("meta do mês: a escolhida vale só no mês dela, no fuso do Brasil; o mês seguinte volta à calculada", async () => {
++  let agora = Date.parse("2026-04-01T02:30:00Z"); // 31/03, 23h30 no Brasil
++  const s = await subirComBase({ agora: () => agora });
++  const r = await mudarMeta(s, { meta: 150 });
++  assert.equal(r.status, 201);
++  assert.equal(r.corpo.desafio.mes, "março", "às 23h30 do dia 31 ainda é março");
++  assert.deepEqual(s.db.prepare("SELECT mes, presencas FROM metas").all().map((m) => ({ ...m })), [{ mes: "2026-03", presencas: 150 }]);
++  assert.equal((await desafio(s, "demo")).meta, 150);
++  agora = Date.parse("2026-04-01T03:30:00Z"); // 1º/04, 0h30 no Brasil
++  let d = await doPainel(s);
++  assert.deepEqual([d.mes, d.meta, d.meta_escolhida], ["abril", 88, false]);
++  assert.equal((await desafio(s, "demo")).meta, 88);
++  // a de abril, escolhida agora, não muda a de março (que continua guardada) nem vale pra maio
++  assert.equal((await mudarMeta(s, { meta: 40 })).status, 201);
++  assert.equal((await doPainel(s)).meta, 40);
++  agora = Date.parse("2026-05-01T03:30:00Z");
++  d = await doPainel(s);
++  assert.deepEqual([d.mes, d.meta, d.meta_escolhida], ["maio", 88, false]);
++  assert.deepEqual(s.db.prepare("SELECT mes, presencas FROM metas ORDER BY mes").all().map((m) => ({ ...m })), [{ mes: "2026-03", presencas: 150 }, { mes: "2026-04", presencas: 40 }]);
++  await s.fechar();
++});
+diff --git a/test/e2e.js b/test/e2e.js
+index c40b7cd..8cab7ec 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -17,6 +17,7 @@ const { conferirInstalarNoServidor } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
+ const { conferirDesafio } = require("./e2e-desafio");
++const { conferirMudarAMeta } = require("./e2e-meta");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -402,6 +403,11 @@ async function subir() {
+     const ctxTirar = await browser.newContext(celular);
+     await tirarOPedroDaTurma(await ctxTirar.newPage(), (c) => srv.base + c, "tirar da turma");
+     await ctxTirar.close();
++    // 11h. "Mudar a meta" do desafio do mês: o personal muda a meta no Painel e o ranking da Marina mostra a nova
++    // (test/e2e-meta.js). No fim: a meta vale pra turma inteira, e os de cima conferem a calculada
++    const ctxMeta = await browser.newContext(celular);
++    await conferirMudarAMeta(await ctxMeta.newPage(), (c) => srv.base + c, "mudar a meta");
++    await ctxMeta.close();
+ 
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser });
+diff --git a/test/e2e-meta.js b/test/e2e-meta.js
+new file
+--- /dev/null
++++ b/test/e2e-meta.js
+@@ -0,0 +1,70 @@
++"use strict";
++// "Mudar a meta" do desafio do mês (backlog: "Desafio do mês, pedaço 3"), a 327px: no Painel, o cartão do desafio diz
++// a meta do mês e de onde ela vem ("Meta de dezembro: 88 presenças, 8 por aluno da turma."); "Mudar a meta" abre o
++// campo; a meta vazia, zero, negativa, texto ou acima de 9999 volta com a frase inteira na tela; a salva aparece no
++// resumo do Painel e no ranking da aluna. No servidor (test/e2e.js) e na demonstração do Pages (test/demo-estatica.js).
++// Grava a meta do mês, que vale pra turma inteira (lib/demo.js → QUEM_ESCREVE, no personal): roda no FIM de cada um,
++// depois de todo mundo que confere o desafio.
++const { LARGURA, conferir, regua } = require("./e2e-ajuda");
++
++const FRASES = {
++  vazia: "Escreva a meta do mês: quantas presenças a turma vai somar.",
++  numero: "Escreva a meta só com números, sem vírgula, como 120.",
++  pouca: "A meta tem que ser de pelo menos 1 presença.",
++  muita: "A meta pode ser de no máximo 9999 presenças.",
++};
++
++// p: a página (num contexto a 327px); url(caminho): o endereço completo do caminho do app; onde: o rótulo das conferências
++async function conferirMudarAMeta(p, url, onde) {
++  const abrir = async (caminho) => { await p.goto(url(caminho)); await p.waitForSelector("#conteudo:not([hidden])"); };
++  const texto = async (sel) => ((await p.locator(sel).count()) ? (await p.locator(sel).innerText()).trim() : null);
++  const inteira = (sel) => p.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const c = el.getBoundingClientRect(); return c.left >= 0 && c.right <= innerWidth && el.scrollWidth <= el.clientWidth + 1; }, sel);
++
++  await abrir("/personal#k=personal-demo");
++  const m = /^A turma fez (\d+) de (\d+) presenças em (\S+)\.$/.exec(await texto("#desafio-painel") || "");
++  conferir(`${onde}: o resumo do Painel diz a soma e a meta do mês (na tela: "${await texto("#desafio-painel")}")`, !!m);
++  if (!m) return;
++  const [, feitas, calculada, mes] = m;
++  conferir(`${onde}: o cartão do desafio diz "Meta de ${mes}: ${calculada} presenças, 8 por aluno da turma." (na tela: "${await texto("#meta-frase")}")`,
++    (await texto("#meta-frase")) === `Meta de ${mes}: ${calculada} presenças, 8 por aluno da turma.` && await inteira("#meta-frase"));
++  conferir(`${onde}: "Mudar a meta" é um botão de contorno, fechado`, (await texto("#mudar-meta")) === "Mudar a meta" && (await p.locator("#mudar-meta.secundario[aria-expanded=\"false\"]").count()) === 1);
++  await regua(p, `${onde}: painel com o cartão da meta`);
++
++  await p.tap("#mudar-meta");
++  await p.waitForSelector("#form-meta");
++  conferir(`${onde}: o campo abre com a meta de agora (${calculada}), com o foco nele`, (await p.inputValue("#meta-campo")) === calculada && await p.evaluate(() => document.activeElement?.id === "meta-campo"));
++  conferir(`${onde}: o rótulo e a ajuda dizem o mês e que a meta vale só nele`, (await texto("label[for=\"meta-campo\"]")) === `Meta de ${mes}, em presenças` && ((await texto("#meta-ajuda")) || "").includes(`Vale só em ${mes}`));
++  await regua(p, `${onde}: painel com o campo da meta aberto`);
++
++  // as recusadas: a frase inteira na tela, dentro dos 327px, e o campo marcado; nada muda no resumo
++  for (const [valor, frase] of [["", FRASES.vazia], ["0", FRASES.pouca], ["-3", FRASES.pouca], ["cem", FRASES.numero], ["12,5", FRASES.numero], ["10000", FRASES.muita]]) {
++    await p.fill("#meta-campo", valor);
++    // a frase da recusa anterior fica na tela até a resposta chegar: marca ela, e espera a nova (a tela é redesenhada)
++    await p.evaluate(() => document.getElementById("erro-meta")?.setAttribute("data-velha", ""));
++    await p.tap("#salvar-meta");
++    await p.waitForSelector("#erro-meta:not([data-velha])");
++    const erro = await texto("#erro-meta");
++    conferir(`${onde}: a meta "${valor}" volta com a frase inteira "${frase}" a ${LARGURA}px (na tela: "${erro}")`, erro === frase && await inteira("#erro-meta")
++      && (await p.getAttribute("#meta-campo", "aria-invalid")) === "true" && (await p.inputValue("#meta-campo")) === valor);
++  }
++  conferir(`${onde}: nenhuma recusada mudou a meta do resumo`, (await texto("#desafio-painel")) === `A turma fez ${feitas} de ${calculada} presenças em ${mes}.`);
++  await regua(p, `${onde}: painel com a meta recusada`);
++
++  // a que vale: 120
++  await p.fill("#meta-campo", "120");
++  await p.tap("#salvar-meta");
++  await p.waitForSelector("#meta-salva");
++  conferir(`${onde}: salva, o resumo do Painel diz "A turma fez ${feitas} de 120 presenças em ${mes}."`, (await texto("#desafio-painel")) === `A turma fez ${feitas} de 120 presenças em ${mes}.`);
++  conferir(`${onde}: o cartão diz que a meta é a escolhida e o campo fecha`, (await texto("#meta-frase")) === `Meta de ${mes}: 120 presenças, escolhida por você.` && (await p.locator("#form-meta").count()) === 0
++    && (await texto("#meta-salva")) === "Meta salva: a turma já vê 120 no ranking." && await inteira("#meta-salva"));
++  await regua(p, `${onde}: painel com a meta salva`);
++
++  // o ranking da aluna mostra a meta nova, com a mesma soma
++  await abrir("/a/demo/ranking");
++  conferir(`${onde}: o ranking da Marina diz "Desafio de ${mes}: a turma já fez ${feitas} de 120 presenças." (na tela: "${await texto("#desafio-frase")}")`,
++    (await texto("#desafio-frase")) === `Desafio de ${mes}: a turma já fez ${feitas} de 120 presenças.` && await inteira("#desafio-frase"));
++  conferir(`${onde}: e quanto falta pra nova meta (${120 - Number(feitas)})`, ((await texto("#desafio-detalhe")) || "").startsWith(`Faltam ${120 - Number(feitas)} presenças.`));
++  await regua(p, `${onde}: ranking com a meta nova`);
++}
++
++module.exports = { conferirMudarAMeta, FRASES };

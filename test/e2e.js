@@ -17,6 +17,7 @@ const { conferirInstalarNoServidor } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
 const { conferirDesafio } = require("./e2e-desafio");
+const { conferirMudarAMeta } = require("./e2e-meta");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
@@ -402,6 +403,11 @@ async function subir() {
     const ctxTirar = await browser.newContext(celular);
     await tirarOPedroDaTurma(await ctxTirar.newPage(), (c) => srv.base + c, "tirar da turma");
     await ctxTirar.close();
+    // 11h. "Mudar a meta" do desafio do mês: o personal muda a meta no Painel e o ranking da Marina mostra a nova
+    // (test/e2e-meta.js). No fim: a meta vale pra turma inteira, e os de cima conferem a calculada
+    const ctxMeta = await browser.newContext(celular);
+    await conferirMudarAMeta(await ctxMeta.newPage(), (c) => srv.base + c, "mudar a meta");
+    await ctxMeta.close();
 
     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
     await conferirDemoEstatica({ browser });

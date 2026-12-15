@@ -15,6 +15,7 @@ const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
 const { conferirDesafio, conferirDesafioNoPainel } = require("./e2e-desafio");
+const { conferirMudarAMeta } = require("./e2e-meta");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
@@ -209,6 +210,10 @@ async function conferirDemoEstatica({ browser }) {
     // 9. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
     // No fim: grava no Pedro, que os de cima conferem
     await tirarOPedroDaTurma(p, (c) => app + c, "demonstração estática: tirar da turma");
+
+    // 10. "Mudar a meta" sem servidor: o personal muda a meta do mês e o ranking da Marina mostra a nova (test/e2e-meta.js).
+    // No fim: a meta vale pra turma inteira, e os de cima conferem a calculada
+    await conferirMudarAMeta(p, (c) => app + c, "demonstração estática: mudar a meta");
   } finally {
     await ctx.close();
     srv.parar();

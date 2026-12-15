@@ -64,3 +64,36 @@ test("banco de antes de tirar da turma no sql.js (o guardado na aba da demonstra
   const outra = abrir(":memory:", criarSqlite(SQL, () => db.exportar()).DatabaseSync);
   assert.deepEqual(turmaDe(outra), [{ id: 2, nome: "Bruno Reis" }]);
 });
+
+// a meta do mês (backlog: "Desafio do mês, pedaço 3") mora na tabela metas: o banco de antes dela ganha a tabela ao
+// abrir — no node:sqlite (o dados.db) e no sql.js (o guardado na aba da demonstração) —, vazia (vale a calculada)
+const metasDe = (db) => db.prepare("SELECT mes, presencas FROM metas ORDER BY mes").all().map((r) => ({ ...r }));
+
+test("banco de antes da meta do mês: ganha a tabela metas ao abrir, vazia, e abrir de novo guarda a que foi escolhida", () => {
+  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
+  const velho = new DatabaseSync(arq);
+  velho.exec(ALUNOS_DE_ANTES);
+  velho.close();
+  let db = abrir(arq);
+  assert.deepEqual(metasDe(db), []);
+  db.prepare("INSERT INTO metas (mes, presencas) VALUES ('2026-12', 120)").run();
+  db.close();
+  db = abrir(arq);
+  assert.deepEqual(metasDe(db), [{ mes: "2026-12", presencas: 120 }]);
+  db.close();
+});
+
+test("banco de antes da meta do mês no sql.js (o guardado na aba da demonstração): ganha a tabela metas", async () => {
+  const initSqlJs = require("sql.js");
+  const { criarSqlite } = require("../demo/sqlite-navegador");
+  const SQL = await initSqlJs();
+  const velho = new SQL.Database();
+  velho.exec(ALUNOS_DE_ANTES);
+  const bytes = velho.export();
+  velho.close();
+  const db = abrir(":memory:", criarSqlite(SQL, () => bytes).DatabaseSync);
+  assert.deepEqual(metasDe(db), []);
+  db.prepare("INSERT INTO metas (mes, presencas) VALUES ('2026-12', 120)").run();
+  const outra = abrir(":memory:", criarSqlite(SQL, () => db.exportar()).DatabaseSync);
+  assert.deepEqual(metasDe(outra), [{ mes: "2026-12", presencas: 120 }]);
+});

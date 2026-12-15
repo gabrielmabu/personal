@@ -151,6 +151,8 @@ const FRASES = {
 };
 // o teto do corpo de toda rota que não diz o seu
 const TETO_PADRAO = 10 * 1024;
+// o teto da meta do mês, que é só um número
+const TETO_META = 1024;
 
 // [método, caminho, quem pode, o que faz, teto do corpo] — quem pode: "livre"; "aluno", pela chave do link;
 // "personal", pela chave do painel; "plano", pela chave do painel e o aluno pelo número dele no painel
@@ -169,6 +171,8 @@ const ROTAS = [
   // a lista do Painel, com o desafio do mês da turma pro resumo do alto (a mesma soma do ranking da aluna); com a
   // turma vazia não há desafio ("0 de 0 presenças" não diz nada): a lista vem sem ele
   ["GET", "/api/personal/alunos", "personal", (db, c) => { const r = P.listarAlunos(db, c.agora); return r.alunos.length ? { ...r, desafio: T.desafioDaTurma(db, c.agora) } : r; }],
+  // "Mudar a meta" do desafio do mês: { meta } vale só no mês de hoje (lib/turma.js). O corpo é um número: teto de 1kb
+  ["POST", "/api/personal/desafio/meta", "personal", (db, c) => T.mudarMeta(db, c.corpo, c.agora), TETO_META],
   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
@@ -330,8 +334,12 @@ function somaDoDesafio(db, dia) {
   const linhas = db.prepare(`SELECT a.id, COUNT(d.dia) AS n FROM turma a
     LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND substr(d.dia, 1, 7) = ? AND d.dia <= ? GROUP BY a.id`).all(mes, dia);
   const presencas = linhas.reduce((t, l) => t + l.n, 0);
-  const meta = linhas.length * DESAFIO_POR_ALUNO;
-  const total = { mes: MESES[Number(mes.slice(5, 7)) - 1], ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, faltam: Math.max(0, meta - presencas) };
+  // a meta: a que o personal escolheu pra ESTE mês (tabela metas) ou, sem ela, a calculada
+  const calculada = linhas.length * DESAFIO_POR_ALUNO;
+  const escolhida = db.prepare("SELECT presencas FROM metas WHERE mes = ?").get(mes)?.presencas ?? null;
+  const meta = escolhida ?? calculada;
+  const total = { mes: MESES[Number(mes.slice(5, 7)) - 1], ano: Number(mes.slice(0, 4)), presencas, meta, meta_calculada: calculada, meta_escolhida: escolhida !== null,
+    alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, faltam: Math.max(0, meta - presencas) };
   return { linhas, total };
 }
 
@@ -352,7 +360,29 @@ function desafio(db, aluno, dia) {
 // a turma no grupo). Vem na lista do personal (GET /api/personal/alunos), que só abre com a chave do painel.
 function desafioDaTurma(db, agora) {
   const { total } = somaDoDesafio(db, hoje(agora));
-  return { ...total, frase: `A turma fez ${total.presencas} de ${total.meta} presenças em ${total.mes}.` };
+  const { mes, meta, meta_escolhida: escolhida } = total;
+  return {
+    ...total, frase: `A turma fez ${total.presencas} de ${meta} presenças em ${mes}.`,
+    frase_meta: `Meta de ${mes}: ${meta === 1 ? "1 presença" : `${meta} presenças`}, ${escolhida ? "escolhida por você" : `${DESAFIO_POR_ALUNO} por aluno da turma`}.`,
+  };
+}
+
+// "Mudar a meta", no Painel: { meta } vira a meta do desafio do mês de HOJE (no fuso do Brasil) — o caminho não recebe
+// mês, então a de um mês não vale pro outro, e o mês seguinte começa com a calculada. Uma por mês: mudar de novo troca.
+// Vem do campo do Painel (texto) ou de quem chama a API (número): só inteiro de 1 a 9999.
+const META_MAX = 9999;
+function mudarMeta(db, corpo, agora) {
+  const v = (corpo || {}).meta;
+  const texto = typeof v === "number" ? String(v) : typeof v === "string" ? v.trim() : null;
+  if (v == null || texto === "") return { erro: "Escreva a meta do mês: quantas presenças a turma vai somar.", status: 400 };
+  if (texto === null || (typeof v === "number" ? !Number.isInteger(v) && Number.isFinite(v) : !/^-?\d+$/.test(texto))) {
+    return { erro: "Escreva a meta só com números, sem vírgula, como 120.", status: 400 };
+  }
+  const n = Number(texto);
+  if (n < 1) return { erro: "A meta tem que ser de pelo menos 1 presença.", status: 400 };
+  if (!(n <= META_MAX)) return { erro: `A meta pode ser de no máximo ${META_MAX} presenças.`, status: 400 };
+  db.prepare("INSERT INTO metas (mes, presencas) VALUES (?, ?) ON CONFLICT(mes) DO UPDATE SET presencas = excluded.presencas").run(hoje(agora).slice(0, 7), n);
+  return { ok: true, desafio: desafioDaTurma(db, agora) };
 }
 
 // O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
@@ -416,7 +446,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   return { ok: true, vai, vao };
 }
 
-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, desafioDaTurma, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
+module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, desafioDaTurma, mudarMeta, META_MAX, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
 
 }],
 "lib/datas.js": [{}, function (module, exports, require) {
@@ -522,6 +552,13 @@ CREATE TABLE IF NOT EXISTS idas (
   atividade_id INTEGER NOT NULL REFERENCES atividades(id),
   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
   PRIMARY KEY (atividade_id, aluno_id)
+);
+-- a meta do desafio do mês que o personal escolheu ("2026-12" → 120 presenças): uma por mês, e só vale no mês dela.
+-- Mês sem linha aqui fica com a calculada (8 por aluno da turma, lib/turma.js). Num banco de antes dela, o CREATE
+-- TABLE IF NOT EXISTS acima já acrescenta a tabela, vazia (test/banco.test.js, no node:sqlite e no sql.js)
+CREATE TABLE IF NOT EXISTS metas (
+  mes TEXT PRIMARY KEY,
+  presencas INTEGER NOT NULL CHECK (presencas BETWEEN 1 AND 9999)
 );
 `;
 
@@ -1148,7 +1185,8 @@ const QUEM_ESCREVE = {
   [CHAVE_PERSONAL]: {
     prints: ["7a-atividade-marcada"],
     navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo",
-      "test/e2e-quem-foi.js: guarda quem foi à trilha"],
+      "test/e2e-quem-foi.js: guarda quem foi à trilha",
+      "test/e2e-meta.js: muda a meta do desafio do mês, que vale pra turma inteira (no fim do e2e e da demonstração estática, depois de todos que conferem o desafio)"],
   },
 };
 
@@ -1158,7 +1196,7 @@ const BOTOES_DOS_PRINTS = {
   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
-    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome"],
+    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]", "#corrigir-nome", "#mudar-meta"],
 };
 
 function semear(db, agora) {
