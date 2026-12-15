@@ -44,6 +44,17 @@ function cartaoMexida() {
   </section>`;
 }
 
+// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp
+const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l.join(""));
+function semResposta(a) {
+  const l = a.sem_resposta_nomes || [];
+  if (!l.length) return `<p class="suave" data-sem-resposta>Todos já responderam.</p>`;
+  return `<div class="pilha" data-sem-resposta>
+    <h4>${plural(l.length, "sem resposta", "sem resposta")}: ${esc(juntar(l))}</h4>
+    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario largo" data-nome="${esc(n)}" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">Lembrar ${esc(n)} no WhatsApp</a></li>`).join("")}</ul>
+  </div>`;
+}
+
 const avisados = (n) => (n === 0 ? "Ninguém tinha confirmado." : n === 1 ? "A pessoa que confirmou vê o aviso na tela dela." : `As ${n} pessoas que confirmaram veem o aviso na tela delas.`);
 
 // o formulário de correção, dentro do cartão: só o que muda (dia, hora, local), já com o de agora
@@ -81,6 +92,7 @@ function cartaoAtividade(a) {
       <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
       <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
       <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
+      ${semResposta(a)}
       ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
         <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
         <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>

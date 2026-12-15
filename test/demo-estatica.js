@@ -143,6 +143,10 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await p.waitForSelector("#conteudo:not([hidden])");
     // a lista é compacta: Corrigir só aparece ao abrir a atividade
     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-abrir-atividade]").tap();
+    // quem ainda não respondeu à corrida, com o lembrete pronto no WhatsApp (o Diego nunca responde na demonstração)
+    const semResp = p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-sem-resposta]");
+    const zapDiego = decodeURIComponent(((await semResp.getByRole("link", { name: "Lembrar Diego R. no WhatsApp" }).getAttribute("href").catch(() => "")) || "").split("?text=")[1] || "");
+    conferir(`demonstração estática: a corrida diz quem não respondeu, com o lembrete no WhatsApp ("${zapDiego}")`, /^\d+ sem resposta: .*Diego R\./.test(await semResp.locator("h4").innerText().catch(() => "")) && zapDiego.startsWith("Oi, Diego! Você vai na Corrida na praia, "));
     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
     await p.fill("#cor-hora", "09:00");
     // apoio de teste (o arredondamento): a correção aberta no cartão, como o dono vê no Pages, também passa na régua

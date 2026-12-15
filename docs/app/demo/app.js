@@ -173,7 +173,7 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
 module.exports = { criarApi, ROTAS };
 
 }],
-"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
+"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js","./nomes":"lib/nomes.js"}, function (module, exports, require) {
 "use strict";
 // O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
 const { hoje, diaMais, agoraTexto } = require("./datas");
@@ -183,11 +183,8 @@ const Cargas = require("./cargas");
 
 const DIAS_DO_RANKING = 30;
 
-// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): a turma se vê, mas não por inteiro.
-function nomeCurto(nome) {
-  const partes = String(nome).trim().split(/\s+/);
-  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
-}
+// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): lib/nomes.js.
+const { nomeCurto } = require("./nomes");
 
 const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
 
@@ -568,11 +565,12 @@ function randomBytes(n) {
 module.exports = { createHash, randomBytes };
 
 }],
-"lib/atividades.js": [{"./datas":"lib/datas.js"}, function (module, exports, require) {
+"lib/atividades.js": [{"./datas":"lib/datas.js","./nomes":"lib/nomes.js"}, function (module, exports, require) {
 "use strict";
 // As atividades extras do lado do personal: marcar uma (título, local, dia e hora, descrição) e ver quem vai,
 // quem disse que não vai e quantos ainda não responderam. O aluno vê e responde em lib/turma.js.
 const { agoraTexto, diaMais, hoje } = require("./datas");
+const { nomeCurto } = require("./nomes");
 
 const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
 
@@ -649,18 +647,32 @@ function desmarcar(db, id, agora) {
 // o que mudou desde o que a turma confirmou: null quando nada mudou
 const mudou = (a) => (a.quando_antes || a.local_antes ? { quando: !!a.quando_antes, local: !!a.local_antes } : null);
 
-// as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
+// as próximas atividades, com o nome inteiro de quem vai e de quem não vai, e quem ainda não respondeu (nem Vou nem
+// Não vou), com o primeiro nome e a inicial — pra o personal lembrar no WhatsApp (só o personal vê isso)
 function listar(db, agora) {
-  const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
   const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
+  const calados = db.prepare("SELECT a.nome FROM alunos a WHERE NOT EXISTS (SELECT 1 FROM confirmacoes c WHERE c.atividade_id = ? AND c.aluno_id = a.id) ORDER BY a.nome COLLATE NOCASE, a.id");
   const atividades = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes FROM atividades WHERE quando >= ? AND desmarcada = 0 ORDER BY quando, id").all(agoraTexto(agora)).map(({ quando_antes, local_antes, ...a }) => {
     const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
-    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
+    const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
+    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: semResposta.length, sem_resposta_nomes: semResposta };
   });
   return { atividades };
 }
 
 module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+
+}],
+"lib/nomes.js": [{}, function (module, exports, require) {
+"use strict";
+// No ranking, na lista de quem vai e na de quem não respondeu aparece só o primeiro nome e a inicial do sobrenome
+// ("Marina S."): a turma se vê, mas não por inteiro.
+function nomeCurto(nome) {
+  const partes = String(nome).trim().split(/\s+/);
+  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
+}
+
+module.exports = { nomeCurto };
 
 }],
 "lib/cargas.js": [{"./datas":"lib/datas.js","./plano":"lib/plano.js"}, function (module, exports, require) {

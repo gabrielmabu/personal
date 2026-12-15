@@ -221,3 +221,36 @@ test("banco de antes da correção de atividades ganha as colunas novas ao abrir
   db.close();
   assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
 });
+
+test("atividades do personal: quem ainda não respondeu (nem Vou nem Não vou), com o primeiro nome e a inicial, só com a chave do personal", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const p = extras(s, "personal-demo");
+  const corridaDe = async () => (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
+  // a corrida da demonstração: Pedro, Júlia e Carlos vão, Bianca não vai; os outros 7 da turma de 11 não responderam
+  let corrida = await corridaDe();
+  assert.deepEqual(corrida.sem_resposta_nomes, ["Camila T.", "Diego R.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Marina S.", "Rodrigo P."], "em ordem de nome, nada de quem respondeu");
+  assert.equal(corrida.sem_resposta, 7, "a conta é a da lista");
+  // quem responde sai da lista, com Vou ou com Não vou; trocar a resposta não devolve ninguém pra ela
+  const responder = (chave, vai) => fetch(`${s.base}/api/aluno/${chave}/atividades/${corrida.id}/presenca`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vai }) });
+  await responder("diego-demo", true);
+  await responder("demo", false);
+  await responder("demo", true);
+  corrida = await corridaDe();
+  assert.deepEqual(corrida.sem_resposta_nomes, ["Camila T.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Rodrigo P."]);
+  assert.equal(corrida.sem_resposta, 5);
+  // o aluno cadastrado depois de marcada a atividade também não respondeu
+  await fetch(`${s.base}/api/personal/alunos`, { method: "POST", headers: { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" }, body: JSON.stringify({ nome: "Ana Maria de Lima" }) });
+  assert.deepEqual((await corridaDe()).sem_resposta_nomes.slice(0, 2), ["Ana L.", "Camila T."]);
+  // a desmarcada (o pedal) não aparece com ninguém pra lembrar
+  assert.ok(!(await p.listar()).corpo.atividades.some((a) => a.titulo === "Pedal na orla"), "a desmarcada não aparece");
+  // sem a chave do personal (ou com a do aluno): 403, sem vazar um nome
+  for (const chave of [undefined, "errada", "demo"]) {
+    const r = await extras(s, chave).listar();
+    assert.equal(r.status, 403, `chave ${chave}`);
+    assert.doesNotMatch(JSON.stringify(r.corpo), /Camila|Fernanda|Gustavo/, `chave ${chave}`);
+  }
+  // e a tela da aluna não ganha a lista: quem não respondeu é coisa do personal
+  const daAluna = (await doAluno(s, "pedro-demo")).find((a) => a.titulo === "Corrida na praia");
+  assert.ok(!("sem_resposta_nomes" in daAluna) && !/Camila|Fernanda|Gustavo/.test(JSON.stringify(daAluna)), "a aluna não vê quem não respondeu");
+  await s.fechar();
+});

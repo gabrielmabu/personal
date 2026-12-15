@@ -609,6 +609,26 @@
             "esperar": "#form-correcao"
           }
         ]
+      },
+      {
+        "arquivo": "7c-atividade-sem-resposta.jpg",
+        "nome": "Atividades extras do personal — quem ainda não respondeu, com o lembrete no WhatsApp",
+        "aparelho": "celular",
+        "momento_de": "Atividades extras do personal",
+        "passos": [
+          {
+            "ir": "/personal/atividades#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "[data-abrir-atividade]"
+          },
+          {
+            "rolar_ate": "[data-sem-resposta] h4"
+          }
+        ]
       }
     ],
     "fuso_horas": -3

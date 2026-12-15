@@ -10,6 +10,7 @@ const { conferirDemoEstatica } = require("./demo-estatica");
 const { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai } = require("./e2e-atividades");
 const { conferirComoFoiOTreino } = require("./e2e-como-foi");
 const { conferirAtualizado } = require("./e2e-atualizado");
+const { conferirSemRespostaNaCorrida, conferirSemRespostaNaTrilha } = require("./e2e-sem-resposta");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -507,6 +508,7 @@ async function ilustracao(p, sel, tela) {
     const textoCorrida = await corridaP.innerText();
     conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 8 sem resposta"));
     conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
+    await conferirSemRespostaNaCorrida(r, conferir, LARGURA);
     await regua(r, "atividades do personal");
     await r.tap("#marcar");
     conferir("atividades: sem título, diz o que fazer", (await texto(r, "#erro-atividade")) === "Escreva o título da atividade (ex.: Corrida na praia).");
@@ -529,6 +531,7 @@ async function ilustracao(p, sel, tela) {
     await abrirTrilha();
     conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 13 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
     conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
+    await conferirSemRespostaNaTrilha(r, conferir, "antes de responder", 13, true);
     await regua(r, "atividades depois de marcar");
     await r.goto(link);
     await r.waitForSelector("#conteudo:not([hidden])");
@@ -541,6 +544,7 @@ async function ilustracao(p, sel, tela) {
     await r.waitForSelector("#conteudo:not([hidden])");
     await abrirTrilha();
     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 12 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
+    await conferirSemRespostaNaTrilha(r, conferir, "depois do Vou da Rafaela", 12, false);
     // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
     await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
     await r.waitForSelector("#form-correcao");
