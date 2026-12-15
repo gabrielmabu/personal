@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T00:40:40.497Z",
+  "atualizado": "2026-12-15T00:47:50.301Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 29,
+      "rodadas": 30,
       "pastas": [
+        "2026-12-14-2147-dev",
         "2026-12-14-2140-dev",
         "2026-12-14-2127-dev",
         "2026-12-14-2122-dev",
@@ -52,9 +53,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "\"Atualizado agora\" e o aviso sem conexão no Plano e no Ranking",
-        "data": "2026-12-15T00:40:19.463Z",
-        "pasta": "2026-12-14-2140-dev",
+        "titulo": "Um aluno da demonstração por momento de print que grava",
+        "data": "2026-12-15T00:47:28.941Z",
+        "pasta": "2026-12-14-2147-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -62,8 +63,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 12,
+      "rodadas": 13,
       "pastas": [
+        "2026-12-14-2147-dev",
         "2026-12-14-2114-dev",
         "2026-12-14-2102-dev",
         "2026-12-14-2042-dev",
@@ -78,9 +80,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "\"Como foi o treino?\" depois do check-in, e quem achou pesado demais no Painel",
-        "data": "2026-12-15T00:14:16.678Z",
-        "pasta": "2026-12-14-2114-dev",
+        "titulo": "Um aluno da demonstração por momento de print que grava",
+        "data": "2026-12-15T00:47:28.941Z",
+        "pasta": "2026-12-14-2147-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

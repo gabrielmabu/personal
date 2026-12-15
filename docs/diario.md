@@ -2,6 +2,60 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:55 — Um aluno da demonstração por momento de print que grava (mapa dos alunos, passo 2)
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta
+  `docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`, passo 2).
+  - Cinco alunos novos na demonstração (`lib/demo.js` → `TURMA`), um por momento de print que gravava num aluno já
+    usado, cada um semeado no estado de que o momento precisa: **Lucas Ferreira** (`2b`, o "Vou" na corrida — a
+    Marina, das telas principais, não recebe mais nenhum print que grava), **Fernanda Castro** (`2f`, já com a
+    presença de hoje: o "Como foi o treino?" não depende mais do `2a` do Carlos), **Rodrigo Pires** (`6a`, plano
+    salvo), **Camila Torres** (`6e`, link novo) e **Gustavo Moura** (`6d`, sem plano: fez uma aula experimental, com
+    presença sem treino, e o personal copia o plano da Marina). A Rafaela, que o `5a` cadastra, passou a ser o aluno
+    12 e nenhum momento depois grava nela.
+  - `QUEM_ESCREVE` refeito: cada aluno com no máximo um momento de print, nenhum na `demo`. O teste "os alunos com
+    conflito nos prints" agora exige a lista **vazia** (eram os 5 de antes) e cai na versão anterior; o teste do mapa
+    ganhou o caso "momento novo no aluno que o `5a` cadastra".
+  - Teste novo (`test/demo.test.js`): cada aluno de print começa no estado do momento dele (a Fernanda com a presença
+    de hoje e sem resposta, o Lucas sem responder a corrida, o Gustavo sem plano, os outros com 3 treinos, nenhum
+    "sumiu"), os momentos `6a`/`6e`/`6d` apontam pro número certo no painel, e o `6d` escolhe a Marina na lista.
+- **A escolha (turma maior, não outra turma):** pensei em pôr os alunos de print noutra turma/personal pra não
+  aparecerem no Painel e no Ranking, mas o banco não tem turma nem personal no aluno (`alunos` não tem
+  `personal_id`, e as atividades são de todos): separar seria o app de vários personais pela metade, com risco de a
+  corrida contar quem não é da turma. Fiquei com a mesma turma, de 11 — o tamanho comum de uma turma de personal — e
+  semeei os cinco pra mexerem o mínimo: **uma presença cada, de 2 a 5 dias atrás** (a Fernanda, hoje), então ficam
+  todos empatados em **7º**, no fim do ranking, sem mudar a posição, a sequência nem o recorde de ninguém, e nenhum
+  vira "há N dias sem treinar" nem sobe pro alto do Painel como "ainda não treinou".
+- **Cada número que mudou, e por quê:**
+  - "Seus alunos (6)" → **(11)** e o resumo "6 alunos · …" → **"11 alunos · …"** (e2e, demonstração estática) e a
+    lista do painel com **11** linhas: os 5 alunos novos. Depois do cadastro, "(7)" → **"(12)"**.
+  - Ranking da demonstração (`test/servidor.test.js`, lista exata): as 6 linhas de antes iguais (Pedro 1º com 10 …
+    Diego 6º com 2) e **mais 5 linhas, em 7º com 1 presença** (Camila T., Fernanda C., Gustavo M., Lucas F., Rodrigo
+    P., em ordem de nome). Sequências: as 6 de antes iguais, Fernanda **1** (treinou hoje), os outros 4 **0**. Recorde
+    continua da Júlia, 6 dias. `lista.length` do banco guardado na aba: 6 → **11**.
+  - Painel (`test/personal.test.js`): os dias sem treinar ganharam Camila 5, Fernanda 0, Gustavo 2, Lucas 4, Rodrigo 3
+    (as 6 de antes iguais); "como foi" ganhou os 5 com `null`; quem treinou hoje antes de qualquer presença: de
+    "ninguém" → **só a Fernanda**, e depois da Marina e do Pedro → **Fernanda, Marina e Pedro**.
+  - "Sem resposta" nas atividades: com 11 alunos, 3 → **8** (servidor: 2 vão, 1 não vai); no e2e, com a Rafaela e o
+    Tiago cadastrados (13 alunos), a corrida 3 → **8**, a trilha nova 8 → **13** e, depois do Vou da Rafaela, 7 → **12**.
+  - Na API pedido por pedido (`test/demo.test.js`), a Rafaela cadastrada é o aluno **12** (era 7): o plano salvo e o
+    "copiar de" apontam pra ela.
+  - Nos prints: o `5-personal` diz "11 alunos · 3 treinaram hoje" (Bianca e Carlos pelos prints, e a Fernanda); o
+    `3-ranking` tem 11 linhas; o `2c` e o `7-atividades` contam o Lucas na corrida, não mais a Marina.
+- **Apoio (teste):** achou que o `6d` escolhia o aluno de onde copiar **pela posição** na lista (`escolher` com o
+  índice 5): com a turma nova o 5º virou a Fernanda, sem nada cair. Agora é o índice 8 e o teste confere que é a
+  Marina (atrito anotado: a captura só escolhe por índice). Nenhum defeito do app. Medi em 327px: nenhum texto
+  cortado nem rolagem lateral nos 22 prints.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → "Seus alunos (11)"; e
+  https://gabrielmabu.github.io/personal/app/a/demo/ranking → os cinco novos no fim, em 7º.
+- **Portão:** `PASSA — 2026-12-14-2147-dev: nada piorou em relação a 2026-12-14-2140-dev` (testes do servidor
+  66 → 67, conferências no navegador 232; acessibilidade, contraste, toque, textos cortados, rolagem lateral, rotas
+  sem teste e arquivos acima de 600 linhas em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# tests 67`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`), `tudo verde`. Commit da entrega: `61d95ef`; o registro, o backlog, o diário e os atritos no commit
+  desta entrada. Maior `.test.js`: `servidor.test.js` com 470 linhas; `e2e.js` segue com 780.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:45 — "Atualizado agora" e o aviso sem conexão no Plano e no Ranking
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta `docs/decisoes/2026-12-15-0040-design-atualizado-agora.md`).

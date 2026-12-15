@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:47 — Dev + Teste: Um aluno da demonstração por momento de print que grava
+
+Commit `b1f0d49 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Os 5 alunos da demonstração com conflito nos prints (a Marina com o Vou da 2b; Carlos, Diego e Bianca com dois momentos; o aluno 7 só depois do 5a)
+- Teste: o 6d escolhia o aluno de onde copiar pela posição na lista (o 5º), que muda de pessoa quando a turma muda — agora um teste confere que é a Marina
+
+**Implementado**
+
+- Cinco alunos novos na demonstração (Lucas, Fernanda, Rodrigo, Camila e Gustavo), cada um semeado no estado do seu momento, e os momentos 2b, 2f, 6a, 6e e 6d passam pra eles
+- O teste dos conflitos exige a lista vazia, e um teste novo confere o estado de cada aluno de print
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → Seus alunos (11): os cinco novos no fim do Ranking, em 7º
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2772 linhas · maior arquivo public/plano.js (283) · 67 testes do servidor · 232 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +94 −48 em 8 arquivo(s) ([o que mudou](2026-12-14-2147-dev/mudancas.diff))
+
+<img src="2026-12-14-2147-dev/2f-plano-como-foi.jpg" width="160" alt="Plano de treinos — depois de responder Como foi o treino?"> <img src="2026-12-14-2147-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-2147-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-2147-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-14-2147-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2147-dev/6a-plano-salvo.jpg" width="160" alt="Montar o plano do aluno — depois de pôr um exercício e salvar"> <img src="2026-12-14-2147-dev/6d-copiar-plano.jpg" width="160" alt="Montar o plano do aluno — depois de copiar o plano de outro aluno"> <img src="2026-12-14-2147-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-14-2147-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local">
+
 ## 2026-12-14 21:40 — Dev + Produto: "Atualizado agora" e o aviso sem conexão no Plano e no Ranking
 
 Commit `cbc894a (a rodada sobe no commit seguinte)`

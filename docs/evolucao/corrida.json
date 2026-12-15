@@ -869,6 +869,24 @@
    "apoio": "teste",
    "item": "(arquitetura) Um mapa dos alunos da demonstração, passo 2",
    "rodada": 21
+  },
+  {
+   "hora": "2026-12-15T00:42:46.718Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio a rotina, o mapa e rodo o loop verificar pra ver se a main está verde",
+   "rodada": 21
+  },
+  {
+   "hora": "2026-12-15T00:44:52.529Z",
+   "tipo": "passo",
+   "texto": "Passo 2: cinco alunos de print a mais na demonstração (um por momento que grava) e os momentos 2b, 2f, 6a, 6e e 6d passam pra eles",
+   "rodada": 21
+  },
+  {
+   "hora": "2026-12-15T00:46:52.831Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar com os prints, portão, demonstração, diário e commit",
+   "rodada": 21
   }
  ],
  "anteriores": [
@@ -889,5 +907,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:42:21.772Z"
+ "atualizado": "2026-12-15T00:46:52.831Z"
 }
