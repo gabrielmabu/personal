@@ -977,6 +977,22 @@
    "tipo": "passo",
    "texto": "Verifico de novo, faço o commit e o push",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:33:06.535Z",
+   "tipo": "fim_rodada",
+   "texto": "Desafio do mês, pedaço 3: o personal muda a meta; teste: virada do mês e metas inválidas",
+   "commit": "e71bc1e",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 194471,
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T14:33:06.609Z",
+   "tipo": "fim",
+   "motivo": "pausada pelo dono (créditos); backlog ainda tem pedaços 4 e 5 do desafio do mês",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -1006,5 +1022,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T14:32:00.280Z"
+ "atualizado": "2026-12-15T14:33:06.609Z"
 }
