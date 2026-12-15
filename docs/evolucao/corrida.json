@@ -809,6 +809,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, npm run demo e registrar a rodada com os prints",
    "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T00:33:15.779Z",
+   "tipo": "fim_rodada",
+   "texto": "Mapa dos alunos da demonstração (passo 1) + juiz cego: 4 não atendem (o ícone por tipo acertou)",
+   "commit": "1650e1f",
+   "portao": "PASSA",
+   "pra_ver": "https://github.com/gabrielmabu/personal/blob/main/lib/demo.js",
+   "tokens": 484961,
+   "rodada": 19
   }
  ],
  "anteriores": [
@@ -829,5 +839,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:26:50.623Z"
+ "atualizado": "2026-12-15T00:33:15.779Z"
 }
