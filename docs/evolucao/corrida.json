@@ -701,6 +701,12 @@
    "apoio": "teste",
    "item": "\"Como foi o treino?\" depois do check-in",
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T00:07:31.839Z",
+   "tipo": "passo",
+   "texto": "Lendo instruções, backlog e diário pra começar o 'Como foi o treino?'",
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -721,5 +727,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:07:16.530Z"
+ "atualizado": "2026-12-15T00:07:31.839Z"
 }
