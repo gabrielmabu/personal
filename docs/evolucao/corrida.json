@@ -659,6 +659,30 @@
    "tipo": "passo",
    "texto": "Lendo a rotina, o backlog e a proposta do teste do servidor em pedaços",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:04:24.173Z",
+   "tipo": "passo",
+   "texto": "Passo 1: verificar a sanidade da main e contar os testes antes de mover",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:04:45.400Z",
+   "tipo": "passo",
+   "texto": "Passo 2: plano e painel do personal movidos pra test/plano.test.js e test/personal.test.js; rodando o verificar",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:05:37.835Z",
+   "tipo": "passo",
+   "texto": "Apoio de produto: pesquisa no ramo e os próximos itens do backlog",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:05:51.057Z",
+   "tipo": "passo",
+   "texto": "Passo 3: registrar a rodada e passar pelo portão",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -679,5 +703,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:04:16.824Z"
+ "atualizado": "2026-12-15T00:05:51.057Z"
 }

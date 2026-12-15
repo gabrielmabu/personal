@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:05 — Dev + Produto: O teste do servidor em pedaços, passos 2 e 3: o plano e o painel do personal em arquivos próprios
+
+Commit `cdececf (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- test/servidor.test.js tinha 799 linhas e era aberto por toda rodada de dev; o plano e o painel do personal moram em blocos separados com ajudantes próprios
+- Produto: a Prioridade alta ficou vazia com estes dois; o 'Como foi o treino?' (escala Leve / Na medida / Pesado demais, que o personal vê no painel) sobe pra alta, e entra a ideia de lembrar pelo WhatsApp quem não respondeu à atividade extra (o sem-resposta é o problema que as ferramentas de grupo atacam com RSVP e lembrete)
+
+**Implementado**
+
+- os 10 testes do plano, da cópia e da carga no editor em test/plano.test.js
+- os 8 do cadastro, da lista, do link novo e da PERSONAL_CHAVE em test/personal.test.js (agora com 10)
+- test/servidor.test.js 799 -> 387 linhas, só o aluno; 60 testes antes e depois, só cabeçalhos novos, nenhuma asserção mexida
+
+**Pra ver no app:** Sem mudança na tela (refatoração de teste): o app segue igual em https://gabrielmabu.github.io/personal/app/ ; a prova está em test/plano.test.js e test/personal.test.js
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2559 linhas · maior arquivo public/plano.js (283) · 60 testes do servidor · 203 conferências no navegador · 18 rotas (0 sem teste aparente)
+
+**Código:** +2 −2 em 1 arquivo(s) ([o que mudou](2026-12-14-2105-dev/mudancas.diff))
+
+<img src="2026-12-14-2105-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2105-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 21:02 — Dev + Teste: Um ícone por tipo de atividade, e ilustração na confirmação
 
 Commit `3a0f5cc (a rodada sobe no commit seguinte)`

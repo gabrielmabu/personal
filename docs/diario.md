@@ -2,6 +2,35 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:20 — O teste do servidor em pedaços, passos 2 e 3 + os próximos itens do produto
+
+- **O que entrou:** os dois primeiros itens abertos da Prioridade alta, os passos 2 e 3 da proposta
+  `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`, na mesma rodada (é o mesmo tipo de
+  mudança). Os 10 testes do plano, da cópia do plano e da carga no editor (com `plano`, `ex`, `copiar` e
+  `fotoDoPlano`) foram pra `test/plano.test.js`; os 8 do painel do personal (a página, o cadastro, quem treinou hoje,
+  o hash da chave, nome vazio/longo, sem a chave, o link novo e a `PERSONAL_CHAVE`) foram pro fim de
+  `test/personal.test.js`, que já tinha os 2 de "quem sumiu". O `test/servidor.test.js` fica só com o aluno:
+  **799 → 387 linhas** (o item dizia 768, mas duas rodadas depois do passo 1 puseram mais 31). Cópia literal: a
+  comparação das linhas ordenadas de antes e de depois só difere nos cabeçalhos (`"use strict"`, comentário e os
+  `require`), nenhuma asserção mexida. Testes do servidor: **60 antes, 60 depois** (o item dizia 56, número de
+  quando a proposta foi escrita). Nenhum `.test.js` passa de 600 linhas (o maior é o `servidor.test.js`, 387).
+- **Pra ver:** nada muda na tela (a exceção da rotina: refatoração de teste). O app segue igual em
+  https://gabrielmabu.github.io/personal/app/ ; a mudança está em `test/plano.test.js` e `test/personal.test.js`.
+- **Apoio (produto):** com os dois passos feitos, a Prioridade alta ficaria vazia. Busquei reclamações de 2026
+  contra apps do ramo (Reclame Aqui: o aluno que só vê a ficha se o personal liberar, treino antigo que não se edita
+  — os dois o app já resolve) e o que as ferramentas de grupo fazem com a confirmação (acompanhar quem respondeu e
+  lembrar quem não respondeu). Mudou no backlog: **"Como foi o treino?" subiu de Ideias pra Prioridade alta**, com
+  "Serve:" (tarefas 1 e 4) e "Pronto quando:" (servidor aceita só as 3 respostas, uma por dia, só com presença; o
+  personal vê "achou pesado demais" no Painel; exemplo na demonstração). Nas Ideias, o **Desafio do mês** ganhou
+  "Serve:", "Deu certo se:" e fonte, e entrou **"Lembrar no WhatsApp quem não respondeu à atividade"** (link
+  `wa.me`, grátis, sem chave; tarefa 3).
+- **Portão:** `PASSA — 2026-12-14-2105-dev: nada piorou em relação a 2026-12-14-2102-dev` (testes do servidor 60,
+  conferências no navegador 203, arquivos acima de 600 linhas 0, acessibilidade, toque, textos cortados, rolagem
+  lateral e rotas sem teste em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# tests 60`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`), `tudo verde`. Commit da entrega: `cdececf`; o backlog, o diário e a evolução no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:05 — Um ícone por tipo de atividade, e ilustração na confirmação
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, a proposta
