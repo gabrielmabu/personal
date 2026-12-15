@@ -665,6 +665,12 @@
    "apoio": "teste",
    "item": "A mensagem do WhatsApp ensina a pôr o app na tela inicial",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:21:18.940Z",
+   "tipo": "passo",
+   "texto": "Leio a rotina, o backlog e o diário e confiro a sanidade",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -694,5 +700,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:21:00.689Z"
+ "atualizado": "2026-12-15T10:21:18.940Z"
 }
