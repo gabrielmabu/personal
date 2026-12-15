@@ -1,17 +1,18 @@
 {
-  "atualizado": "2026-12-15T16:11:43.329Z",
+  "atualizado": "2026-12-15T16:30:57.406Z",
   "mesas": [
     {
       "papel": "Dono",
       "faz": "O que o dono pediu, feito na conversa com ele (Montagem entra aqui).",
-      "rodadas": 1,
+      "rodadas": 2,
       "pastas": [
+        "2026-12-15-1330-dono",
         "2026-12-14-1033-montagem"
       ],
       "ultima": {
-        "titulo": "Treino em Dia: plano de treinos, ranking de presença com check-in e a corrida na praia",
-        "data": "2026-12-14T13:33:15.246Z",
-        "pasta": "2026-12-14-1033-montagem",
+        "titulo": "Estudo do ramo: o que os apps de personal trainer oferecem, e o que o Treino em Dia tem com prova",
+        "data": "2026-12-15T16:30:29.155Z",
+        "pasta": "2026-12-15-1330-dono",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -116,8 +117,9 @@
     {
       "papel": "Produto",
       "faz": "Pesquisa o que falta no produto e põe no backlog com o critério de pronto.",
-      "rodadas": 6,
+      "rodadas": 7,
       "pastas": [
+        "2026-12-15-1330-dono",
         "2026-12-14-2140-dev",
         "2026-12-14-2105-dev",
         "2026-12-14-2034-dev",
@@ -126,9 +128,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "\"Atualizado agora\" e o aviso sem conexão no Plano e no Ranking",
-        "data": "2026-12-15T00:40:19.463Z",
-        "pasta": "2026-12-14-2140-dev",
+        "titulo": "Estudo do ramo: o que os apps de personal trainer oferecem, e o que o Treino em Dia tem com prova",
+        "data": "2026-12-15T16:30:29.155Z",
+        "pasta": "2026-12-15-1330-dono",
         "print": "1-inicio.jpg"
       },
       "placar": null

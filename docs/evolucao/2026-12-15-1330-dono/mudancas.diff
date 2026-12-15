@@ -1,0 +1,391 @@
+diff --git a/CLAUDE.md b/CLAUDE.md
+index da8c29a..61e0cc0 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -18,6 +18,7 @@ Este projeto é desenvolvido por um **time de agentes em loop** (a pasta `loop/`
+ | `loop/` | o motor do loop (não edite: `npx github:gabrielmabu/loop atualizar` troca ele) |
+ | `docs/decisoes/atritos-do-loop.md` | **o que travou no loop** (instrução que faltou, comando que falhou, regra contraditória): uma linha por atrito, com o comando e a mensagem. No fim da corrida, `node loop/cli.js contribuir atritos` devolve isso ao repositório do loop |
+ | `loop.config.json` | tudo que é deste projeto: produto, comandos verdes, como ver o app, régua de design |
++| `docs/capacidades.json` | **o estudo do ramo**: o que os apps de personal oferecem, em quantos, e o que este app tem COM PROVA nos testes. `node loop/cli.js capacidades --tabela` dá a cobertura e a ordem do que falta |
+ | `docs/visao.md` | a visão — do dono, os agentes não mudam |
+ | `docs/backlog.md`, `docs/diario.md`, `docs/decisoes/` | o que vem, o que foi feito (com prova) e as propostas |
+ | `docs/evolucao/` | prints e números de cada rodada; no app em `/evolucao`, com a corrida ao vivo no alto |
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 79e19aa..2dca94e 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -54,6 +54,10 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-15, commit desta entrada; `POST /api/personal/desafio/meta` em `lib/rotas.js`, só com a chave do personal e teto de 1kb, e `mudarMeta()` em `lib/turma.js` guardam a meta do mês de hoje (fuso do Brasil) na tabela nova `metas`, que o banco antigo ganha ao abrir no node:sqlite e no sql.js; `somaDoDesafio()` usa a escolhida ou a calculada, no Painel e no ranking; o cartão "Desafio de dezembro" no Painel com "Mudar a meta" e as recusas em frase inteira; print `5b-mudar-meta.jpg` de página inteira, sem gravar; `test/desafio.test.js` +3, `test/banco.test.js` +2 e `test/e2e-meta.js` a 327px no servidor e no Pages, que caíam sem a entrega) Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel ("Meta de dezembro: 88 presenças", "Mudar a meta"); sem meta escolhida, vale a calculada. Serve: tarefa 2. Pronto quando: o teste do servidor guarda a meta só com a chave do personal, recusa meta vazia, zero, negativa ou acima de 9999 com a frase inteira, e a do mês seguinte volta à calculada; o e2e muda a meta a 327px e o ranking da aluna mostra a nova.
+ - [x] (2026-12-15, commit desta rodada; `desafio_hoje` no plano, a mesma soma do ranking; guia web: `accessibility` — a frase entra no `<main>` que já é a região viva, sem outra `role="status"`) Desafio do mês, pedaço 4: no Plano de treinos, depois do check-in, a aluna vê quanto a presença dela ajudou ("Sua presença de hoje levou a turma a 34 de 88 no desafio de dezembro."). Serve: tarefa 2. Pronto quando: o e2e marca a presença a 327px e vê a frase inteira com a soma um a mais, no servidor e no Pages.
+ - [ ] Desafio do mês, pedaço 5: meta batida — quando a soma chega na meta, o Ranking e o Painel trocam a frase por "A turma bateu a meta de dezembro: 90 de 88 presenças!", e o mês seguinte começa do zero. Serve: tarefa 2. Pronto quando: o teste do servidor marca a meta batida exatamente quando a soma alcança a meta e zera no dia 1º do mês seguinte (no fuso do Brasil); o e2e vê a frase a 327px.
++- [ ] (produto) Como fazer cada exercício, pedaço 1: no Montar o plano, o personal escreve o passo a passo do exercício (até 3 frases) e pode colar o link de um vídeo dele; no Plano de treinos, o aluno toca em "Como fazer" no exercício e vê o passo a passo e o link. Serve: tarefa 1. Pronto quando: o teste do servidor guarda e devolve o passo a passo e recusa link que não seja https; o e2e a 327px abre "Como fazer" no supino e vê o texto inteiro — e a prova entra em `docs/capacidades.json` (`demonstracao-exercicio`, parcial). Estudo: `docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md` (10 de 10 apps têm; 1 reclamação).
++- [ ] (produto) Registro do treino, pedaço 1: no Plano de treinos, o aluno marca cada série feita ("3 de 4 séries") e o personal vê no Painel quanto do treino de hoje a aluna fez. Serve: tarefa 1. Pronto quando: o teste do servidor guarda as séries do dia por exercício; o e2e a 327px marca 3 séries do supino e o Painel diz "fez 3 de 4 séries do supino" — e `registro-do-treino` vira tem em `docs/capacidades.json`, com a prova. Estudo: 10 de 10 apps.
++- [ ] (produto) Evolução da carga: no Plano de treinos, o exercício com carga anotada mostra as últimas anotações em ordem (data e carga) e uma linha simples de subida, feita em SVG na própria página. Serve: tarefa 1. Pronto quando: o e2e a 327px vê 3 anotações do supino em ordem e o gráfico com nome pro leitor de tela — e `progresso-em-grafico` vira tem com a prova. Estudo: 9 de 10 apps.
++- [ ] (produto) Recado do personal no plano: no Montar o plano, o personal escreve um recado curto pro aluno; no Plano de treinos ele aparece no alto, com a data. Primeiro pedaço da conversa aluno ↔ personal (9 de 10 apps), sem serviço de fora. Serve: tarefa 1. Pronto quando: o teste do servidor guarda e devolve o recado só com a chave do personal; o e2e a 327px vê o recado inteiro no plano — e `mensagens` vira parcial com a prova.
+ 
+ ## Prioridade média
+ 
+diff --git a/loop.config.json b/loop.config.json
+index a85137c..9ee2765 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -10,7 +10,8 @@
+         "Confirmação de presença nas atividades extras programadas (ex.: corrida na praia)"
+       ],
+       "_fonte": "pedido do dono no chat da sessão de 14/12/2026"
+-    }
++    },
++    "capacidades": "docs/capacidades.json"
+   },
+   "projeto": {
+     "repositorio": "gabrielmabu/personal",
+diff --git a/loop/cli.js b/loop/cli.js
+old mode 100755
+new mode 100644
+index 45761cd..97942a4
+--- a/loop/cli.js
++++ b/loop/cli.js
+@@ -14,6 +14,7 @@
+ //   registrar <args>           prints, saúde, design e o registro da rodada (o antigo "evolucao")
+ //   juiz <args>                o juiz cego: --preparar, --gravar, --desempate, --gravar-desempate
+ //   portao [pasta]             PASSA ou VOLTA PRO DEV, comparando com a rodada anterior
++//   capacidades [--tabela]     o estudo do ramo contra os testes: cobertura, o que não tem prova e o que falta, na ordem
+ //   corrida <tipo> [--…]       o diário de bordo da corrida (inicio, rodada, passo, fim_rodada, fim) + o custo medido;
+ //                              grava em docs/evolucao/corrida.json e manda pro painel publicado (/corrida)
+ //   mcp                        o servidor MCP (stdio), pra qualquer agente chamar o loop
+@@ -21,7 +22,7 @@ const path = require("node:path");
+ const fs = require("node:fs");
+ const { spawnSync } = require("node:child_process");
+ 
+-const ARQUIVOS = { site: "site.js", init: "init.js", atualizar: "init.js", doutor: "doutor.js", corrida: "corrida.js", vigia: "vigia.js", contribuir: "contribuir.js", verificar: "verificar.js", registrar: "evolucao.js", juiz: "juiz.js", portao: "portao.js", mcp: "mcp.js" };
++const ARQUIVOS = { site: "site.js", init: "init.js", atualizar: "init.js", doutor: "doutor.js", corrida: "corrida.js", vigia: "vigia.js", contribuir: "contribuir.js", verificar: "verificar.js", registrar: "evolucao.js", juiz: "juiz.js", portao: "portao.js", mcp: "mcp.js", capacidades: "capacidades.js" };
+ 
+ function config(raiz = process.cwd()) {
+   try { return JSON.parse(fs.readFileSync(path.join(raiz, "loop.config.json"), "utf8")); }
+@@ -69,7 +70,7 @@ if (require.main === module) {
+       for (const n of [p.entrega, p.apoio].filter(Boolean)) console.log(`\n────── ${n} (loop/papeis/${n}.md) ──────\n${textoDoPapel(n) || "(papel sem texto: escreva loop/papeis/" + n + ".md)"}`);
+       process.exit(0);
+     }
+-    if (!ARQUIVOS[comando]) { console.error("uso: node loop/cli.js init \"<nicho>\" | atualizar | doutor | proxima | papel | verificar | registrar … | juiz … | portao [pasta] | corrida <tipo> … | vigia | site | contribuir atritos|nicho | mcp"); process.exit(2); }
++    if (!ARQUIVOS[comando]) { console.error("uso: node loop/cli.js init \"<nicho>\" | atualizar | doutor | proxima | papel | verificar | registrar … | juiz … | portao [pasta] | capacidades [--tabela] | corrida <tipo> … | vigia | site | contribuir atritos|nicho | mcp"); process.exit(2); }
+     const r = spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", "--disable-warning=UNDICI-EHPA", path.join(__dirname, ARQUIVOS[comando]), ...(comando === "atualizar" ? ["atualizar"] : []), ...resto],
+       // o print das referências vai pelo serviço de fora (o navegador direto costuma ser barrado em nuvem) — só no registrar:
+       // os outros comandos (o verificar roda os testes do projeto) não podem herdar isso
+diff --git a/loop/evolucao.js b/loop/evolucao.js
+index 82704ec..005c066 100644
+--- a/loop/evolucao.js
++++ b/loop/evolucao.js
+@@ -137,6 +137,8 @@ function horaBR(iso) {
+ // este script não sabe qual é o app, quais são as rotas nem os dados de demonstração (contrato 6 do PROTOCOLO).
+ const lerConfig = () => { try { return JSON.parse(fs.readFileSync(path.join(RAIZ_REPO, "loop.config.json"), "utf8")); } catch { return {}; } };
+ const medirSaude = (raiz) => require(path.join(__dirname, "saude.js")).medirSaude(raiz, lerConfig().saude);
++// as capacidades do ramo (o estudo em produto.capacidades) contra os testes: a régua de produto (capacidades.js)
++const medirProduto = (raiz) => require(path.join(__dirname, "capacidades.js")).medirCapacidades(raiz, lerConfig());
+ async function tirarPrints(raiz, destino, design) {
+   const { capturar } = require(path.join(__dirname, "captura.js"));
+   const { medirDesign } = require(path.join(__dirname, "critico", "design.js"));
+@@ -254,6 +256,7 @@ function rodadaGravada(x) {
+     const f = rodadaGravada(a["medir-pasta"]);
+     const r = JSON.parse(fs.readFileSync(f, "utf8"));
+     r.saude = medirSaude(a.raiz ? path.resolve(a.raiz) : RAIZ_REPO);
++    r.produto = medirProduto(a.raiz ? path.resolve(a.raiz) : RAIZ_REPO);
+     fs.writeFileSync(f, JSON.stringify(r, null, 2) + "\n");
+     return refazerIndice();
+   }
+@@ -314,6 +317,7 @@ function rodadaGravada(x) {
+     identificado: lista(a.identificado), implementado: lista(a.implementado),
+     pra_ver: typeof a["pra-ver"] === "string" ? a["pra-ver"] : null, prints,
+     saude: medirSaude(a.raiz ? path.resolve(a.raiz) : RAIZ_REPO),
++    produto: medirProduto(a.raiz ? path.resolve(a.raiz) : RAIZ_REPO),
+     design,
+   };
+   fs.writeFileSync(path.join(destino, "rodada.json"), JSON.stringify(rodada, null, 2) + "\n");
+diff --git a/loop/init.js b/loop/init.js
+index 27779ca..a487f1f 100644
+--- a/loop/init.js
++++ b/loop/init.js
+@@ -176,6 +176,9 @@ function init(args, raiz = process.cwd()) {
+     if (n.design?.telas) cfg.design.telas = { ...n.design.telas, ...(cfg.design.telas || {}) };
+     todos["loop.config.json"] = JSON.stringify(cfg, null, 2) + "\n";
+     if (pronto.backlog) todos["docs/backlog.md"] = pronto.backlog;
++    // o estudo do ramo que alguém já fez neste nicho: as frequências valem; o que ESTE app tem começa do zero
++    if (pronto.capacidades) todos["docs/capacidades.json"] = JSON.stringify({ ...pronto.capacidades,
++      capacidades: (pronto.capacidades.capacidades || []).map(({ prova, ...c }) => ({ ...c, estado: c.estado === "bloqueado" || c.estado === "fora" ? c.estado : "falta" })) }, null, 2) + "\n";
+     if (pronto.decisao) todos[`docs/decisoes/${new Date().toISOString().slice(0, 10)}-nicho-${pronto.slug}.md`] =
+       `> **Ponto de partida do nicho** — veio de \`loop/nichos/${pronto.slug}/\` (o que outra pessoa aprendeu rodando o loop neste nicho).\n` +
+       "> A montagem parte daqui: não pesquise o mercado de novo, confira. O nome e o resto podem mudar; a `docs/visao.md` do dono vence.\n\n" + pronto.decisao;
+@@ -208,7 +211,8 @@ function nichoPronto(nicho) {
+   if (!slug || !fs.existsSync(dir)) return null;
+   const ler = (f) => { try { return fs.readFileSync(path.join(dir, f), "utf8"); } catch { return null; } };
+   let ajustes = null; try { ajustes = JSON.parse(ler("nicho.json")); } catch {}
+-  return { slug, decisao: ler("decisao.md"), backlog: ler("backlog.md"), ajustes };
++  let capacidades = null; try { capacidades = JSON.parse(ler("capacidades.json")); } catch {}
++  return { slug, decisao: ler("decisao.md"), backlog: ler("backlog.md"), ajustes, capacidades };
+ }
+ 
+ module.exports = { init, config, copiarMotor, nichoPronto };
+diff --git a/loop/papeis/produto.md b/loop/papeis/produto.md
+index dbecce2..fceaefc 100644
+--- a/loop/papeis/produto.md
++++ b/loop/papeis/produto.md
+@@ -1,7 +1,22 @@
+ # Papel: produto (apoio)
+ 
+-Se o backlog tem menos de 5 itens `[ ]` na Prioridade alta: pesquise (2 ou 3 buscas) o que as ferramentas do ramo
+-(`config.produto.nicho`) fazem e do que quem usa reclama. **Não copie marca, nome, tela nem texto** — anote o
+-PROBLEMA que a funcionalidade resolve. No máximo 2 ideias em "Ideias pra pesquisar", cada uma com: a qual tarefa da
+-visão serve, como saber que deu certo, e a fonte. Pequena e claramente boa pode subir pra Prioridade alta. "Não
+-achei nada que valha" é resposta válida. Registre no `--identificado` começando por "Produto:".
++O produto é MEDIDO como o designer: a régua é o **estudo do ramo** (`config.produto.capacidades`, padrão
++`docs/capacidades.json`) e a medida está em `produto` no `rodada.json` (`node loop/cli.js capacidades --tabela`).
++O que o dono decidiu (`produto.decidido_pelo_dono`, `docs/visao.md`) vem sempre antes do estudo.
++
++1. **Sem estudo? Monte o primeiro** (é a rodada inteira do apoio): 8 a 10 apps do ramo (`config.produto.nicho`),
++   pelas páginas de funcionalidades e por sites de avaliação (Capterra, G2, lojas de apps), e as reclamações de quem
++   usa. Para cada capacidade: `id`, `nome`, o `problema` que ela resolve (nunca marca, tela nem texto de ninguém), em
++   quantos apps aparece (`apps_com`, com `apps` no topo), quantas fontes reclamam da falta dela (`reclamada`), as
++   `fontes` e o `estado` neste app. Na dúvida se um app tem, não conte. Formato no topo de `loop/capacidades.js`.
++2. **"tem" e "parcial" precisam de prova**: `prova` é um texto que aparece nos testes do projeto (o nome de uma
++   conferência do e2e, de um `test(`). Sem prova, a régua conta como falta. Pede serviço pago, chave ou cadastro:
++   `bloqueado`, com `motivo`. Não é do app (lei da profissão, fora do que o dono quer): `fora`, com `motivo`.
++3. **Com estudo**: se a Prioridade alta tem menos de 5 itens `[ ]`, leve a PRIMEIRA de "as próximas" (o
++   `loop capacidades` dá a ordem: essencial antes de comum, mais apps antes de menos, mais reclamada antes) para a
++   Prioridade alta com `(produto)`, `Serve:` a tarefa da visão, `Pronto quando:` o teste — e diga no item que a
++   prova vai pro `capacidades.json` quando ele entrar. Grande demais? Só o primeiro pedaço que se veja no app.
++4. **Atualize no máximo 2 linhas por rodada** (um app novo, uma reclamação nova, uma capacidade que faltava), com a
++   fonte. Nunca baixe `apps_com` de uma capacidade pra ela sair da frente: o estudo é régua, não opinião.
++5. Registre no `--identificado` começando por "Produto:" (a cobertura antes e depois, e o que subiu pra fila).
++   "Nada a mudar no estudo" vale.
+diff --git a/loop/portao.js b/loop/portao.js
+index dcf27a3..940a785 100644
+--- a/loop/portao.js
++++ b/loop/portao.js
+@@ -1,7 +1,7 @@
+ "use strict";
+ // O PORTÃO: compara a rodada com a anterior e diz se ela pode fechar ou se VOLTA PRO DEV.
+ // Quem decide é a regra, nunca o agente que fez a rodada (senão ele aprovaria o próprio trabalho).
+-// Genérico: só olha números do rodada.json (saude, design.total, design.juiz) — não sabe que o app é de salão.
++// Genérico: só olha números do rodada.json (saude, produto, design.total, design.juiz) — não sabe que o app é de salão.
+ 
+ // mais é pior; piorou = subiu
+ const PIORA_SE_SOBE = {
+@@ -19,6 +19,10 @@ const PIORA_SE_DESCE = {
+   "saude.conferencias_navegador": "conferências no navegador",
+   // a medida que deixa de enxergar as rotas (montadas num laço, mudadas de arquivo) zera "rotas sem teste" de graça
+   "saude.rotas_api": "rotas da API que a medida enxerga",
++  // as capacidades do ramo com prova nos testes (capacidades.js): pontos absolutos — o estudo crescer não derruba;
++  // cai quando uma prova some ou um "tem" volta atrás
++  "produto.pontos": "pontos de capacidades do ramo (com prova)",
++  "produto.essenciais_cobertas": "capacidades essenciais do ramo cobertas",
+ };
+ 
+ const ler = (o, caminho) => caminho.split(".").reduce((v, k) => (v == null ? undefined : v[k]), o);
+diff --git a/docs/capacidades.json b/docs/capacidades.json
+new file
+--- /dev/null
++++ b/docs/capacidades.json
+@@ -0,0 +1,44 @@
++{
++  "nicho": "personal trainer",
++  "atualizado": "2026-12-15",
++  "apps": 10,
++  "_como": "10 apps do ramo: Trainerize, TrueCoach, Everfit, PT Distinction, My PT Hub, FitBudd, Hevy Coach, MFIT Personal, Nexur, Tecnofit Personal. apps_com junta o que as fontes confirmam com as páginas públicas de cada app (estimativa: conferir app a app numa rodada de produto). reclamada = fontes de avaliação que citam a falta. Só o PROBLEMA de cada capacidade é anotado: nada de marca, tela ou texto dos apps.",
++  "fontes": [
++    { "id": "cap-tc-ev", "nome": "Capterra: TrueCoach x Everfit", "url": "https://www.capterra.com/compare/155784-202837/truecoach-vs-Everfit" },
++    { "id": "cap-tz-tc", "nome": "Capterra: Trainerize x TrueCoach", "url": "https://www.capterra.com/compare/140262-155784/Trainerize-vs-truecoach" },
++    { "id": "ptd-comp", "nome": "PT Distinction: comparação de software de personal 2026", "url": "https://www.ptdistinction.com/pt-distinction-trainerize-everfit-truecoach-comparison" },
++    { "id": "ptd-feat", "nome": "PT Distinction: funcionalidades", "url": "https://www.ptdistinction.com/features" },
++    { "id": "mfit", "nome": "MFIT Personal (App Store)", "url": "https://apps.apple.com/BR/app/id1283273690" },
++    { "id": "nexur", "nome": "Nexur Trainer (App Store)", "url": "https://apps.apple.com/us/app/-/id1167082332" },
++    { "id": "tecnofit", "nome": "Tecnofit para Personal Trainer (App Store)", "url": "https://apps.apple.com/app/id1456964677" },
++    { "id": "g2-hevy", "nome": "G2: Hevy Coach (avaliações)", "url": "https://www.g2.com/products/hevy-coach" },
++    { "id": "g2-everfit", "nome": "G2: Everfit (avaliações)", "url": "https://www.g2.com/products/Everfit/reviews" },
++    { "id": "g2-truecoach", "nome": "G2: Xplor TrueCoach (avaliações)", "url": "https://www.g2.com/products/xplor-truecoach/reviews" },
++    { "id": "cap-fitbudd", "nome": "Capterra: FitBudd (avaliações)", "url": "https://capterra.com/p/227564/FitBudd/reviews/" },
++    { "id": "cap-mypthub", "nome": "Capterra: My PT Hub (avaliações)", "url": "https://capterra.com/p/146651/My-PT-Hub/reviews/" },
++    { "id": "g2-westrive", "nome": "G2: WeStrive (avaliações)", "url": "https://www.g2.com/products/WeStrive/reviews" },
++    { "id": "tcc-ifpi", "nome": "Estudo de requisitos de app de personal (TCC IFPI 2025)", "url": "https://bia.ifpi.edu.br/jspui/bitstream/123456789/4561/1/2025_tcc_brlsantos.pdf" }
++  ],
++  "capacidades": [
++    { "id": "plano-de-treino", "nome": "Plano de treinos montado pelo personal", "problema": "o aluno sabe o que fazer em cada treino sem depender da folha de papel", "apps_com": 10, "reclamada": 0, "estado": "tem", "prova": "plano: o botão diz que treino vai contar", "serve": "tarefa 1", "fontes": ["mfit", "nexur", "tecnofit", "cap-tz-tc"] },
++    { "id": "demonstracao-exercicio", "nome": "Demonstração do exercício (vídeo ou animação)", "problema": "o aluno sozinho não lembra como se faz o exercício e executa errado", "apps_com": 10, "reclamada": 1, "estado": "falta", "serve": "tarefa 1", "fontes": ["mfit", "nexur", "g2-truecoach"] },
++    { "id": "registro-do-treino", "nome": "Registro do treino feito (séries, repetições, carga)", "problema": "o personal não sabe o que o aluno fez de fato quando treina sozinho", "apps_com": 10, "reclamada": 0, "estado": "parcial", "prova": "o supino mostra a última carga que a Marina usou", "serve": "tarefa 1", "fontes": ["tecnofit", "tcc-ifpi"] },
++    { "id": "mensagens", "nome": "Conversa entre aluno e personal dentro do app", "problema": "dúvida de exercício e recado se perdem no meio do grupo de WhatsApp", "apps_com": 9, "reclamada": 0, "estado": "falta", "serve": "tarefa 1", "fontes": ["cap-tc-ev", "ptd-comp", "tcc-ifpi"] },
++    { "id": "progresso-em-grafico", "nome": "Evolução ao longo do tempo (carga e frequência em gráfico)", "problema": "o aluno não percebe que está evoluindo e desanima", "apps_com": 9, "reclamada": 0, "estado": "parcial", "prova": "meu mês: depois do check-in", "serve": "tarefa 1", "fontes": ["tcc-ifpi", "cap-tc-ev"] },
++    { "id": "frequencia", "nome": "Presença (check-in) e frequência do aluno", "problema": "o personal não sabe quem está faltando até o aluno sumir", "apps_com": 8, "reclamada": 0, "estado": "tem", "prova": "plano: depois do toque, a presença aparece marcada com o treino", "serve": "tarefa 2", "fontes": ["tecnofit", "cap-tc-ev"] },
++    { "id": "avaliacao-fisica", "nome": "Avaliação física (peso e medidas ao longo do tempo)", "problema": "sem números do corpo, o resultado do treino fica no achismo", "apps_com": 8, "reclamada": 0, "estado": "falta", "serve": "tarefa 1", "fontes": ["mfit", "nexur", "tecnofit"] },
++    { "id": "modelos-de-plano", "nome": "Reaproveitar um plano em outro aluno", "problema": "o personal monta o mesmo treino do zero para cada aluno parecido", "apps_com": 8, "reclamada": 0, "estado": "tem", "prova": "editor do aluno novo: oferece copiar o plano de outro aluno", "serve": "tarefa 1", "fontes": ["nexur", "ptd-feat"] },
++    { "id": "cobranca", "nome": "Cobrança da mensalidade pelo app", "problema": "o personal cobra aluno por aluno e perde a conta de quem pagou", "apps_com": 8, "reclamada": 0, "estado": "bloqueado", "motivo": "precisa de serviço de pagamento com cadastro e taxa (Pix, cartão): decisão do dono", "fontes": ["mfit", "nexur", "ptd-feat"] },
++    { "id": "lembretes", "nome": "Lembrete no celular (treino do dia, atividade marcada)", "problema": "o aluno esquece e falta", "apps_com": 8, "reclamada": 1, "estado": "bloqueado", "motivo": "push no celular, WhatsApp Business ou SMS pedem serviço de fora (já é [!] no backlog)", "fontes": ["tcc-ifpi", "cap-tz-tc"] },
++    { "id": "anamnese", "nome": "Questionário de saúde e objetivo na entrada (anamnese)", "problema": "o personal prescreve sem saber de lesão, doença ou objetivo do aluno", "apps_com": 7, "reclamada": 1, "estado": "falta", "serve": "tarefa 1", "fontes": ["mfit", "cap-mypthub", "cap-fitbudd"] },
++    { "id": "fotos-de-progresso", "nome": "Fotos de progresso lado a lado", "problema": "a mudança no corpo é lenta e só aparece comparando fotos", "apps_com": 6, "reclamada": 0, "estado": "falta", "serve": "tarefa 1", "fontes": ["cap-mypthub"] },
++    { "id": "nutricao", "nome": "Plano alimentar e registro de refeições", "problema": "o aluno treina e não vê resultado porque come mal", "apps_com": 7, "reclamada": 4, "estado": "fora", "motivo": "no Brasil, prescrever dieta é do nutricionista (Lei 8.234/1991); o personal pode, no máximo, acompanhar hábitos — ver 'habitos'", "fontes": ["g2-hevy", "g2-westrive", "g2-everfit", "cap-fitbudd"] },
++    { "id": "feedback-do-treino", "nome": "O aluno diz como foi o treino", "problema": "o personal não sabe se o treino está leve ou pesado demais", "apps_com": 6, "reclamada": 0, "estado": "tem", "prova": "como foi: depois de", "serve": "tarefa 1", "fontes": ["mfit", "cap-tc-ev"] },
++    { "id": "habitos", "nome": "Hábitos do dia (água, sono, passos)", "problema": "o resultado depende do que o aluno faz fora do treino", "apps_com": 6, "reclamada": 1, "estado": "falta", "serve": "tarefa 1", "fontes": ["ptd-feat", "cap-tc-ev", "g2-truecoach"] },
++    { "id": "agenda", "nome": "Agenda de sessões e aulas com confirmação", "problema": "o personal não sabe quantos vêm e a sessão fica vazia ou lotada", "apps_com": 6, "reclamada": 0, "estado": "parcial", "prova": "plano: depois de tocar em Vou, diz que confirmou e conta 4", "serve": "tarefa 3", "fontes": ["tecnofit", "ptd-feat"] },
++    { "id": "relogio-e-saude", "nome": "Integração com relógio e app de saúde do celular", "problema": "o aluno registra duas vezes o que o relógio já mediu", "apps_com": 5, "reclamada": 0, "estado": "bloqueado", "motivo": "precisa de app nativo publicado na loja (conta de desenvolvedor paga)", "fontes": ["cap-tz-tc", "ptd-comp"] },
++    { "id": "app-com-a-marca", "nome": "App com a marca do personal", "problema": "o personal quer parecer profissional e não divulgar outra marca", "apps_com": 5, "reclamada": 1, "estado": "bloqueado", "motivo": "app na loja com a marca pede conta de desenvolvedor e publicação (pago); o link e o ícone na tela inicial já ajudam", "fontes": ["cap-tz-tc"] },
++    { "id": "desafios-e-ranking", "nome": "Desafios e ranking da turma", "problema": "treinar sozinho desanima; a turma puxa a turma", "apps_com": 3, "reclamada": 1, "estado": "tem", "prova": "ranking: a minha posição é a maior coisa da tela", "serve": "tarefa 2", "fontes": ["nexur", "g2-everfit"] },
++    { "id": "comunidade", "nome": "Espaço da turma (mural, conversa em grupo)", "problema": "os alunos não se conhecem e o vínculo fica só com o personal", "apps_com": 3, "reclamada": 1, "estado": "falta", "serve": "tarefa 2", "fontes": ["g2-everfit"] }
++  ]
++}
+diff --git a/docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md b/docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md
+@@ -0,0 +1,66 @@
++# Produto: o estudo do ramo — o que os apps de personal trainer oferecem, e o que o Treino em Dia tem
++
++**Papel:** Dono (pedido no chat de 15/12/2026: "o que mais se repete no ramo, em ordem de prioridade, além do que eu
++já pedi"). **Medido por:** `node loop/cli.js capacidades --tabela`, a partir de `docs/capacidades.json`.
++
++## Como foi feito
++
++- **10 apps do ramo**, dos de fora e dos brasileiros: Trainerize, TrueCoach, Everfit, PT Distinction, My PT Hub,
++  FitBudd, Hevy Coach, MFIT Personal, Nexur e Tecnofit Personal.
++- **A frequência** (em quantos dos 10 cada capacidade aparece) junta o que as fontes confirmam com as páginas públicas
++  dos apps. É uma estimativa, e uma rodada de produto pode conferir app a app (o papel permite mexer em 2 linhas por
++  rodada, sempre com fonte).
++- **As reclamações** vêm de avaliações no Capterra e no G2: o que quem usa diz que falta.
++- **O nível** vem da frequência, pelo motor: **essencial** quando 7 ou mais dos 10 apps têm, **comum** de 4 a 6,
++  **diferencial** abaixo disso.
++- **"Tem" só conta com prova**: um texto que aparece nos testes. Sem prova, a régua conta como falta.
++
++## O resultado (cobertura de hoje: 43%, essenciais 3 de 9)
++
++| capacidade | apps | nível | aqui |
++|---|---|---|---|
++| Plano de treinos montado pelo personal | 10 | essencial | **tem** |
++| Demonstração do exercício (vídeo ou passo a passo) | 10 | essencial | falta (1 reclamação) |
++| Registro do treino feito (séries, repetições, carga) | 10 | essencial | parcial (só a carga) |
++| Conversa aluno ↔ personal no app | 9 | essencial | falta |
++| Evolução ao longo do tempo, em gráfico | 9 | essencial | parcial (o mês em calendário) |
++| Presença e frequência | 8 | essencial | **tem** |
++| Avaliação física (peso, medidas) | 8 | essencial | falta |
++| Reaproveitar um plano em outro aluno | 8 | essencial | **tem** |
++| Cobrança da mensalidade | 8 | essencial | bloqueado (serviço de pagamento) |
++| Lembrete no celular | 8 | essencial | bloqueado (push, WhatsApp Business ou SMS) |
++| Anamnese (saúde e objetivo na entrada) | 7 | essencial | falta (1 reclamação) |
++| Plano alimentar | 7 | essencial | **fora**: prescrever dieta é do nutricionista (Lei 8.234/1991) — 4 reclamações |
++| Fotos de progresso lado a lado | 6 | comum | falta |
++| O aluno diz como foi o treino | 6 | comum | **tem** |
++| Hábitos (água, sono, passos) | 6 | comum | falta |
++| Agenda de sessões com confirmação | 6 | comum | parcial (atividades extras com Vou/Não vou) |
++| Relógio e app de saúde do celular | 5 | comum | bloqueado (app nativo na loja) |
++| App com a marca do personal | 5 | comum | bloqueado (publicação na loja) |
++| Desafios e ranking da turma | 3 | diferencial | **tem** — é o que o dono pediu e quase ninguém tem |
++| Espaço da turma (mural) | 3 | diferencial | falta |
++
++## O que se lê disso
++
++1. **O que você pediu (presença, ranking, desafio, atividades extras) é diferencial**: só 3 dos 10 apps têm desafio
++   e ranking, e o Everfit tem reclamação justamente pedindo isso. É o que separa o Treino em Dia dos outros.
++2. **O básico do ramo está pela metade**: das 9 capacidades essenciais que o app pode ter (tirando as que pedem
++   serviço pago), ele tem 3. As que mais se repetem e faltam são a demonstração do exercício, o registro completo do
++   treino, o gráfico de evolução, a conversa e a avaliação física.
++3. **A maior reclamação do ramo (dieta) não é do personal no Brasil**: fica fora. O mais perto que o app pode ir é
++   "hábitos" (água, sono), sem prescrever.
++
++## O que entrou na fila (Prioridade alta, depois do pedaço 5 do desafio)
++
++As 4 primeiras de "as próximas", cada uma no menor pedaço que se vê no app: **Como fazer cada exercício** (passo a
++passo e link do vídeo do próprio personal, sem hospedar vídeo), **marcar as séries feitas**, **evolução da carga**
++em gráfico e **recado do personal no plano** (o primeiro pedaço da conversa). Cada uma, quando entrar, põe a prova
++em `docs/capacidades.json`, e a cobertura sobe; se a prova sumir, o portão manda a rodada voltar.
++
++## Fontes
++
++- Capterra: [TrueCoach x Everfit](https://www.capterra.com/compare/155784-202837/truecoach-vs-Everfit), [Trainerize x TrueCoach](https://www.capterra.com/compare/140262-155784/Trainerize-vs-truecoach), [FitBudd](https://capterra.com/p/227564/FitBudd/reviews/), [My PT Hub](https://capterra.com/p/146651/My-PT-Hub/reviews/)
++- G2: [Hevy Coach](https://www.g2.com/products/hevy-coach), [Everfit](https://www.g2.com/products/Everfit/reviews), [Xplor TrueCoach](https://www.g2.com/products/xplor-truecoach/reviews), [WeStrive](https://www.g2.com/products/WeStrive/reviews)
++- [PT Distinction: comparação 2026](https://www.ptdistinction.com/pt-distinction-trainerize-everfit-truecoach-comparison) e [funcionalidades](https://www.ptdistinction.com/features) (página de um concorrente: lida com cuidado)
++- App Store: [MFIT Personal](https://apps.apple.com/BR/app/id1283273690), [Nexur Trainer](https://apps.apple.com/us/app/-/id1167082332), [Tecnofit para Personal](https://apps.apple.com/app/id1456964677)
++- [Estudo de requisitos de app de personal (TCC IFPI, 2025)](https://bia.ifpi.edu.br/jspui/bitstream/123456789/4561/1/2025_tcc_brlsantos.pdf)
+diff --git a/loop/capacidades.js b/loop/capacidades.js
+new file
+--- /dev/null
++++ b/loop/capacidades.js
+@@ -0,0 +1,84 @@
++"use strict";
++// AS CAPACIDADES DO RAMO em números: o que os apps do nicho oferecem, quantos oferecem cada coisa, e quanto disso este
++// app já tem — com prova. É a régua de PRODUTO, como config.design é a de layout: vem de fora (o estudo do ramo), não
++// de quem é medido.
++//
++// O arquivo (loop.config.json → produto.capacidades; padrão docs/capacidades.json):
++//   { nicho, atualizado, fontes: [{ id, nome, url }], apps: <quantos apps o estudo olhou>,
++//     capacidades: [{ id, nome, problema, apps_com: <em quantos apps aparece>, reclamada: <quantas fontes de reclamação>,
++//                     estado: "tem" | "parcial" | "falta" | "bloqueado" | "fora", prova: "<texto que aparece nos testes>",
++//                     motivo: "<por que bloqueado/fora>", fontes: ["<id>"], serve: "<tarefa da visão>" }] }
++//   - nível pela frequência: essencial (em 70% ou mais dos apps), comum (40% ou mais), diferencial (o resto)
++//   - "tem" e "parcial" só contam com a PROVA encontrada nos testes (config.saude.testes): sem ela, conta como falta
++//     e aparece em sem_prova — a capacidade que o agente diz ter e nenhum teste confere não existe pra régua
++//   - "bloqueado" (pede serviço pago, chave, cadastro) e "fora" (não é do app: lei, escopo do dono) saem da conta
++// Os pontos (essencial 3, comum 2, diferencial 1; parcial vale metade) são absolutos: o estudo pode crescer sem a
++// rodada "piorar" — o portão só acusa quando pontos CAEM (uma prova sumiu, um "tem" voltou atrás).
++const fs = require("node:fs");
++const path = require("node:path");
++
++const PESO = { essencial: 3, comum: 2, diferencial: 1 };
++const VALE = { tem: 1, parcial: 0.5 };
++
++function nivel(c, apps) {
++  const f = apps ? (Number(c.apps_com) || 0) / apps : 0;
++  return f >= 0.7 ? "essencial" : f >= 0.4 ? "comum" : "diferencial";
++}
++
++function textoDosTestes(raiz, pasta) {
++  const d = path.join(raiz, pasta || "test");
++  const ler = (dir) => { try { return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? ler(path.join(dir, e.name)) : /\.(js|mjs|cjs|ts)$/.test(e.name) ? [fs.readFileSync(path.join(dir, e.name), "utf8")] : []); } catch { return []; } };
++  return ler(d).join("\n");
++}
++
++// mede o estudo contra o código: devolve null se o projeto não tem estudo
++function medirCapacidades(raiz, cfg = {}) {
++  const arq = (cfg.produto || {}).capacidades || "docs/capacidades.json";
++  let estudo; try { estudo = JSON.parse(fs.readFileSync(path.join(raiz, arq), "utf8")); } catch { return null; }
++  const apps = Number(estudo.apps) || 0;
++  const testes = textoDosTestes(raiz, (cfg.saude || {}).testes);
++  const lista = (estudo.capacidades || []).map((c) => {
++    const n = nivel(c, apps);
++    const provas = [].concat(c.prova || []).filter(Boolean);
++    const comProva = provas.length > 0 && provas.every((p) => testes.includes(p));
++    const declarado = c.estado || "falta";
++    const efetivo = VALE[declarado] != null && !comProva ? "falta" : declarado;
++    return { id: c.id, nome: c.nome, nivel: n, apps_com: Number(c.apps_com) || 0, reclamada: Number(c.reclamada) || 0, declarado, estado: efetivo, sem_prova: VALE[declarado] != null && !comProva };
++  });
++  const conta = lista.filter((c) => c.estado !== "bloqueado" && c.estado !== "fora");
++  const pontos = conta.reduce((s, c) => s + PESO[c.nivel] * (VALE[c.estado] || 0), 0);
++  const maximo = conta.reduce((s, c) => s + PESO[c.nivel], 0);
++  const ess = conta.filter((c) => c.nivel === "essencial");
++  // o que falta, na ordem de prioridade: nível, frequência, reclamação; parcial antes de nada (é o mesmo item, mais fundo)
++  const ordem = (a, b) => PESO[b.nivel] - PESO[a.nivel] || b.apps_com - a.apps_com || b.reclamada - a.reclamada || (a.estado === "parcial" ? -1 : 1);
++  const proximas = conta.filter((c) => c.estado !== "tem").sort(ordem);
++  return {
++    arquivo: arq, apps, capacidades: lista.length,
++    pontos: Math.round(pontos * 10) / 10, pontos_max: maximo,
++    cobertura: maximo ? Math.round((pontos / maximo) * 100) : 0,
++    essenciais_cobertas: ess.filter((c) => c.estado === "tem").length, essenciais: ess.length,
++    sem_prova: lista.filter((c) => c.sem_prova).map((c) => c.id),
++    fora_da_conta: lista.filter((c) => c.estado === "bloqueado" || c.estado === "fora").map((c) => `${c.id} (${c.estado})`),
++    proximas: proximas.slice(0, 5).map((c) => `${c.id} (${c.nivel}, ${c.apps_com} de ${apps}${c.reclamada ? `, reclamada ${c.reclamada}x` : ""}${c.estado === "parcial" ? ", parcial" : ""})`),
++    tabela: lista,
++  };
++}
++
++function texto(m) {
++  if (!m) return "sem estudo de capacidades (produto.capacidades no loop.config.json; padrão docs/capacidades.json) — o papel produto monta o primeiro";
++  const linhas = [`capacidades do ramo: ${m.capacidades} no estudo (${m.apps} apps) · cobertura ${m.cobertura}% (${m.pontos} de ${m.pontos_max} pontos) · essenciais ${m.essenciais_cobertas} de ${m.essenciais}`];
++  if (m.sem_prova.length) linhas.push(`sem prova nos testes (contam como falta): ${m.sem_prova.join(", ")}`);
++  if (m.fora_da_conta.length) linhas.push(`fora da conta: ${m.fora_da_conta.join(", ")}`);
++  if (m.proximas.length) linhas.push(`as próximas, na ordem: \n  - ${m.proximas.join("\n  - ")}`);
++  return linhas.join("\n");
++}
++
++module.exports = { medirCapacidades, texto, nivel, PESO };
++
++if (require.main === module) {
++  // node loop/cli.js capacidades — a tabela do estudo contra os testes, e o que falta na ordem
++  let cfg = {}; try { cfg = JSON.parse(fs.readFileSync(path.join(process.cwd(), "loop.config.json"), "utf8")); } catch {}
++  const m = medirCapacidades(process.cwd(), cfg);
++  console.log(texto(m));
++  if (m && process.argv.includes("--tabela")) for (const c of m.tabela) console.log(`${c.estado.padEnd(9)} ${c.nivel.padEnd(11)} ${String(c.apps_com).padStart(2)}/${m.apps}  ${c.id}${c.sem_prova ? "  (sem prova)" : ""}`);
++}

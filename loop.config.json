@@ -10,7 +10,8 @@
         "Confirmação de presença nas atividades extras programadas (ex.: corrida na praia)"
       ],
       "_fonte": "pedido do dono no chat da sessão de 14/12/2026"
-    }
+    },
+    "capacidades": "docs/capacidades.json"
   },
   "projeto": {
     "repositorio": "gabrielmabu/personal",

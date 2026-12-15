@@ -1,7 +1,7 @@
 {
  "eventos": [
   {
-   "hora": "2026-12-15T16:00:33.594Z",
+   "hora": "2026-12-15T16:29:29.429Z",
    "tipo": "inicio",
    "limite": {
     "status": "allowed",
@@ -11,50 +11,11 @@
    }
   },
   {
-   "hora": "2026-12-15T16:00:36.349Z",
+   "hora": "2026-12-15T16:29:29.547Z",
    "tipo": "rodada",
-   "entrega": "dev",
-   "apoio": "arquiteto",
-   "item": "Desafio do mês, pedaço 4: depois do check-in, a aluna vê quanto a presença dela ajudou",
-   "limite": {
-    "status": "allowed",
-    "tipo": "five_hour",
-    "volta_em": 1797366600000,
-    "excedente": false
-   },
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-15T16:07:50.028Z",
-   "tipo": "passo",
-   "texto": "Dev: frase do desafio no Plano depois do check-in; verificando",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-15T16:10:22.981Z",
-   "tipo": "passo",
-   "texto": "Fechando: verificar, registrar e portão",
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-15T16:12:10.153Z",
-   "tipo": "fim_rodada",
-   "texto": "Desafio do mês, pedaço 4: a frase da presença de hoje no Plano",
-   "commit": "d359515",
-   "portao": "PASSA",
-   "pra_ver": "/a/demo",
-   "limite": {
-    "status": "allowed",
-    "tipo": "five_hour",
-    "volta_em": 1797366600000,
-    "excedente": false
-   },
-   "rodada": 1
-  },
-  {
-   "hora": "2026-12-15T16:12:10.254Z",
-   "tipo": "fim",
-   "motivo": "rodada de teste pedida pelo dono (guia web nos papéis)",
+   "entrega": "dono",
+   "apoio": "produto",
+   "item": "Estudo do ramo: as capacidades que mais se repetem nos apps de personal, medidas contra os testes",
    "limite": {
     "status": "allowed",
     "tipo": "five_hour",
@@ -65,6 +26,14 @@
   }
  ],
  "anteriores": [
+  {
+   "id": "2026-12-15T16:00:33.594Z",
+   "inicio": "2026-12-15T16:00:33.594Z",
+   "fim": "2026-12-15T16:12:10.254Z",
+   "motivo": "rodada de teste pedida pelo dono (guia web nos papéis)",
+   "rodadas": 1,
+   "tokens": null
+  },
   {
    "id": "2026-12-15T04:18:28.725Z",
    "inicio": "2026-12-15T04:18:28.725Z",
@@ -98,6 +67,6 @@
    "tokens": 494179
   }
  ],
- "id": "2026-12-15T16:00:33.594Z",
- "atualizado": "2026-12-15T16:12:10.254Z"
+ "id": "2026-12-15T16:29:29.429Z",
+ "atualizado": "2026-12-15T16:29:29.547Z"
 }

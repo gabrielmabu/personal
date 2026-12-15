@@ -18,6 +18,7 @@ Este projeto é desenvolvido por um **time de agentes em loop** (a pasta `loop/`
 | `loop/` | o motor do loop (não edite: `npx github:gabrielmabu/loop atualizar` troca ele) |
 | `docs/decisoes/atritos-do-loop.md` | **o que travou no loop** (instrução que faltou, comando que falhou, regra contraditória): uma linha por atrito, com o comando e a mensagem. No fim da corrida, `node loop/cli.js contribuir atritos` devolve isso ao repositório do loop |
 | `loop.config.json` | tudo que é deste projeto: produto, comandos verdes, como ver o app, régua de design |
+| `docs/capacidades.json` | **o estudo do ramo**: o que os apps de personal oferecem, em quantos, e o que este app tem COM PROVA nos testes. `node loop/cli.js capacidades --tabela` dá a cobertura e a ordem do que falta |
 | `docs/visao.md` | a visão — do dono, os agentes não mudam |
 | `docs/backlog.md`, `docs/diario.md`, `docs/decisoes/` | o que vem, o que foi feito (com prova) e as propostas |
 | `docs/evolucao/` | prints e números de cada rodada; no app em `/evolucao`, com a corrida ao vivo no alto |

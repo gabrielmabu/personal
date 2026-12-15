@@ -2,6 +2,20 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 13:30 — Estudo do ramo: o que os apps de personal trainer oferecem, e o que o Treino em Dia tem com prova
+
+- **O que entrou (pedido do dono):** `docs/capacidades.json` com 20 capacidades de 10 apps do ramo (Trainerize,
+  TrueCoach, Everfit, PT Distinction, My PT Hub, FitBudd, Hevy Coach, MFIT, Nexur, Tecnofit) e as reclamações do
+  Capterra e do G2. O motor novo (`loop capacidades`) mede o estudo contra os testes: **cobertura 43%, essenciais 3 de
+  9**; cada "tem" cita a conferência que prova. Decisão com a tabela: `docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md`.
+- **O que se lê:** ranking e desafio (o que o dono pediu) são diferenciais, 3 de 10 apps; o básico do ramo está pela
+  metade. Dieta fica fora (é do nutricionista); cobrança, lembrete, relógio e marca própria, bloqueados (serviço pago).
+- **Fila:** depois do pedaço 5 do desafio, 4 itens `(produto)` na Prioridade alta: Como fazer cada exercício, marcar
+  as séries feitas, evolução da carga e recado do personal no plano.
+- **Pra ver:** a tabela na decisão acima; `node loop/cli.js capacidades --tabela`.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde`; portão PASSA; `produto` no `rodada.json` da rodada
+  `2026-12-15-1330-dono` (16 de 37 pontos, nenhuma capacidade sem prova).
+
 ## 2026-12-15 13:11 — Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma; arquiteto: o vigia e o legacy-scan
 
 - **O que entrou:** no cartão verde da presença, depois de "Treinei hoje", a frase "Sua presença de hoje levou a turma

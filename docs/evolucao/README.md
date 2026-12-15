@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 13:30 — Dono + Produto: Estudo do ramo: o que os apps de personal trainer oferecem, e o que o Treino em Dia tem com prova
+
+Commit `5e9c704 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Produto: 10 apps do ramo e reclamações no Capterra e G2 — 20 capacidades; cobertura 43% (16 de 37 pontos), essenciais 3 de 9
+- Produto: ranking e desafio, que o dono pediu, são diferenciais (3 de 10 apps têm)
+- Produto: dieta fica fora (é do nutricionista); cobrança, lembrete, relógio e marca própria ficam bloqueados (serviço pago)
+
+**Implementado**
+
+- docs/capacidades.json medido pelo motor (loop capacidades) e guardado em produto no rodada.json
+- 4 capacidades essenciais na Prioridade alta, depois do pedaço 5: Como fazer, séries feitas, evolução da carga, recado do personal
+- Decisão: docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md
+
+**Pra ver no app:** docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md (a tabela) e o backlog
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3288 linhas · maior arquivo public/plano.js (366) · 99 testes do servidor · 330 conferências no navegador · 23 rotas (0 sem teste aparente)
+
+**Código:** +238 −10 em 11 arquivo(s) ([o que mudou](2026-12-15-1330-dono/mudancas.diff))
+
+<img src="2026-12-15-1330-dono/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-1330-dono/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 13:11 — Dev + Arquiteto: Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma
 
 Commit `987321c (a rodada sobe no commit seguinte)`
