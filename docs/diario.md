@@ -2,6 +2,24 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 09:30 — Uma tabela de rotas só + décima medida do juiz cego
+
+- **O que entrou:** `lib/rotas.js` guarda as 21 rotas da API, quem pode chamar cada uma e as 6 frases de erro; o
+  `server.js` (100 → 53 linhas) e a demonstração do Pages (`demo/api.js`) montam as rotas dessa tabela. Rotas escritas
+  duas vezes: 21 → 0; frases: 6 → 0. Nenhuma resposta da API mudou (o teste pede as 21 rotas aos dois e compara).
+  `saude.rotas` passou a ler `lib/rotas.js` (21 rotas enxergadas, 0 sem teste). Nenhuma tela mudou.
+- **Pra ver:** https://github.com/gabrielmabu/personal/blob/main/lib/rotas.js
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 9 divergências) contou **9 não atendem**,
+  igual à medida anterior. A proposta da linha que diz que a tela se atualiza sozinha **cumpriu em parte**: os 2 itens
+  visados passaram (o Ranking zerou), mas o juiz reprovou cor e bordas que antes aprovava. Proposta nova: o status de
+  hoje vira o título do Plano, de 9 para 8 (`docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`).
+  Observação que não virou promessa: o `/plano/copiar` aceita 64kb no servidor e 10kb na demonstração (diferença antiga,
+  mantida de propósito pra nenhuma resposta mudar).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (84 testes do servidor, 277 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-15-0248-dev`. Commit da entrega: `48be8a8`. O agente parou no limite
+  de uso e foi retomado de onde estava. O ponto cego que ele achou no portão (a medida que deixa de enxergar as rotas
+  passava) foi consertado no motor (gabrielmabu/loop#10).
+
 ## 2026-12-15 05:52 — Tirar da turma o aluno que saiu
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta. No plano do aluno (o editor do personal), no fim, o

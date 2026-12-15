@@ -427,7 +427,7 @@
       "fontes_fora_da_escala": 0,
       "espacos_fora_da_grade": 1,
       "cores_fora_da_paleta": 0,
-      "padroes_nao_atende_juiz": 3
+      "padroes_nao_atende_juiz": 9
     },
     "padroes": {
       "Início": {
@@ -760,7 +760,7 @@
     "referencias_visuais": [],
     "juiz": {
       "cego": true,
-      "juizes": 2,
+      "juizes": 3,
       "quando": "2026-12-15T09:22:19.395Z",
       "por_tela": {
         "Início": {
@@ -821,9 +821,9 @@
           ]
         },
         "Plano de treinos": {
-          "nao_atende": 1,
+          "nao_atende": 3,
           "nao_se_ve": 1,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -852,12 +852,17 @@
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Além do laranja, o verde também destaca dados: os dias treinados no calendário são quadrados verdes e o cartão de presença feita fica todo verde. / juiz 2: true — O laranja marca o botão \"Treinei hoje\", a aba ativa \"Treinos\", o treino B escolhido e o \"Vou\" confirmado; o verde só aparece como sinal de feito (check, dias treinados) e o resto é neutro.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Além do laranja-ferrugem das ações principais (Treinei hoje, aba Treinos, treino B e Vou selecionados), o verde aparece como segunda cor de destaque: o cartão inteiro de presença marcada fica com fundo e borda verdes (tela-2/3) e os dias treinados do calendário têm borda e letra verdes (tela-1/7), então não é uma cor de destaque só."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -866,12 +871,17 @@
             },
             {
               "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Os seletores A/B/C têm borda cinza clara, enquanto 'Anotar a carga de hoje' e 'Vou/Não vou' têm borda escura grossa; e 'Anotar' não ocupa a largura toda como os outros botões. / juiz 2: true — Os cartões (plano, exercícios, atividades) têm o mesmo canto arredondado e borda clara; os botões de contorno \"Anotar a carga de hoje\", \"Vou\", \"Não vou\" têm a mesma borda e o mesmo espaço interno.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "As bordas não são as mesmas: os botões A/B/C têm borda fina cinza-clara, enquanto os botões 'Anotar a carga de hoje', 'Vou' e 'Não vou' têm borda grossa cinza-escura; o cartão 'Ops' da tela-9 tem sombra, e os cartões da tela principal só têm borda fina, sem sombra."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
@@ -963,18 +973,23 @@
           ]
         },
         "Painel do personal": {
-          "nao_atende": 0,
+          "nao_atende": 1,
           "nao_se_ve": 2,
-          "divergentes": 2,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — O maior botão, fixo embaixo, é 'Cadastrar aluno', uma ação ocasional; abrir o aluno, que é o mais frequente, é só uma linha com seta. / juiz 2: true — \"Cadastrar aluno\" é o maior botão, laranja cheio, preso no rodapé (alcance do polegar) e visível sem rolar.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "O maior botão, fixo no rodapé e ao alcance do polegar, é 'Cadastrar aluno', que se faz uma vez por aluno; o que o personal faz todo dia (abrir o aluno, ver quem está sem treinar) fica nas linhas da lista, que não têm nenhum botão de destaque, e parte da lista fica cortada atrás do rodapé (Júlia Rocha)."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
@@ -1028,12 +1043,17 @@
             },
             {
               "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: true — Ícones de traço do mesmo conjunto: pessoas, seta, mais, copiar, haltere, check. / juiz 2: false — Toda linha de aluno usa o mesmo ícone de grupo de pessoas para uma pessoa só, repetido 11 vezes: é enfeite e não dá contexto nenhum sobre o aluno (o status vem só por cor de texto).",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Ícones de traço do mesmo estilo dão contexto: haltere no título e em 'Montar o plano de Rafaela', pessoas em cada aluno, seta '>' nas linhas, '+' em Cadastrar aluno e o ícone de copiar em 'Copiar link'; além disso a tela-11 tem uma ilustração, então a tela não é só texto e botão."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
@@ -1050,7 +1070,7 @@
         "Montar o plano do aluno": {
           "nao_atende": 0,
           "nao_se_ve": 3,
-          "divergentes": 1,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1074,12 +1094,17 @@
             },
             {
               "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: true — Só 'Salvar o plano' (ou 'Guardar a correção' ao corrigir) é botão cheio laranja; os demais são de contorno. / juiz 2: false — A tela tem vários botões com verbo competindo: \"Pôr no Treino A\", \"Salvar o plano\", \"Tirar o Treino A do plano\", \"Copiar pra Marina\", \"Gerar link novo\", \"Tirar da turma\"; e corrigindo um exercício (tela-17) aparece um segundo botão laranja cheio, \"Guardar a correção\", além do \"Salvar o plano\".",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Na tela parada só 'Salvar o plano' é cheio em laranja; as outras ações ('Pôr no Treino A', 'Tirar', 'Copiar pra Marina', 'Gerar link novo', 'Tirar da turma') têm só contorno, e todos os botões dizem o verbo do que vai acontecer; na correção o botão principal é 'Guardar a correção'."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
@@ -1119,9 +1144,9 @@
           ]
         },
         "Atividades extras do personal": {
-          "nao_atende": 1,
+          "nao_atende": 4,
           "nao_se_ve": 2,
-          "divergentes": 4,
+          "divergentes": 0,
           "itens": [
             {
               "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1150,30 +1175,45 @@
             },
             {
               "texto": "Alvos de toque de pelo menos 48px e separados entre si",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: false — Os botões de lembrete no WhatsApp têm cerca de 46px de altura, abaixo de 48px, com pouco espaço entre eles. / juiz 2: true — Os botões (\"Corrigir\", \"Desmarcar\", os de WhatsApp, \"Cancelar\"/\"Guardar a correção\") são altos, bem acima de 48px, e têm espaço entre eles.",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Os botões de lembrete no WhatsApp (Camila T., Diego R....) têm uns 92px numa imagem de 720px de largura, ou seja uns 46px, abaixo de 48, e ficam a uns 10px um do outro; o link 'Voltar ao painel' é só texto sublinhado, com a altura da linha."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
-              "atende": "divergente",
+              "atende": true,
               "prova": "juiz 1: false — Na tela parada só duas atividades inteiras cabem sem rolar; ao abrir uma, os sete botões grandes de WhatsApp tomam a tela. / juiz 2: true — Fechadas, as atividades são cartões curtos de três linhas (nome, dia, quem vai); os botões grandes só aparecem dentro da atividade aberta (tela-24, tela-25, tela-26).",
               "votos": [
                 false,
                 true
-              ]
+              ],
+              "desempate": {
+                "atende": true,
+                "prova": "Cada atividade fechada é uma linha de três linhas de texto (nome, dia e hora, quantos vão) com uma seta, sem botões; os botões grandes (lembretes no WhatsApp, Corrigir, Desmarcar, as caixas de 'Quem foi?') só aparecem dentro da atividade aberta (tela-21/22), e as outras continuam compactas."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: true — Laranja só em 'Marcar atividade' e 'Guardar a correção'; verde apenas na confirmação e no check de quem foi. / juiz 2: false — O selecionado não usa a cor de destaque: em \"Quem foi?\" (tela-26) a pessoa marcada fica com caixa e fundo verdes; e na tela-23 o botão \"Marcar atividade\" aparece num marrom mais escuro que o laranja das outras imagens.",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "Há duas cores de destaque: o laranja em 'Marcar atividade' e 'Guardar a correção', e o verde no cartão de sucesso 'Trilha do Morro marcada' e na linha marcada 'Carlos Mendes' (fundo, borda e caixa verdes), justo no que está ativo."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -1197,12 +1237,17 @@
             },
             {
               "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
-              "atende": "divergente",
+              "atende": false,
               "prova": "juiz 1: true — Ao marcar a trilha aparece ilustração de calendário com check sobre areia, nos tons da marca. / juiz 2: false — A única ilustração (tela-23, no sucesso) é um calendário com check sobre areia e sol: está na cor da marca, mas não mostra pessoa, treino nem trilha — é a figura genérica de \"agendado\".",
               "votos": [
                 true,
                 false
-              ]
+              ],
+              "desempate": {
+                "atende": false,
+                "prova": "A única ilustração (tela-19, no sucesso) é um calendário com um visto, um sol e areia: é genérica e não mostra pessoas, equipamento de treino nem a trilha; nos outros momentos não aparece ilustração."
+              },
+              "decidido_por": "desempate"
             },
             {
               "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
@@ -1212,9 +1257,12 @@
           ]
         }
       },
-      "nao_atende": 3,
+      "nao_atende": 9,
       "nao_se_ve": 10,
-      "divergentes": 9
+      "divergentes": 0,
+      "desempatados": 9,
+      "desempate_quando": "2026-12-15T09:23:31.637Z"
     }
-  }
+  },
+  "portao": "PASSA"
 }

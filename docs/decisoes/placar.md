@@ -32,14 +32,14 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 9 |
-| propostas | 9 |
+| rodadas | 10 |
+| propostas | 10 |
 | nada a propor | 0 |
 | acertou | 4 |
-| cumpriu em parte | 2 |
+| cumpriu em parte | 3 |
 | não mexeu | 0 |
 | piorou | 2 |
-| rodadas de entrega gastas | 8 |
+| rodadas de entrega gastas | 9 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
@@ -51,4 +51,5 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | [Um ícone por tipo de atividade](2026-12-14-2400-design-icone-por-tipo-de-atividade.md) | juiz: não atende | 11 | 4 | acertou (prometeu 9; parte da queda é leitura do tira-teima) |
 | ["Atualizado agora" e o aviso sem conexão](2026-12-15-0040-design-atualizado-agora.md) | juiz: não atende | 4 | 11 | piorou (prometeu 2: o aviso sem conexão não aparece em nenhum print, e os botões de lembrar entraram na tela) |
 | ["Lembrar no WhatsApp" em linha](2026-12-15-0450-design-lembrar-em-linha.md) | juiz: não atende | 11 | 9 | cumpriu em parte (prometeu 8: a lista ficou compacta e o aviso sem rede aparece, mas "atualizado agora" não diz que se atualiza sozinha) |
-| [A linha diz que a tela se atualiza sozinha](2026-12-15-0540-design-diz-que-atualiza-sozinha.md) | juiz: não atende | 9 | — | a julgar |
+| [A linha diz que a tela se atualiza sozinha](2026-12-15-0540-design-diz-que-atualiza-sozinha.md) | juiz: não atende | 9 | 9 | cumpriu em parte (prometeu 7: os 2 itens visados passaram, o juiz reprovou cor e bordas que antes aprovava) |
+| [O status de hoje é o título](2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md) | juiz: não atende | 9 | — | a julgar |
