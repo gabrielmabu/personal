@@ -11,7 +11,7 @@ const nodeCrypto = require("node:crypto");
 const initSqlJs = require("sql.js");
 const { criarApp } = require("../server");
 const { abrir } = require("../lib/banco");
-const { semear } = require("../lib/demo");
+const { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS } = require("../lib/demo");
 const { criarApi, ROTAS } = require("../demo/api");
 const { criarSqlite } = require("../demo/sqlite-navegador");
 const cripto = require("../demo/cripto-navegador");
@@ -196,4 +196,72 @@ test("demonstração: npm run demo escreve uma página por caminho de 'O app ago
   } finally {
     fs.rmSync(site, { recursive: true, force: true });
   }
+});
+
+// O mapa dos alunos da demonstração (lib/demo.js → QUEM_ESCREVE), conferido contra os momentos de config.app.telas.
+const CONFIG_APP = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).app;
+
+// em quem cada momento de print grava: o aluno do caminho (/a/<chave>, /personal/aluno/<id>), o aluno que o
+// cadastro cria ("novo:<id>") ou o personal (a atividade marcada); momento que só mostra não entra
+function quemOsPrintsEscrevem(telas) {
+  const mapa = {};
+  let cadastrados = 0;
+  for (const tela of telas) {
+    const momento = tela.arquivo.replace(/\.jpg$/, "");
+    const toques = (tela.passos || []).filter((p) => p.tocar).map((p) => p.tocar);
+    const desconhecido = toques.find((b) => !BOTOES_DOS_PRINTS.gravam.includes(b) && !BOTOES_DOS_PRINTS.so_mostram.includes(b));
+    if (desconhecido) throw new Error(`o momento ${momento} toca em ${desconhecido}, que não está em BOTOES_DOS_PRINTS (lib/demo.js): diga se ele grava`);
+    if (!toques.some((b) => BOTOES_DOS_PRINTS.gravam.includes(b))) continue;
+    const ir = tela.passos.find((p) => p.ir).ir.replace(/\{(\w+)\}/g, (_, v) => CONFIG_APP.variaveis[v]);
+    const doAluno = ir.match(/^\/a\/([^/#?]+)/), doPlano = ir.match(/^\/personal\/aluno\/(\d+)/);
+    let aluno = CHAVE_PERSONAL;
+    if (toques.includes("#cadastrar")) aluno = `novo:${TURMA.length + ++cadastrados}`;
+    else if (doAluno) aluno = doAluno[1];
+    else if (doPlano) aluno = TURMA[Number(doPlano[1]) - 1]?.[1] ?? `novo:${doPlano[1]}`;
+    (mapa[aluno] ??= []).push(momento);
+  }
+  return mapa;
+}
+
+// os alunos com conflito: a `demo` (a aluna das telas principais), mais de um momento, ou um momento que depende de
+// outro (o aluno que um momento cadastra)
+function conflitos(mapa) {
+  return Object.entries(mapa).flatMap(([aluno, momentos]) => {
+    const porque = [];
+    if (aluno === CONFIG_APP.variaveis.chave) porque.push("grava na aluna das telas principais");
+    if (momentos.length > 1) porque.push("mais de um momento grava nele");
+    if (aluno.startsWith("novo:") && momentos.length > 1) porque.push(`só existe depois do ${momentos[0]}`);
+    return porque.length ? [`${aluno}: ${momentos.join(" + ")} — ${porque.join("; ")}`] : [];
+  }).sort();
+}
+
+const mapaDosPrints = () => Object.fromEntries(Object.entries(QUEM_ESCREVE).filter(([, q]) => q.prints.length).map(([a, q]) => [a, q.prints]));
+
+test("demonstração: o mapa QUEM_ESCREVE diz quem grava em cada aluno, igual aos momentos de config.app.telas", () => {
+  assert.deepEqual(Object.keys(QUEM_ESCREVE).filter((a) => TURMA.some(([, c]) => c === a)), TURMA.map(([, c]) => c), "todo aluno da turma está no mapa (livre = prints [])");
+  assert.deepEqual(quemOsPrintsEscrevem(CONFIG_APP.telas), mapaDosPrints(), "um momento que grava num aluno fora do mapa (ou o mapa com um momento que não grava): acerte QUEM_ESCREVE em lib/demo.js");
+  for (const { navegador } of Object.values(QUEM_ESCREVE)) for (const n of navegador) assert.ok(fs.existsSync(path.join(__dirname, "..", n.split(":")[0])), n);
+});
+
+test("demonstração: os alunos com conflito nos prints são os 5 de hoje, nem um a mais", () => {
+  // o passo 2 da proposta (docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) zera a lista
+  assert.deepEqual(conflitos(quemOsPrintsEscrevem(CONFIG_APP.telas)), [
+    "bianca-demo: 3a-ranking-checkin + 6e-link-novo — mais de um momento grava nele",
+    "carlos-demo: 2a-plano-treinei + 2f-plano-como-foi — mais de um momento grava nele",
+    "demo: 2b-plano-vou-corrida — grava na aluna das telas principais",
+    "diego-demo: 2e-plano-carga-anotada + 6a-plano-salvo — mais de um momento grava nele",
+    "novo:7: 5a-personal-cadastrou + 6d-copiar-plano — mais de um momento grava nele; só existe depois do 5a-personal-cadastrou",
+  ]);
+});
+
+test("demonstração: o mapa acusa o momento novo que grava num aluno livre, num aluno já usado ou com botão sem lista", () => {
+  const com = (passos) => [...CONFIG_APP.telas, { arquivo: "9-novo.jpg", passos }];
+  // no Pedro (livre): não é conflito, mas está fora do mapa
+  assert.notDeepEqual(quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#treinei" }])), mapaDosPrints());
+  // na Júlia (já tem o 2d): vira conflito
+  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/personal/aluno/3#k=personal-demo" }, { tocar: "#gerar-link" }]))).some((c) => c.startsWith("julia-demo: 2d-plano-desfeito + 9-novo")));
+  // na `demo`, pelo {chave}: entra junto do 2b
+  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/a/{chave}/ranking" }, { tocar: "#checkin" }]))).includes("demo: 2b-plano-vou-corrida + 9-novo — grava na aluna das telas principais; mais de um momento grava nele"));
+  // um botão que o mapa não conhece: cai com a frase
+  assert.throws(() => quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#apagar-tudo" }])), /toca em #apagar-tudo, que não está em BOTOES_DOS_PRINTS/);
 });

@@ -913,6 +913,47 @@ const TURMA = [
 
 const CHAVE_PERSONAL = "personal-demo";
 
+// O MAPA DE QUEM ESCREVE EM CADA ALUNO DA DEMONSTRAÇÃO (armadilha 1 do CLAUDE.md). Os prints de config.app.telas
+// rodam todos num servidor só, em ordem: o momento que grava no banco muda as telas seguintes. Aqui, cada aluno da
+// demonstração (a chave dele; "novo:<id>" pro aluno que um momento cadastra; o personal pras atividades) diz:
+// - prints: os momentos de config.app.telas que gravam nele ([] = livre: nenhum print grava nele);
+// - navegador: os testes do navegador que gravam nele (cada um sobe o próprio servidor, então não mexem nos prints,
+//   mas mexem nas conferências que vêm depois no mesmo arquivo).
+// test/demo.test.js confere "prints" contra config.app.telas e guarda a lista dos alunos com conflito (mais de um
+// momento, momento que depende de outro, momento na `demo`): momento novo que grava fora do mapa derruba o teste.
+const QUEM_ESCREVE = {
+  demo: {
+    prints: ["2b-plano-vou-corrida"],
+    navegador: ["test/e2e.js: carga, presença, Vou na corrida", "test/demo-estatica.js: presença, desfazer, carga, Vou"],
+  },
+  "pedro-demo": { prints: [], navegador: [] },
+  "julia-demo": {
+    prints: ["2d-plano-desfeito"],
+    navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
+  },
+  "carlos-demo": { prints: ["2a-plano-treinei", "2f-plano-como-foi"], navegador: [] },
+  "bianca-demo": {
+    prints: ["3a-ranking-checkin", "6e-link-novo"],
+    navegador: ["test/e2e.js: presença pelo ranking, carga longa"],
+  },
+  "diego-demo": { prints: ["2e-plano-carga-anotada", "6a-plano-salvo"], navegador: [] },
+  // a Rafaela, que o 5a cadastra (o aluno 7): só existe depois dele
+  "novo:7": { prints: ["5a-personal-cadastrou", "6d-copiar-plano"], navegador: [] },
+  [CHAVE_PERSONAL]: {
+    prints: ["7a-atividade-marcada"],
+    navegador: ["test/e2e.js: cadastra alunos, salva e copia planos, marca, corrige e desmarca atividades, gera link novo"],
+  },
+};
+
+// Os botões que os momentos de config.app.telas tocam: os que gravam no banco e os que só mostram algo na tela.
+// Botão novo num momento tem que entrar numa das duas listas (o teste cai), pra ninguém gravar sem o mapa saber.
+const BOTOES_DOS_PRINTS = {
+  gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
+    "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
+  so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
+    "[data-abrir-atividade]", "[data-corrigir-atividade]"],
+};
+
 function semear(db, agora) {
   if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
   const dia = hoje(agora);
@@ -963,7 +1004,7 @@ function semear(db, agora) {
   for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
 }
 
-module.exports = { semear, TURMA, CHAVE_PERSONAL };
+module.exports = { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS };
 
 }]
 };

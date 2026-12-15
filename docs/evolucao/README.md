@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:27 — Dev + Designer: Um mapa dos alunos da demonstração: quem grava em cada aluno, conferido por teste
+
+Commit `435976a (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- A armadilha 1 (momento de print que grava usa aluno próprio) só existia escrita: 5 alunos da demonstração com conflito nos prints (Marina/2b, Carlos/2a+2f, Diego/2e+6a, Bianca/3a+6e, aluno 7/5a→6d) e nenhum teste acusava
+- Designer: nenhum print muda nesta rodada (passo de arquitetura); o Painel e o ranking seguem com 6 alunos
+
+**Implementado**
+
+- QUEM_ESCREVE em lib/demo.js: cada aluno da demonstração → os momentos de config.app.telas e os testes do navegador que gravam nele ([] = livre)
+- BOTOES_DOS_PRINTS: os botões que gravam e os que só mostram; botão novo num momento tem que entrar numa das listas
+- 3 testes em test/demo.test.js: o mapa igual aos momentos, a lista exata dos 5 conflitos, e o mapa acusando momento novo num aluno livre, num já usado, na demo e botão sem lista (conferido ao contrário mexendo no loop.config.json)
+
+**Pra ver no app:** https://github.com/gabrielmabu/personal/blob/main/lib/demo.js (o mapa QUEM_ESCREVE; nenhuma tela mudou)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2684 linhas · maior arquivo public/plano.js (283) · 66 testes do servidor · 220 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +155 −4 em 4 arquivo(s) ([o que mudou](2026-12-14-2127-dev/mudancas.diff))
+
+<img src="2026-12-14-2127-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2127-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 21:22 — Dev + Arquiteto: Quem vai na atividade extra: o primeiro nome e a inicial, pra turma
 
 Commit `a68b15d (a rodada sobe no commit seguinte)`

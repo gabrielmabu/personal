@@ -791,6 +791,24 @@
    "apoio": "designer",
    "item": "(arquitetura) Um mapa dos alunos da demonstração, passo 1",
    "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T00:24:41.576Z",
+   "tipo": "passo",
+   "texto": "Passo 1: lendo o item, a proposta e rodando o loop verificar pra ver se a main está verde",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T00:25:45.267Z",
+   "tipo": "passo",
+   "texto": "Passo 2: escrevendo o mapa QUEM_ESCREVE em lib/demo.js e o teste que confere ele contra config.app.telas",
+   "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T00:26:50.623Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, npm run demo e registrar a rodada com os prints",
+   "rodada": 19
   }
  ],
  "anteriores": [
@@ -811,5 +829,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:24:07.201Z"
+ "atualizado": "2026-12-15T00:26:50.623Z"
 }

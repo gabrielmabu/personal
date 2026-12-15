@@ -1,0 +1,218 @@
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index f1d7165..e5c6715 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -913,6 +913,47 @@ const TURMA = [
+ 
+ const CHAVE_PERSONAL = "personal-demo";
+ 
++// O MAPA DE QUEM ESCREVE EM CADA ALUNO DA DEMONSTRAÇÃO (armadilha 1 do CLAUDE.md). Os prints de config.app.telas
++// rodam todos num servidor só, em ordem: o momento que grava no banco muda as telas seguintes. Aqui, cada aluno da
++// demonstração (a chave dele; "novo:<id>" pro aluno que um momento cadastra; o personal pras atividades) diz:
++// - prints: os momentos de config.app.telas que gravam nele ([] = livre: nenhum print grava nele);
++// - navegador: os testes do navegador que gravam nele (cada um sobe o próprio servidor, então não mexem nos prints,
++//   mas mexem nas conferências que vêm depois no mesmo arquivo).
++// test/demo.test.js confere "prints" contra config.app.telas e guarda a lista dos alunos com conflito (mais de um
++// momento, momento que depende de outro, momento na `demo`): momento novo que grava fora do mapa derruba o teste.
++const QUEM_ESCREVE = {
++  demo: {
++    prints: ["2b-plano-vou-corrida"],
++    navegador: ["test/e2e.js: carga, presença, Vou na corrida", "test/demo-estatica.js: presença, desfazer, carga, Vou"],
++  },
++  "pedro-demo": { prints: [], navegador: [] },
++  "julia-demo": {
++    prints: ["2d-plano-desfeito"],
++    navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
++  },
++  "carlos-demo": { prints: ["2a-plano-treinei", "2f-plano-como-foi"], navegador: [] },
++  "bianca-demo": {
++    prints: ["3a-ranking-checkin", "6e-link-novo"],
++    navegador: ["test/e2e.js: presença pelo ranking, carga longa"],
++  },
++  "diego-demo": { prints: ["2e-plano-carga-anotada", "6a-plano-salvo"], navegador: [] },
++  // a Rafaela, que o 5a cadastra (o aluno 7): só existe depois dele
++  "novo:7": { prints: ["5a-personal-cadastrou", "6d-copiar-plano"], navegador: [] },
++  [CHAVE_PERSONAL]: {
++    prints: ["7a-atividade-marcada"],
++    navegador: ["test/e2e.js: cadastra alunos, salva e copia planos, marca, corrige e desmarca atividades, gera link novo"],
++  },
++};
++
++// Os botões que os momentos de config.app.telas tocam: os que gravam no banco e os que só mostram algo na tela.
++// Botão novo num momento tem que entrar numa das duas listas (o teste cai), pra ninguém gravar sem o mapa saber.
++const BOTOES_DOS_PRINTS = {
++  gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
++    "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
++  so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
++    "[data-abrir-atividade]", "[data-corrigir-atividade]"],
++};
++
+ function semear(db, agora) {
+   if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
+   const dia = hoje(agora);
+@@ -963,7 +1004,7 @@ function semear(db, agora) {
+   for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
+ }
+ 
+-module.exports = { semear, TURMA, CHAVE_PERSONAL };
++module.exports = { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS };
+ 
+ }]
+ };
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 7286957..e095586 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,8 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (arquitetura) Um mapa dos alunos da demonstração, passo 1: `QUEM_ESCREVE` em `lib/demo.js` (cada aluno da demonstração → os momentos de `config.app.telas` e os testes do navegador que escrevem nele, ou "livre") e um teste em `test/demo.test.js` que lê `config.app.telas` e lista os alunos com mais de um momento que escreve, com momento que depende de outro, ou momento na `demo`. Serve: todas as tarefas (toda funcionalidade nova com print que escreve precisa de um aluno livre — armadilha 1). Pronto quando: o teste acusa os 5 conflitos de hoje (Marina/`2b`, Carlos/`2a`+`2f`, Diego/`2e`+`6a`, Bianca/`3a`+`6e`, aluno 7/`5a`→`6d`) como lista exata e cai se um momento novo escrever num aluno fora do mapa (conferido ao contrário), nenhum print muda e `loop verificar` verde (proposta `docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`).
++- [x] (2026-12-15, commit desta rodada; `QUEM_ESCREVE` e `BOTOES_DOS_PRINTS` em `lib/demo.js`, e 3 testes em `test/demo.test.js` (267 linhas): o mapa igual aos momentos de `config.app.telas`, a lista exata dos 5 conflitos de hoje, e o mapa acusando momento novo num aluno livre, num aluno já usado, na `demo` pelo `{chave}` e botão fora das listas; conferido ao contrário com o `loop.config.json` mexido (um momento novo no Pedro: cai o teste do mapa; o `3a` passado pra Júlia: caem os 3); nenhum print mudou; o passo 2 não coube — muda a turma e as contagens dos prints) (arquitetura) Um mapa dos alunos da demonstração, passo 1: `QUEM_ESCREVE` em `lib/demo.js` (cada aluno da demonstração → os momentos de `config.app.telas` e os testes do navegador que escrevem nele, ou "livre") e um teste em `test/demo.test.js` que lê `config.app.telas` e lista os alunos com mais de um momento que escreve, com momento que depende de outro, ou momento na `demo`. Serve: todas as tarefas (toda funcionalidade nova com print que escreve precisa de um aluno livre — armadilha 1). Pronto quando: o teste acusa os 5 conflitos de hoje (Marina/`2b`, Carlos/`2a`+`2f`, Diego/`2e`+`6a`, Bianca/`3a`+`6e`, aluno 7/`5a`→`6d`) como lista exata e cai se um momento novo escrever num aluno fora do mapa (conferido ao contrário), nenhum print muda e `loop verificar` verde (proposta `docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`).
++- [ ] (arquitetura) Um mapa dos alunos da demonstração, passo 2: alunos da demonstração a mais, um por momento que grava, semeados no estado de que o momento precisa (um já com a presença de hoje pro `2f`, um cadastrado pro `6d`), e os momentos `2b`, `2f`, `6a`/`2e`, `6e` e `6d` passam pra eles; as conferências que contam a turma mudam junto, cada uma com o número novo escrito (nenhuma afrouxada). Serve: todas as tarefas. Pronto quando: o teste "os alunos com conflito nos prints" de `test/demo.test.js` exige a lista vazia, nenhuma tela de `config.app.telas` some e `loop verificar` verde (mesma proposta).
+ - [x] (2026-12-15, `948810f`; o e2e confere a 327px, em `test/e2e-atividades.js`, a trilha com a montanha e a corrida na praia com as ondas (desenhos diferentes) no personal e na aluna, o aulão com a árvore, relógio e pessoas em toda linha, e a ilustração da confirmação com texto alternativo vazio; as 6 conferências falham sem a entrega; o 11 → 9 do juiz cego se confere na próxima rodada de designer) (design) Um ícone por tipo de atividade, e ilustração na confirmação: nas Atividades extras, ícone escolhido pelo título (praia/corrida → ondas, trilha → montanha, parque/aulão → árvore, o resto → calendário), do mesmo conjunto de traço; ícones pequenos de relógio e de pessoas antes do dia/hora e dos confirmados; na confirmação "… marcada", a ilustração do tema. Serve: tarefa 3. Pronto quando: o e2e confere a 327px que a trilha e a corrida na praia têm ícones diferentes e que a confirmação tem uma imagem com texto alternativo vazio, e o juiz cego cai de 11 para 9 (proposta `docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`).
+ - [x] (2026-12-14, `a41a429`; os 10 testes das atividades do personal em `test/atividades.test.js` e os ajudantes em `test/ajuda.js`, `test/servidor.test.js` 1010 → 768 linhas, testes do servidor 56 → 56, e as linhas dos três arquivos juntas são as de antes mais só os cabeçalhos — nenhuma asserção mexida) (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [x] (2026-12-14, `f8ae684`; o teste do servidor devolve só os dias da própria aluna no mês corrente, no fuso do Brasil (22h de 30/11 ainda é novembro), com a letra e o total, e falha sem a entrega; o e2e marca presença a 327px e vê hoje com o B e o total de 5 → 6; também na demonstração do Pages. O teste achou que tirar um treino do plano apagava a letra do histórico: a presença agora guarda a letra, com teste) "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
+diff --git a/lib/demo.js b/lib/demo.js
+index 0dfa5be..0bb0765 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -40,6 +40,47 @@ const TURMA = [
+ 
+ const CHAVE_PERSONAL = "personal-demo";
+ 
++// O MAPA DE QUEM ESCREVE EM CADA ALUNO DA DEMONSTRAÇÃO (armadilha 1 do CLAUDE.md). Os prints de config.app.telas
++// rodam todos num servidor só, em ordem: o momento que grava no banco muda as telas seguintes. Aqui, cada aluno da
++// demonstração (a chave dele; "novo:<id>" pro aluno que um momento cadastra; o personal pras atividades) diz:
++// - prints: os momentos de config.app.telas que gravam nele ([] = livre: nenhum print grava nele);
++// - navegador: os testes do navegador que gravam nele (cada um sobe o próprio servidor, então não mexem nos prints,
++//   mas mexem nas conferências que vêm depois no mesmo arquivo).
++// test/demo.test.js confere "prints" contra config.app.telas e guarda a lista dos alunos com conflito (mais de um
++// momento, momento que depende de outro, momento na `demo`): momento novo que grava fora do mapa derruba o teste.
++const QUEM_ESCREVE = {
++  demo: {
++    prints: ["2b-plano-vou-corrida"],
++    navegador: ["test/e2e.js: carga, presença, Vou na corrida", "test/demo-estatica.js: presença, desfazer, carga, Vou"],
++  },
++  "pedro-demo": { prints: [], navegador: [] },
++  "julia-demo": {
++    prints: ["2d-plano-desfeito"],
++    navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
++  },
++  "carlos-demo": { prints: ["2a-plano-treinei", "2f-plano-como-foi"], navegador: [] },
++  "bianca-demo": {
++    prints: ["3a-ranking-checkin", "6e-link-novo"],
++    navegador: ["test/e2e.js: presença pelo ranking, carga longa"],
++  },
++  "diego-demo": { prints: ["2e-plano-carga-anotada", "6a-plano-salvo"], navegador: [] },
++  // a Rafaela, que o 5a cadastra (o aluno 7): só existe depois dele
++  "novo:7": { prints: ["5a-personal-cadastrou", "6d-copiar-plano"], navegador: [] },
++  [CHAVE_PERSONAL]: {
++    prints: ["7a-atividade-marcada"],
++    navegador: ["test/e2e.js: cadastra alunos, salva e copia planos, marca, corrige e desmarca atividades, gera link novo"],
++  },
++};
++
++// Os botões que os momentos de config.app.telas tocam: os que gravam no banco e os que só mostram algo na tela.
++// Botão novo num momento tem que entrar numa das duas listas (o teste cai), pra ninguém gravar sem o mapa saber.
++const BOTOES_DOS_PRINTS = {
++  gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
++    "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
++  so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
++    "[data-abrir-atividade]", "[data-corrigir-atividade]"],
++};
++
+ function semear(db, agora) {
+   if (db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n) return;
+   const dia = hoje(agora);
+@@ -90,4 +131,4 @@ function semear(db, agora) {
+   for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
+ }
+ 
+-module.exports = { semear, TURMA, CHAVE_PERSONAL };
++module.exports = { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS };
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 990b7c5..d35065d 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -11,7 +11,7 @@ const nodeCrypto = require("node:crypto");
+ const initSqlJs = require("sql.js");
+ const { criarApp } = require("../server");
+ const { abrir } = require("../lib/banco");
+-const { semear } = require("../lib/demo");
++const { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS } = require("../lib/demo");
+ const { criarApi, ROTAS } = require("../demo/api");
+ const { criarSqlite } = require("../demo/sqlite-navegador");
+ const cripto = require("../demo/cripto-navegador");
+@@ -197,3 +197,71 @@ test("demonstração: npm run demo escreve uma página por caminho de 'O app ago
+     fs.rmSync(site, { recursive: true, force: true });
+   }
+ });
++
++// O mapa dos alunos da demonstração (lib/demo.js → QUEM_ESCREVE), conferido contra os momentos de config.app.telas.
++const CONFIG_APP = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).app;
++
++// em quem cada momento de print grava: o aluno do caminho (/a/<chave>, /personal/aluno/<id>), o aluno que o
++// cadastro cria ("novo:<id>") ou o personal (a atividade marcada); momento que só mostra não entra
++function quemOsPrintsEscrevem(telas) {
++  const mapa = {};
++  let cadastrados = 0;
++  for (const tela of telas) {
++    const momento = tela.arquivo.replace(/\.jpg$/, "");
++    const toques = (tela.passos || []).filter((p) => p.tocar).map((p) => p.tocar);
++    const desconhecido = toques.find((b) => !BOTOES_DOS_PRINTS.gravam.includes(b) && !BOTOES_DOS_PRINTS.so_mostram.includes(b));
++    if (desconhecido) throw new Error(`o momento ${momento} toca em ${desconhecido}, que não está em BOTOES_DOS_PRINTS (lib/demo.js): diga se ele grava`);
++    if (!toques.some((b) => BOTOES_DOS_PRINTS.gravam.includes(b))) continue;
++    const ir = tela.passos.find((p) => p.ir).ir.replace(/\{(\w+)\}/g, (_, v) => CONFIG_APP.variaveis[v]);
++    const doAluno = ir.match(/^\/a\/([^/#?]+)/), doPlano = ir.match(/^\/personal\/aluno\/(\d+)/);
++    let aluno = CHAVE_PERSONAL;
++    if (toques.includes("#cadastrar")) aluno = `novo:${TURMA.length + ++cadastrados}`;
++    else if (doAluno) aluno = doAluno[1];
++    else if (doPlano) aluno = TURMA[Number(doPlano[1]) - 1]?.[1] ?? `novo:${doPlano[1]}`;
++    (mapa[aluno] ??= []).push(momento);
++  }
++  return mapa;
++}
++
++// os alunos com conflito: a `demo` (a aluna das telas principais), mais de um momento, ou um momento que depende de
++// outro (o aluno que um momento cadastra)
++function conflitos(mapa) {
++  return Object.entries(mapa).flatMap(([aluno, momentos]) => {
++    const porque = [];
++    if (aluno === CONFIG_APP.variaveis.chave) porque.push("grava na aluna das telas principais");
++    if (momentos.length > 1) porque.push("mais de um momento grava nele");
++    if (aluno.startsWith("novo:") && momentos.length > 1) porque.push(`só existe depois do ${momentos[0]}`);
++    return porque.length ? [`${aluno}: ${momentos.join(" + ")} — ${porque.join("; ")}`] : [];
++  }).sort();
++}
++
++const mapaDosPrints = () => Object.fromEntries(Object.entries(QUEM_ESCREVE).filter(([, q]) => q.prints.length).map(([a, q]) => [a, q.prints]));
++
++test("demonstração: o mapa QUEM_ESCREVE diz quem grava em cada aluno, igual aos momentos de config.app.telas", () => {
++  assert.deepEqual(Object.keys(QUEM_ESCREVE).filter((a) => TURMA.some(([, c]) => c === a)), TURMA.map(([, c]) => c), "todo aluno da turma está no mapa (livre = prints [])");
++  assert.deepEqual(quemOsPrintsEscrevem(CONFIG_APP.telas), mapaDosPrints(), "um momento que grava num aluno fora do mapa (ou o mapa com um momento que não grava): acerte QUEM_ESCREVE em lib/demo.js");
++  for (const { navegador } of Object.values(QUEM_ESCREVE)) for (const n of navegador) assert.ok(fs.existsSync(path.join(__dirname, "..", n.split(":")[0])), n);
++});
++
++test("demonstração: os alunos com conflito nos prints são os 5 de hoje, nem um a mais", () => {
++  // o passo 2 da proposta (docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) zera a lista
++  assert.deepEqual(conflitos(quemOsPrintsEscrevem(CONFIG_APP.telas)), [
++    "bianca-demo: 3a-ranking-checkin + 6e-link-novo — mais de um momento grava nele",
++    "carlos-demo: 2a-plano-treinei + 2f-plano-como-foi — mais de um momento grava nele",
++    "demo: 2b-plano-vou-corrida — grava na aluna das telas principais",
++    "diego-demo: 2e-plano-carga-anotada + 6a-plano-salvo — mais de um momento grava nele",
++    "novo:7: 5a-personal-cadastrou + 6d-copiar-plano — mais de um momento grava nele; só existe depois do 5a-personal-cadastrou",
++  ]);
++});
++
++test("demonstração: o mapa acusa o momento novo que grava num aluno livre, num aluno já usado ou com botão sem lista", () => {
++  const com = (passos) => [...CONFIG_APP.telas, { arquivo: "9-novo.jpg", passos }];
++  // no Pedro (livre): não é conflito, mas está fora do mapa
++  assert.notDeepEqual(quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#treinei" }])), mapaDosPrints());
++  // na Júlia (já tem o 2d): vira conflito
++  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/personal/aluno/3#k=personal-demo" }, { tocar: "#gerar-link" }]))).some((c) => c.startsWith("julia-demo: 2d-plano-desfeito + 9-novo")));
++  // na `demo`, pelo {chave}: entra junto do 2b
++  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/a/{chave}/ranking" }, { tocar: "#checkin" }]))).includes("demo: 2b-plano-vou-corrida + 9-novo — grava na aluna das telas principais; mais de um momento grava nele"));
++  // um botão que o mapa não conhece: cai com a frase
++  assert.throws(() => quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#apagar-tudo" }])), /toca em #apagar-tudo, que não está em BOTOES_DOS_PRINTS/);
++});
