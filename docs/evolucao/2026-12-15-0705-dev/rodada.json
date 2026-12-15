@@ -419,7 +419,8 @@
       "telas_com_rolagem_lateral": 0,
       "fontes_fora_da_escala": 0,
       "espacos_fora_da_grade": 1,
-      "cores_fora_da_paleta": 0
+      "cores_fora_da_paleta": 0,
+      "padroes_nao_atende_juiz": 4
     },
     "padroes": {
       "Início": {
@@ -749,6 +750,436 @@
         ]
       }
     },
-    "referencias_visuais": []
+    "referencias_visuais": [],
+    "juiz": {
+      "cego": true,
+      "juizes": 2,
+      "quando": "2026-12-15T10:09:54.178Z",
+      "por_tela": {
+        "Início": {
+          "nao_atende": 1,
+          "nao_se_ve": 1,
+          "divergentes": 0,
+          "itens": [
+            {
+              "texto": "Diz em uma frase o que é e pra quem é, no topo",
+              "atende": true,
+              "prova": "No topo, o título 'O treino do seu personal, no seu celular' e a frase 'Pra quem treina com personal: o plano de treinos na mão...' dizem o que é e pra quem. / No topo: 'O treino do seu personal, no seu celular' e logo abaixo 'Pra quem treina com personal: ...'."
+            },
+            {
+              "texto": "Uma ação principal clara pra começar, sem rolar",
+              "atende": true,
+              "prova": "O botão laranja cheio 'Ver como a aluna de demonstração' está na primeira dobra, sem rolar, e é a única ação forte; o resto é um link. / O botão laranja cheio 'Ver como a aluna de demonstração' aparece no primeiro cartão, sem rolar."
+            },
+            {
+              "texto": "Mostra o produto funcionando (exemplo, demonstração) antes de pedir cadastro",
+              "atende": true,
+              "prova": "A ação principal abre a aluna de demonstração ('A Marina já tem plano, presenças e uma corrida na praia marcada') e não há nenhum pedido de cadastro na tela. / A ação principal leva à demonstração ('A Marina já tem plano, presenças...') e não há formulário de cadastro na tela."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "Só o laranja-ferrugem marca o cabeçalho, o botão principal e o link; o cartão é branco e o texto é preto e cinza; a ilustração usa tons da mesma cor. / Só o laranja da marca aparece no cabeçalho, no botão principal e no link; o fundo e os textos são neutros (branco, cinza, preto)."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O cabeçalho laranja com o halter e 'Treino em Dia' aparece igual nesta e em todas as outras telas. / Cabeçalho laranja com halteres e 'Treino em Dia', igual ao das demais telas do pacote."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": true,
+              "prova": "O cartão branco tem borda cinza clara e cantos bem arredondados, e o botão tem cantos arredondados no mesmo estilo; não aparece nenhum componente destoando. / O cartão do topo e o da ilustração têm os mesmos cantos arredondados e borda clara; o botão tem cantos arredondados no mesmo padrão das outras telas."
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "Título grande e em negrito, corpo em peso normal e tamanho médio, e a nota 'A Marina já tem plano...' menor e cinza: os três níveis se distinguem por tamanho e peso. / Título grande em negrito, texto do corpo médio e regular, nota em cinza menor: três níveis distintos por tamanho e peso."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": false,
+              "prova": "Fora o halter do cabeçalho, a área visível é só texto, botão e link: nenhum ícone acompanha a ação nem as informações. / Fora o halter do cabeçalho não se vê nenhum ícone: o cartão do topo tem só título, parágrafo, botão e link."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "Abaixo do cartão há uma ilustração vetorial de uma pessoa correndo na praia ao sol, em tons de laranja da marca, ligada à corrida do personal. / Ilustração vetorial de uma pessoa correndo na praia com o sol, nos tons laranja da marca, no ponto de boas-vindas."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        },
+        "Plano de treinos": {
+          "nao_atende": 0,
+          "nao_se_ve": 1,
+          "divergentes": 1,
+          "itens": [
+            {
+              "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
+              "atende": true,
+              "prova": "'Hoje é dia do Treino B' (ou 'Treino de hoje feito', depois do check-in) é o maior texto da tela e fica no alto, sem rolar. / 'Hoje é dia do Treino B' é o maior texto da tela, logo no topo; depois do check-in vira 'Treino de hoje feito'."
+            },
+            {
+              "texto": "O que acontece a seguir está dito em frase (\"faltam 3 pessoas, uns 20 minutos\"), não só um número solto",
+              "atende": true,
+              "prova": "Há frases como 'Você ainda não marcou presença hoje.', 'Ela já conta no ranking da turma.' e 'Bom descanso!' em vez de números soltos. / Frases dizem o que vem: 'Você ainda não marcou presença hoje', 'Ela já conta no ranking da turma', 'Confirme pra o seu personal saber quantos vão'."
+            },
+            {
+              "texto": "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
+              "atende": true,
+              "prova": "'Atualiza sozinha · agora' aparece no cartão do alto e, sem internet, ele diz 'Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar.' / O cartão do alto diz 'Atualiza sozinha · agora' e, sem internet (tela-9), 'Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar.'"
+            },
+            {
+              "texto": "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
+              "atende": true,
+              "prova": "Depois do check-in aparece o botão contornado 'Não treinei hoje, desfazer', separado das respostas e da ação principal; tocar nele devolve a tela ao estado anterior (tela-5). / Depois do check-in aparece 'Não treinei hoje, desfazer' (e a tela-5 mostra a presença desfeita); nas atividades há 'Não vou' ao lado de 'Vou'."
+            },
+            {
+              "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
+              "atende": true,
+              "prova": "No check-in, o título muda pra 'Treino de hoje feito', o cartão passa de rosado a verde com uma ilustração de halter e check, e o botão principal some: muda o alto inteiro, não só um texto. / Ao marcar presença (tela-3) o título muda pra 'Treino de hoje feito', o cartão fica verde e ganha ilustração com halter e visto: não é só um texto."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "O laranja marca o botão Treinei hoje, a aba ativa, o treino B escolhido e o 'Vou' escolhido; o verde fica pra sucesso (dias treinados, confirmação) e o resto é branco e cinza. / O laranja só aparece no botão 'Treinei hoje', na aba ativa, no treino B selecionado e no 'Vou' escolhido; o verde é só de status (feito/confirmado) e o resto é neutro."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O mesmo cabeçalho laranja com halter e 'Treino em Dia' se repete em todas as imagens. / Cabeçalho laranja 'Treino em Dia' com halter igual em todos os momentos e nas outras telas."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": "divergente",
+              "prova": "juiz 1: false — Os seletores A/B/C têm borda cinza clara e fina, enquanto os seletores 'Leve/Na medida/Pesado demais' e os botões 'Anotar a carga de hoje'/'Vou' têm borda escura e grossa: elementos do mesmo tipo com bordas diferentes. / juiz 2: true — Os cartões de exercício e de atividade têm o mesmo arredondamento e borda clara; os botões de contorno ('Anotar a carga de hoje', 'Vou', 'Não vou') seguem o mesmo raio e altura.",
+              "votos": [
+                false,
+                true
+              ]
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "Título 'Hoje é dia do Treino B' grande e em negrito, o nome do exercício ('Supino reto com halteres') em seminegrito médio, e o detalhe ('4 séries × 10...') menor e cinza. / Título 'Hoje é dia do Treino B' grande e negrito, nome do exercício em negrito médio, séries/descanso em cinza menor."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": true,
+              "prova": "Ícones de traço do mesmo estilo dão contexto: halter e troféu nas abas, relógio, alfinete e pessoas nas atividades, ondas na corrida e check no botão. / Ícones de traço do mesmo estilo: halter, troféu, visto, relógio, alfinete de local, pessoas, ondas e árvore nas atividades."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "No sucesso do check-in aparece uma ilustração de halter com um check num círculo, em tons de laranja da marca. / No sucesso do check-in (tela-3/4) há ilustração vetorial de halter com visto, nos tons laranja da marca."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        },
+        "Ranking de presença": {
+          "nao_atende": 1,
+          "nao_se_ve": 1,
+          "divergentes": 0,
+          "itens": [
+            {
+              "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
+              "atende": true,
+              "prova": "'3º lugar' em letras enormes, laranja, é a maior coisa da tela e aparece logo no alto, sem rolar. / '3º lugar' em letra enorme laranja dentro do cartão do alto, sem rolar."
+            },
+            {
+              "texto": "O que acontece a seguir está dito em frase (\"faltam 3 pessoas, uns 20 minutos\"), não só um número solto",
+              "atende": true,
+              "prova": "'7 presenças · Faltam 3 presenças pra passar Júlia R.' e, pro 1º, 'Você está na frente da turma. Mantenha o ritmo!' dizem o próximo passo em frase. / Frase: 'Faltam 3 presenças pra passar Júlia R.' (e 'Você está na frente da turma. Mantenha o ritmo!' no 1º lugar)."
+            },
+            {
+              "texto": "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
+              "atende": true,
+              "prova": "'Atualiza sozinha · agora' no cartão e, sem conexão, o aviso 'O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar.' / 'Atualiza sozinha · agora' no cartão, e na tela-13 o aviso 'Sem conexão... A tela volta a se atualizar sozinha quando a internet voltar.'"
+            },
+            {
+              "texto": "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
+              "atende": true,
+              "prova": "Depois do check-in, o botão contornado 'Não treinei hoje, desfazer' fica visível, abaixo da confirmação. / Depois do check-in (tela-12) aparece 'Não treinei hoje, desfazer', saída reversível no lugar do botão principal."
+            },
+            {
+              "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
+              "atende": false,
+              "prova": "No check-in, só o cartão do alto muda (de rosado pra verde, com uma linha de confirmação e outro botão); o título, a ilustração e a lista seguem iguais, sem a tela inteira mudar. / Depois do check-in (tela-12) só o cartão do alto muda (fica verde, com a frase 'Presença marcada!'); o título, a ilustração e o resto da tela continuam iguais."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "O laranja aparece no botão principal, na aba ativa, no lugar em destaque e na linha 'Marina S. (você)'; o verde só nas sequências e no sucesso, e as linhas são brancas. / Laranja só no botão 'Marcar presença de hoje', na aba ativa, no número da posição e na linha 'você'; resto neutro, verde só pra status."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O mesmo cabeçalho laranja com halter e 'Treino em Dia', e as mesmas abas Treinos/Ranking da tela do aluno. / Mesmo cabeçalho laranja 'Treino em Dia' com halter, e as mesmas abas Treinos/Ranking da tela do plano."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": true,
+              "prova": "Todas as linhas do ranking são cartões brancos iguais, com o mesmo arredondamento, borda clara e espaço interno; as etiquetas de posição têm o mesmo formato. / As linhas da turma são cartões iguais com mesmo raio, borda e espaço interno; o selo da posição tem o mesmo formato em todas."
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "'3º lugar' enorme, os nomes ('Pedro L.') médios e escuros, e os detalhes ('presenças', 'Últimos 30 dias') pequenos e cinza. / Título 'Ranking de presença' grande, nomes em negrito médio, 'presenças' e 'dias seguidos' em texto menor."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": true,
+              "prova": "O troféu marca 'Você está em', o check fica no botão, e o halter e o troféu nas abas, todos com o mesmo traço. / Troféu, halter e visto em traço do mesmo estilo nas abas e no cartão do alto."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "Uma ilustração de uma pessoa comemorando no pódio, em tons de laranja da marca, abre 'A turma'. / Ilustração vetorial de pódio com uma pessoa comemorando, nos tons laranja da marca, acima da lista da turma."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        },
+        "Painel do personal": {
+          "nao_atende": 0,
+          "nao_se_ve": 2,
+          "divergentes": 0,
+          "itens": [
+            {
+              "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
+              "atende": true,
+              "prova": "'Cadastrar aluno' é o maior botão, laranja e com largura total, preso no rodapé, no alcance do polegar e sem rolar. / 'Cadastrar aluno' é o maior botão, laranja, fixo no rodapé, no alcance do polegar e sem rolar."
+            },
+            {
+              "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+              "atende": true,
+              "prova": "Cada aluno da lista é uma linha só, que abre com a seta '>', sem botões concorrendo entre si. / Cada aluno é uma linha inteira tocável com uma seta à direita; não há botões concorrentes na linha."
+            },
+            {
+              "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
+              "atende": "nao_se_ve",
+              "prova": "Nas imagens deste painel não aparece nenhuma ação sem volta sendo tocada (excluir, tirar da turma). / Nenhuma ação que não se desfaz (tirar aluno, apagar) é tocada nestas imagens, então não dá pra ver se pede confirmação."
+            },
+            {
+              "texto": "O estado atual (quem está sendo atendido, quantos esperam) se lê de relance, no topo",
+              "atende": true,
+              "prova": "Logo abaixo do título, '11 alunos · 3 treinaram hoje' em negrito. / No topo: '11 alunos · 3 treinaram hoje', em negrito logo abaixo do título."
+            },
+            {
+              "texto": "A lista longa não empurra a ação principal pra fora da tela",
+              "atende": true,
+              "prova": "A lista continua por baixo e é cortada, mas 'Cadastrar aluno' fica fixo no rodapé (também na tela-15). / A lista rola atrás e o botão 'Cadastrar aluno' fica fixo no rodapé, sempre visível."
+            },
+            {
+              "texto": "Alvos de toque de pelo menos 48px e separados entre si",
+              "atende": true,
+              "prova": "As linhas dos alunos têm uns 60px de altura e são separadas por espaço, e o botão do rodapé tem uns 52px. / As linhas têm cerca de 120px na imagem de 720px (mais de 48px reais) com espaço entre elas, e o botão do rodapé tem altura de botão grande."
+            },
+            {
+              "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+              "atende": true,
+              "prova": "Cabem uns 7 alunos numa tela, em linhas de nome e detalhe sem botões grandes; os botões grandes (Copiar link, WhatsApp) só aparecem no aluno recém-cadastrado. / Cabem cerca de 7 alunos na tela, cada um em linha compacta de nome e uma informação; não há botões grandes nas linhas."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "O laranja fica no cabeçalho e no botão principal; 'treinou hoje' em verde e 'há 8 dias sem treinar' em vermelho são só sinais de estado, e o resto é neutro. / O laranja aparece só no botão principal (e no 'Copiar link' da tela-15); vermelho e verde só como status ('há 8 dias sem treinar', 'treinou hoje')."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O mesmo cabeçalho laranja com halter e 'Treino em Dia' das telas do aluno. / Mesmo cabeçalho laranja 'Treino em Dia' com halter das outras telas."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": true,
+              "prova": "As linhas dos alunos são cartões iguais, de borda clara e cantos arredondados, e os botões secundários da tela-15 têm todos a mesma borda escura e o mesmo arredondamento. / Todas as linhas de aluno têm mesmo raio, borda clara e espaço interno; os botões da tela-15 seguem o mesmo raio."
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "'Painel do personal' grande e em negrito, os nomes dos alunos em seminegrito médio, e '3 treinos no plano' pequeno e cinza. / 'Painel do personal' grande, nome do aluno em negrito médio, 'treinos no plano' em cinza menor."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": true,
+              "prova": "Há ícones de traço do mesmo conjunto: pessoas em cada aluno, seta, '+' no Cadastrar, copiar e halter no 'Montar o plano'. Mas é o mesmo ícone de pessoas repetido em todas as linhas, o que pouco distingue um aluno do outro. / Ícones de traço do mesmo conjunto: pessoas em cada aluno, seta, mais, copiar, halter no 'Montar o plano'."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "No sucesso do cadastro aparece uma ilustração de prancheta com uma pessoa, em tons de laranja da marca. / No sucesso do cadastro (tela-15) há ilustração vetorial de prancheta com uma pessoa, nas cores da marca."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        },
+        "Montar o plano do aluno": {
+          "nao_atende": 0,
+          "nao_se_ve": 3,
+          "divergentes": 1,
+          "itens": [
+            {
+              "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
+              "atende": true,
+              "prova": "Os campos opcionais dizem que são opcionais ('Foco (opcional)', 'Carga (opcional)', 'Dica (opcional)'); os outros são o básico do exercício. / Só o nome do treino e os dados do exercício; 'Foco (opcional)', 'Carga (opcional)' e 'Dica (opcional)' dizem que são opcionais."
+            },
+            {
+              "texto": "Cada campo tem rótulo visível em cima (não só o texto de exemplo dentro)",
+              "atende": true,
+              "prova": "Cada campo tem o rótulo visível em cima ('Nome do treino', 'Exercício', 'Séries', 'Repetições', 'Descanso (seg.)', 'Nome do aluno'). / Todos os campos têm rótulo visível em cima: 'Nome do treino', 'Exercício', 'Séries', 'Repetições', 'Descanso (seg.)', 'Nome do aluno'."
+            },
+            {
+              "texto": "O teclado certo abre (número pra telefone) e o campo não fica atrás do teclado",
+              "atende": "nao_se_ve",
+              "prova": "Nenhuma imagem mostra o teclado aberto. / As imagens não mostram o teclado do celular aberto, então não dá pra ver qual teclado abre nem se o campo fica escondido."
+            },
+            {
+              "texto": "O erro aparece junto do campo, em frase que diz como corrigir",
+              "atende": "nao_se_ve",
+              "prova": "Nenhuma imagem mostra um erro de preenchimento: só dicas como 'De 1 a 20'. / Nenhuma imagem mostra um campo com erro; só há dicas como 'De 1 a 20' e 'Ex.: 12 ou 15 a 20'."
+            },
+            {
+              "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
+              "atende": true,
+              "prova": "Só 'Salvar o plano' é laranja e cheio, com o verbo; 'Pôr no Treino A', 'Copiar pra Marina' e 'Gerar link novo' são contornados. Na correção, 'Guardar a correção' é o único cheio do bloco. / Um único botão laranja cheio com verbo em cada momento: 'Salvar o plano', 'Guardar a correção' ou 'Salvar o nome'; os demais são de contorno."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "O laranja marca os botões principais, o treino escolhido e o campo em foco; o verde só aparece nas confirmações ('Plano salvo...'), e o resto é branco e cinza. / Laranja só no botão principal, na aba de treino ativa, no campo em foco e no nome tocável; o resto é neutro e o verde só confirma ('Plano salvo')."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O mesmo cabeçalho laranja com halter e 'Treino em Dia' das outras telas. / Mesmo cabeçalho laranja 'Treino em Dia' com halter."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": "divergente",
+              "prova": "juiz 1: false — As abas A/B/C/+ têm borda cinza clara e fina, mas os botões 'Tirar', as setas e 'Tirar o Treino A do plano' têm borda escura e grossa; e as setas desativadas mudam pra borda clara: o estilo de borda varia entre elementos tocáveis. / juiz 2: true — Cartões de exercício, campos e botões com o mesmo raio arredondado e borda clara; botões de contorno com a mesma borda escura.",
+              "votos": [
+                false,
+                true
+              ]
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "'Plano de Marina' grande e em negrito, o nome do exercício em seminegrito, e o detalhe ('4 séries × 10 · 30 kg') menor e cinza. / 'Plano de Marina' grande, 'Treino A'/nome do exercício em negrito médio, séries e dicas em cinza menor."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": true,
+              "prova": "Lápis no nome e no 'Toque pra corrigir', setas pra subir e descer, '+', copiar, corrente no link e pessoas em 'parou de treinar?': todos de traço, do mesmo conjunto. / Ícones de traço do mesmo estilo: lápis, setas de subir/descer, mais, copiar, corrente do link, pessoas, halter."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "O treino novo e vazio (tela-18) mostra uma ilustração de prancheta com halter e lápis, em laranja da marca. / No treino novo vazio (tela-18) há ilustração vetorial de prancheta com halter e lápis, nas cores da marca."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        },
+        "Atividades extras do personal": {
+          "nao_atende": 2,
+          "nao_se_ve": 2,
+          "divergentes": 0,
+          "itens": [
+            {
+              "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
+              "atende": true,
+              "prova": "'Marcar atividade' é o maior botão, laranja e com largura total, fixo no rodapé, sem rolar. / 'Marcar atividade' é o maior botão, laranja, fixo no rodapé no alcance do polegar."
+            },
+            {
+              "texto": "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+              "atende": false,
+              "prova": "Aberta (tela-26), a atividade tem 7 botões de WhatsApp e mais 'Corrigir' e 'Desmarcar', todos com a mesma borda escura e o mesmo tamanho, sem uma ação principal destacada. / Aberta a atividade (tela-26), os sete botões de WhatsApp, 'Corrigir' e 'Desmarcar' têm todos o mesmo tamanho e o mesmo contorno: nenhum se destaca como principal."
+            },
+            {
+              "texto": "Ação que não se desfaz pede confirmação ou oferece desfazer",
+              "atende": "nao_se_ve",
+              "prova": "Nenhuma imagem mostra o toque em 'Desmarcar', então não se vê se pede confirmação. / Não se vê o que acontece ao tocar 'Desmarcar' (se pede confirmação ou oferece desfazer)."
+            },
+            {
+              "texto": "O estado atual (quem está sendo atendido, quantos esperam) se lê de relance, no topo",
+              "atende": true,
+              "prova": "No alto, '2 próximas · 5 confirmados' em negrito, e cada atividade mostra '4 vão · 1 não vai'. / No topo: '2 próximas · 5 confirmados', e cada atividade mostra '4 vão · 1 não vai'."
+            },
+            {
+              "texto": "A lista longa não empurra a ação principal pra fora da tela",
+              "atende": true,
+              "prova": "Mesmo com a atividade aberta e a lista longa, 'Marcar atividade' segue fixo no rodapé (tela-25, 26 e 27). / O botão 'Marcar atividade' fica fixo no rodapé enquanto a lista rola atrás."
+            },
+            {
+              "texto": "Alvos de toque de pelo menos 48px e separados entre si",
+              "atende": false,
+              "prova": "Os botões de WhatsApp com os nomes e as linhas de 'Quem foi?' têm uns 46-47px de altura (cerca de 93-95px na imagem em 2x), um pouco abaixo dos 48px. / Os botões de WhatsApp com os nomes têm cerca de 94px de altura numa imagem de 720px, ou seja, uns 43 a 47px reais: no limite ou abaixo de 48px."
+            },
+            {
+              "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+              "atende": true,
+              "prova": "Fechadas, as atividades são cartões compactos de três linhas (cabem várias na tela-23); os botões grandes só aparecem na atividade aberta. / Cada atividade fechada é uma linha curta (nome, data, quantos vão); os botões grandes só aparecem na atividade aberta."
+            },
+            {
+              "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+              "atende": true,
+              "prova": "O laranja fica só em 'Marcar atividade' e 'Guardar a correção'; o verde fica nas confirmações e marcações, e os cartões são brancos. / Laranja só no botão 'Marcar atividade' e no 'Guardar a correção'; o resto é neutro, com verde só no sucesso e nos marcados."
+            },
+            {
+              "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+              "atende": true,
+              "prova": "O mesmo cabeçalho laranja com halter e 'Treino em Dia'. / Mesmo cabeçalho laranja 'Treino em Dia' com halter."
+            },
+            {
+              "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+              "atende": true,
+              "prova": "Os cartões das atividades têm o mesmo arredondamento e borda clara, e os botões secundários (WhatsApp, Corrigir, Desmarcar, Cancelar) têm todos a mesma borda escura e o mesmo arredondamento. / Cartões de atividade, botões e linhas de 'Quem foi?' com o mesmo raio arredondado e borda clara."
+            },
+            {
+              "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+              "atende": true,
+              "prova": "'Atividades extras' grande e em negrito, o nome da atividade ('Corrida na praia') em seminegrito, e a data e quem vai menores e cinza. / 'Atividades extras' grande, nome da atividade em negrito médio, data e contagem em cinza menor."
+            },
+            {
+              "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+              "atende": true,
+              "prova": "Cada atividade tem seu ícone (ondas na corrida, árvore no parque, montanha na trilha), além de relógio, pessoas, calendário e lápis no mesmo traço. / Ícones de traço do mesmo conjunto: ondas, árvore, montanha, relógio, pessoas, calendário, lápis e WhatsApp."
+            },
+            {
+              "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+              "atende": true,
+              "prova": "Depois de marcar a trilha aparece uma ilustração de calendário com check, sol e areia, em tons de laranja da marca. / No sucesso de marcar a trilha (tela-24) há ilustração vetorial de calendário com visto e sol, nas cores da marca."
+            },
+            {
+              "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+              "atende": "nao_se_ve",
+              "prova": "O pacote não tem imagens de referência pra comparar. / Não há imagens de referência no pacote (referencias vazio), então não dá pra comparar."
+            }
+          ]
+        }
+      },
+      "nao_atende": 4,
+      "nao_se_ve": 10,
+      "divergentes": 2
+    }
   }
 }
