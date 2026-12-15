@@ -299,6 +299,16 @@
    "tipo": "passo",
    "texto": "Passo 3: registro a rodada (prints e números) e rodo o portão",
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:30:47.704Z",
+   "tipo": "fim_rodada",
+   "texto": "Atualiza sozinha e o aviso sem conexão que diz que volta; arquiteto: a turma de agora num lugar só",
+   "commit": "515ab4e",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
+   "tokens": 132955,
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -328,5 +338,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:28:33.991Z"
+ "atualizado": "2026-12-15T05:30:47.704Z"
 }
