@@ -491,6 +491,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
    "rodada": 12
+  },
+  {
+   "hora": "2026-12-15T09:47:58.856Z",
+   "tipo": "fim_rodada",
+   "texto": "O teto do corpo igual no servidor e na demonstração; teste: o nome da conferência que cai sai inteiro",
+   "commit": "ec53858",
+   "portao": "PASSA",
+   "pra_ver": "https://github.com/gabrielmabu/personal/blob/main/server.js",
+   "tokens": 159689,
+   "rodada": 12
   }
  ],
  "anteriores": [
@@ -520,5 +530,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:42:40.996Z"
+ "atualizado": "2026-12-15T09:47:58.856Z"
 }
