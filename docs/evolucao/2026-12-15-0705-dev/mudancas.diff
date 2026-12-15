@@ -1,0 +1,73 @@
+diff --git a/docs/app/personal.js b/docs/app/personal.js
+index a0d3af3..536f259 100644
+--- a/docs/app/personal.js
++++ b/docs/app/personal.js
+@@ -11,7 +11,7 @@ function cartaoNovo() {
+   const zap = zapDoLink(novo.aluno.nome, link);
+   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
+     ${ilustracao("prancheta", "pequena")}
+-    <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
++    <p class="etiqueta" id="titulo-novo">${icone("check")} Pronto: ${esc(novo.aluno.nome)} está na turma.</p>
+     <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
+     <label class="suave" for="link-novo">Link do aluno</label>
+     <input class="campo" id="link-novo" readonly value="${esc(link)}">
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 4fec0d2..c8bc276 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -50,7 +50,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade média
+ 
+-- [ ] "Rafaela Costa cadastrado" concorda com qualquer nome: a confirmação do cadastro vira "Pronto: Rafaela Costa está na turma." (`public/personal.js`). Serve: tarefa 4. Pronto quando: o e2e confere a frase nova a 327px.
++- [x] (2026-12-15, commit desta rodada; no cartão do cadastro (`public/personal.js`) o título é "Pronto: <nome> está na turma." e dá nome ao cartão pro leitor de tela; o e2e (`test/e2e-painel.js`) e a demonstração do Pages (`test/demo-estatica.js`) conferem a frase exata, inteira a 327px, sem "cadastrado"; as 3 conferências caem sem a entrega) "Rafaela Costa cadastrado" concorda com qualquer nome: a confirmação do cadastro vira "Pronto: Rafaela Costa está na turma." (`public/personal.js`). Serve: tarefa 4. Pronto quando: o e2e confere a frase nova a 327px.
+ - [ ] A mensagem do WhatsApp com o link do aluno ensina a pôr o app na tela inicial ("No celular, abra o link e toque em Adicionar à tela inicial."). Serve: tarefa 1. Pronto quando: o e2e confere o texto do link `wa.me` do cadastro e do link novo.
+ - [!] Pôr o Treino em Dia no ar com dados de verdade — precisa hospedar um servidor Node com o banco em arquivo e a chave `PERSONAL_CHAVE` num serviço de fora (cadastro): decisão do dono. Hoje o Pages é só demonstração (os dados ficam no navegador de cada um).
+ - [x] (2026-12-14, `690a791`; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+diff --git a/public/personal.js b/public/personal.js
+index a0d3af3..536f259 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -11,7 +11,7 @@ function cartaoNovo() {
+   const zap = zapDoLink(novo.aluno.nome, link);
+   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
+     ${ilustracao("prancheta", "pequena")}
+-    <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
++    <p class="etiqueta" id="titulo-novo">${icone("check")} Pronto: ${esc(novo.aluno.nome)} está na turma.</p>
+     <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
+     <label class="suave" for="link-novo">Link do aluno</label>
+     <input class="campo" id="link-novo" readonly value="${esc(link)}">
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 0b4f312..dcaccc0 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -118,6 +118,10 @@ async function conferirDemoEstatica({ browser }) {
+     await p.fill("#nome", "Rafaela Costa");
+     await p.tap("#cadastrar");
+     await p.waitForSelector("#novo");
++    conferir("demonstração estática: o cadastro confirma com a frase inteira \"Pronto: Rafaela Costa está na turma.\"", (await texto("#titulo-novo")).trim() === "Pronto: Rafaela Costa está na turma." && await p.evaluate(() => {
++      const t = document.getElementById("titulo-novo"), c = t.getBoundingClientRect();
++      return c.left >= 0 && c.right <= innerWidth && t.scrollWidth <= t.clientWidth + 1;
++    }));
+     const link = await p.inputValue("#link-novo");
+     conferir("demonstração estática: o link do aluno novo mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(link));
+     await regua(p, "demonstração estática: painel depois de cadastrar");
+diff --git a/test/e2e-painel.js b/test/e2e-painel.js
+index 2835002..a24101b 100644
+--- a/test/e2e-painel.js
++++ b/test/e2e-painel.js
+@@ -51,7 +51,13 @@ async function conferirPainelEPlano(browser, base) {
+   await r.fill("#nome", "Rafaela Costa");
+   await r.tap("#cadastrar");
+   await r.waitForSelector("#novo");
+-  conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
++  // a confirmação é uma frase inteira que concorda com qualquer nome ("Pronto: … está na turma."), e não "<nome> cadastrado"
++  conferir("painel: confirma o cadastro com a frase inteira \"Pronto: Rafaela Costa está na turma.\"", (await texto(r, "#titulo-novo")).trim() === "Pronto: Rafaela Costa está na turma." && !(await texto(r, "#novo")).includes("cadastrado"));
++  conferir(`painel: a confirmação do cadastro cabe inteira a ${LARGURA}px, sem corte e sem rolagem lateral`, await r.evaluate(() => {
++    const t = document.getElementById("titulo-novo"), c = t.getBoundingClientRect();
++    return c.left >= 0 && c.right <= innerWidth && t.scrollWidth <= t.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth;
++  }));
++  conferir("painel: o cartão do cadastro se apresenta pela frase nova", (await r.getByRole("region", { name: "Pronto: Rafaela Costa está na turma." }).count()) === 1);
+   const link = await r.inputValue("#link-novo");
+   conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${base}/a/[A-Za-z0-9_-]{12}$`).test(link));
+   await ilustracao(r, "#novo", "painel depois de cadastrar");

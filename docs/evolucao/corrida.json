@@ -551,6 +551,24 @@
    "tipo": "passo",
    "texto": "Leio o item, a rotina e o código da confirmação do cadastro",
    "rodada": 14
+  },
+  {
+   "hora": "2026-12-15T10:03:31.991Z",
+   "tipo": "passo",
+   "texto": "Escrevo o teste da frase nova a 327px no e2e e na demonstração, e vejo ele cair antes do conserto",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-15T10:04:16.897Z",
+   "tipo": "passo",
+   "texto": "Troco a confirmação do cadastro pela frase nova em public/personal.js e rodo o verificar",
+   "rodada": 14
+  },
+  {
+   "hora": "2026-12-15T10:05:47.554Z",
+   "tipo": "passo",
+   "texto": "Marco o item no backlog e registro a rodada com os prints",
+   "rodada": 14
   }
  ],
  "anteriores": [
@@ -580,5 +598,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:02:32.862Z"
+ "atualizado": "2026-12-15T10:05:47.554Z"
 }

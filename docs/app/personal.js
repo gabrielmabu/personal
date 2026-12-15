@@ -11,7 +11,7 @@ function cartaoNovo() {
   const zap = zapDoLink(novo.aluno.nome, link);
   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
     ${ilustracao("prancheta", "pequena")}
-    <p class="etiqueta" id="titulo-novo">${icone("check")} ${esc(novo.aluno.nome)} cadastrado</p>
+    <p class="etiqueta" id="titulo-novo">${icone("check")} Pronto: ${esc(novo.aluno.nome)} está na turma.</p>
     <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
     <label class="suave" for="link-novo">Link do aluno</label>
     <input class="campo" id="link-novo" readonly value="${esc(link)}">

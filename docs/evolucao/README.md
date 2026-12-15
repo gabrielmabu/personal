@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:05 — Dev + Designer: A confirmação do cadastro diz "Pronto: Rafaela Costa está na turma."
+
+Commit `6b80fbf (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- "Rafaela Costa cadastrado" não concorda com nome de mulher e não era frase inteira
+- Produto: o título do cartão é o nome acessível da seção, então a frase nova também é o que o leitor de tela anuncia
+
+**Implementado**
+
+- public/personal.js: o título do cartão do aluno novo vira "Pronto: <nome> está na turma."
+- test/e2e-painel.js confere a frase exata, inteira a 327px, sem "cadastrado" e como nome do cartão; test/demo-estatica.js confere o mesmo na demonstração do Pages; 3 conferências caem sem a entrega
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → escreva um nome em "Nome do aluno" e toque em "Cadastrar": o cartão verde diz "Pronto: <nome> está na turma."
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3121 linhas · maior arquivo public/plano.js (366) · 88 testes do servidor · 299 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +14 −4 em 5 arquivo(s) ([o que mudou](2026-12-15-0705-dev/mudancas.diff))
+
+<img src="2026-12-15-0705-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0705-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 06:58 — Dev + Arquiteto: Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)
 
 Commit `27233d2 (a rodada sobe no commit seguinte)`

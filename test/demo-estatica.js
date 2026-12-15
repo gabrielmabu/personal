@@ -118,6 +118,10 @@ async function conferirDemoEstatica({ browser }) {
     await p.fill("#nome", "Rafaela Costa");
     await p.tap("#cadastrar");
     await p.waitForSelector("#novo");
+    conferir("demonstração estática: o cadastro confirma com a frase inteira \"Pronto: Rafaela Costa está na turma.\"", (await texto("#titulo-novo")).trim() === "Pronto: Rafaela Costa está na turma." && await p.evaluate(() => {
+      const t = document.getElementById("titulo-novo"), c = t.getBoundingClientRect();
+      return c.left >= 0 && c.right <= innerWidth && t.scrollWidth <= t.clientWidth + 1;
+    }));
     const link = await p.inputValue("#link-novo");
     conferir("demonstração estática: o link do aluno novo mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(link));
     await regua(p, "demonstração estática: painel depois de cadastrar");

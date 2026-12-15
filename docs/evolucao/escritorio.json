@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T09:59:11.002Z",
+  "atualizado": "2026-12-15T10:06:13.465Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 43,
+      "rodadas": 44,
       "pastas": [
+        "2026-12-15-0705-dev",
         "2026-12-15-0658-dev",
         "2026-12-15-0645-dev",
         "2026-12-15-0637-dev",
@@ -66,9 +67,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas (o link continua o mesmo)",
-        "data": "2026-12-15T09:58:47.126Z",
-        "pasta": "2026-12-15-0658-dev",
+        "titulo": "A confirmação do cadastro diz \"Pronto: Rafaela Costa está na turma.\"",
+        "data": "2026-12-15T10:05:47.640Z",
+        "pasta": "2026-12-15-0705-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -147,10 +148,10 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 10,
+        "rodadas": 11,
         "propostas": 8,
-        "nada_a_propor": 2,
-        "acertou": 7,
+        "nada_a_propor": 3,
+        "acertou": 8,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
@@ -236,8 +237,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 10,
+      "rodadas": 11,
       "pastas": [
+        "2026-12-15-0705-dev",
         "2026-12-15-0618-dev",
         "2026-12-15-0220-dev",
         "2026-12-15-0137-dev",
@@ -250,9 +252,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "Uma tabela de rotas só, pro servidor e pra demonstração",
-        "data": "2026-12-15T09:18:29.301Z",
-        "pasta": "2026-12-15-0618-dev",
+        "titulo": "A confirmação do cadastro diz \"Pronto: Rafaela Costa está na turma.\"",
+        "data": "2026-12-15T10:05:47.640Z",
+        "pasta": "2026-12-15-0705-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

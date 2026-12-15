@@ -51,7 +51,13 @@ async function conferirPainelEPlano(browser, base) {
   await r.fill("#nome", "Rafaela Costa");
   await r.tap("#cadastrar");
   await r.waitForSelector("#novo");
-  conferir("painel: confirma o cadastro com o nome", (await texto(r, "#novo")).includes("Rafaela Costa cadastrado"));
+  // a confirmação é uma frase inteira que concorda com qualquer nome ("Pronto: … está na turma."), e não "<nome> cadastrado"
+  conferir("painel: confirma o cadastro com a frase inteira \"Pronto: Rafaela Costa está na turma.\"", (await texto(r, "#titulo-novo")).trim() === "Pronto: Rafaela Costa está na turma." && !(await texto(r, "#novo")).includes("cadastrado"));
+  conferir(`painel: a confirmação do cadastro cabe inteira a ${LARGURA}px, sem corte e sem rolagem lateral`, await r.evaluate(() => {
+    const t = document.getElementById("titulo-novo"), c = t.getBoundingClientRect();
+    return c.left >= 0 && c.right <= innerWidth && t.scrollWidth <= t.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth;
+  }));
+  conferir("painel: o cartão do cadastro se apresenta pela frase nova", (await r.getByRole("region", { name: "Pronto: Rafaela Costa está na turma." }).count()) === 1);
   const link = await r.inputValue("#link-novo");
   conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${base}/a/[A-Za-z0-9_-]{12}$`).test(link));
   await ilustracao(r, "#novo", "painel depois de cadastrar");
