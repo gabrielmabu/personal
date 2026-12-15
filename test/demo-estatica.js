@@ -9,6 +9,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { construir } = require("../demo/construir");
 const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
 const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
 
 const PREFIXO = "/personal";
@@ -160,6 +161,9 @@ async function conferirDemoEstatica({ browser }) {
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o Pedro, que confirmou, vê a corrida às 9h com o aviso", /Mudou: agora é .+ às 9h\./.test(await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText()));
     conferir("demonstração estática: o Pedro vê quem mais vai na corrida, pelo primeiro nome, e não a Bianca, que não vai", (await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).locator(".vao + .quem-vai").innerText().catch(() => "")) === ": você, Carlos M. e Júlia R.");
+
+    // 5b. quem foi à trilha que já aconteceu, sem servidor: o personal marca o Pedro e o ranking dele sobe um
+    await marcarQueOPedroFoi(p, (c) => app + c, "demonstração estática: quem foi");
 
     // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
     const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;

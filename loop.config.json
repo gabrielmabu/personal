@@ -669,6 +669,26 @@
             "rolar_ate": "[data-sem-resposta] h4"
           }
         ]
+      },
+      {
+        "arquivo": "7d-atividade-quem-foi.jpg",
+        "nome": "Atividades extras do personal — a trilha que já aconteceu, pra marcar quem foi",
+        "aparelho": "celular",
+        "momento_de": "Atividades extras do personal",
+        "passos": [
+          {
+            "ir": "/personal/atividades#k=personal-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden])"
+          },
+          {
+            "tocar": "[data-abrir-passada]"
+          },
+          {
+            "rolar_ate": "[data-quem-foi] legend"
+          }
+        ]
       }
     ],
     "fuso_horas": -3

@@ -117,6 +117,7 @@ const ROTAS = [
   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
   ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
   ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
+  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
   ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
@@ -257,11 +258,16 @@ function responderEsforco(db, aluno, esforco, agora) {
   return { ok: true, dia, esforco };
 }
 
+// Os dias com presença de cada aluno: os do check-in e os das atividades extras em que o personal marcou que ele foi.
+// O UNION junta os dois sem repetir: quem fez check-in e foi à atividade no mesmo dia tem UMA presença naquele dia.
+const DIAS_COM_PRESENCA = `SELECT aluno_id, dia FROM checkins
+  UNION SELECT i.aluno_id, substr(at.quando, 1, 10) FROM idas i JOIN atividades at ON at.id = i.atividade_id WHERE at.desmarcada = 0`;
+
 // Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
 // quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
 function sequencias(db, ate) {
   const ontem = diaMais(ate, -1), por = new Map();
-  for (const { aluno_id: id, dia } of db.prepare("SELECT aluno_id, dia FROM checkins WHERE dia <= ? ORDER BY aluno_id, dia").all(ate)) {
+  for (const { aluno_id: id, dia } of db.prepare(`SELECT aluno_id, dia FROM (${DIAS_COM_PRESENCA}) WHERE dia <= ? ORDER BY aluno_id, dia`).all(ate)) {
     const s = por.get(id) || { ultimo: null, corrida: 0, melhor: 0 };
     s.corrida = s.ultimo && diaMais(s.ultimo, 1) === dia ? s.corrida + 1 : 1;
     s.ultimo = dia;
@@ -272,12 +278,13 @@ function sequencias(db, ate) {
   return por;
 }
 
-// O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
+// O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
+// foi. Empate divide a posição (1º, 2º, 2º, 4º).
 function ranking(db, aluno, agora) {
   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
   const linhas = db.prepare(`
-    SELECT a.id, a.nome, COUNT(c.id) AS presencas
-    FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
+    SELECT a.id, a.nome, COUNT(d.dia) AS presencas
+    FROM alunos a LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND d.dia BETWEEN ? AND ?
     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
   const seq = sequencias(db, ate);
   let posicao = 0, anterior = null;
@@ -418,12 +425,22 @@ CREATE TABLE IF NOT EXISTS atividades (
   -- confirmou ver "Mudou"; desmarcada = o personal desmarcou (some da lista, e quem tinha confirmado vê o aviso)
   quando_antes TEXT,
   local_antes TEXT,
-  desmarcada INTEGER NOT NULL DEFAULT 0
+  desmarcada INTEGER NOT NULL DEFAULT 0,
+  -- o personal já marcou quem foi (tabela idas)
+  presenca_marcada INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS confirmacoes (
   atividade_id INTEGER NOT NULL REFERENCES atividades(id),
   aluno_id INTEGER NOT NULL REFERENCES alunos(id),
   vai INTEGER NOT NULL,
+  PRIMARY KEY (atividade_id, aluno_id)
+);
+-- quem foi à atividade extra, marcado pelo personal depois que ela aconteceu: cada um ganha a presença daquele dia no
+-- ranking (uma por dia: quem também fez check-in no dia continua com uma). atividades.presenca_marcada diz se o
+-- personal já marcou (antes disso, quem disse Vou aparece marcado de saída, mas não conta)
+CREATE TABLE IF NOT EXISTS idas (
+  atividade_id INTEGER NOT NULL REFERENCES atividades(id),
+  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
   PRIMARY KEY (atividade_id, aluno_id)
 );
 `;
@@ -435,7 +452,7 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
   db.exec(ESQUEMA);
   // banco de antes da correção de atividades (CREATE TABLE IF NOT EXISTS não acrescenta coluna): acrescenta aqui
   const colunas = db.prepare("PRAGMA table_info(atividades)").all().map((c) => c.name);
-  for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"]]) {
+  for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"], ["presenca_marcada", "INTEGER NOT NULL DEFAULT 0"]]) {
     if (!colunas.includes(nome)) db.exec(`ALTER TABLE atividades ADD COLUMN ${nome} ${tipo}`);
   }
   // banco de antes da letra na presença: acrescenta a coluna e preenche com a letra dos treinos que ainda existem
@@ -573,6 +590,8 @@ const { agoraTexto, diaMais, hoje } = require("./datas");
 const { nomeCurto } = require("./nomes");
 
 const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
+// as atividades que já aconteceram aparecem pra marcar quem foi enquanto contam no ranking (os 30 dias de lib/turma.js)
+const DIAS_QUE_CONTAM = 30;
 
 const limpar = (v) => (typeof v === "string" ? v.trim().replace(/[ \t]+/g, " ") : "");
 const letras = (s) => [...s].length;
@@ -657,10 +676,50 @@ function listar(db, agora) {
     const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
     return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: semResposta.length, sem_resposta_nomes: semResposta };
   });
-  return { atividades };
+  return { atividades, passadas: passadas(db, agora) };
 }
 
-module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+// As que já aconteceram nos dias que o ranking conta (não as desmarcadas), a mais recente em cima, com a turma inteira
+// pra o personal marcar quem foi. foi: o que ele marcou; antes de marcar, quem disse Vou vem marcado (e não conta ainda).
+function passadas(db, agora) {
+  const de = diaMais(hoje(agora), -(DIAS_QUE_CONTAM - 1));
+  const turma = db.prepare(`SELECT a.id, a.nome, c.vai, EXISTS (SELECT 1 FROM idas i WHERE i.atividade_id = ? AND i.aluno_id = a.id) AS foi
+    FROM alunos a LEFT JOIN confirmacoes c ON c.atividade_id = ? AND c.aluno_id = a.id ORDER BY a.nome COLLATE NOCASE, a.id`);
+  return db.prepare("SELECT id, titulo, local, quando, presenca_marcada FROM atividades WHERE quando < ? AND quando >= ? AND desmarcada = 0 ORDER BY quando DESC, id DESC")
+    .all(agoraTexto(agora), de).map(({ presenca_marcada, ...a }) => {
+      const marcada = !!presenca_marcada;
+      const lista = turma.all(a.id, a.id).map((l) => ({ id: l.id, nome: l.nome, vai: l.vai == null ? null : l.vai === 1, foi: marcada ? !!l.foi : l.vai === 1 }));
+      return { ...a, marcada, foram: lista.filter((l) => l.foi).length, turma: lista };
+    });
+}
+
+// "Guardar quem foi": { alunos: [números dos alunos] } troca a lista inteira de quem foi. Só o personal, e só depois
+// que a atividade aconteceu (o dia e a hora já passaram); cada um ganha a presença daquele dia no ranking.
+const MAX_ALUNOS = 500;
+function marcarQuemFoi(db, id, corpo, agora) {
+  const at = db.prepare("SELECT id, titulo, quando, desmarcada FROM atividades WHERE id = ?").get(Number(id));
+  if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
+  if (at.desmarcada) return { erro: "Essa atividade foi desmarcada: não tem presença pra marcar.", status: 409 };
+  if (at.quando >= agoraTexto(agora)) return { erro: "Essa atividade ainda não aconteceu. Marque quem foi depois dela.", status: 409 };
+  const lista = corpo && typeof corpo === "object" ? corpo.alunos : undefined;
+  if (!Array.isArray(lista) || lista.length > MAX_ALUNOS || !lista.every((x) => Number.isInteger(x) && x > 0)) {
+    return { erro: "Não entendi quem foi. Atualize a página e marque de novo.", status: 400 };
+  }
+  const ids = [...new Set(lista)];
+  const existe = db.prepare("SELECT 1 FROM alunos WHERE id = ?");
+  if (!ids.every((x) => existe.get(x))) return { erro: "Alguém da lista não é mais seu aluno. Atualize a página e marque de novo.", status: 400 };
+  const ins = db.prepare("INSERT INTO idas (atividade_id, aluno_id) VALUES (?, ?)");
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM idas WHERE atividade_id = ?").run(at.id);
+    for (const x of ids) ins.run(at.id, x);
+    db.prepare("UPDATE atividades SET presenca_marcada = 1 WHERE id = ?").run(at.id);
+    db.exec("COMMIT");
+  } catch (e) { db.exec("ROLLBACK"); throw e; }
+  return { ok: true, atividade: { id: at.id, titulo: at.titulo, quando: at.quando }, foram: ids.length };
+}
+
+module.exports = { marcar, corrigir, desmarcar, mudou, listar, passadas, marcarQuemFoi, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
 
 }],
 "lib/nomes.js": [{}, function (module, exports, require) {
@@ -951,13 +1010,14 @@ const QUEM_ESCREVE = {
   },
   "pedro-demo": {
     prints: [],
-    navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)"],
+    navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)",
+      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages"],
   },
   "julia-demo": {
     prints: ["2d-plano-desfeito"],
     navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
   },
-  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: [] },
+  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages"] },
   "bianca-demo": { prints: ["3a-ranking-checkin"], navegador: ["test/e2e.js: presença pelo ranking", "test/e2e-atividades.js: carga longa"] },
   "diego-demo": { prints: ["2e-plano-carga-anotada"], navegador: [] },
   "lucas-demo": { prints: ["2b-plano-vou-corrida"], navegador: [] },
@@ -969,7 +1029,8 @@ const QUEM_ESCREVE = {
   "novo:12": { prints: ["5a-personal-cadastrou"], navegador: [] },
   [CHAVE_PERSONAL]: {
     prints: ["7a-atividade-marcada"],
-    navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo"],
+    navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo",
+      "test/e2e-quem-foi.js: guarda quem foi à trilha"],
   },
 };
 
@@ -979,7 +1040,7 @@ const BOTOES_DOS_PRINTS = {
   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
-    "[data-abrir-atividade]", "[data-corrigir-atividade]"],
+    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]"],
 };
 
 function semear(db, agora) {
@@ -1032,6 +1093,12 @@ function semear(db, agora) {
   insConf.run(corrida, ids["bianca-demo"], 0);
   insConf.run(aulao, ids["pedro-demo"], 1);
   for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
+  // a trilha de duas semanas atrás, que já aconteceu: a Marina, a Júlia e o Carlos disseram Vou, o Diego não vai. O
+  // personal ainda não marcou quem foi — na tela dele, os três vêm marcados de saída, e o ranking ainda não conta
+  // (é o dono que marca, na demonstração; a Marina e a Júlia já têm check-in nesse dia e continuariam com uma presença)
+  const trilha = Number(insAt.run("Trilha no Catucá", "Estrada do Catucá, na entrada da mata", `${diaMais(dia, -13)}T07:00`, "8 km de trilha leve, com parada na cachoeira.").lastInsertRowid);
+  for (const c of ["demo", "julia-demo", "carlos-demo"]) insConf.run(trilha, ids[c], 1);
+  insConf.run(trilha, ids["diego-demo"], 0);
 }
 
 module.exports = { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS };

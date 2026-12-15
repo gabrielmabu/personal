@@ -1,0 +1,732 @@
+diff --git a/demo/api.js b/demo/api.js
+index 395b692..0ea6449 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -31,6 +31,7 @@ const ROTAS = [
+   ["POST", "/api/personal/atividades", "personal", (db, c) => Atividades.marcar(db, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id", "personal", (db, c) => Atividades.corrigir(db, c.params.id, c.corpo, c.agora)],
+   ["POST", "/api/personal/atividades/:id/desmarcar", "personal", (db, c) => Atividades.desmarcar(db, c.params.id, c.agora)],
++  ["POST", "/api/personal/atividades/:id/foram", "personal", (db, c) => Atividades.marcarQuemFoi(db, c.params.id, c.corpo, c.agora)],
+   ["GET", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.ver(db, c.aluno, c.agora)],
+   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+diff --git a/lib/atividades.js b/lib/atividades.js
+index b2e0cf6..49950aa 100644
+--- a/lib/atividades.js
++++ b/lib/atividades.js
+@@ -5,6 +5,8 @@ const { agoraTexto, diaMais, hoje } = require("./datas");
+ const { nomeCurto } = require("./nomes");
+ 
+ const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
++// as atividades que já aconteceram aparecem pra marcar quem foi enquanto contam no ranking (os 30 dias de lib/turma.js)
++const DIAS_QUE_CONTAM = 30;
+ 
+ const limpar = (v) => (typeof v === "string" ? v.trim().replace(/[ \t]+/g, " ") : "");
+ const letras = (s) => [...s].length;
+@@ -89,7 +91,47 @@ function listar(db, agora) {
+     const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
+     return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: semResposta.length, sem_resposta_nomes: semResposta };
+   });
+-  return { atividades };
++  return { atividades, passadas: passadas(db, agora) };
+ }
+ 
+-module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
++// As que já aconteceram nos dias que o ranking conta (não as desmarcadas), a mais recente em cima, com a turma inteira
++// pra o personal marcar quem foi. foi: o que ele marcou; antes de marcar, quem disse Vou vem marcado (e não conta ainda).
++function passadas(db, agora) {
++  const de = diaMais(hoje(agora), -(DIAS_QUE_CONTAM - 1));
++  const turma = db.prepare(`SELECT a.id, a.nome, c.vai, EXISTS (SELECT 1 FROM idas i WHERE i.atividade_id = ? AND i.aluno_id = a.id) AS foi
++    FROM alunos a LEFT JOIN confirmacoes c ON c.atividade_id = ? AND c.aluno_id = a.id ORDER BY a.nome COLLATE NOCASE, a.id`);
++  return db.prepare("SELECT id, titulo, local, quando, presenca_marcada FROM atividades WHERE quando < ? AND quando >= ? AND desmarcada = 0 ORDER BY quando DESC, id DESC")
++    .all(agoraTexto(agora), de).map(({ presenca_marcada, ...a }) => {
++      const marcada = !!presenca_marcada;
++      const lista = turma.all(a.id, a.id).map((l) => ({ id: l.id, nome: l.nome, vai: l.vai == null ? null : l.vai === 1, foi: marcada ? !!l.foi : l.vai === 1 }));
++      return { ...a, marcada, foram: lista.filter((l) => l.foi).length, turma: lista };
++    });
++}
++
++// "Guardar quem foi": { alunos: [números dos alunos] } troca a lista inteira de quem foi. Só o personal, e só depois
++// que a atividade aconteceu (o dia e a hora já passaram); cada um ganha a presença daquele dia no ranking.
++const MAX_ALUNOS = 500;
++function marcarQuemFoi(db, id, corpo, agora) {
++  const at = db.prepare("SELECT id, titulo, quando, desmarcada FROM atividades WHERE id = ?").get(Number(id));
++  if (!at) return { erro: "Essa atividade não existe mais. Atualize a página.", status: 404 };
++  if (at.desmarcada) return { erro: "Essa atividade foi desmarcada: não tem presença pra marcar.", status: 409 };
++  if (at.quando >= agoraTexto(agora)) return { erro: "Essa atividade ainda não aconteceu. Marque quem foi depois dela.", status: 409 };
++  const lista = corpo && typeof corpo === "object" ? corpo.alunos : undefined;
++  if (!Array.isArray(lista) || lista.length > MAX_ALUNOS || !lista.every((x) => Number.isInteger(x) && x > 0)) {
++    return { erro: "Não entendi quem foi. Atualize a página e marque de novo.", status: 400 };
++  }
++  const ids = [...new Set(lista)];
++  const existe = db.prepare("SELECT 1 FROM alunos WHERE id = ?");
++  if (!ids.every((x) => existe.get(x))) return { erro: "Alguém da lista não é mais seu aluno. Atualize a página e marque de novo.", status: 400 };
++  const ins = db.prepare("INSERT INTO idas (atividade_id, aluno_id) VALUES (?, ?)");
++  db.exec("BEGIN");
++  try {
++    db.prepare("DELETE FROM idas WHERE atividade_id = ?").run(at.id);
++    for (const x of ids) ins.run(at.id, x);
++    db.prepare("UPDATE atividades SET presenca_marcada = 1 WHERE id = ?").run(at.id);
++    db.exec("COMMIT");
++  } catch (e) { db.exec("ROLLBACK"); throw e; }
++  return { ok: true, atividade: { id: at.id, titulo: at.titulo, quando: at.quando }, foram: ids.length };
++}
++
++module.exports = { marcar, corrigir, desmarcar, mudou, listar, passadas, marcarQuemFoi, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+diff --git a/lib/banco.js b/lib/banco.js
+index 75b5e5b..93ad291 100644
+--- a/lib/banco.js
++++ b/lib/banco.js
+@@ -66,7 +66,9 @@ CREATE TABLE IF NOT EXISTS atividades (
+   -- confirmou ver "Mudou"; desmarcada = o personal desmarcou (some da lista, e quem tinha confirmado vê o aviso)
+   quando_antes TEXT,
+   local_antes TEXT,
+-  desmarcada INTEGER NOT NULL DEFAULT 0
++  desmarcada INTEGER NOT NULL DEFAULT 0,
++  -- o personal já marcou quem foi (tabela idas)
++  presenca_marcada INTEGER NOT NULL DEFAULT 0
+ );
+ CREATE TABLE IF NOT EXISTS confirmacoes (
+   atividade_id INTEGER NOT NULL REFERENCES atividades(id),
+@@ -74,6 +76,14 @@ CREATE TABLE IF NOT EXISTS confirmacoes (
+   vai INTEGER NOT NULL,
+   PRIMARY KEY (atividade_id, aluno_id)
+ );
++-- quem foi à atividade extra, marcado pelo personal depois que ela aconteceu: cada um ganha a presença daquele dia no
++-- ranking (uma por dia: quem também fez check-in no dia continua com uma). atividades.presenca_marcada diz se o
++-- personal já marcou (antes disso, quem disse Vou aparece marcado de saída, mas não conta)
++CREATE TABLE IF NOT EXISTS idas (
++  atividade_id INTEGER NOT NULL REFERENCES atividades(id),
++  aluno_id INTEGER NOT NULL REFERENCES alunos(id),
++  PRIMARY KEY (atividade_id, aluno_id)
++);
+ `;
+ 
+ // Banco: o node:sqlite (o normal); a demonstração do Pages e o teste dela passam o sql.js (demo/sqlite-navegador.js)
+@@ -83,7 +93,7 @@ function abrir(caminho = ":memory:", Banco = DatabaseSync) {
+   db.exec(ESQUEMA);
+   // banco de antes da correção de atividades (CREATE TABLE IF NOT EXISTS não acrescenta coluna): acrescenta aqui
+   const colunas = db.prepare("PRAGMA table_info(atividades)").all().map((c) => c.name);
+-  for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"]]) {
++  for (const [nome, tipo] of [["quando_antes", "TEXT"], ["local_antes", "TEXT"], ["desmarcada", "INTEGER NOT NULL DEFAULT 0"], ["presenca_marcada", "INTEGER NOT NULL DEFAULT 0"]]) {
+     if (!colunas.includes(nome)) db.exec(`ALTER TABLE atividades ADD COLUMN ${nome} ${tipo}`);
+   }
+   // banco de antes da letra na presença: acrescenta a coluna e preenche com a letra dos treinos que ainda existem
+diff --git a/lib/demo.js b/lib/demo.js
+index 96816a9..e093cf7 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -66,13 +66,14 @@ const QUEM_ESCREVE = {
+   },
+   "pedro-demo": {
+     prints: [],
+-    navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)"],
++    navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)",
++      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages"],
+   },
+   "julia-demo": {
+     prints: ["2d-plano-desfeito"],
+     navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
+   },
+-  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: [] },
++  "carlos-demo": { prints: ["2a-plano-treinei"], navegador: ["test/e2e-quem-foi.js: foi à trilha (disse Vou; +1 no ranking), no servidor e no Pages"] },
+   "bianca-demo": { prints: ["3a-ranking-checkin"], navegador: ["test/e2e.js: presença pelo ranking", "test/e2e-atividades.js: carga longa"] },
+   "diego-demo": { prints: ["2e-plano-carga-anotada"], navegador: [] },
+   "lucas-demo": { prints: ["2b-plano-vou-corrida"], navegador: [] },
+@@ -84,7 +85,8 @@ const QUEM_ESCREVE = {
+   "novo:12": { prints: ["5a-personal-cadastrou"], navegador: [] },
+   [CHAVE_PERSONAL]: {
+     prints: ["7a-atividade-marcada"],
+-    navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo"],
++    navegador: ["test/e2e-painel.js: cadastra alunos, salva e copia planos", "test/e2e-atividades.js: marca, corrige e desmarca atividades", "test/e2e.js: gera link novo",
++      "test/e2e-quem-foi.js: guarda quem foi à trilha"],
+   },
+ };
+ 
+@@ -94,7 +96,7 @@ const BOTOES_DOS_PRINTS = {
+   gravam: ["#treinei", "#desfazer", "#checkin", "[data-esforco=\"na_medida\"]", "#guardar-carga", "[data-atividade] [data-vai=\"1\"]",
+     "#cadastrar", "#salvar", "#copiar-plano", "#gerar-link", "#marcar"],
+   so_mostram: ["[data-letra=\"A\"]", "[data-anotar=\"0\"]", "[data-corrigir=\"1\"]", "#novo-treino", "#adicionar",
+-    "[data-abrir-atividade]", "[data-corrigir-atividade]"],
++    "[data-abrir-atividade]", "[data-corrigir-atividade]", "[data-abrir-passada]"],
+ };
+ 
+ function semear(db, agora) {
+@@ -147,6 +149,12 @@ function semear(db, agora) {
+   insConf.run(corrida, ids["bianca-demo"], 0);
+   insConf.run(aulao, ids["pedro-demo"], 1);
+   for (const c of ["pedro-demo", "julia-demo"]) insConf.run(pedal, ids[c], 1);
++  // a trilha de duas semanas atrás, que já aconteceu: a Marina, a Júlia e o Carlos disseram Vou, o Diego não vai. O
++  // personal ainda não marcou quem foi — na tela dele, os três vêm marcados de saída, e o ranking ainda não conta
++  // (é o dono que marca, na demonstração; a Marina e a Júlia já têm check-in nesse dia e continuariam com uma presença)
++  const trilha = Number(insAt.run("Trilha no Catucá", "Estrada do Catucá, na entrada da mata", `${diaMais(dia, -13)}T07:00`, "8 km de trilha leve, com parada na cachoeira.").lastInsertRowid);
++  for (const c of ["demo", "julia-demo", "carlos-demo"]) insConf.run(trilha, ids[c], 1);
++  insConf.run(trilha, ids["diego-demo"], 0);
+ }
+ 
+ module.exports = { semear, TURMA, CHAVE_PERSONAL, QUEM_ESCREVE, BOTOES_DOS_PRINTS };
+diff --git a/lib/turma.js b/lib/turma.js
+index f124a0e..9ff1cc5 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -81,11 +81,16 @@ function responderEsforco(db, aluno, esforco, agora) {
+   return { ok: true, dia, esforco };
+ }
+ 
++// Os dias com presença de cada aluno: os do check-in e os das atividades extras em que o personal marcou que ele foi.
++// O UNION junta os dois sem repetir: quem fez check-in e foi à atividade no mesmo dia tem UMA presença naquele dia.
++const DIAS_COM_PRESENCA = `SELECT aluno_id, dia FROM checkins
++  UNION SELECT i.aluno_id, substr(at.quando, 1, 10) FROM idas i JOIN atividades at ON at.id = i.atividade_id WHERE at.desmarcada = 0`;
++
+ // Dias seguidos com presença, por aluno: a sequência de agora (a que termina hoje ou ontem — hoje ainda em aberto não
+ // quebra; um dia inteiro sem presença quebra) e a mais longa de sempre (o recorde, que pode ser de antes dos 30 dias).
+ function sequencias(db, ate) {
+   const ontem = diaMais(ate, -1), por = new Map();
+-  for (const { aluno_id: id, dia } of db.prepare("SELECT aluno_id, dia FROM checkins WHERE dia <= ? ORDER BY aluno_id, dia").all(ate)) {
++  for (const { aluno_id: id, dia } of db.prepare(`SELECT aluno_id, dia FROM (${DIAS_COM_PRESENCA}) WHERE dia <= ? ORDER BY aluno_id, dia`).all(ate)) {
+     const s = por.get(id) || { ultimo: null, corrida: 0, melhor: 0 };
+     s.corrida = s.ultimo && diaMais(s.ultimo, 1) === dia ? s.corrida + 1 : 1;
+     s.ultimo = dia;
+@@ -96,12 +101,13 @@ function sequencias(db, ate) {
+   return por;
+ }
+ 
+-// O ranking: presenças nos últimos 30 dias (hoje incluído). Empate divide a posição (1º, 2º, 2º, 4º).
++// O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
++// foi. Empate divide a posição (1º, 2º, 2º, 4º).
+ function ranking(db, aluno, agora) {
+   const ate = hoje(agora), de = diaMais(ate, -(DIAS_DO_RANKING - 1));
+   const linhas = db.prepare(`
+-    SELECT a.id, a.nome, COUNT(c.id) AS presencas
+-    FROM alunos a LEFT JOIN checkins c ON c.aluno_id = a.id AND c.dia BETWEEN ? AND ?
++    SELECT a.id, a.nome, COUNT(d.dia) AS presencas
++    FROM alunos a LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND d.dia BETWEEN ? AND ?
+     GROUP BY a.id ORDER BY presencas DESC, a.nome`).all(de, ate);
+   const seq = sequencias(db, ate);
+   let posicao = 0, anterior = null;
+diff --git a/loop.config.json b/loop.config.json
+index 401547e..81eac79 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -669,6 +669,26 @@
+             "rolar_ate": "[data-sem-resposta] h4"
+           }
+         ]
++      },
++      {
++        "arquivo": "7d-atividade-quem-foi.jpg",
++        "nome": "Atividades extras do personal — a trilha que já aconteceu, pra marcar quem foi",
++        "aparelho": "celular",
++        "momento_de": "Atividades extras do personal",
++        "passos": [
++          {
++            "ir": "/personal/atividades#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "[data-abrir-passada]"
++          },
++          {
++            "rolar_ate": "[data-quem-foi] legend"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+diff --git a/public/atividades.js b/public/atividades.js
+index ae3a366..a3941bd 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -1,6 +1,7 @@
+ "use strict";
+ // Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
+-// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
++// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam;
++// nas que já aconteceram, marca quem foi (conta presença no ranking).
+ const painel = painelDoPersonal();
+ const TETO = { titulo: 60, local: 100, descricao: 500 };
+ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+@@ -9,6 +10,10 @@ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
+ let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
+ // a lista é compacta: cada atividade numa linha (título, dia, quantos vão); as abertas mostram o resto e Corrigir/Desmarcar
+ const abertas = new Set();
++// as que já aconteceram: o personal marca quem foi (quem disse Vou vem marcado de saída) e cada um ganha a presença
++// daquele dia no ranking. passadaAberta: a que está aberta; escolhidos: quem está marcado nela (o que ele tocou fica,
++// mesmo se a tela redesenhar); erroFoi: a frase de erro do guardar
++let passadas = [], passadaAberta = null, escolhidos = new Set(), erroFoi = "";
+ 
+ // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
+ const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
+@@ -103,6 +108,31 @@ function cartaoAtividade(a) {
+   </article>`;
+ }
+ 
++function cartaoPassada(a) {
++  const aberta = passadaAberta === a.id;
++  const conta = a.marcada ? `<strong>${plural(a.foram, "foi", "foram")}</strong> · contou no ranking` : "<strong>Marque quem foi</strong>";
++  return `<article class="cartao atividade-personal" data-atividade-passada="${a.id}" aria-labelledby="pas-${a.id}">
++    <h3 id="pas-${a.id}"><button class="abrir-atividade" type="button" data-abrir-passada="${a.id}" aria-expanded="${aberta}" aria-controls="foi-${a.id}">
++      ${iconeAtividade(a.titulo)}
++      <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
++        <span class="suave quando-atividade">${icone("relogio")}${esc(quandoBonito(a.quando))}</span>
++        <span class="conta-atividade" data-conta>${icone("pessoas")}${conta}</span></span>
++      ${icone("abrir")}
++    </button></h3>
++    <form class="pilha detalhes-atividade" id="foi-${a.id}" data-quem-foi="${a.id}" novalidate ${aberta ? "" : "hidden"}>
++      ${!aberta ? "" : `<fieldset class="quem-foi">
++        <legend>Quem foi?</legend>
++        <p class="suave">${a.marcada ? "Já contou no ranking. Mudou alguém? Marque e guarde de novo." : "Quem disse Vou já vem marcado. Desmarque quem faltou e marque quem foi sem avisar."}</p>
++        <ul>${a.turma.map((l) => `<li><label><input type="checkbox" name="foi" value="${l.id}" ${escolhidos.has(l.id) ? "checked" : ""}>
++          <span class="pilha"><span data-nome>${esc(l.nome)}</span>${l.vai === true ? `<small class="suave">disse Vou</small>` : l.vai === false ? `<small class="suave">disse Não vou</small>` : ""}</span></label></li>`).join("")}</ul>
++      </fieldset>
++      <p class="suave">Cada um ganha a presença de ${esc(quandoBonito(a.quando).split(" às")[0])} no ranking. Quem fez check-in nesse dia continua com uma.</p>
++      ${erroFoi ? `<p class="aviso" id="erro-foi" role="alert">${esc(erroFoi)}</p>` : ""}
++      <button class="botao largo" id="guardar-foram" type="submit">${icone("check")} Guardar quem foi</button>`}
++    </form>
++  </article>`;
++}
++
+ // o resumo no topo: quantas vêm por aí e quantas confirmações somam
+ function resumo() {
+   if (!atividades.length) return "Nenhuma atividade marcada";
+@@ -125,6 +155,11 @@ function desenhar() {
+       ${atividades.length ? `<p class="suave">Toque numa atividade pra ver quem vai, corrigir ou desmarcar.</p>` : ""}
+       ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira aqui embaixo.</p>`}
+     </section>
++    ${passadas.length ? `<section aria-labelledby="titulo-passadas" class="lista-atividades">
++      <h2 id="titulo-passadas">Já aconteceram (${passadas.length})</h2>
++      <p class="suave">Toque numa atividade pra marcar quem foi: conta presença no ranking.</p>
++      ${passadas.map(cartaoPassada).join("")}
++    </section>` : ""}
+     <form class="cartao" id="form-atividade" novalidate>
+       <h2>Marcar atividade</h2>
+       <p class="suave">A atividade aparece na tela de cada aluno, que confirma se vai.</p>
+@@ -140,7 +175,7 @@ function desenhar() {
+       <!-- a ação principal fica fixa no rodapé, no alcance do polegar: com o título vazio ela leva ao campo (foco e a
+            frase do que fazer); preenchida, marca -->
+       <div class="barra-polegar">
+-        <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
++        <button class="botao largo${corrigindo || passadaAberta ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
+       </div>
+     </form>`;
+ }
+@@ -150,6 +185,7 @@ const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descri
+ 
+ document.addEventListener("submit", async (ev) => {
+   if (ev.target.id === "form-correcao") return guardarCorrecao(ev);
++  if (ev.target.dataset.quemFoi) return guardarQuemFoi(ev);
+   if (ev.target.id !== "form-atividade") return;
+   ev.preventDefault();
+   const form = ev.target;
+@@ -158,7 +194,7 @@ document.addEventListener("submit", async (ev) => {
+   try {
+     marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
+     erro = ""; campoErrado = ""; digitado = {}; mexida = null; corrigindo = null;
+-    atividades = (await painel.api("/api/personal/atividades")).atividades;
++    await carregar();
+   } catch (e) {
+     erro = e.message; marcada = null;
+     campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
+@@ -168,6 +204,24 @@ document.addEventListener("submit", async (ev) => {
+   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
+ });
+ 
++async function guardarQuemFoi(ev) {
++  ev.preventDefault();
++  const id = Number(ev.target.dataset.quemFoi);
++  document.getElementById("guardar-foram").disabled = true;
++  try {
++    const r = await painel.api(`/api/personal/atividades/${id}/foram`, { alunos: [...escolhidos] });
++    const dia = quandoBonito(r.atividade.quando).split(" às")[0];
++    mexida = { titulo: `Presença da ${r.atividade.titulo} guardada`, texto: r.foram ? `${r.foram === 1 ? "1 pessoa ganhou" : `${r.foram} pessoas ganharam`} a presença de ${dia} no ranking.` : "Ninguém marcado: a atividade não conta presença pra ninguém." };
++    passadaAberta = null; escolhidos = new Set(); erroFoi = ""; marcada = null;
++    await carregar();
++  } catch (e) {
++    erroFoi = e.message;
++  }
++  desenhar();
++  if (!passadaAberta) document.getElementById("mexida").focus();
++  else document.getElementById("guardar-foram").focus();
++}
++
+ async function guardarCorrecao(ev) {
+   ev.preventDefault();
+   const form = ev.target, id = Number(form.dataset.id);
+@@ -178,7 +232,7 @@ async function guardarCorrecao(ev) {
+     const antes = atividades.find((a) => a.id === id);
+     mexida = { titulo: `${atividade.titulo} corrigida`, texto: `Agora é ${quandoBonito(atividade.quando)}, em ${atividade.local}. ${atividade.mudou ? avisados(antes ? antes.vao.length : 0) : "Ficou como era antes: ninguém recebe aviso."}` };
+     corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; marcada = null;
+-    atividades = (await painel.api("/api/personal/atividades")).atividades;
++    await carregar();
+   } catch (e) {
+     erroCorrecao = e.message;
+     campoCorrecao = (CAMPO_DO_ERRO.find(([re]) => re.test(erroCorrecao)) || [])[1] || "";
+@@ -189,7 +243,24 @@ async function guardarCorrecao(ev) {
+   else document.getElementById("cor-" + (campoCorrecao || "dia")).focus();
+ }
+ 
++// marcar e desmarcar quem foi: guarda o toque, pra a tela redesenhada não perder
++document.addEventListener("change", (ev) => {
++  if (ev.target.name !== "foi") return;
++  const id = Number(ev.target.value);
++  if (ev.target.checked) escolhidos.add(id); else escolhidos.delete(id);
++});
++
+ document.addEventListener("click", async (ev) => {
++  const passada = ev.target.closest("[data-abrir-passada]");
++  if (passada) {
++    const id = Number(passada.dataset.abrirPassada);
++    erroFoi = "";
++    if (passadaAberta === id) { passadaAberta = null; escolhidos = new Set(); }
++    else { passadaAberta = id; escolhidos = new Set(passadas.find((a) => a.id === id).turma.filter((l) => l.foi).map((l) => l.id)); }
++    desenhar();
++    document.querySelector(`[data-abrir-passada="${id}"]`).focus();
++    return;
++  }
+   const abrir = ev.target.closest("[data-abrir-atividade]");
+   if (abrir) {
+     const id = Number(abrir.dataset.abrirAtividade);
+@@ -226,7 +297,7 @@ document.addEventListener("click", async (ev) => {
+       if (corrigindo === a.id) corrigindo = null;
+       abertas.delete(a.id);
+       marcada = null;
+-      atividades = (await painel.api("/api/personal/atividades")).atividades;
++      await carregar();
+     } catch (e) {
+       mexida = { titulo: `Não deu pra desmarcar ${a.titulo}`, texto: e.message, erro: true };
+     }
+@@ -235,7 +306,12 @@ document.addEventListener("click", async (ev) => {
+   }
+ });
+ 
++// as próximas e as que já aconteceram, de uma vez
++async function carregar() {
++  ({ atividades, passadas = [] } = await painel.api("/api/personal/atividades"));
++}
++
+ painel.abrir(async () => {
+-  atividades = (await painel.api("/api/personal/atividades")).atividades;
++  await carregar();
+   desenhar();
+ });
+diff --git a/public/estilo.css b/public/estilo.css
+index b899234..f0ce2c8 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -187,3 +187,13 @@ html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inse
+ .mes li.hoje { border: 2px solid var(--texto); }
+ .mes .letra { font-size: 16px; font-weight: 700; line-height: 1.2; }
+ .mes .letra .icone { width: 16px; height: 16px; }
++
++/* quem foi à atividade que já aconteceu: a turma em linhas de 48px, a linha inteira é o toque da caixinha */
++.quem-foi { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; }
++.quem-foi legend { padding: 0; font-weight: 700; }
++.quem-foi ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
++.quem-foi label { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px; border-radius: var(--raio-toque); background: var(--fundo); border: 1px solid var(--borda); cursor: pointer; overflow-wrap: anywhere; }
++.quem-foi label:has(input:checked) { border-color: var(--ok); background: var(--ok-claro); font-weight: 600; }
++.quem-foi input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ok); }
++.quem-foi input:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
++.quem-foi small { font-weight: 400; font-size: 12px; }
+diff --git a/server.js b/server.js
+index 299e4f6..ca3af1c 100644
+--- a/server.js
++++ b/server.js
+@@ -66,6 +66,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   // corrigir (dia, hora, local) ou desmarcar uma já marcada: quem tinha confirmado vê o aviso na tela dele
+   app.post("/api/personal/atividades/:id", comPersonal((req) => Atividades.corrigir(db, req.params.id, req.body, agora())));
+   app.post("/api/personal/atividades/:id/desmarcar", comPersonal((req) => Atividades.desmarcar(db, req.params.id, agora())));
++  // depois que a atividade aconteceu: { alunos: [números] } — quem foi ganha a presença daquele dia no ranking
++  app.post("/api/personal/atividades/:id/foram", comPersonal((req) => Atividades.marcarQuemFoi(db, req.params.id, req.body, agora())));
+   // o plano do aluno, montado pelo personal: o aluno vem pelo número dele no painel (a chave do aluno só existe com hash)
+   const comAlunoDoPersonal = (fn) => comPersonal((req) => {
+     const aluno = Plano.alunoPorId(db, req.params.id);
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index ffafe88..df571d0 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -9,6 +9,7 @@ const os = require("node:os");
+ const path = require("node:path");
+ const { construir } = require("../demo/construir");
+ const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
++const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+ const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
+ 
+ const PREFIXO = "/personal";
+@@ -161,6 +162,9 @@ async function conferirDemoEstatica({ browser }) {
+     conferir("demonstração estática: o Pedro, que confirmou, vê a corrida às 9h com o aviso", /Mudou: agora é .+ às 9h\./.test(await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).innerText()));
+     conferir("demonstração estática: o Pedro vê quem mais vai na corrida, pelo primeiro nome, e não a Bianca, que não vai", (await p.locator("[data-atividade]", { hasText: "Corrida na praia" }).locator(".vao + .quem-vai").innerText().catch(() => "")) === ": você, Carlos M. e Júlia R.");
+ 
++    // 5b. quem foi à trilha que já aconteceu, sem servidor: o personal marca o Pedro e o ranking dele sobe um
++    await marcarQueOPedroFoi(p, (c) => app + c, "demonstração estática: quem foi");
++
+     // 6. cada caminho de projeto.publicado.ver abre (é o que "O app agora" do Pages oferece)
+     const ver = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "loop.config.json"), "utf8")).projeto.publicado.ver;
+     const quebrados = [];
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 2ab722b..4586449 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -60,6 +60,13 @@ const PEDIDOS = [
+   ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
+   ["GET", "/api/personal/atividades", null, true],
+   ["GET", "/api/nada"],
++  // quem foi à trilha que já aconteceu (a 4): o personal guarda, o ranking do Pedro sobe um; sem a chave, a que ainda
++  // não aconteceu e a lista que não é de números são recusadas com frase igual nos dois
++  ["POST", "/api/personal/atividades/4/foram", '{"alunos":[1,2,3,4]}', true],
++  ["POST", "/api/personal/atividades/4/foram", '{"alunos":[2]}'],
++  ["POST", "/api/personal/atividades/2/foram", '{"alunos":[2]}', true],
++  ["POST", "/api/personal/atividades/4/foram", '{"alunos":"Pedro"}', true],
++  ["GET", "/api/aluno/pedro-demo/ranking"],
+   // a carga usada: anota, recusa a longa demais e a de exercício fora do plano, e o plano mostra a última
+   ["POST", "/api/aluno/demo/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
+   ["POST", "/api/aluno/demo/carga", JSON.stringify({ exercicio: "Agachamento livre", carga: "x".repeat(31) })],
+diff --git a/test/e2e.js b/test/e2e.js
+index 2d9db3b..8e5b2da 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -12,6 +12,7 @@ const { conferirPainelEPlano } = require("./e2e-painel");
+ const { conferirComoFoiOTreino } = require("./e2e-como-foi");
+ const { conferirAtualizado } = require("./e2e-atualizado");
+ const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
++const { conferirQuemFoi } = require("./e2e-quem-foi");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -366,6 +367,8 @@ async function subir() {
+     await conferirRedeQueCai({ browser, base: srv.base });
+     // 11c. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
+     await conferirAtualizado({ browser, base: srv.base });
++    // 11d. quem foi à trilha que já aconteceu: o personal marca o Pedro e o ranking dele sobe um (test/e2e-quem-foi.js)
++    await conferirQuemFoi({ browser, base: srv.base });
+ 
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser });
+diff --git a/test/e2e-quem-foi.js b/test/e2e-quem-foi.js
+new file
+--- /dev/null
++++ b/test/e2e-quem-foi.js
+@@ -0,0 +1,63 @@
++"use strict";
++// As conferências do e2e de "quem foi" à atividade extra que já aconteceu: o personal abre a trilha da demonstração
++// (há 13 dias) nas Atividades extras, vê quem disse Vou marcado de saída, marca que o Pedro foi, guarda, e o ranking
++// do Pedro sobe um — a 327px, no servidor (test/e2e.js) e na demonstração do Pages (test/demo-estatica.js).
++// Grava no Pedro e no Carlos (lib/demo.js, QUEM_ESCREVE): roda no fim do e2e, depois de quem confere o Pedro.
++const { LARGURA, celular, conferir, regua } = require("./e2e-ajuda");
++
++// as presenças de um nome no ranking aberto (o número da linha dele)
++const presencasDe = (p, nome) => p.locator(".ranking li", { hasText: nome }).locator(".conta").evaluate((el) => Number.parseInt(el.textContent, 10));
++
++// p: a página (num contexto a 327px); url(caminho): o endereço completo do caminho do app; onde: o rótulo das conferências
++async function marcarQueOPedroFoi(p, url, onde) {
++  await p.goto(url("/a/pedro-demo/ranking"));
++  await p.waitForSelector("#conteudo:not([hidden])");
++  const pedroAntes = await presencasDe(p, "Pedro L."), marinaAntes = await presencasDe(p, "Marina S.");
++
++  await p.goto(url("/personal/atividades#k=personal-demo"));
++  await p.waitForSelector("#conteudo:not([hidden])");
++  const trilha = p.locator("[data-atividade-passada]", { hasText: "Trilha no Catucá" });
++  conferir(`${onde}: a trilha que já aconteceu aparece em "Já aconteceram", pedindo pra marcar quem foi`,
++    (await p.locator("#titulo-passadas").innerText().catch(() => "")) === "Já aconteceram (1)" && (await trilha.locator("[data-conta]").innerText()).includes("Marque quem foi"));
++  await trilha.locator("[data-abrir-passada]").tap();
++  const marcados = () => trilha.locator("input[name=foi]:checked").evaluateAll((els) => els.map((el) => el.closest("label").querySelector("[data-nome]").textContent.trim()));
++  conferir(`${onde}: de saída, só quem disse Vou vem marcado (${(await marcados()).join(", ")})`, (await marcados()).join(", ") === "Carlos Mendes, Júlia Rocha, Marina Souza");
++  // a 327px: cada nome é uma linha de 48px ou mais, inteira dentro do cartão, e a caixinha tem 24px
++  const medidas = await trilha.evaluate((card) => {
++    const c = card.getBoundingClientRect();
++    return [...card.querySelectorAll(".quem-foi label")].map((l) => {
++      const b = l.getBoundingClientRect(), caixa = l.querySelector("input").getBoundingClientRect();
++      return { alto: b.height, dentro: b.left >= c.left && b.right <= c.right + 0.5, caixa: caixa.width >= 24 && caixa.height >= 24 };
++    });
++  });
++  conferir(`${onde}: a 327px, cada nome da turma é uma linha de 48px dentro do cartão, com a caixinha de 24px (${medidas.length} nomes)`,
++    medidas.length >= 11 && medidas.every((m) => m.alto >= 48 && m.dentro && m.caixa) && (await p.evaluate(() => innerWidth)) === LARGURA);
++  await regua(p, `${onde}: atividades com a trilha aberta pra marcar quem foi`);
++  // o toque é na linha inteira (o nome), não só na caixinha
++  await trilha.locator(".quem-foi label", { hasText: "Pedro Lima" }).tap();
++  conferir(`${onde}: tocar no nome do Pedro marca ele`, (await marcados()).includes("Pedro Lima"));
++  await p.tap("#guardar-foram");
++  await p.waitForSelector("#mexida");
++  const frase = await p.locator("#mexida").innerText();
++  conferir(`${onde}: guardar diz quantos ganharam a presença e de que dia ("${frase.replace(/\s+/g, " ")}")`,
++    frase.includes("Presença da Trilha no Catucá guardada") && /4 pessoas ganharam a presença de \S+, \d\d\/\d\d no ranking\./.test(frase));
++  conferir(`${onde}: a trilha fica com "4 foram · contou no ranking"`, (await trilha.locator("[data-conta]").innerText()).includes("4 foram · contou no ranking"));
++  await trilha.locator("[data-abrir-passada]").tap();
++  conferir(`${onde}: reaberta, a trilha lembra quem foi (o Pedro marcado)`, (await marcados()).join(", ") === "Carlos Mendes, Júlia Rocha, Marina Souza, Pedro Lima");
++
++  await p.goto(url("/a/pedro-demo/ranking"));
++  await p.waitForSelector("#conteudo:not([hidden])");
++  const pedroDepois = await presencasDe(p, "Pedro L."), marinaDepois = await presencasDe(p, "Marina S.");
++  conferir(`${onde}: o ranking do Pedro sobe um (${pedroAntes} → ${pedroDepois})`, pedroDepois === pedroAntes + 1);
++  conferir(`${onde}: a Marina, que também fez check-in no dia da trilha, continua com uma presença naquele dia (${marinaAntes} → ${marinaDepois})`, marinaDepois === marinaAntes);
++  await regua(p, `${onde}: ranking do Pedro depois da trilha`);
++}
++
++// no servidor do e2e
++async function conferirQuemFoi({ browser, base }) {
++  const ctx = await browser.newContext(celular);
++  try { await marcarQueOPedroFoi(await ctx.newPage(), (c) => base + c, "quem foi"); }
++  finally { await ctx.close(); }
++}
++
++module.exports = { conferirQuemFoi, marcarQueOPedroFoi };
+diff --git a/test/quem-foi.test.js b/test/quem-foi.test.js
+new file
+--- /dev/null
++++ b/test/quem-foi.test.js
+@@ -0,0 +1,154 @@
++"use strict";
++// Ir à atividade extra conta presença no ranking: depois que a atividade aconteceu, o personal marca quem foi (quem
++// disse Vou vem marcado de saída) e cada um ganha a presença daquele dia — uma por dia, com ou sem check-in no dia.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { abrir, hashDaChave } = require("../lib/banco");
++const { subirComBase } = require("./ajuda");
++
++// meio-dia de 10/03/2026 no Brasil: a trilha da demonstração foi há 13 dias (25/02, às 7h)
++const AGORA_FIXO = Date.parse("2026-03-10T15:00:00Z");
++
++const comChave = (s, chave) => ({
++  listar: () => fetch(`${s.base}/api/personal/atividades`, { headers: chave ? { "X-Chave-Personal": chave } : {} }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++  foram: (id, corpo) => fetch(`${s.base}/api/personal/atividades/${id}/foram`, { method: "POST", headers: { "Content-Type": "application/json", ...(chave ? { "X-Chave-Personal": chave } : {}) }, body: JSON.stringify(corpo) }).then(async (r) => ({ status: r.status, corpo: await r.json() })),
++});
++const ranking = (s, chave = "demo") => fetch(`${s.base}/api/aluno/${chave}/ranking`).then((r) => r.json());
++const presencas = async (s) => Object.fromEntries((await ranking(s)).lista.map((l) => [l.nome, l.presencas]));
++const trilhaDe = async (p) => (await p.listar()).corpo.passadas.find((a) => a.titulo === "Trilha no Catucá");
++const idDe = (trilha, nome) => trilha.turma.find((l) => l.nome === nome).id;
++
++test("quem foi: a atividade que já aconteceu aparece pro personal com quem disse Vou marcado de saída, e ainda não conta", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = comChave(s, "personal-demo");
++  const { atividades, passadas } = (await p.listar()).corpo;
++  assert.deepEqual(passadas.map((a) => a.titulo), ["Trilha no Catucá"], "só a que já aconteceu (nem as próximas, nem a desmarcada)");
++  assert.ok(!atividades.some((a) => a.titulo === "Trilha no Catucá"), "a passada não fica nas próximas");
++  const trilha = passadas[0];
++  assert.equal(trilha.quando, "2026-02-25T07:00");
++  assert.equal(trilha.marcada, false);
++  assert.equal(trilha.foram, 3);
++  assert.equal(trilha.turma.length, 11, "a turma inteira, pra marcar quem foi sem ter avisado");
++  assert.deepEqual(trilha.turma.filter((l) => l.foi).map((l) => l.nome), ["Carlos Mendes", "Júlia Rocha", "Marina Souza"], "de saída, só quem disse Vou");
++  assert.deepEqual(trilha.turma.find((l) => l.nome === "Diego Ramos"), { id: idDe(trilha, "Diego Ramos"), nome: "Diego Ramos", vai: false, foi: false });
++  assert.deepEqual(trilha.turma.find((l) => l.nome === "Pedro Lima"), { id: idDe(trilha, "Pedro Lima"), nome: "Pedro Lima", vai: null, foi: false });
++  // marcado de saída não é presença: o ranking só muda quando o personal guarda
++  assert.deepEqual(await presencas(s), { "Pedro L.": 10, "Júlia R.": 9, "Marina S.": 7, "Carlos M.": 6, "Bianca A.": 4, "Diego R.": 2, "Camila T.": 1, "Fernanda C.": 1, "Gustavo M.": 1, "Lucas F.": 1, "Rodrigo P.": 1 });
++  // e a tela do aluno não ganha a atividade que já passou
++  assert.ok(!(await fetch(`${s.base}/api/aluno/demo/atividades`).then((r) => r.json())).some((a) => a.titulo === "Trilha no Catucá"));
++  await s.fechar();
++});
++
++test("quem foi: guardar dá a presença daquele dia no ranking, uma por dia, e guardar de novo troca a lista", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = comChave(s, "personal-demo");
++  let trilha = await trilhaDe(p);
++  const alunos = ["Marina Souza", "Júlia Rocha", "Carlos Mendes", "Pedro Lima"].map((n) => idDe(trilha, n));
++  const r = await p.foram(trilha.id, { alunos });
++  assert.equal(r.status, 201);
++  assert.deepEqual(r.corpo, { ok: true, atividade: { id: trilha.id, titulo: "Trilha no Catucá", quando: "2026-02-25T07:00" }, foram: 4 });
++  // o Pedro e o Carlos ganham um; a Marina e a Júlia já tinham check-in em 25/02 e continuam com uma presença naquele dia
++  const depois = await presencas(s);
++  assert.deepEqual([depois["Pedro L."], depois["Carlos M."], depois["Marina S."], depois["Júlia R."], depois["Diego R."]], [11, 7, 7, 9, 2]);
++  assert.equal((await ranking(s, "pedro-demo")).eu.presencas, 11, "o Pedro vê o ranking dele subir um");
++  trilha = await trilhaDe(p);
++  assert.equal(trilha.marcada, true);
++  assert.equal(trilha.foram, 4);
++  assert.deepEqual(trilha.turma.filter((l) => l.foi).map((l) => l.nome), ["Carlos Mendes", "Júlia Rocha", "Marina Souza", "Pedro Lima"]);
++  // guardar de novo troca a lista inteira: o Pedro sai (volta a 10) e repetir um número não conta duas vezes
++  const outra = await p.foram(trilha.id, { alunos: [idDe(trilha, "Carlos Mendes"), idDe(trilha, "Carlos Mendes")] });
++  assert.equal(outra.corpo.foram, 1);
++  const deNovo = await presencas(s);
++  assert.deepEqual([deNovo["Pedro L."], deNovo["Carlos M."]], [10, 7]);
++  // ninguém foi: guardar a lista vazia vale (e, marcada, ninguém volta marcado de saída)
++  assert.equal((await p.foram(trilha.id, { alunos: [] })).status, 201);
++  trilha = await trilhaDe(p);
++  assert.deepEqual([trilha.marcada, trilha.foram], [true, 0]);
++  assert.equal((await presencas(s))["Carlos M."], 6);
++  await s.fechar();
++});
++
++test("quem foi: a presença da atividade entra nos dias seguidos e no recorde", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = comChave(s, "personal-demo");
++  // o Pedro está com 5 dias seguidos (de ontem até 5 dias atrás); um aulão há 6 dias, às 18h, emenda a sequência
++  s.db.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Aulão no parque', 'Jaqueira', '2026-03-04T18:00')").run();
++  const aulao = (await p.listar()).corpo.passadas.find((a) => a.titulo === "Aulão no parque");
++  assert.equal((await ranking(s, "pedro-demo")).lista.find((l) => l.eu).seguidos, 5);
++  await p.foram(aulao.id, { alunos: [idDe(aulao, "Pedro Lima")] });
++  const doPedro = await ranking(s, "pedro-demo");
++  assert.equal(doPedro.lista.find((l) => l.eu).seguidos, 6);
++  assert.deepEqual(doPedro.recorde, { dias: 6, nome: "Pedro L.", eu: true }, "6 seguidos empata com a Júlia, e o Pedro vê o dele");
++  await s.fechar();
++});
++
++test("quem foi: só com a chave do personal, só pra atividade que já aconteceu, e nada é gravado na recusa", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = comChave(s, "personal-demo");
++  const trilha = await trilhaDe(p);
++  const pedro = idDe(trilha, "Pedro Lima");
++  for (const chave of [undefined, "errada", "demo", "pedro-demo", hashDaChave("personal-demo")]) {
++    const r = await comChave(s, chave).foram(trilha.id, { alunos: [pedro] });
++    assert.equal(r.status, 403, `chave ${chave}`);
++    assert.match(r.corpo.erro, /link do painel/);
++    const l = await comChave(s, chave).listar();
++    assert.equal(l.status, 403);
++    assert.ok(!JSON.stringify(l.corpo).includes("Trilha no Catucá"), "quem foi não vaza sem a chave");
++  }
++  const { atividades } = (await p.listar()).corpo;
++  const corrida = atividades.find((a) => a.titulo === "Corrida na praia");
++  // marcada pra hoje às 18h: ainda não aconteceu (agora é meio-dia)
++  s.db.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Funcional', 'Parque', '2026-03-10T18:00')").run();
++  const hojeMaisTarde = Number(s.db.prepare("SELECT MAX(id) AS id FROM atividades").get().id);
++  const pedal = s.db.prepare("SELECT id FROM atividades WHERE titulo = 'Pedal na orla'").get().id;
++  for (const [id, corpo, status, frase] of [
++    [corrida.id, { alunos: [pedro] }, 409, "Essa atividade ainda não aconteceu. Marque quem foi depois dela."],
++    [hojeMaisTarde, { alunos: [pedro] }, 409, "Essa atividade ainda não aconteceu. Marque quem foi depois dela."],
++    [pedal, { alunos: [pedro] }, 409, "Essa atividade foi desmarcada: não tem presença pra marcar."],
++    [999, { alunos: [pedro] }, 404, "Essa atividade não existe mais. Atualize a página."],
++    [trilha.id, {}, 400, "Não entendi quem foi. Atualize a página e marque de novo."],
++    [trilha.id, { alunos: "Pedro" }, 400, "Não entendi quem foi. Atualize a página e marque de novo."],
++    [trilha.id, { alunos: [pedro, 1.5] }, 400, "Não entendi quem foi. Atualize a página e marque de novo."],
++    [trilha.id, { alunos: [0] }, 400, "Não entendi quem foi. Atualize a página e marque de novo."],
++    [trilha.id, { alunos: [pedro, 999] }, 400, "Alguém da lista não é mais seu aluno. Atualize a página e marque de novo."],
++  ]) {
++    const r = await p.foram(id, corpo);
++    assert.equal(r.status, status, `${id} ${JSON.stringify(corpo)}`);
++    assert.equal(r.corpo.erro, frase);
++  }
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM idas").get().n, 0, "nenhuma recusa gravou");
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM atividades WHERE presenca_marcada = 1").get().n, 0);
++  assert.equal((await presencas(s))["Pedro L."], 10);
++  await s.fechar();
++});
++
++test("quem foi: aparece a que aconteceu hoje mais cedo; a de mais de 30 dias e a desmarcada não", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = comChave(s, "personal-demo");
++  const ins = s.db.prepare("INSERT INTO atividades (titulo, local, quando, desmarcada) VALUES (?, 'Parque', ?, ?)");
++  ins.run("Alongamento cedo", "2026-03-10T07:00", 0);
++  ins.run("Corrida antiga", "2026-02-08T07:00", 0); // 30 dias atrás: fora do ranking
++  ins.run("Trilha que não teve", "2026-03-01T07:00", 1);
++  const passadas = (await p.listar()).corpo.passadas;
++  assert.deepEqual(passadas.map((a) => a.titulo), ["Alongamento cedo", "Trilha no Catucá"], "a mais recente em cima");
++  // a de hoje cedo conta hoje: a Bianca, que não fez check-in hoje, sobe um
++  const antes = (await presencas(s))["Bianca A."];
++  assert.equal((await p.foram(passadas[0].id, { alunos: [idDe(passadas[0], "Bianca Alves")] })).status, 201);
++  assert.equal((await presencas(s))["Bianca A."], antes + 1);
++  await s.fechar();
++});
++
++test("banco de antes de marcar quem foi ganha a coluna e a tabela ao abrir, sem perder a atividade", () => {
++  const fs = require("node:fs"), os = require("node:os"), path = require("node:path");
++  const { DatabaseSync } = require("node:sqlite");
++  const arq = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "banco-velho-")), "dados.db");
++  const velho = new DatabaseSync(arq);
++  velho.exec("CREATE TABLE atividades (id INTEGER PRIMARY KEY, titulo TEXT NOT NULL, local TEXT NOT NULL, quando TEXT NOT NULL, descricao TEXT NOT NULL DEFAULT '', quando_antes TEXT, local_antes TEXT, desmarcada INTEGER NOT NULL DEFAULT 0)");
++  velho.prepare("INSERT INTO atividades (titulo, local, quando) VALUES ('Trilha', 'Serra', '2026-03-01T07:00')").run();
++  velho.close();
++  const db = abrir(arq);
++  assert.deepEqual({ ...db.prepare("SELECT titulo, presenca_marcada FROM atividades").get() }, { titulo: "Trilha", presenca_marcada: 0 });
++  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM idas").get().n, 0);
++  db.close();
++  assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
++});

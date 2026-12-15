@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T04:59:49.194Z",
+  "atualizado": "2026-12-15T05:11:17.574Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 34,
+      "rodadas": 35,
       "pastas": [
+        "2026-12-15-0210-dev",
         "2026-12-15-0159-dev",
         "2026-12-15-0151-dev",
         "2026-12-15-0137-dev",
@@ -57,9 +58,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking",
-        "data": "2026-12-15T04:59:27.498Z",
-        "pasta": "2026-12-15-0159-dev",
+        "titulo": "Ir à atividade extra conta presença no ranking",
+        "data": "2026-12-15T05:10:45.644Z",
+        "pasta": "2026-12-15-0210-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -115,8 +116,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 6,
+      "rodadas": 7,
       "pastas": [
+        "2026-12-15-0210-dev",
         "2026-12-15-0151-dev",
         "2026-12-15-0130-dev",
         "2026-12-14-2122-dev",
@@ -125,9 +127,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "\"Lembrar no WhatsApp\" em linha: uma pílula de 48px por nome, em linhas de 2",
-        "data": "2026-12-15T04:51:41.312Z",
-        "pasta": "2026-12-15-0151-dev",
+        "titulo": "Ir à atividade extra conta presença no ranking",
+        "data": "2026-12-15T05:10:45.644Z",
+        "pasta": "2026-12-15-0210-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

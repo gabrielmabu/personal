@@ -191,6 +191,24 @@
    "apoio": "arquiteto",
    "item": "Ir à atividade extra conta presença no ranking",
    "rodada": 5
+  },
+  {
+   "hora": "2026-12-15T05:02:58.947Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodo o verificar na main antes de mexer",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-15T05:03:31.996Z",
+   "tipo": "passo",
+   "texto": "Passo 2: servidor guarda quem foi na atividade passada e o ranking conta uma presença por dia",
+   "rodada": 5
+  },
+  {
+   "hora": "2026-12-15T05:10:07.842Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar com os prints, portão, diário e commit",
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -220,5 +238,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:02:35.322Z"
+ "atualizado": "2026-12-15T05:10:07.842Z"
 }

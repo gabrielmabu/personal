@@ -1,6 +1,7 @@
 "use strict";
 // Atividades extras, do lado do personal (/personal/atividades#k=<chave do personal>): marca a atividade (título,
-// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam.
+// local, dia e hora, descrição) e vê, em cada uma, quem vai, quem disse que não vai e quantos ainda não responderam;
+// nas que já aconteceram, marca quem foi (conta presença no ranking).
 const painel = painelDoPersonal();
 const TETO = { titulo: 60, local: 100, descricao: 500 };
 let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
@@ -9,6 +10,10 @@ let atividades = [], marcada = null, erro = "", campoErrado = "", digitado = {};
 let corrigindo = null, correcao = {}, erroCorrecao = "", campoCorrecao = "", mexida = null;
 // a lista é compacta: cada atividade numa linha (título, dia, quantos vão); as abertas mostram o resto e Corrigir/Desmarcar
 const abertas = new Set();
+// as que já aconteceram: o personal marca quem foi (quem disse Vou vem marcado de saída) e cada um ganha a presença
+// daquele dia no ranking. passadaAberta: a que está aberta; escolhidos: quem está marcado nela (o que ele tocou fica,
+// mesmo se a tela redesenhar); erroFoi: a frase de erro do guardar
+let passadas = [], passadaAberta = null, escolhidos = new Set(), erroFoi = "";
 
 // "hoje" no relógio do celular do personal, pra o calendário não oferecer dia que já passou (o servidor confere de novo)
 const hojeLocal = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60e3).toISOString().slice(0, 10); };
@@ -103,6 +108,31 @@ function cartaoAtividade(a) {
   </article>`;
 }
 
+function cartaoPassada(a) {
+  const aberta = passadaAberta === a.id;
+  const conta = a.marcada ? `<strong>${plural(a.foram, "foi", "foram")}</strong> · contou no ranking` : "<strong>Marque quem foi</strong>";
+  return `<article class="cartao atividade-personal" data-atividade-passada="${a.id}" aria-labelledby="pas-${a.id}">
+    <h3 id="pas-${a.id}"><button class="abrir-atividade" type="button" data-abrir-passada="${a.id}" aria-expanded="${aberta}" aria-controls="foi-${a.id}">
+      ${iconeAtividade(a.titulo)}
+      <span class="pilha"><span class="titulo-atividade">${esc(a.titulo)}</span>
+        <span class="suave quando-atividade">${icone("relogio")}${esc(quandoBonito(a.quando))}</span>
+        <span class="conta-atividade" data-conta>${icone("pessoas")}${conta}</span></span>
+      ${icone("abrir")}
+    </button></h3>
+    <form class="pilha detalhes-atividade" id="foi-${a.id}" data-quem-foi="${a.id}" novalidate ${aberta ? "" : "hidden"}>
+      ${!aberta ? "" : `<fieldset class="quem-foi">
+        <legend>Quem foi?</legend>
+        <p class="suave">${a.marcada ? "Já contou no ranking. Mudou alguém? Marque e guarde de novo." : "Quem disse Vou já vem marcado. Desmarque quem faltou e marque quem foi sem avisar."}</p>
+        <ul>${a.turma.map((l) => `<li><label><input type="checkbox" name="foi" value="${l.id}" ${escolhidos.has(l.id) ? "checked" : ""}>
+          <span class="pilha"><span data-nome>${esc(l.nome)}</span>${l.vai === true ? `<small class="suave">disse Vou</small>` : l.vai === false ? `<small class="suave">disse Não vou</small>` : ""}</span></label></li>`).join("")}</ul>
+      </fieldset>
+      <p class="suave">Cada um ganha a presença de ${esc(quandoBonito(a.quando).split(" às")[0])} no ranking. Quem fez check-in nesse dia continua com uma.</p>
+      ${erroFoi ? `<p class="aviso" id="erro-foi" role="alert">${esc(erroFoi)}</p>` : ""}
+      <button class="botao largo" id="guardar-foram" type="submit">${icone("check")} Guardar quem foi</button>`}
+    </form>
+  </article>`;
+}
+
 // o resumo no topo: quantas vêm por aí e quantas confirmações somam
 function resumo() {
   if (!atividades.length) return "Nenhuma atividade marcada";
@@ -125,6 +155,11 @@ function desenhar() {
       ${atividades.length ? `<p class="suave">Toque numa atividade pra ver quem vai, corrigir ou desmarcar.</p>` : ""}
       ${atividades.map(cartaoAtividade).join("") || `<p class="cartao suave" id="sem-atividades">Nenhuma atividade marcada. Marque a primeira aqui embaixo.</p>`}
     </section>
+    ${passadas.length ? `<section aria-labelledby="titulo-passadas" class="lista-atividades">
+      <h2 id="titulo-passadas">Já aconteceram (${passadas.length})</h2>
+      <p class="suave">Toque numa atividade pra marcar quem foi: conta presença no ranking.</p>
+      ${passadas.map(cartaoPassada).join("")}
+    </section>` : ""}
     <form class="cartao" id="form-atividade" novalidate>
       <h2>Marcar atividade</h2>
       <p class="suave">A atividade aparece na tela de cada aluno, que confirma se vai.</p>
@@ -140,7 +175,7 @@ function desenhar() {
       <!-- a ação principal fica fixa no rodapé, no alcance do polegar: com o título vazio ela leva ao campo (foco e a
            frase do que fazer); preenchida, marca -->
       <div class="barra-polegar">
-        <button class="botao largo${corrigindo ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
+        <button class="botao largo${corrigindo || passadaAberta ? " secundario" : ""}" id="marcar" type="submit">${icone("calendario")} Marcar atividade</button>
       </div>
     </form>`;
 }
@@ -150,6 +185,7 @@ const CAMPO_DO_ERRO = [[/título/, "titulo"], [/onde|local/, "local"], [/descri�
 
 document.addEventListener("submit", async (ev) => {
   if (ev.target.id === "form-correcao") return guardarCorrecao(ev);
+  if (ev.target.dataset.quemFoi) return guardarQuemFoi(ev);
   if (ev.target.id !== "form-atividade") return;
   ev.preventDefault();
   const form = ev.target;
@@ -158,7 +194,7 @@ document.addEventListener("submit", async (ev) => {
   try {
     marcada = (await painel.api("/api/personal/atividades", digitado)).atividade;
     erro = ""; campoErrado = ""; digitado = {}; mexida = null; corrigindo = null;
-    atividades = (await painel.api("/api/personal/atividades")).atividades;
+    await carregar();
   } catch (e) {
     erro = e.message; marcada = null;
     campoErrado = (CAMPO_DO_ERRO.find(([re]) => re.test(erro)) || [])[1] || "";
@@ -167,6 +203,24 @@ document.addEventListener("submit", async (ev) => {
   if (marcada) document.getElementById("marcada").focus();
   else document.getElementById("at-" + (campoErrado || "titulo")).focus();
 });
+
+async function guardarQuemFoi(ev) {
+  ev.preventDefault();
+  const id = Number(ev.target.dataset.quemFoi);
+  document.getElementById("guardar-foram").disabled = true;
+  try {
+    const r = await painel.api(`/api/personal/atividades/${id}/foram`, { alunos: [...escolhidos] });
+    const dia = quandoBonito(r.atividade.quando).split(" às")[0];
+    mexida = { titulo: `Presença da ${r.atividade.titulo} guardada`, texto: r.foram ? `${r.foram === 1 ? "1 pessoa ganhou" : `${r.foram} pessoas ganharam`} a presença de ${dia} no ranking.` : "Ninguém marcado: a atividade não conta presença pra ninguém." };
+    passadaAberta = null; escolhidos = new Set(); erroFoi = ""; marcada = null;
+    await carregar();
+  } catch (e) {
+    erroFoi = e.message;
+  }
+  desenhar();
+  if (!passadaAberta) document.getElementById("mexida").focus();
+  else document.getElementById("guardar-foram").focus();
+}
 
 async function guardarCorrecao(ev) {
   ev.preventDefault();
@@ -178,7 +232,7 @@ async function guardarCorrecao(ev) {
     const antes = atividades.find((a) => a.id === id);
     mexida = { titulo: `${atividade.titulo} corrigida`, texto: `Agora é ${quandoBonito(atividade.quando)}, em ${atividade.local}. ${atividade.mudou ? avisados(antes ? antes.vao.length : 0) : "Ficou como era antes: ninguém recebe aviso."}` };
     corrigindo = null; correcao = {}; erroCorrecao = ""; campoCorrecao = ""; marcada = null;
-    atividades = (await painel.api("/api/personal/atividades")).atividades;
+    await carregar();
   } catch (e) {
     erroCorrecao = e.message;
     campoCorrecao = (CAMPO_DO_ERRO.find(([re]) => re.test(erroCorrecao)) || [])[1] || "";
@@ -189,7 +243,24 @@ async function guardarCorrecao(ev) {
   else document.getElementById("cor-" + (campoCorrecao || "dia")).focus();
 }
 
+// marcar e desmarcar quem foi: guarda o toque, pra a tela redesenhada não perder
+document.addEventListener("change", (ev) => {
+  if (ev.target.name !== "foi") return;
+  const id = Number(ev.target.value);
+  if (ev.target.checked) escolhidos.add(id); else escolhidos.delete(id);
+});
+
 document.addEventListener("click", async (ev) => {
+  const passada = ev.target.closest("[data-abrir-passada]");
+  if (passada) {
+    const id = Number(passada.dataset.abrirPassada);
+    erroFoi = "";
+    if (passadaAberta === id) { passadaAberta = null; escolhidos = new Set(); }
+    else { passadaAberta = id; escolhidos = new Set(passadas.find((a) => a.id === id).turma.filter((l) => l.foi).map((l) => l.id)); }
+    desenhar();
+    document.querySelector(`[data-abrir-passada="${id}"]`).focus();
+    return;
+  }
   const abrir = ev.target.closest("[data-abrir-atividade]");
   if (abrir) {
     const id = Number(abrir.dataset.abrirAtividade);
@@ -226,7 +297,7 @@ document.addEventListener("click", async (ev) => {
       if (corrigindo === a.id) corrigindo = null;
       abertas.delete(a.id);
       marcada = null;
-      atividades = (await painel.api("/api/personal/atividades")).atividades;
+      await carregar();
     } catch (e) {
       mexida = { titulo: `Não deu pra desmarcar ${a.titulo}`, texto: e.message, erro: true };
     }
@@ -235,7 +306,12 @@ document.addEventListener("click", async (ev) => {
   }
 });
 
+// as próximas e as que já aconteceram, de uma vez
+async function carregar() {
+  ({ atividades, passadas = [] } = await painel.api("/api/personal/atividades"));
+}
+
 painel.abrir(async () => {
-  atividades = (await painel.api("/api/personal/atividades")).atividades;
+  await carregar();
   desenhar();
 });

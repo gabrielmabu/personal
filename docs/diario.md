@@ -2,6 +2,42 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:15 — Ir à atividade extra conta presença no ranking
+
+- **O que entrou:** o primeiro item aberto da Prioridade média (a alta está vazia).
+  - Nas Atividades extras do personal, embaixo das próximas, a seção **"Já aconteceram"** (as que aconteceram nos 30
+    dias que o ranking conta, menos as desmarcadas). Tocando numa, **"Quem foi?"**: a turma inteira, uma linha de 48px
+    por nome com a caixinha (a linha inteira é o toque), quem disse Vou já marcado de saída ("disse Vou" embaixo do
+    nome), e **"Guardar quem foi"**. Depois de guardar: "Presença da Trilha no Catucá guardada — 4 pessoas ganharam a
+    presença de qua., 02/12 no ranking.", e a atividade fica com "4 foram · contou no ranking" (reabrir lembra quem foi;
+    guardar de novo troca a lista).
+  - No servidor: a tabela `idas` e `atividades.presenca_marcada` (banco antigo ganha as duas ao abrir); a rota
+    `POST /api/personal/atividades/:id/foram` (`{ alunos: [números] }`), só com a chave do personal e só pra atividade
+    cujo dia e hora já passaram, também em `demo/api.js`. O ranking, os dias seguidos e o recorde contam os dias de
+    check-in **e** os das atividades em que o personal marcou que a pessoa foi, com `UNION`: uma presença por dia.
+  - Marcado de saída não é presença: o ranking só muda quando o personal guarda.
+  - Demonstração: a "Trilha no Catucá", 13 dias atrás, com a Marina, a Júlia e o Carlos no Vou e o Diego no Não vou,
+    ainda sem quem foi marcado — **nenhum número do ranking, das sequências ou do recorde da demonstração mudou** (os
+    testes que contam esses números ficaram iguais); o dono marca e vê subir.
+  - Print novo `7d-atividade-quem-foi` (só abre a trilha e rola; não grava). `QUEM_ESCREVE` diz que o e2e grava no
+    Pedro e no Carlos, e o botão `[data-abrir-passada]` entrou na lista dos que só mostram.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → role até "Já
+  aconteceram", toque em "Trilha no Catucá", toque em "Pedro Lima" e em "Guardar quem foi"; depois abra
+  https://gabrielmabu.github.io/personal/app/a/pedro-demo/ranking (o Pedro passa de 10 para 11 presenças).
+- **Apoio (arquiteto):** sem proposta "a julgar". **Nada a propor:** a saúde não tem sinal (nenhum arquivo acima de
+  600 linhas, o maior de produção `public/atividades.js` com 318, 20 rotas e 0 sem teste, 74 testes do servidor). Sobre
+  o juiz que oscila (11 → 4 → 11): do lado do projeto não achei número que mude; a oscilação vem da leitura dos juízes
+  e dos momentos novos de print que entram no pacote (o 7d desta rodada é um deles — virou atrito). Placar: arquiteto
+  7 rodadas, 2 nada a propor.
+- **Portão:** `PASSA — 2026-12-15-0210-dev: nada piorou em relação a 2026-12-15-0159-dev` (acessibilidade, contraste,
+  toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de 600 linhas em 0; testes do servidor
+  68 → 74; conferências no navegador 249 → 258; 26 prints, eram 25).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# pass 74`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`, 908 linhas `ok —`, eram 858), `tudo verde`. Conferido ao contrário: sem `lib/turma.js` da entrega, 3
+  dos 6 testes de `test/quem-foi.test.js` caem; sem `lib/atividades.js` e `server.js`, caem 5. Medido em 327px.
+  Commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 05:00 — O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta, a metade que tinha ficado `[!]` (issue #4): o motor

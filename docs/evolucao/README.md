@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 02:10 — Dev + Arquiteto: Ir à atividade extra conta presença no ranking
+
+Commit `1019335 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Ir à atividade extra (corrida, trilha) não contava presença no ranking: só o check-in na academia contava
+- Arquiteto: nada a propor — nenhum arquivo acima de 600 linhas (o maior de produção é public/atividades.js com 318), 0 rotas sem teste (20 rotas), 74 testes do servidor; a oscilação do juiz cego vem da leitura dele e dos momentos novos de print (atrito já anotado), não da saúde do código
+
+**Implementado**
+
+- Atividades extras do personal: a seção Já aconteceram (as dos últimos 30 dias); tocando numa, a turma inteira com uma caixinha por nome, quem disse Vou já marcado de saída, e Guardar quem foi
+- Quem foi ganha a presença daquele dia no ranking, uma por dia (quem fez check-in no dia continua com uma), e o dia entra nos dias seguidos e no recorde
+- Só com a chave do personal e só pra atividade que já aconteceu; rota nova também na demonstração do Pages
+- Demonstração: a Trilha no Catucá de 13 dias atrás, com a Marina, a Júlia e o Carlos no Vou, esperando o personal marcar
+- Print novo 7d: a trilha aberta pra marcar quem foi
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → role até Já aconteceram, toque em Trilha no Catucá, toque em Pedro Lima e em Guardar quem foi; depois abra https://gabrielmabu.github.io/personal/app/a/pedro-demo/ranking (Pedro com 11)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2967 linhas · maior arquivo public/atividades.js (318) · 74 testes do servidor · 258 conferências no navegador · 20 rotas (0 sem teste aparente)
+
+**Código:** +424 −18 em 14 arquivo(s) ([o que mudou](2026-12-15-0210-dev/mudancas.diff))
+
+<img src="2026-12-15-0210-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0210-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0210-dev/7-atividades.jpg" width="160" alt="Atividades extras do personal"> <img src="2026-12-15-0210-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-15-0210-dev/7d-atividade-quem-foi.jpg" width="160" alt="Atividades extras do personal — a trilha que já aconteceu, pra marcar quem foi">
+
 ## 2026-12-15 01:59 — Dev + Teste: O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking
 
 Commit `3debdc5 (a rodada sobe no commit seguinte)`

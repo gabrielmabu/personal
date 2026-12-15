@@ -60,6 +60,13 @@ const PEDIDOS = [
   ["POST", "/api/aluno/pedro-demo/atividades/1/presenca", '{"vai":true}'],
   ["GET", "/api/personal/atividades", null, true],
   ["GET", "/api/nada"],
+  // quem foi à trilha que já aconteceu (a 4): o personal guarda, o ranking do Pedro sobe um; sem a chave, a que ainda
+  // não aconteceu e a lista que não é de números são recusadas com frase igual nos dois
+  ["POST", "/api/personal/atividades/4/foram", '{"alunos":[1,2,3,4]}', true],
+  ["POST", "/api/personal/atividades/4/foram", '{"alunos":[2]}'],
+  ["POST", "/api/personal/atividades/2/foram", '{"alunos":[2]}', true],
+  ["POST", "/api/personal/atividades/4/foram", '{"alunos":"Pedro"}', true],
+  ["GET", "/api/aluno/pedro-demo/ranking"],
   // a carga usada: anota, recusa a longa demais e a de exercício fora do plano, e o plano mostra a última
   ["POST", "/api/aluno/demo/carga", '{"exercicio":"Agachamento livre","carga":"34 kg"}'],
   ["POST", "/api/aluno/demo/carga", JSON.stringify({ exercicio: "Agachamento livre", carga: "x".repeat(31) })],
