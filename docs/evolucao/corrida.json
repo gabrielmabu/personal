@@ -423,6 +423,14 @@
    "pra_ver": "https://github.com/gabrielmabu/personal/blob/main/lib/rotas.js",
    "tokens": 477643,
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-15T09:25:16.714Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "(design) No Plano de treinos, o status de hoje é o título",
+   "rodada": 11
   }
  ],
  "anteriores": [
@@ -452,5 +460,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:24:31.954Z"
+ "atualizado": "2026-12-15T09:25:16.714Z"
 }
