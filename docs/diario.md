@@ -2,6 +2,23 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:40 — Instalar na tela inicial + nona medida do juiz cego
+
+- **O que entrou:** manifesto e ícone (o haltere branco no laranja, desenhado aqui, PNG de 180/192/512 e maskable) pra pôr o
+  Treino em Dia na tela inicial do celular. Sem `start_url`, de propósito: o ícone abre a página de onde a pessoa
+  instalou (o link do aluno ou o painel com a chave). Vale no servidor e na demonstração do Pages (`/personal/app/`).
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → no celular, menu do navegador › "Adicionar à tela
+  inicial"; o ícone abre o plano da Marina.
+- **Apoio (designer + produto):** o juiz cego (dois juízes e um tira-teima que decidiu 4 divergências) contou **9 não
+  atendem**, contra 11. A proposta dos lembretes em linha **cumpriu em parte** (prometia 8). Proposta nova: a linha diz
+  que a tela se atualiza sozinha, de 9 para 7 (`docs/decisoes/2026-12-15-0540-design-diz-que-atualiza-sozinha.md`).
+  As três tarefas do dono estão servidas (plano, ranking, confirmação nas atividades — com prova nos prints). Pro
+  personal usar de verdade, entraram no backlog: tirar da turma o aluno que saiu, corrigir o nome, a frase do cadastro
+  que concorda com qualquer nome, a dica de instalar na mensagem do WhatsApp; e `[!]` pôr no ar com dados de verdade
+  (precisa de hospedagem com cadastro — decisão do dono).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (77 testes do servidor, 267 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-15-0210-dev`. Commit da entrega: `e8ac009`.
+
 ## 2026-12-15 05:15 — Ir à atividade extra conta presença no ranking
 
 - **O que entrou:** o primeiro item aberto da Prioridade média (a alta está vazia).

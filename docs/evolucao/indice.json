@@ -679,7 +679,7 @@
         "fontes_fora_da_escala": 0,
         "espacos_fora_da_grade": 1,
         "cores_fora_da_paleta": 0,
-        "padroes_nao_atende_juiz": 5
+        "padroes_nao_atende_juiz": 9
       },
       "padroes": {
         "Início": {
@@ -1012,7 +1012,7 @@
       "referencias_visuais": [],
       "juiz": {
         "cego": true,
-        "juizes": 2,
+        "juizes": 3,
         "quando": "2026-12-15T05:24:05.736Z",
         "por_tela": {
           "Início": {
@@ -1073,9 +1073,9 @@
             ]
           },
           "Plano de treinos": {
-            "nao_atende": 1,
+            "nao_atende": 2,
             "nao_se_ve": 1,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -1089,12 +1089,17 @@
               },
               {
                 "texto": "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — O cartão do alto mostra 'Atualizado agora' e, sem internet (tela-9), 'Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.' / juiz 2: false — A queda de conexão é explicada ('Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.'), mas que a tela se atualiza sozinha só se insinua por 'Atualizado agora', sem dizer.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "A queda de conexão está clara: na tela-8 o cartão do alto troca o 'Atualizado agora' por 'Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.' Já a atualização sozinha não fica clara: só aparece 'Atualizado agora', que não diz que a tela se renova sem o aluno fazer nada. No aviso de sem conexão também some a hora da última atualização, e nada diz se a tela volta a se atualizar sozinha quando a internet voltar."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
@@ -1144,9 +1149,9 @@
             ]
           },
           "Ranking de presença": {
-            "nao_atende": 1,
+            "nao_atende": 4,
             "nao_se_ve": 1,
-            "divergentes": 3,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -1160,12 +1165,17 @@
               },
               {
                 "texto": "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — 'Atualizado agora' no cartão e, sem internet (tela-13), 'Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.' / juiz 2: false — O aviso de sem conexão é claro, mas que o ranking se atualiza sozinho só se deduz de 'Atualizado agora'.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "A tela-12 mostra no cartão do alto 'Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.', então dá pra ver o que acontece quando a conexão cai. Mas o único sinal de atualização é 'Atualizado agora' (tela-10 e tela-11), que não diz que o ranking se atualiza sozinho. Sem conexão, a hora some e nada diz se as posições mostradas estão velhas nem se a tela volta a se atualizar sozinha."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
@@ -1174,21 +1184,31 @@
               },
               {
                 "texto": "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: false — Depois do check-in só o cartão do alto muda: fundo fica verde e entra uma linha 'Presença marcada!'; o resto da tela fica igual e não há ilustração nem mudança maior. / juiz 2: true — Com a presença marcada o cartão inteiro vira verde, com 'Presença marcada! Você ganhou mais um ponto.' e o botão troca.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Depois do check-in (tela-11), só o cartão do alto muda: o fundo passa de pêssego pra verde, aparece 'Presença marcada! Você ganhou mais um ponto.' e o botão laranja vira 'Não treinei hoje, desfazer'. O título, 'A turma', o recorde e a ilustração do pódio continuam iguais aos da tela-10. A tela inteira não muda."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — Laranja só no botão 'Marcar presença de hoje', na aba Ranking ativa, no '3º lugar' e na linha 'Marina S. (você)'; o resto é branco e cinza, com verde só para 'dias seguidos'. / juiz 2: false — Além do laranja das ações e da linha 'você', o verde aparece como segundo destaque decorativo nos rótulos '5 dias seguidos' e '3 dias seguidos' da lista.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O laranja-avermelhado aparece nas ações e no que está ativo (botão 'Marcar presença de hoje', aba Ranking, linha 'Marina S. (você)'), mas também em coisas que não são ação: o número grande '3º lugar', a barra inteira do topo e a ilustração do pódio em vários tons de laranja. Além disso, o verde é usado como um segundo destaque: no texto 'dias seguidos' e no fundo verde do cartão depois do check-in (tela-11). O resto da tela não fica neutro."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -1444,9 +1464,11 @@
             ]
           }
         },
-        "nao_atende": 5,
+        "nao_atende": 9,
         "nao_se_ve": 10,
-        "divergentes": 4
+        "divergentes": 0,
+        "desempatados": 4,
+        "desempate_quando": "2026-12-15T05:24:43.643Z"
       }
     }
   },
