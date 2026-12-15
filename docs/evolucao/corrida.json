@@ -773,6 +773,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar, portão, demo, diário e commit",
    "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:24:02.081Z",
+   "tipo": "fim_rodada",
+   "texto": "A atividade extra mostra quem da turma vai; arquiteto: teste em pedaços acertou, propõe um mapa dos alunos da demonstração",
+   "commit": "a68b15d",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
+   "tokens": 167725,
+   "rodada": 18
   }
  ],
  "anteriores": [
@@ -793,5 +803,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:21:38.138Z"
+ "atualizado": "2026-12-15T00:24:02.081Z"
 }
