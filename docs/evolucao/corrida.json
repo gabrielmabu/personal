@@ -17,6 +17,18 @@
    "tipo": "passo",
    "texto": "Lendo instruções, backlog, diário e placar",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T04:19:03.662Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade com loop verificar",
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T04:20:03.708Z",
+   "tipo": "passo",
+   "texto": "Passo 2: dev escreve o teste de quem não respondeu à atividade e implementa",
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -46,5 +58,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:18:52.298Z"
+ "atualizado": "2026-12-15T04:20:03.708Z"
 }
