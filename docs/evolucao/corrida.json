@@ -653,6 +653,12 @@
    "apoio": "produto",
    "item": "(arquitetura) O teste do servidor em pedaços, passo 2",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:04:16.824Z",
+   "tipo": "passo",
+   "texto": "Lendo a rotina, o backlog e a proposta do teste do servidor em pedaços",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -673,5 +679,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:04:02.314Z"
+ "atualizado": "2026-12-15T00:04:16.824Z"
 }
