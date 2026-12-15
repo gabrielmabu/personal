@@ -4,8 +4,10 @@
 // Devolve a página do personal (r) e o link da Rafaela, que o caminho das atividades extras usa logo depois
 // (test/e2e-atividades.js: ela confirma a trilha). O `conferir` e a régua vêm de test/e2e-ajuda.js.
 const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao, zapDoLink } = require("./e2e-ajuda");
+const { conferirDesafioNoPainel } = require("./e2e-desafio");
 
-async function conferirPainelEPlano(browser, base) {
+// marcaramHoje: as chaves de quem o e2e já fez marcar presença hoje (pra conta do desafio do mês, test/e2e-desafio.js)
+async function conferirPainelEPlano(browser, base, marcaramHoje) {
   // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
   const ctx3 = await browser.newContext({ ...celular, permissions: ["clipboard-read", "clipboard-write"] });
   const r = await ctx3.newPage();
@@ -24,6 +26,8 @@ async function conferirPainelEPlano(browser, base) {
     return { resumo: y("#resumo"), lista: y(".alunos"), cadastro: y("#form-aluno"), h1: y("h1"), dobra: innerHeight };
   });
   conferir("painel: o resumo fica no topo, logo depois do título e antes da lista e do cadastro", topo.resumo > topo.h1 && topo.resumo < topo.lista && topo.lista < topo.cadastro && topo.resumo < 160);
+  // o desafio do mês da turma, no resumo do alto: a mesma soma que a Marina e a Bianca viram no ranking
+  await conferirDesafioNoPainel(r, "painel", marcaramHoje);
   // a lista compacta: a 327px (700px de altura), pelo menos 4 alunos inteiros sem rolar
   // (inteiros = acima da barra do rodapé, que cobre o fim da tela)
   const semRolar = await r.evaluate(() => { const barra = document.querySelector(".barra-polegar")?.getBoundingClientRect().top ?? innerHeight; return [...document.querySelectorAll(".alunos li")].filter((li) => li.getBoundingClientRect().bottom <= Math.min(innerHeight, barra)).length; });

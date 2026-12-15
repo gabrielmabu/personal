@@ -14,7 +14,7 @@ const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require(".
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
-const { conferirDesafio } = require("./e2e-desafio");
+const { conferirDesafio, conferirDesafioNoPainel } = require("./e2e-desafio");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
@@ -117,6 +117,8 @@ async function conferirDemoEstatica({ browser }) {
     await p.goto(app + "/personal/#k=personal-demo");
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o painel do personal lista os 11 alunos", (await texto("h1")) === "Painel do personal" && (await texto("#titulo-alunos")) === "Seus alunos (11)");
+    // o desafio do mês no resumo do alto, sem servidor (a página nova volta ao começo: ninguém marcou hoje ainda)
+    await conferirDesafioNoPainel(p, "demonstração estática: painel", []);
     conferir("demonstração estática: o Diego, que sumiu há 8 dias, vem no alto do painel dizendo isso", (await p.locator(".alunos li").first().innerText()).includes("Diego Ramos") && (await p.locator(".alunos li").first().locator(".sumiu").innerText()) === "há 8 dias sem treinar");
     conferir("demonstração estática: o Pedro, que achou o treino de ontem pesado demais, tem isso na linha dele no painel", (await p.locator(".alunos li", { hasText: "Pedro Lima" }).locator(".pesado").innerText().catch(() => "")) === "achou pesado demais ontem");
     await p.fill("#nome", "Rafaela Costa");

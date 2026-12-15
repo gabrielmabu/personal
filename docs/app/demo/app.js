@@ -166,7 +166,9 @@ const ROTAS = [
   ["GET", "/api/aluno/:chave/ranking", "aluno", (db, c) => T.ranking(db, c.aluno, c.agora)],
   ["GET", "/api/aluno/:chave/atividades", "aluno", (db, c) => T.atividades(db, c.aluno, c.agora)],
   ["POST", "/api/aluno/:chave/atividades/:id/presenca", "aluno", (db, c) => T.responderAtividade(db, c.aluno, c.params.id, (c.corpo || {}).vai, c.agora)],
-  ["GET", "/api/personal/alunos", "personal", (db, c) => P.listarAlunos(db, c.agora)],
+  // a lista do Painel, com o desafio do mês da turma pro resumo do alto (a mesma soma do ranking da aluna); com a
+  // turma vazia não há desafio ("0 de 0 presenças" não diz nada): a lista vem sem ele
+  ["GET", "/api/personal/alunos", "personal", (db, c) => { const r = P.listarAlunos(db, c.agora); return r.alunos.length ? { ...r, desafio: T.desafioDaTurma(db, c.agora) } : r; }],
   ["POST", "/api/personal/alunos", "personal", (db, c) => P.cadastrarAluno(db, (c.corpo || {}).nome)],
   // as atividades extras: o personal marca (título, local, dia, hora, descrição) e vê quem vai e quem não vai
   ["GET", "/api/personal/atividades", "personal", (db, c) => Atividades.listar(db, c.agora)],
@@ -322,21 +324,35 @@ function sequencias(db, ate) {
 // Conta como o ranking: uma presença por dia por aluno (check-in ou atividade extra em que foi), só de quem está na
 // turma (a visão turma: quem saiu não entra na soma nem na meta). A frase vem pronta pra tela.
 const DESAFIO_POR_ALUNO = 8;
-function desafio(db, aluno, dia) {
+// a soma, uma vez só pras duas telas: a do aluno (o ranking, com a parte dele) e a do personal (o resumo do Painel)
+function somaDoDesafio(db, dia) {
   const mes = dia.slice(0, 7);
   const linhas = db.prepare(`SELECT a.id, COUNT(d.dia) AS n FROM turma a
     LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND substr(d.dia, 1, 7) = ? AND d.dia <= ? GROUP BY a.id`).all(mes, dia);
   const presencas = linhas.reduce((t, l) => t + l.n, 0);
+  const meta = linhas.length * DESAFIO_POR_ALUNO;
+  const total = { mes: MESES[Number(mes.slice(5, 7)) - 1], ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, faltam: Math.max(0, meta - presencas) };
+  return { linhas, total };
+}
+
+function desafio(db, aluno, dia) {
+  const { linhas, total } = somaDoDesafio(db, dia);
+  const { mes: nome, presencas, meta, faltam } = total;
   const minhas = linhas.find((l) => l.id === aluno.id)?.n || 0;
-  const meta = linhas.length * DESAFIO_POR_ALUNO, faltam = Math.max(0, meta - presencas);
-  const nome = MESES[Number(mes.slice(5, 7)) - 1];
   const falta = faltam === 0 ? "A meta foi batida." : faltam === 1 ? "Falta 1 presença." : `Faltam ${faltam} presenças.`;
   const parte = minhas === 0 ? "Você ainda não fez nenhuma: a sua próxima presença já conta." : minhas === 1 ? "Você fez uma delas." : `Você fez ${minhas} delas.`;
   return {
-    mes: nome, ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, minhas, faltam,
+    ...total, minhas,
     frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`,
     detalhe: `${falta} ${parte}`,
   };
+}
+
+// O desafio no Painel do personal: a mesma soma, sem a parte de ninguém, com a frase do resumo do alto (pra ele puxar
+// a turma no grupo). Vem na lista do personal (GET /api/personal/alunos), que só abre com a chave do painel.
+function desafioDaTurma(db, agora) {
+  const { total } = somaDoDesafio(db, hoje(agora));
+  return { ...total, frase: `A turma fez ${total.presencas} de ${total.meta} presenças em ${total.mes}.` };
 }
 
 // O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
@@ -400,7 +416,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   return { ok: true, vai, vao };
 }
 
-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
+module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, desafioDaTurma, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
 
 }],
 "lib/datas.js": [{}, function (module, exports, require) {

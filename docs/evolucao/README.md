@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:42 — Dev + Designer: Desafio do mês no Painel do personal: a turma fez 35 de 88 presenças em dezembro
+
+Commit `c301370 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O Painel do personal não mostrava o desafio do mês que a turma vê no ranking: o personal não tinha o número pra puxar a turma no grupo
+- Produto: com a turma vazia, "0 de 0 presenças" não diz nada — o Painel fica sem a frase até o primeiro aluno
+
+**Implementado**
+
+- somaDoDesafio() em lib/turma.js: a mesma soma pro ranking da aluna e pro Painel (desafioDaTurma, sem a parte de ninguém)
+- GET /api/personal/alunos traz o desafio (sem rota nova; 403 com a frase inteira sem a chave do painel)
+- Painel: "A turma fez 35 de 88 presenças em dezembro." logo abaixo de "11 alunos · …", antes da lista, inteira a 327px
+- Testes: test/desafio.test.js +1 e conferirDesafioNoPainel() no servidor e na demonstração do Pages (6 conferências caíam sem a entrega)
+
+**Pra ver no app:** /personal#k=personal-demo — no alto, logo abaixo de "11 alunos · …": "A turma fez 33 de 88 presenças em dezembro."
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3183 linhas · maior arquivo public/plano.js (366) · 92 testes do servidor · 315 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +118 −24 em 11 arquivo(s) ([o que mudou](2026-12-15-0742-dev/mudancas.diff))
+
+<img src="2026-12-15-0742-dev/5-personal.jpg" width="160" alt="Painel do personal"> <img src="2026-12-15-0742-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0742-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 07:36 — Dev + Arquiteto: Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta
 
 Commit `2262c9b (a rodada sobe no commit seguinte)`

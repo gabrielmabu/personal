@@ -21,7 +21,7 @@ function esperadoDaDemo(chave, marcaramHoje) {
   const faltam = Math.max(0, meta - presencas);
   const falta = faltam === 0 ? "A meta foi batida." : faltam === 1 ? "Falta 1 presença." : `Faltam ${faltam} presenças.`;
   const parte = minhas === 0 ? "Você ainda não fez nenhuma: a sua próxima presença já conta." : minhas === 1 ? "Você fez uma delas." : `Você fez ${minhas} delas.`;
-  return { presencas, meta, frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`, detalhe: `${falta} ${parte}` };
+  return { presencas, meta, painel: `A turma fez ${presencas} de ${meta} presenças em ${nome}.`, frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`, detalhe: `${falta} ${parte}` };
 }
 
 async function conferirDesafio(p, tela, chave, marcaramHoje) {
@@ -51,4 +51,24 @@ async function conferirDesafio(p, tela, chave, marcaramHoje) {
   conferir(`${tela}: a meta é 8 presenças por aluno da turma do ranking (${r.naTurma} alunos → ${e.meta})`, r.naTurma * POR_ALUNO === e.meta);
 }
 
-module.exports = { conferirDesafio, esperadoDaDemo };
+// O desafio no Painel do personal (backlog: "Desafio do mês, pedaço 2"), a 327px: no resumo do alto, logo abaixo da
+// linha "11 alunos · …" e antes da lista, a frase inteira com a soma da turma no mês e a meta — a mesma conta do
+// ranking da aluna, contada à parte do servidor como lá. Chamado pelo test/e2e-painel.js e pelo test/demo-estatica.js.
+async function conferirDesafioNoPainel(p, tela, marcaramHoje) {
+  const e = esperadoDaDemo("demo", marcaramHoje);
+  const r = await p.evaluate(() => {
+    const el = document.getElementById("desafio-painel"), y = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+    const c = el?.getBoundingClientRect(), resumo = y("#resumo"), lista = y(".alunos");
+    return {
+      frase: el?.textContent.trim(),
+      inteira: !!el && el.scrollWidth <= el.clientWidth + 1 && c.left >= 0 && c.right <= innerWidth && c.bottom <= innerHeight,
+      noResumo: !!c && !!resumo && !!lista && resumo.bottom <= c.top && c.bottom <= lista.top,
+      largura: document.documentElement.scrollWidth,
+    };
+  });
+  conferir(`${tela}: o resumo do alto diz "${e.painel}" (na tela: "${r.frase}")`, r.frase === e.painel);
+  conferir(`${tela}: a frase do desafio cabe inteira a ${LARGURA}px, sem rolar, nem de lado (largura ${r.largura})`, r.inteira && r.largura <= LARGURA);
+  conferir(`${tela}: o desafio fica no resumo do alto, logo abaixo de quantos alunos e antes da lista`, r.noResumo);
+}
+
+module.exports = { conferirDesafio, conferirDesafioNoPainel, esperadoDaDemo };

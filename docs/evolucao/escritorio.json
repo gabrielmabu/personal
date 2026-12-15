@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:36:41.303Z",
+  "atualizado": "2026-12-15T10:43:17.406Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 47,
+      "rodadas": 48,
       "pastas": [
+        "2026-12-15-0742-dev",
         "2026-12-15-0736-dev",
         "2026-12-15-0723-dev",
         "2026-12-15-0716-dev",
@@ -70,9 +71,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta",
-        "data": "2026-12-15T10:36:17.101Z",
-        "pasta": "2026-12-15-0736-dev",
+        "titulo": "Desafio do mês no Painel do personal: a turma fez 35 de 88 presenças em dezembro",
+        "data": "2026-12-15T10:42:51.534Z",
+        "pasta": "2026-12-15-0742-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -154,9 +155,9 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 12,
+        "rodadas": 13,
         "propostas": 8,
-        "nada_a_propor": 4,
+        "nada_a_propor": 5,
         "acertou": 8,
         "em_parte": 0,
         "nao_mexeu": 0,
@@ -249,8 +250,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 11,
+      "rodadas": 12,
       "pastas": [
+        "2026-12-15-0742-dev",
         "2026-12-15-0705-dev",
         "2026-12-15-0618-dev",
         "2026-12-15-0220-dev",
@@ -264,9 +266,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "A confirmação do cadastro diz \"Pronto: Rafaela Costa está na turma.\"",
-        "data": "2026-12-15T10:05:47.640Z",
-        "pasta": "2026-12-15-0705-dev",
+        "titulo": "Desafio do mês no Painel do personal: a turma fez 35 de 88 presenças em dezembro",
+        "data": "2026-12-15T10:42:51.534Z",
+        "pasta": "2026-12-15-0742-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

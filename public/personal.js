@@ -3,7 +3,7 @@
 // A chave do painel mora depois do # (/personal#k=<chave>): ver painelDoPersonal() em comum.js.
 const painel = painelDoPersonal();
 const NOME_MAX = 60;
-let alunos = [], novo = null, erro = "", nomeDigitado = "";
+let alunos = [], desafio = null, novo = null, erro = "", nomeDigitado = "";
 
 function cartaoNovo() {
   if (!novo) return "";
@@ -67,6 +67,7 @@ function desenhar() {
     <div>
       <h1>Painel do personal</h1>
       <p class="resumo-topo" id="resumo">${resumo()}</p>
+      ${desafio && alunos.length ? `<p class="suave" id="desafio-painel">${esc(desafio.frase)}</p>` : ""}
     </div>
     <section class="cartao" aria-labelledby="titulo-alunos">
       <h2 id="titulo-alunos">Seus alunos (${alunos.length})</h2>
@@ -100,7 +101,7 @@ document.addEventListener("submit", async (ev) => {
   try {
     novo = await painel.api("/api/personal/alunos", { nome });
     erro = ""; nomeDigitado = "";
-    alunos = (await painel.api("/api/personal/alunos")).alunos;
+    ({ alunos, desafio } = await painel.api("/api/personal/alunos"));
   } catch (e) { erro = e.message; novo = null; }
   desenhar();
   if (novo) document.getElementById("novo").focus();
@@ -108,6 +109,6 @@ document.addEventListener("submit", async (ev) => {
 });
 
 painel.abrir(async () => {
-  alunos = (await painel.api("/api/personal/alunos")).alunos;
+  ({ alunos, desafio } = await painel.api("/api/personal/alunos"));
   desenhar();
 });

@@ -96,3 +96,37 @@ test("desafio do mês: falta uma, no singular; e passada a meta, a frase diz que
   assert.equal(d.detalhe, "A meta foi batida. Você fez 9 delas.");
   await s.fechar();
 });
+
+// O desafio no Painel do personal (backlog: "Desafio do mês, pedaço 2"): vem na lista do personal (GET
+// /api/personal/alunos, campo desafio), só com a chave do painel, com os mesmos números do ranking da aluna, e a frase
+// pronta pro resumo do alto ("A turma fez 24 de 88 presenças em março.").
+const lista = (s, chave) => fetch(`${s.base}/api/personal/alunos`, { headers: chave ? { "X-Chave-Personal": chave } : {} });
+
+test("desafio do mês no Painel: a lista do personal traz o desafio da turma, com os números do ranking, só com a chave do painel", async () => {
+  // meio-dia de 10/03/2026 no Brasil, com a turma da demonstração (11 alunos, 24 presenças em março)
+  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
+  let r = await lista(s, "personal-demo");
+  assert.equal(r.status, 200);
+  let d = (await r.json()).desafio;
+  assert.deepEqual({ mes: d.mes, ano: d.ano, presencas: d.presencas, alunos: d.alunos, por_aluno: d.por_aluno, meta: d.meta, faltam: d.faltam },
+    { mes: "março", ano: 2026, presencas: 24, alunos: 11, por_aluno: 8, meta: 88, faltam: 64 });
+  assert.equal(d.frase, "A turma fez 24 de 88 presenças em março.");
+  // os mesmos números que a aluna vê no ranking dela
+  const daAluna = await desafio(s, "demo");
+  for (const k of ["mes", "ano", "presencas", "alunos", "meta", "faltam"]) assert.equal(d[k], daAluna[k], k);
+  // a parte de cada aluna é dela: no painel não vem "minhas" nem a frase da aluna
+  assert.equal(d.minhas, undefined);
+  assert.equal(d.detalhe, undefined);
+  // a Bianca marca presença: o painel soma um, igual ao ranking
+  await checkin(s, "bianca-demo");
+  d = (await (await lista(s, "personal-demo")).json()).desafio;
+  assert.deepEqual([d.presencas, d.faltam, d.frase], [25, 63, "A turma fez 25 de 88 presenças em março."]);
+  assert.equal(d.presencas, (await desafio(s, "bianca-demo")).presencas);
+  // sem a chave do painel, ou com outra: 403 com a frase inteira, e nada do desafio
+  for (const chave of [null, "chave-errada", "demo"]) {
+    r = await lista(s, chave);
+    assert.equal(r.status, 403, String(chave));
+    assert.deepEqual(await r.json(), { erro: "Esse link do painel não vale. Abra o link do painel que você guardou." });
+  }
+  await s.fechar();
+});

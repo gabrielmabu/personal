@@ -797,6 +797,42 @@
    "apoio": "designer",
    "item": "Desafio do mês, pedaço 2: o Painel do personal mostra o desafio",
    "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:38:52.531Z",
+   "tipo": "passo",
+   "texto": "Leio o item do desafio no Painel, o lib/turma.js e os testes do pedaço 1",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:39:42.650Z",
+   "tipo": "passo",
+   "texto": "Escrevo antes o teste do servidor e o e2e do desafio no Painel, e confiro que falham",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:40:53.745Z",
+   "tipo": "passo",
+   "texto": "Implemento o desafio na lista do personal reaproveitando a soma de lib/turma.js e a frase no resumo do Painel",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:41:55.258Z",
+   "tipo": "passo",
+   "texto": "Rodo o loop verificar e o npm run demo pra fechar a entrega",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:42:51.451Z",
+   "tipo": "passo",
+   "texto": "Registro a rodada: prints, números e o índice",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T10:43:48.072Z",
+   "tipo": "passo",
+   "texto": "Entrega registrada; devolvo pasta, resumo e observações de design ao orquestrador",
+   "rodada": 18
   }
  ],
  "anteriores": [
@@ -826,5 +862,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:38:33.306Z"
+ "atualizado": "2026-12-15T10:43:48.072Z"
 }

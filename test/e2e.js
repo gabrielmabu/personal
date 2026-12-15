@@ -261,7 +261,7 @@ async function subir() {
 
     // 8 a 12. o painel do personal e o editor do plano: a Rafaela cadastrada, o plano dela montado e corrigido, e o da
     // Marina copiado pro Tiago (test/e2e-painel.js)
-    const { ctx3, r, link } = await conferirPainelEPlano(browser, srv.base);
+    const { ctx3, r, link } = await conferirPainelEPlano(browser, srv.base, ["demo", "bianca-demo"]);
     // 13 a 15. o personal marca, corrige e desmarca uma atividade extra, e a Rafaela vê e confirma (test/e2e-atividades.js)
     await conferirAtividadesDoPersonal(r, srv.base, link);
     await ctx3.close();
