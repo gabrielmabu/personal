@@ -309,6 +309,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 132955,
    "rodada": 7
+  },
+  {
+   "hora": "2026-12-15T05:30:51.981Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "(arquitetura) A turma de agora num lugar só",
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -338,5 +346,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:30:47.704Z"
+ "atualizado": "2026-12-15T05:30:51.981Z"
 }

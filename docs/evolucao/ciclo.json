@@ -1,5 +1,5 @@
 {
-  "topo": "(design) A linha de atualização diz que a tela se atualiza sozinha: no Plano de treinos e no Ranking, \"Atualiza sozinha · agora\" (ou \"· há 2",
-  "rodadas": 37,
+  "topo": "(arquitetura) \"A turma de agora\" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo gan",
+  "rodadas": 38,
   "vezes": 1
 }
