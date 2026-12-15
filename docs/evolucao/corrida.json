@@ -135,6 +135,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 141974,
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-15T04:55:23.301Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "(design) O print com a rede cortada no Plano de treinos",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -164,5 +172,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:53:46.040Z"
+ "atualizado": "2026-12-15T04:55:23.301Z"
 }
