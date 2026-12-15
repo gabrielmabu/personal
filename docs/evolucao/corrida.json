@@ -335,6 +335,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar, portão, demonstração, diário e commit",
    "rodada": 8
+  },
+  {
+   "hora": "2026-12-15T05:39:22.733Z",
+   "tipo": "fim_rodada",
+   "texto": "A turma de agora num lugar só (saiu_em + visão turma); teste achou 4 contagens que ignoravam a visão (consertadas)",
+   "commit": "230131b",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 158376,
+   "rodada": 8
   }
  ],
  "anteriores": [
@@ -364,5 +374,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:36:24.010Z"
+ "atualizado": "2026-12-15T05:39:22.733Z"
 }
