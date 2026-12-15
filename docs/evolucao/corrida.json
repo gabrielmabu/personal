@@ -779,6 +779,16 @@
    "tipo": "passo",
    "texto": "Escreve o diário, o placar do arquiteto, o atrito e marca o item como feito",
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:38:28.745Z",
+   "tipo": "fim_rodada",
+   "texto": "Desafio do mês: o ranking mostra a soma da turma e a meta; arquiteto: nada a propor",
+   "commit": "b896f27",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/ranking/",
+   "tokens": 198514,
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -808,5 +818,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:36:48.190Z"
+ "atualizado": "2026-12-15T10:38:28.745Z"
 }
