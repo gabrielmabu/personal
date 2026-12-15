@@ -851,6 +851,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T00:42:17.490Z",
+   "tipo": "fim_rodada",
+   "texto": "Atualizado agora e aviso sem conexão no Plano e no Ranking; produto: quem não respondeu à atividade extra",
+   "commit": "cf20822",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
+   "tokens": 160771,
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -871,5 +881,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:39:15.256Z"
+ "atualizado": "2026-12-15T00:42:17.490Z"
 }
