@@ -7,6 +7,7 @@ const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const { construir } = require("../demo/construir");
+const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
@@ -169,6 +170,9 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await regua(p, "demonstração estática: editor do plano da Marina");
     await p.locator("[data-corrigir]").first().tap();
     await regua(p, "demonstração estática: editor corrigindo um exercício");
+
+    // 7. "Atualizado agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
+    await conferirAtualizadoNaDemo({ p, ctx, app, conferir });
   } finally {
     await ctx.close();
     srv.parar();

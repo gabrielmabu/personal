@@ -30,6 +30,7 @@ function desenhar() {
       <p><strong>${eu.presencas} ${eu.presencas === 1 ? "presença" : "presenças"}</strong> · ${esc(eu.frase)}</p>
       ${presenca}
       ${erro ? `<p class="aviso" role="alert">${esc(erro)}</p>` : ""}
+      ${viva.linha()}
     </section>
     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
       <h2 id="titulo-turma">A turma</h2>
@@ -52,5 +53,8 @@ document.addEventListener("click", async (ev) => {
   desenhar();
 });
 
+// a tela se refaz sozinha (a cada minuto e ao voltar ao foco) e diz quando, no rodapé do cartão da minha posição
+const viva = telaViva({ buscar: () => api(`${base}/ranking`), mostrar: (x) => { r = x; desenhar(); } });
+
 montarTopo("ranking");
-abrirTela(async () => { r = await api(`${base}/ranking`); desenhar(); });
+abrirTela(viva.abrir);

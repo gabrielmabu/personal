@@ -9,6 +9,7 @@ const AXE = require.resolve("axe-core/axe.min.js");
 const { conferirDemoEstatica } = require("./demo-estatica");
 const { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai } = require("./e2e-atividades");
 const { conferirComoFoiOTreino } = require("./e2e-como-foi");
+const { conferirAtualizado } = require("./e2e-atualizado");
 
 const LARGURA = 327;
 let falhas = 0;
@@ -763,6 +764,8 @@ async function ilustracao(p, sel, tela) {
 
     // 11a. "Como foi o treino?": a Júlia acha pesado demais e o personal vê no Painel (test/e2e-como-foi.js)
     await conferirComoFoiOTreino({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
+    // 11b. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
+    await conferirAtualizado({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
 
     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
     await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });

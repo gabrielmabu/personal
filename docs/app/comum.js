@@ -119,11 +119,69 @@ async function api(url, corpo, cabecalhos = {}) {
   try {
     r = await fetch(url, corpo === undefined ? { headers: cabecalhos } : { method: "POST", headers: { "Content-Type": "application/json", ...cabecalhos }, body: JSON.stringify(corpo) });
   } catch {
-    throw new Error("Sem conexão agora. Confira a internet e tente de novo.");
+    // a rede não respondeu: a tela viva (telaViva) usa a marca pra trocar "Atualizado" pelo aviso sem conexão
+    throw Object.assign(new Error("Sem conexão agora. Confira a internet e tente de novo."), { semConexao: true });
   }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || "Algo deu errado. Tente de novo em instantes.");
   return j;
+}
+
+// A TELA QUE MUDA SOZINHA (o Plano e o Ranking da aluna): refaz os dados a cada minuto e quando a aba volta a ficar
+// visível ou ganha o foco, e diz no rodapé do cartão do alto quando foi a última vez ("Atualizado agora", "Atualizado
+// há 2 min"). Sem conexão (o navegador avisou, ou a API não respondeu), a linha vira o aviso, com frase inteira.
+// - buscar(): a chamada à API da tela; mostrar(valor): guarda nos dados da tela e desenha.
+// - Só redesenha quando os dados mudaram (o <main> é aria-live: redesenhar igual leria a tela toda de novo) e nunca
+//   com um campo aberto (a aluna anotando a carga): aí só a linha envelhece ("há 3 min"), que é a verdade.
+// - Na demonstração do Pages não há servidor: a API mora no próprio navegador (demo/navegador.js) e funciona sem
+//   internet, então lá a linha nunca diz "sem conexão" — seria um aviso falso.
+const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.";
+function fraseAtualizado(desde, agora = Date.now()) {
+  const min = Math.floor((agora - desde) / 60e3);
+  if (min < 1) return "Atualizado agora";
+  if (min < 60) return `Atualizado há ${min} min`;
+  return `Atualizado há ${Math.floor(min / 60)} h`;
+}
+function telaViva({ buscar, mostrar, ocupada = () => false }) {
+  const naDemo = !!window.DEMO_ROTA;
+  let desde = Date.now(), semConexao = !naDemo && navigator.onLine === false, ultimo = null, indo = false;
+  const linha = () => semConexao
+    ? `<p class="aviso" id="atualizado" data-sem-conexao role="alert">${esc(SEM_CONEXAO)}</p>`
+    : `<p class="suave atualizado" id="atualizado">${fraseAtualizado(desde)}</p>`;
+  // troca só a linha, e só se mudou (o mesmo texto não vira anúncio de novo no leitor de tela)
+  const pintar = () => {
+    const el = document.getElementById("atualizado");
+    if (el && el.outerHTML !== linha()) el.outerHTML = linha();
+  };
+  const campoAberto = () => !!document.activeElement?.matches?.("input, textarea, select");
+  async function atualizar() {
+    if (indo || document.visibilityState === "hidden" || ocupada() || campoAberto()) return pintar();
+    indo = true;
+    try {
+      const valor = await buscar(), json = JSON.stringify(valor);
+      desde = Date.now(); semConexao = false;
+      if (json !== ultimo) {
+        ultimo = json;
+        const foco = document.activeElement?.id;
+        mostrar(valor);
+        if (foco) document.getElementById(foco)?.focus();
+      }
+    } catch (e) {
+      if (e.semConexao && !naDemo) semConexao = true;
+    } finally { indo = false; }
+    pintar();
+  }
+  setInterval(atualizar, 60e3);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") atualizar(); });
+  addEventListener("focus", atualizar);
+  addEventListener("online", atualizar);
+  addEventListener("offline", () => { if (!naDemo) { semConexao = true; pintar(); } });
+  return {
+    linha,
+    atualizar,
+    // a primeira carga (dentro do abrirTela): o que der errado vira a frase no lugar do conteúdo, como antes
+    abrir: async () => { const valor = await buscar(); ultimo = JSON.stringify(valor); desde = Date.now(); mostrar(valor); },
+  };
 }
 
 const SEMANA = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];

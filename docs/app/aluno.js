@@ -35,12 +35,14 @@ function cartaoPresenca() {
       ${blocoComoFoi()}
       <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
       ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+      ${viva.linha()}
     </section>`;
   }
   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
     ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
     <button class="botao largo${anotando != null ? " secundario" : ""}" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
+    ${viva.linha()}
   </section>`;
 }
 
@@ -234,9 +236,18 @@ document.addEventListener("submit", async (ev) => {
   (document.getElementById(anotando == null ? "carga-anotada" : "carga"))?.focus();
 });
 
-montarTopo("treinos");
-abrirTela(async () => {
-  [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
-  escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
-  desenhar();
+// a tela se refaz sozinha (a cada minuto e ao voltar ao foco) e diz quando, no rodapé do cartão da presença; com a
+// carga aberta pra anotar, espera (comum.js, telaViva)
+const viva = telaViva({
+  buscar: () => Promise.all([api(base), api(`${base}/atividades`)]),
+  mostrar: ([d, a]) => {
+    const primeira = !dados;
+    dados = d; atividades = a;
+    if (primeira) escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
+    desenhar();
+  },
+  ocupada: () => anotando != null,
 });
+
+montarTopo("treinos");
+abrirTela(viva.abrir);
