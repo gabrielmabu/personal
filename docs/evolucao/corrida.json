@@ -917,6 +917,12 @@
    "apoio": "teste",
    "item": "Desafio do mês, pedaço 3: o personal muda a meta",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T10:58:30.144Z",
+   "tipo": "passo",
+   "texto": "Passo 0 e 1: leio as instruções e rodo o verificar na main",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -946,5 +952,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:58:10.433Z"
+ "atualizado": "2026-12-15T10:58:30.144Z"
 }
