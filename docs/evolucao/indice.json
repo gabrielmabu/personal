@@ -418,7 +418,7 @@
         "fontes_fora_da_escala": 0,
         "espacos_fora_da_grade": 1,
         "cores_fora_da_paleta": 0,
-        "padroes_nao_atende_juiz": 7
+        "padroes_nao_atende_juiz": 11
       },
       "padroes": {
         "Início": {
@@ -751,7 +751,7 @@
       "referencias_visuais": [],
       "juiz": {
         "cego": true,
-        "juizes": 2,
+        "juizes": 3,
         "quando": "2026-12-15T04:42:00.601Z",
         "por_tela": {
           "Início": {
@@ -879,9 +879,9 @@
             ]
           },
           "Ranking de presença": {
-            "nao_atende": 2,
+            "nao_atende": 3,
             "nao_se_ve": 1,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -920,12 +920,17 @@
               },
               {
                 "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: false — As etiquetas de posição têm três estilos: 1º a 3º com fundo cinza e borda escura, o 'você' laranja cheio e do 5º em diante borda clara — bordas diferentes para o mesmo tipo de etiqueta. / juiz 2: true — As linhas do ranking têm o mesmo raio, borda clara e espaço interno; o selo de posição tem o mesmo cantinho arredondado em todas.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Os raios dos cantos são parecidos, mas as bordas não seguem um padrão: os cartões da lista têm borda fina cinza-clara, o botão 'Não treinei hoje, desfazer' (tela-2) tem borda grossa cinza-escura, as etiquetas de posição 1º a 3º têm borda escura e fundo cinza enquanto as de 5º a 7º têm borda clara, e o cartão 'Você está em' tem cantos mais arredondados que o botão de dentro dele."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
@@ -950,9 +955,9 @@
             ]
           },
           "Painel do personal": {
-            "nao_atende": 0,
+            "nao_atende": 1,
             "nao_se_ve": 2,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1011,12 +1016,17 @@
               },
               {
                 "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — Ícone de pessoas em cada aluno, setas, copiar e halter no 'Montar o plano', todos no mesmo traço fino. / juiz 2: false — O mesmo ícone de grupo de pessoas se repete em cada aluno individual sem dizer nada sobre ele; a lista não ganha contexto com o ícone, só enfeite.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Os ícones são todos de traço, do mesmo conjunto (pessoas, seta, +, copiar, haltere), mas quase não dão contexto: o mesmo ícone de grupo se repete igual em todos os alunos, os estados 'há 8 dias sem treinar' e 'treinou hoje' são só texto colorido e o botão 'Mandar pelo WhatsApp' não tem ícone."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
@@ -1033,7 +1043,7 @@
           "Montar o plano do aluno": {
             "nao_atende": 0,
             "nao_se_ve": 3,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1057,12 +1067,17 @@
               },
               {
                 "texto": "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
-                "atende": "divergente",
+                "atende": true,
                 "prova": "juiz 1: true — Um só botão cheio laranja com verbo, 'Salvar o plano' (ou 'Guardar a correção' durante a correção); os demais são contornados. / juiz 2: false — A tela tem muitos botões do mesmo peso ('Pôr no Treino A', 'Tirar', 'Tirar o Treino A do plano', 'Copiar pra Marina', 'Gerar link novo') e, corrigindo (tela-15), dois laranjas cheios ('Guardar a correção' e 'Salvar o plano').",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": true,
+                  "prova": "Na tela parada só 'Salvar o plano' é cheio (laranja, com ✓); os demais ('Pôr no Treino A', 'Copiar pra Marina', 'Gerar link novo', 'Tirar') são contornados. Ao corrigir, o único cheio é 'Guardar a correção', e ao lado fica 'Cancelar a correção' contornado. Todos começam com um verbo."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
@@ -1102,9 +1117,9 @@
             ]
           },
           "Atividades extras do personal": {
-            "nao_atende": 1,
+            "nao_atende": 3,
             "nao_se_ve": 2,
-            "divergentes": 3,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1128,12 +1143,17 @@
               },
               {
                 "texto": "A lista longa não empurra a ação principal pra fora da tela",
-                "atende": "divergente",
+                "atende": true,
                 "prova": "juiz 1: false — Ao abrir uma atividade (tela-22/23), sete botões 'Lembrar ... no WhatsApp' de largura inteira empurram os campos de dia/hora e o 'Guardar a correção' pra baixo, fora da tela. / juiz 2: true — Mesmo com a lista de lembretes aberta (tela-23), 'Marcar atividade' segue fixo no rodapé.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": true,
+                  "prova": "O botão 'Marcar atividade' fica fixo no rodapé e aparece em todas as imagens, até na tela-14, com a lista longa de lembretes. Na correção (tela-13), 'Guardar a correção' também aparece na tela, logo abaixo dos campos."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Alvos de toque de pelo menos 48px e separados entre si",
@@ -1142,12 +1162,17 @@
               },
               {
                 "texto": "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — A lista de atividades é compacta (três cabem com folga) e os botões grandes só aparecem dentro da atividade aberta. / juiz 2: false — Na atividade aberta (tela-23) há sete botões largos 'Lembrar ... no WhatsApp' empilhados, um por aluno, ocupando a tela inteira.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "As atividades ocupam cartões altos (cabem 2 ou 3 por tela). Na tela-14, cada um dos 7 alunos sem resposta ganha um botão grande de largura inteira 'Lembrar … no WhatsApp', e só uns 5 cabem na tela. Os botões grandes se repetem em todos os itens, e não só naquele em que se está agindo."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
@@ -1176,12 +1201,17 @@
               },
               {
                 "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: false — A ilustração de sucesso (tela-21) é um calendário com check sobre areia e sol: não mostra pessoas nem equipamento do ramo, é um desenho genérico de agenda. / juiz 2: true — Ao marcar a trilha (tela-21) aparece ilustração vetorial de calendário com check, sol e areia, nos tons laranja da marca.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "A única ilustração, no aviso de sucesso da tela-12, é um calendário com ✓ sobre areia e sol, nas cores da marca. Mas não mostra pessoas treinando nem equipamento de academia: é um calendário genérico. A tela parada (tela-11) não tem ilustração nenhuma."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
@@ -1191,9 +1221,11 @@
             ]
           }
         },
-        "nao_atende": 7,
+        "nao_atende": 11,
         "nao_se_ve": 10,
-        "divergentes": 6
+        "divergentes": 0,
+        "desempatados": 6,
+        "desempate_quando": "2026-12-15T04:42:50.230Z"
       }
     }
   },

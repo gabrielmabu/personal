@@ -2,6 +2,19 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 04:50 — O e2e em pedaços (passos 1 e 2) + oitava medida do juiz cego
+
+- **O que entrou:** os ajudantes do teste no navegador num arquivo só (`test/e2e-ajuda.js`), e o painel e as atividades
+  extras do personal em arquivos próprios. `test/e2e.js` caiu de 784 para 376 linhas; o `npm run e2e` imprime as mesmas
+  819 conferências, na mesma ordem. Nenhuma tela mudou.
+- **Pra ver:** https://github.com/gabrielmabu/personal/tree/main/test
+- **Apoio (designer):** o juiz cego (dois juízes e um tira-teima que decidiu 6 divergências) contou **11 não atendem**,
+  contra 4. A proposta do "atualizado agora" **piorou**: o aviso sem conexão não aparece em nenhum print, e os botões
+  de lembrar da rodada anterior entraram na tela. Proposta nova: os lembretes em linha e um print sem rede, de 11 para
+  8 (`docs/decisoes/2026-12-15-0450-design-lembrar-em-linha.md`).
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (68 testes do servidor, 819 conferências no navegador).
+  Portão: `PASSA — nada piorou em relação a 2026-12-15-0130-dev`. Commit da entrega: `09ba894`.
+
 ## 2026-12-15 01:30 — Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp
 
 - **O que entrou:** o primeiro item aberto da Prioridade média (a alta estava vazia).
