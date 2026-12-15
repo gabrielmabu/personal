@@ -545,6 +545,12 @@
    "apoio": "designer",
    "item": "Confirmação do cadastro concorda com qualquer nome",
    "rodada": 14
+  },
+  {
+   "hora": "2026-12-15T10:02:32.862Z",
+   "tipo": "passo",
+   "texto": "Leio o item, a rotina e o código da confirmação do cadastro",
+   "rodada": 14
   }
  ],
  "anteriores": [
@@ -574,5 +580,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:02:17.450Z"
+ "atualizado": "2026-12-15T10:02:32.862Z"
 }
