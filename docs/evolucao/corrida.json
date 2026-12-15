@@ -113,6 +113,18 @@
    "tipo": "passo",
    "texto": "Passo 1: lendo backlog, diário, placar e proposta; rodando o verificar",
    "rodada": 3
+  },
+  {
+   "hora": "2026-12-15T04:44:43.795Z",
+   "tipo": "passo",
+   "texto": "Passo 2: lembretes do WhatsApp em pílulas de 48px, em linhas de 2, com teste a 327px",
+   "rodada": 3
+  },
+  {
+   "hora": "2026-12-15T04:51:41.234Z",
+   "tipo": "passo",
+   "texto": "Passo 3: registrar, portão, demonstração, diário e commit",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -142,5 +154,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:44:02.069Z"
+ "atualizado": "2026-12-15T04:51:41.234Z"
 }

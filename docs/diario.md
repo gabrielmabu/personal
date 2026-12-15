@@ -2,6 +2,43 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:10 — "Lembrar no WhatsApp" em linha: uma pílula de 48px por nome, 2 por linha
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (a proposta de design `2026-12-15-0450`), a metade que o
+  loop sabe mostrar.
+  - Nas Atividades extras do personal, na atividade aberta, depois de "8 sem resposta: Camila T., …", a frase
+    **"Toque num nome pra lembrar no WhatsApp."** e uma pílula por pessoa, com o ícone do WhatsApp (o balão de
+    conversa, no traço dos outros ícones) e só o nome ("Diego R."), **2 por linha**: a 327px os 8 cabem em 4 linhas
+    de 48px (antes eram 8 botões largos empilhados). O toque abre o mesmo `wa.me` com o texto pronto; o nome que o
+    leitor de tela lê continua "Lembrar Diego R. no WhatsApp".
+  - O canto é o mesmo dos outros botões (`--raio-toque`), não uma pílula redonda: a régua de um arredondamento só
+    (que o e2e confere) vence o desenho da proposta.
+  - **A outra metade não entrou**: o print com a rede cortada no Plano de treinos. A captura de `config.app.telas`
+    (`loop/captura.js`) não tem passo que corte a rede, e o motor não é do projeto — virou o item `[!]` logo abaixo e
+    a issue #4 (`bloqueado`), e um atrito. Sem esse print, o item da proposta "diz o que acontece se a conexão cair"
+    segue sem prova pro juiz; a queda de 11 para 8 que ela promete fica pela metade.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → toque em "Corrida na
+  praia" e role até "8 sem resposta"; toque em "Diego R.".
+- **Apoio (arquiteto):**
+  - **Veredito** do e2e em pedaços: **acertou** — `test/e2e.js` 784 → 376 linhas (prometeu 600 ou menos), as mesmas
+    819 linhas `ok —` depois dos passos 1 e 2, nenhum `test/e2e*.js` acima de 600; as 2 conferências desta rodada
+    entraram em `test/e2e-sem-resposta.js` sem tocar no `e2e.js`. Placar: arquiteto 6 rodadas, 5 propostas, 5
+    acertos, 1 nada a propor, 6 rodadas de entrega gastas.
+  - **Nada a propor:** a saúde não tem sinal (nenhum arquivo acima de 600, o maior é `public/plano.js` com 283, 0
+    rotas sem teste, 68 testes do servidor). Sobre o juiz que oscila (11 → 4 → 11): o lado do projeto que ajudaria é
+    um print de cada estado que só existe numa condição — o aviso sem conexão é o único que o juiz cobra e que nenhum
+    print mostra, e ele depende do passo que falta no motor (issue #4). O resto da oscilação é leitura do juiz
+    (atrito já anotado).
+- **Portão:** `PASSA — 2026-12-15-0151-dev: nada piorou em relação a 2026-12-15-0137-dev` (conferências no navegador
+  238 → 240; acessibilidade, contraste, toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de
+  600 linhas em 0; testes do servidor 68).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`, 821 linhas
+  `ok —`: as 819 de antes e 2 novas), `tudo verde`. Conferido ao contrário: sem `public/` da entrega, 3 conferências
+  caem (a do nome acessível, a da pílula com ícone e frase, e a das 4 linhas de 2 com 48px: "1 + 1 + 1 + 1 + 1 + 1 +
+  1 + 1"). Medido em 327px. Commit da entrega: `7a3fccd`; o registro, o backlog, o diário, o placar, o veredito e os
+  atritos no commit desta entrada.
+- **Atritos novos do loop:** 3.
+
 ## 2026-12-15 04:50 — O e2e em pedaços (passos 1 e 2) + oitava medida do juiz cego
 
 - **O que entrou:** os ajudantes do teste no navegador num arquivo só (`test/e2e-ajuda.js`), e o painel e as atividades

@@ -53,3 +53,5 @@ caminho (a ordem fica a mesma), só de arquivo.
 - Linhas `ok —` do `npm run e2e`: **819** antes e depois (nenhuma conferência perdida nem nova), e `conferir(` em
   `test/` (o `saude.conferencias_navegador`) igual.
 - Nenhum arquivo `test/e2e*.js` acima de 600 linhas.
+
+**Veredito (2026-12-15):** acertou — `test/e2e.js` 784 → 376 linhas (prometeu 600 ou menos), o `npm run e2e` com as mesmas 819 linhas `ok —` depois dos passos 1 e 2 (821 agora, com as 2 conferências novas da rodada das pílulas, que entraram em `test/e2e-sem-resposta.js` sem tocar no `e2e.js`), nenhum `test/e2e*.js` acima de 600 (o maior é o próprio `e2e.js`, 376). Defeito na área: nenhum. Custou 1 rodada de entrega (os dois passos juntos).

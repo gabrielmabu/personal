@@ -1,0 +1,83 @@
+diff --git a/public/atividades.js b/public/atividades.js
+index 2259b25..ae3a366 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -44,14 +44,16 @@ function cartaoMexida() {
+   </section>`;
+ }
+ 
+-// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp
++// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp — uma
++// pílula de 48px com o ícone e o nome, em linhas de 2 que quebram sozinhas (proposta 2026-12-15-0450-design-lembrar-em-linha)
+ const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l.join(""));
+ function semResposta(a) {
+   const l = a.sem_resposta_nomes || [];
+   if (!l.length) return `<p class="suave" data-sem-resposta>Todos já responderam.</p>`;
+   return `<div class="pilha" data-sem-resposta>
+     <h4>${plural(l.length, "sem resposta", "sem resposta")}: ${esc(juntar(l))}</h4>
+-    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario largo" data-nome="${esc(n)}" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">Lembrar ${esc(n)} no WhatsApp</a></li>`).join("")}</ul>
++    <p class="suave">Toque num nome pra lembrar no WhatsApp.</p>
++    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario pilula" data-nome="${esc(n)}" aria-label="Lembrar ${esc(n)} no WhatsApp" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">${icone("zap")}<span>${esc(n)}</span></a></li>`).join("")}</ul>
+   </div>`;
+ }
+ 
+diff --git a/public/comum.js b/public/comum.js
+index 94c00ac..5939ff0 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -22,6 +22,8 @@ const ICONES = {
+   corrente: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+   // o tipo da atividade extra (iconeDaAtividade): a trilha e o aulão no parque, além das ondas da praia
+   montanha: '<path d="M3 20 9.5 8l4 7 2.5-4 5 9H3zM8 12.5l1.5 1.5 1.5-1.5"/>',
++  // o lembrete no WhatsApp (quem não respondeu à atividade extra): o balão de conversa com o telefone
++  zap: '<path d="M4 20l1.4-4A8 8 0 1 1 8.6 19L4 20z"/><path d="M9.5 9c0 3 2.5 5.5 5.5 5.5l.8-1.6-1.8-.9-.9.9a4 4 0 0 1-2-2l.9-.9-.9-1.8L9.5 9z"/>',
+   arvore: '<path d="M12 21v-6M12 15l-3-2M12 3a5 5 0 0 0-4.6 7A4 4 0 0 0 9 17h6a4 4 0 0 0 1.6-7A5 5 0 0 0 12 3z"/>',
+ };
+ // "1 aluno" / "6 alunos": o número com a palavra no singular ou no plural
+diff --git a/public/estilo.css b/public/estilo.css
+index 714c2c7..b899234 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -125,8 +125,9 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
+ .lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
+ .lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
+-.lembrar { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+-.lembrar .botao { padding: 8px 6px; font-size: 14px; overflow-wrap: anywhere; }
++.lembrar { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 120px), 1fr)); gap: 8px; }
++.lembrar .pilula { width: 100%; min-height: 48px; padding: 6px; gap: 4px; font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
++.lembrar .pilula .icone { flex: none; width: 18px; height: 18px; }
+ .quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+ .resumo { font-size: 14px; }
+ .par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+diff --git a/test/e2e-sem-resposta.js b/test/e2e-sem-resposta.js
+index 0dfc1c8..b42e1af 100644
+--- a/test/e2e-sem-resposta.js
++++ b/test/e2e-sem-resposta.js
+@@ -13,10 +13,11 @@ async function semResposta(r, titulo) {
+     const c = card.getBoundingClientRect();
+     const linhas = [...bloco.querySelectorAll(".lembrar li")].map((li) => {
+       const a = li.querySelector("a"), b = a?.getBoundingClientRect(), l = li.getBoundingClientRect();
+-      return { nome: a?.dataset.nome ?? "", botao: a?.textContent.trim() ?? "", href: a?.getAttribute("href") ?? "",
++      return { nome: a?.dataset.nome ?? "", botao: a?.getAttribute("aria-label") ?? "", visivel: a?.textContent.trim() ?? "", icone: !!a?.querySelector("svg.icone[aria-hidden='true']"),
++        href: a?.getAttribute("href") ?? "", topo: Math.round(b?.top ?? 0), esquerda: Math.round(b?.left ?? 0),
+         alto: b?.height ?? 0, inteiro: !!a && a.scrollWidth <= a.clientWidth + 1, dentro: !!b && b.left >= c.left && b.right <= c.right + 0.5 && l.right <= c.right + 0.5 };
+     });
+-    return { titulo: bloco.querySelector("h4")?.textContent.trim() ?? bloco.textContent.trim(), linhas, rolaDeLado: document.documentElement.scrollWidth > innerWidth };
++    return { titulo: bloco.querySelector("h4")?.textContent.trim() ?? bloco.textContent.trim(), dica: bloco.querySelector("h4 + p")?.textContent.trim() ?? "", linhas, rolaDeLado: document.documentElement.scrollWidth > innerWidth };
+   });
+ }
+ 
+@@ -30,6 +31,12 @@ async function conferirSemRespostaNaCorrida(r) {
+   const esperados = ["Camila T.", "Diego R.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Rafaela C.", "Rodrigo P.", "Tiago N."];
+   conferir(`sem resposta: a corrida aberta diz "8 sem resposta" com os nomes, sem quem respondeu ("${info?.titulo}")`, !!info && info.titulo === `8 sem resposta: ${esperados.slice(0, -1).join(", ")} e ${esperados.at(-1)}` && !/Marina|Bianca|Pedro|Júlia|Carlos/.test(info.titulo));
+   conferir(`sem resposta: cada nome tem o seu "Lembrar … no WhatsApp", na ordem (${info?.linhas.map((l) => l.nome).join(", ")})`, !!info && info.linhas.map((l) => l.nome).join("|") === esperados.join("|") && info.linhas.every((l) => l.botao === `Lembrar ${l.nome} no WhatsApp`));
++  // em linha (proposta docs/decisoes/2026-12-15-0450-design-lembrar-em-linha.md): a pílula mostra o ícone e só o nome,
++  // a frase de cima diz o que o toque faz, e a 327px os 8 cabem em 4 linhas de 2, todas de 48px
++  conferir(`sem resposta: cada lembrete é uma pílula com o ícone do WhatsApp e o nome ("${info?.linhas[0]?.visivel}"), e a frase diz o que o toque faz ("${info?.dica}")`, !!info && info.linhas.every((l) => l.visivel === l.nome && l.icone) && info.dica === "Toque num nome pra lembrar no WhatsApp.");
++  const fileiras = [...new Set(info?.linhas.map((l) => l.topo) ?? [])];
++  const porFileira = fileiras.map((t) => info.linhas.filter((l) => l.topo === t).length);
++  conferir(`sem resposta: a ${LARGURA}px os ${esperados.length} lembretes cabem em no máximo 4 linhas, de 2 em 2, todos de 48px (linhas: ${porFileira.join(" + ")}; alturas: ${[...new Set(info?.linhas.map((l) => l.alto))].join(", ")})`, !!info && fileiras.length >= 1 && fileiras.length <= 4 && porFileira.every((n) => n <= 2) && porFileira.slice(0, -1).every((n) => n === 2) && info.linhas.every((l) => Math.round(l.alto) === 48));
+   const diego = info?.linhas.find((l) => l.nome === "Diego R.");
+   const texto = mensagem(diego?.href ?? "");
+   conferir(`sem resposta: o lembrete do Diego abre o WhatsApp com o texto pronto ("${texto}")`, /^Oi, Diego! Você vai na Corrida na praia, sáb\., \d\d\/\d\d às 6h30\? Responda no seu link do Treino em Dia/.test(texto));

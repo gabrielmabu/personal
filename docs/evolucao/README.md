@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 01:51 — Dev + Arquiteto: "Lembrar no WhatsApp" em linha: uma pílula de 48px por nome, em linhas de 2
+
+Commit `650fbbe (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Os 8 botões largos "Lembrar … no WhatsApp" empilhados empurravam a atividade (juiz: alvos de 48px e lista compacta não atendem)
+- Arquiteto: o e2e em pedaços acertou (e2e.js 784 → 376, 819 conferências mantidas, nenhum e2e acima de 600); nada a propor — o que segura o juiz (o aviso sem conexão sem print) depende de um passo da captura que corte a rede, que o motor não tem
+
+**Implementado**
+
+- Em "8 sem resposta", cada pessoa é uma pílula de 48px com o ícone do WhatsApp e o nome, 2 por linha (4 linhas a 327px), com a frase "Toque num nome pra lembrar no WhatsApp."; o nome acessível continua "Lembrar Diego R. no WhatsApp"
+- o e2e confere a pílula, a frase e as 4 linhas de 2 com 48px
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → toque em "Corrida na praia" e role até "8 sem resposta"
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2804 linhas · maior arquivo public/plano.js (283) · 68 testes do servidor · 240 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +18 −6 em 4 arquivo(s) ([o que mudou](2026-12-15-0151-dev/mudancas.diff))
+
+<img src="2026-12-15-0151-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0151-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0151-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local"> <img src="2026-12-15-0151-dev/7c-atividade-sem-resposta.jpg" width="160" alt="Atividades extras do personal — quem ainda não respondeu, com o lembrete no WhatsApp">
+
 ## 2026-12-15 01:37 — Dev + Designer: O e2e em pedaços: os ajudantes num arquivo, o painel e as atividades extras em arquivos próprios
 
 Commit `e4676a3 (a rodada sobe no commit seguinte)`
