@@ -2,6 +2,37 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:40 — "Como foi o treino?" depois do check-in, e quem achou pesado demais no Painel
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta.
+  - Na tela da aluna, logo depois de "Treinei hoje", o cartão da presença pergunta **"Como foi o treino?"** com três
+    botões de contorno lado a lado — **Leve**, **Na medida**, **Pesado demais** — e "Se quiser, responda: o seu
+    personal vê no painel dele" (pular é não tocar). O toque aperta o botão e diz "Resposta guardada: Pesado demais.";
+    tocar noutro troca. A resposta mora na presença de hoje (`checkins.esforco`, só `leve`, `na_medida` ou `pesado`):
+    uma por dia, só com presença marcada hoje, e desfazer a presença leva a resposta junto. Rota nova
+    `POST /api/aluno/:chave/checkin/esforco`, também em `demo/api.js`.
+  - No Painel do personal, a linha de quem achou o **último** treino pesado demais diz "achou pesado demais ontem"
+    (hoje / há N dias), em vermelho de aviso, no lugar da contagem dos treinos — a linha continua uma só, sem botão.
+    Quem sumiu (7 dias ou mais) continua com o aviso de sumiu, e a ordem da lista não muda. Se o aluno treina de
+    novo e não responde, o "pesado" antigo sai (é a do último treino).
+  - Na demonstração, o **Pedro** achou o treino de ontem pesado demais (nenhum teste nem momento de print escreve
+    no Pedro, então nada do que contavam mudou). Print novo `2f-plano-como-foi.jpg`: o Carlos (o aluno do momento
+    2a, que já marcou presença) responde "Na medida" — "Na medida" pra o print do Painel seguir mostrando só o Pedro.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → a linha do Pedro diz "achou
+  pesado demais ontem"; e https://gabrielmabu.github.io/personal/app/a/demo/ → toque em "Treinei hoje" e em
+  "Pesado demais", e volte ao painel: a Marina passa a dizer "achou pesado demais hoje".
+- **Apoio (teste):** persona "a aluna que muda de ideia", a 327px, no navegador: respondeu "Pesado demais", trocou
+  pra "Na medida" (o Painel volta a dizer "treinou hoje"), desfez a presença (a pergunta some junto e volta sem
+  resposta ao marcar de novo) e abriu o plano da Bianca, que marcou pelo ranking (a pergunta está lá, sem resposta).
+  Nenhum defeito; os caminhos viraram conferências em `test/e2e-como-foi.js` (o `e2e.js` ficou com 775 linhas). Os
+  testes do servidor e as conferências novas do e2e falham sem a entrega (conferido ao contrário).
+- **Portão:** `PASSA — 2026-12-14-2114-dev: nada piorou em relação a 2026-12-14-2105-dev` (testes do servidor
+  60 → 62, conferências no navegador 203 → 216; acessibilidade, toque, textos cortados, rolagem lateral, rotas sem
+  teste e arquivos acima de 600 linhas em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# tests 62`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`), `tudo verde`. Commit da entrega: `0e33afc`; o backlog, o diário e os atritos no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:20 — O teste do servidor em pedaços, passos 2 e 3 + os próximos itens do produto
 
 - **O que entrou:** os dois primeiros itens abertos da Prioridade alta, os passos 2 e 3 da proposta
