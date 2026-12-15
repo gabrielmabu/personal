@@ -887,6 +887,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar com os prints, portão, demonstração, diário e commit",
    "rodada": 21
+  },
+  {
+   "hora": "2026-12-15T00:49:35.657Z",
+   "tipo": "fim_rodada",
+   "texto": "Um aluno da demonstração por print que grava (nenhum conflito); a Marina não é mais escrita pelos prints",
+   "commit": "61d95ef",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo",
+   "tokens": 181609,
+   "rodada": 21
   }
  ],
  "anteriores": [
@@ -907,5 +917,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:46:52.831Z"
+ "atualizado": "2026-12-15T00:49:35.657Z"
 }
