@@ -54,3 +54,12 @@ funcionalidade pode usar.
   para **5** no passo 1 (só passa a ser medido por teste) e para **0** no passo 2.
 - Momentos de print que escrevem na `demo` (a aluna das telas principais): de **1** (`2b`) para **0** no passo 2.
 - `saude.testes_servidor`: sobe **1** no passo 1 (o teste do mapa); nenhum outro muda.
+
+**Veredito (2026-12-15):** acertou — alunos da demonstração com mais de um momento de print que escreve, ou com
+momento que depende de outro: **5 → 0** (o teste "os alunos com conflito nos prints" de `test/demo.test.js` exige a
+lista vazia e cai na versão de antes); momentos que escrevem na `demo`: **1 → 0** (o `2b` passou pro Lucas);
+`saude.testes_servidor` subiu 1 no passo 1 (o teste do mapa) e 1 no passo 2 (o estado de cada aluno de print), sem
+nenhum teste perdido. Nenhum defeito voltou na área: a rodada seguinte (quem não respondeu à atividade extra) pôs um
+print novo (`7c-atividade-sem-resposta`, que só abre a corrida) sem tocar no mapa, e o teste do mapa aceitou porque o
+botão dele já está em `BOTOES_DOS_PRINTS.so_mostram`. O passo 3 (a armadilha 1 do `CLAUDE.md` apontar pro mapa) não
+virou item do backlog e não era parte do número; fica como está.

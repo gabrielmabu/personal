@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T00:47:50.301Z",
+  "atualizado": "2026-12-15T04:30:30.743Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 30,
+      "rodadas": 31,
       "pastas": [
+        "2026-12-15-0130-dev",
         "2026-12-14-2147-dev",
         "2026-12-14-2140-dev",
         "2026-12-14-2127-dev",
@@ -53,9 +54,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Um aluno da demonstração por momento de print que grava",
-        "data": "2026-12-15T00:47:28.941Z",
-        "pasta": "2026-12-14-2147-dev",
+        "titulo": "Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp",
+        "data": "2026-12-15T04:30:10.158Z",
+        "pasta": "2026-12-15-0130-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -110,28 +111,29 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 4,
+      "rodadas": 5,
       "pastas": [
+        "2026-12-15-0130-dev",
         "2026-12-14-2122-dev",
         "2026-12-14-2029-dev",
         "2026-12-14-1556-dev",
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Quem vai na atividade extra: o primeiro nome e a inicial, pra turma",
-        "data": "2026-12-15T00:22:16.345Z",
-        "pasta": "2026-12-14-2122-dev",
+        "titulo": "Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp",
+        "data": "2026-12-15T04:30:10.158Z",
+        "pasta": "2026-12-15-0130-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 4,
-        "propostas": 4,
+        "rodadas": 5,
+        "propostas": 5,
         "nada_a_propor": 0,
-        "acertou": 3,
+        "acertou": 4,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
-        "entregas_gastas": 3
+        "entregas_gastas": 5
       }
     },
     {

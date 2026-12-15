@@ -2,6 +2,48 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 01:30 — Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp
+
+- **O que entrou:** o primeiro item aberto da Prioridade média (a alta estava vazia).
+  - Na atividade aberta das Atividades extras do personal, depois de "Confirmaram" e "Disseram que não vão", a linha
+    **"7 sem resposta: Camila T., Diego R., … e Rodrigo P."** (primeiro nome e inicial, em ordem de nome) e um botão
+    por pessoa, **"Lembrar Diego R. no WhatsApp"**, que abre a conversa (`https://wa.me/?text=…`, grátis, sem chave,
+    sem número: o personal escolhe o contato) com o texto pronto: "Oi, Diego! Você vai na Corrida na praia, sáb.,
+    19/12 às 6h30? Responda no seu link do Treino em Dia: é só tocar em Vou ou Não vou." Quando todos responderam:
+    "Todos já responderam."
+  - Servidor: `Atividades.listar` devolve `sem_resposta_nomes` (quem não tem nenhuma resposta na atividade, o aluno
+    cadastrado depois inclusive), e `sem_resposta` passou a ser o tamanho dessa lista. A rota já era só do personal
+    (403 sem a chave); a da aluna não ganhou nada. A desmarcada continua fora da lista.
+  - `nomeCurto` saiu de `lib/turma.js` pra `lib/nomes.js` (o ranking, quem vai e agora quem não respondeu usam o
+    mesmo), sem mudar o que ele faz (o teste dele segue em `test/servidor.test.js`).
+  - Print novo `7c-atividade-sem-resposta` (só abre a corrida e rola até a lista: não grava, então não entra no
+    `QUEM_ESCREVE`; o botão que ele toca já estava em `BOTOES_DOS_PRINTS.so_mostram`).
+- **A escolha:** o item pedia "Responda no seu link: …", mas o banco guarda só o hash da chave do aluno (o link
+  aparece uma vez só, no cadastro ou no link novo), então o personal não tem o link pra pôr na mensagem — o aluno já
+  tem o dele. O desenho "nome ao lado de 'Lembrar no WhatsApp'" não cabia a 327px (o botão sozinho tem 177px e
+  "Fernanda C." quebrava em duas linhas, umas linhas sim e outras não); ficou um botão largo por pessoa com o nome
+  dentro, na mesma altura em todas.
+- **Apoio (arquiteto):**
+  - **Veredito** da proposta do mapa dos alunos da demonstração: **acertou** — conflitos nos prints 5 → 0, momentos
+    que escrevem na `demo` 1 → 0, nenhum teste perdido; e esta rodada pôs um print novo sem tocar no mapa. Placar:
+    arquiteto 5 rodadas, 5 propostas, 4 acertos, 5 rodadas de entrega gastas.
+  - **Proposta nova:** `docs/decisoes/2026-12-15-2200-arquitetura-e2e-em-pedacos.md` — o `test/e2e.js` está com
+    784 linhas, a 16 do teto de 800, e quatro rodadas seguidas abriram um arquivo à parte pela mesma porta (passando
+    o `conferir` à mão). Os ajudantes (`conferir`, `regua`, `texto`…) num `test/e2e-ajuda.js` e as atividades extras
+    do personal (passos 13 a 16, 168 linhas) em `test/e2e-atividades.js`: `test/e2e.js` 784 → 600 ou menos, as
+    mesmas 819 linhas `ok —`. Virou o primeiro item da Prioridade alta, `(arquitetura)`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → toque em "Corrida na
+  praia" e role até "7 sem resposta"; toque em "Lembrar Diego R. no WhatsApp".
+- **Portão:** `PASSA — 2026-12-15-0130-dev: nada piorou em relação a 2026-12-14-2147-dev` (testes do servidor
+  67 → 68, conferências no navegador 232 → 238; acessibilidade, contraste, toque, textos cortados, rolagem lateral,
+  rotas sem teste e arquivos acima de 600 linhas em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# tests 68`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`, 819 linhas `ok —`), `tudo verde`. Conferido ao contrário: sem `lib/atividades.js` e
+  `public/atividades.js` da entrega, o teste novo do servidor cai (`# fail 1`) e as 7 conferências novas do navegador
+  caem. Medido em 327px. Commit da entrega: `7b0998c`; o registro, o backlog, o diário, o placar, a proposta e os
+  atritos no commit desta entrada. `e2e.js` com 784 linhas.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:55 — Um aluno da demonstração por momento de print que grava (mapa dos alunos, passo 2)
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta

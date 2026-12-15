@@ -3,6 +3,33 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 01:30 — Dev + Arquiteto: Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp
+
+Commit `4bafd46 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Na atividade aberta, o personal só via '8 sem resposta', sem saber quem; o link do aluno não pode ir na mensagem (o banco guarda só o hash da chave)
+- Arquiteto: o mapa dos alunos da demonstração acertou (conflitos nos prints 5 → 0, momentos na demo 1 → 0); proposta nova: o e2e em pedaços (test/e2e.js 784 → 600 ou menos, a 16 linhas do teto de 800)
+
+**Implementado**
+
+- sem_resposta_nomes na lista do personal (primeiro nome e inicial, só com a chave do personal, nem quem disse Vou nem Não vou, a desmarcada fora), com teste que falhava antes
+- Na atividade aberta: 'N sem resposta: …' e um botão 'Lembrar <nome> no WhatsApp' por pessoa (wa.me com o texto pronto: nome, atividade, dia e hora)
+- e2e a 327px em test/e2e-sem-resposta.js (a corrida com 8 nomes, o texto do Diego, a Rafaela que sai da lista da trilha depois do Vou) e na demonstração estática
+- print novo 7c-atividade-sem-resposta
+- nomeCurto em lib/nomes.js (ranking, quem vai e quem não respondeu)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/atividades#k=personal-demo → toque em Corrida na praia e role até '7 sem resposta'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2799 linhas · maior arquivo public/plano.js (283) · 68 testes do servidor · 238 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +253 −24 em 19 arquivo(s) ([o que mudou](2026-12-15-0130-dev/mudancas.diff))
+
+<img src="2026-12-15-0130-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-15-0130-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-15-0130-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-15-0130-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0130-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo"> <img src="2026-12-15-0130-dev/7a-atividade-marcada.jpg" width="160" alt="Atividades extras do personal — depois de marcar a trilha"> <img src="2026-12-15-0130-dev/7b-corrigir-atividade.jpg" width="160" alt="Atividades extras do personal — corrigindo o dia, a hora ou o local"> <img src="2026-12-15-0130-dev/7c-atividade-sem-resposta.jpg" width="160" alt="Atividades extras do personal — quem ainda não respondeu, com o lembrete no WhatsApp">
+
 ## 2026-12-14 21:47 — Dev + Teste: Um aluno da demonstração por momento de print que grava
 
 Commit `b1f0d49 (a rodada sobe no commit seguinte)`

@@ -7,21 +7,22 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 4 |
-| propostas | 4 |
+| rodadas | 5 |
+| propostas | 5 |
 | nada a propor | 0 |
-| acertou | 3 |
+| acertou | 4 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |
 | piorou | 0 |
-| rodadas de entrega gastas | 3 |
+| rodadas de entrega gastas | 5 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
 | [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
 | [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | 1,0 s, com `# fail 1` e o nome do teste | acertou (prometeu menos de 10 s) |
 | [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | 387 · 60 (nenhum perdido; 466 · 63 com os testes de produto de depois) | acertou (prometeu 800 ou menos no passo 1 e menos de 600 no fim, com os testes iguais) |
-| [Um mapa dos alunos da demonstração, um aluno por momento que escreve](2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) | alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro | 5 | — | a julgar |
+| [Um mapa dos alunos da demonstração, um aluno por momento que escreve](2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) | alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro | 5 | 0 (e 1 → 0 momento na `demo`) | acertou (prometeu 0 no passo 2) |
+| [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | — | a julgar |
 
 ## Designer
 

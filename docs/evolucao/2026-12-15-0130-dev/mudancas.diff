@@ -1,0 +1,554 @@
+diff --git a/docs/app/atividades.js b/docs/app/atividades.js
+index c8717f8..579a716 100644
+--- a/docs/app/atividades.js
++++ b/docs/app/atividades.js
+@@ -44,6 +44,18 @@ function cartaoMexida() {
+   </section>`;
+ }
+ 
++// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp
++const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l.join(""));
++function semResposta(a) {
++  const l = a.sem_resposta_nomes || [];
++  if (!l.length) return `<p class="suave" data-sem-resposta>Todos já responderam.</p>`;
++  return `<div class="pilha" data-sem-resposta>
++    <h4>${plural(l.length, "sem resposta", "sem resposta")}: ${esc(juntar(l))}</h4>
++    <ul class="lembrar">${l.map((n) => `<li><span>${esc(n)}</span>
++      <a class="botao secundario" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener" aria-label="Lembrar no WhatsApp: ${esc(n)}">Lembrar no WhatsApp</a></li>`).join("")}</ul>
++  </div>`;
++}
++
+ const avisados = (n) => (n === 0 ? "Ninguém tinha confirmado." : n === 1 ? "A pessoa que confirmou vê o aviso na tela dela." : `As ${n} pessoas que confirmaram veem o aviso na tela delas.`);
+ 
+ // o formulário de correção, dentro do cartão: só o que muda (dia, hora, local), já com o de agora
+@@ -81,6 +93,7 @@ function cartaoAtividade(a) {
+       <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+       <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+       <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++      ${semResposta(a)}
+       ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
+         <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+         <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+diff --git a/docs/app/comum.js b/docs/app/comum.js
+index 6fc14b1..94c00ac 100644
+--- a/docs/app/comum.js
++++ b/docs/app/comum.js
+@@ -255,3 +255,6 @@ document.addEventListener("click", async (ev) => {
+ 
+ // a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
+ const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
++// o lembrete pra quem ainda não respondeu à atividade extra: a conversa do WhatsApp com o texto pronto (o personal
++// escolhe o contato). O link do aluno não vai junto: o banco guarda só o hash da chave, e o aluno já tem o dele.
++const zapDoLembrete = (nome, a) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Você vai na ${a.titulo}, ${quandoBonito(a.quando)}? Responda no seu link do Treino em Dia: é só tocar em Vou ou Não vou.`);
+diff --git a/docs/app/demo/app.js b/docs/app/demo/app.js
+index b9bc28d..f378c5d 100644
+--- a/docs/app/demo/app.js
++++ b/docs/app/demo/app.js
+@@ -173,7 +173,7 @@ function criarApi({ db, agora = () => Date.now(), base = "" }) {
+ module.exports = { criarApi, ROTAS };
+ 
+ }],
+-"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js"}, function (module, exports, require) {
++"lib/turma.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js","./atividades":"lib/atividades.js","./cargas":"lib/cargas.js","./nomes":"lib/nomes.js"}, function (module, exports, require) {
+ "use strict";
+ // O que o aluno vê: o plano de treinos, a presença (check-in) com o ranking da turma e as atividades extras.
+ const { hoje, diaMais, agoraTexto } = require("./datas");
+@@ -183,11 +183,8 @@ const Cargas = require("./cargas");
+ 
+ const DIAS_DO_RANKING = 30;
+ 
+-// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): a turma se vê, mas não por inteiro.
+-function nomeCurto(nome) {
+-  const partes = String(nome).trim().split(/\s+/);
+-  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
+-}
++// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): lib/nomes.js.
++const { nomeCurto } = require("./nomes");
+ 
+ const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
+ 
+@@ -568,11 +565,12 @@ function randomBytes(n) {
+ module.exports = { createHash, randomBytes };
+ 
+ }],
+-"lib/atividades.js": [{"./datas":"lib/datas.js"}, function (module, exports, require) {
++"lib/atividades.js": [{"./datas":"lib/datas.js","./nomes":"lib/nomes.js"}, function (module, exports, require) {
+ "use strict";
+ // As atividades extras do lado do personal: marcar uma (título, local, dia e hora, descrição) e ver quem vai,
+ // quem disse que não vai e quantos ainda não responderam. O aluno vê e responde em lib/turma.js.
+ const { agoraTexto, diaMais, hoje } = require("./datas");
++const { nomeCurto } = require("./nomes");
+ 
+ const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
+ 
+@@ -649,19 +647,33 @@ function desmarcar(db, id, agora) {
+ // o que mudou desde o que a turma confirmou: null quando nada mudou
+ const mudou = (a) => (a.quando_antes || a.local_antes ? { quando: !!a.quando_antes, local: !!a.local_antes } : null);
+ 
+-// as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
++// as próximas atividades, com o nome inteiro de quem vai e de quem não vai, e quem ainda não respondeu (nem Vou nem
++// Não vou), com o primeiro nome e a inicial — pra o personal lembrar no WhatsApp (só o personal vê isso)
+ function listar(db, agora) {
+-  const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+   const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
++  const calados = db.prepare("SELECT a.nome FROM alunos a WHERE NOT EXISTS (SELECT 1 FROM confirmacoes c WHERE c.atividade_id = ? AND c.aluno_id = a.id) ORDER BY a.nome COLLATE NOCASE, a.id");
+   const atividades = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes FROM atividades WHERE quando >= ? AND desmarcada = 0 ORDER BY quando, id").all(agoraTexto(agora)).map(({ quando_antes, local_antes, ...a }) => {
+     const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
+-    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
++    const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
++    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: semResposta.length, sem_resposta_nomes: semResposta };
+   });
+   return { atividades };
+ }
+ 
+ module.exports = { marcar, corrigir, desmarcar, mudou, listar, TITULO_MAX, LOCAL_MAX, DESCRICAO_MAX };
+ 
++}],
++"lib/nomes.js": [{}, function (module, exports, require) {
++"use strict";
++// No ranking, na lista de quem vai e na de quem não respondeu aparece só o primeiro nome e a inicial do sobrenome
++// ("Marina S."): a turma se vê, mas não por inteiro.
++function nomeCurto(nome) {
++  const partes = String(nome).trim().split(/\s+/);
++  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
++}
++
++module.exports = { nomeCurto };
++
+ }],
+ "lib/cargas.js": [{"./datas":"lib/datas.js","./plano":"lib/plano.js"}, function (module, exports, require) {
+ "use strict";
+diff --git a/docs/app/estilo.css b/docs/app/estilo.css
+index 2a5e0bd..ee02fda 100644
+--- a/docs/app/estilo.css
++++ b/docs/app/estilo.css
+@@ -125,6 +125,9 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
+ .lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
+ .lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
++.lembrar { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
++.lembrar li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; overflow-wrap: anywhere; }
++.lembrar .botao { padding: 8px 12px; }
+ .quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+ .resumo { font-size: 14px; }
+ .par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 424075f..5ee93e6 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,6 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
++- [ ] (arquitetura) O e2e em pedaços, passo 1: `test/e2e-ajuda.js` com `conferir` (e a conta das falhas), `regua`, `texto`, `ilustracao` e `algumLaranja`, importados pelos `test/e2e-*.js` em vez de recebidos; e os passos 13 a 16 de `test/e2e.js` (as atividades extras do personal, linhas 490–657) numa função em `test/e2e-atividades.js`, chamada no mesmo ponto do caminho. Serve: todas as tarefas (toda rodada de dev põe a conferência do critério no e2e, que está a 16 linhas do teto de 800). Pronto quando: `test/e2e.js` cai de 784 para 600 linhas ou menos, o `npm run e2e` dá as mesmas 819 linhas `ok —` (nenhuma conferência perdida nem mudada, só de lugar), nenhum `test/e2e*.js` passa de 600 e `loop verificar` verde (proposta `docs/decisoes/2026-12-15-2200-arquitetura-e2e-em-pedacos.md`).
+ - [x] (2026-12-15, `cf20822`; o e2e, em `test/e2e-atualizado.js`, confere a 327px "Atualizado agora" no rodapé do cartão do alto do Plano e do Ranking, com a rede cortada (`setOffline`) a frase inteira do aviso nas duas telas e a volta a "agora" com a rede, a tela refeita ao voltar ao foco (presença marcada noutra aba) e a cada minuto (relógio adiantado), a carga aberta sem ser apagada ("Atualizado há 3 min"), e na demonstração do Pages, sem internet, nenhum aviso falso; caem sem a entrega; o 4 → 2 do juiz cego se confere na próxima rodada de designer) (design) "Atualizado agora" e o aviso sem conexão: no Plano de treinos e no Ranking, uma linha pequena no rodapé do cartão do alto, "Atualizado agora" (ou "há 2 min"), que a tela refaz sozinha a cada minuto e ao voltar ao foco; sem conexão, "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar." Serve: tarefas 1 e 2. Pronto quando: o e2e confere a 327px a linha nas duas telas e, com a rede cortada, a frase do aviso; e o juiz cego cai de 4 para 2 (proposta `docs/decisoes/2026-12-15-0040-design-atualizado-agora.md`).
+ - [x] (2026-12-15, `1650e1f`; `QUEM_ESCREVE` e `BOTOES_DOS_PRINTS` em `lib/demo.js`, e 3 testes em `test/demo.test.js` (267 linhas): o mapa igual aos momentos de `config.app.telas`, a lista exata dos 5 conflitos de hoje, e o mapa acusando momento novo num aluno livre, num aluno já usado, na `demo` pelo `{chave}` e botão fora das listas; conferido ao contrário com o `loop.config.json` mexido (um momento novo no Pedro: cai o teste do mapa; o `3a` passado pra Júlia: caem os 3); nenhum print mudou; o passo 2 não coube — muda a turma e as contagens dos prints) (arquitetura) Um mapa dos alunos da demonstração, passo 1: `QUEM_ESCREVE` em `lib/demo.js` (cada aluno da demonstração → os momentos de `config.app.telas` e os testes do navegador que escrevem nele, ou "livre") e um teste em `test/demo.test.js` que lê `config.app.telas` e lista os alunos com mais de um momento que escreve, com momento que depende de outro, ou momento na `demo`. Serve: todas as tarefas (toda funcionalidade nova com print que escreve precisa de um aluno livre — armadilha 1). Pronto quando: o teste acusa os 5 conflitos de hoje (Marina/`2b`, Carlos/`2a`+`2f`, Diego/`2e`+`6a`, Bianca/`3a`+`6e`, aluno 7/`5a`→`6d`) como lista exata e cai se um momento novo escrever num aluno fora do mapa (conferido ao contrário), nenhum print muda e `loop verificar` verde (proposta `docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`).
+ - [x] (2026-12-15, `61d95ef`; cinco alunos de print na demonstração (Lucas/`2b`, Fernanda/`2f` já com a presença de hoje, Rodrigo/`6a`, Camila/`6e`, Gustavo/`6d` sem plano), o teste dos conflitos exige `[]` e cai na versão de antes (eram 5), um teste novo confere o estado de cada aluno de print e que o `6d` copia da Marina; nenhuma tela some (22 prints), a Marina sem nenhum print que grava; as contagens que mudaram estão no diário, uma a uma) (arquitetura) Um mapa dos alunos da demonstração, passo 2: alunos da demonstração a mais, um por momento que grava, semeados no estado de que o momento precisa (um já com a presença de hoje pro `2f`, um cadastrado pro `6d`), e os momentos `2b`, `2f`, `6a`/`2e`, `6e` e `6d` passam pra eles; as conferências que contam a turma mudam junto, cada uma com o número novo escrito (nenhuma afrouxada). Serve: todas as tarefas. Pronto quando: o teste "os alunos com conflito nos prints" de `test/demo.test.js` exige a lista vazia, nenhuma tela de `config.app.telas` some e `loop verificar` verde (mesma proposta).
+@@ -42,7 +43,7 @@ enquanto a visão do dono não vier.
+ 
+ - [x] (2026-12-14, `690a791`; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+ - [x] (2026-12-15, `a68b15d`; o teste do servidor devolve na rota do aluno `quem_vai` com o primeiro nome e a inicial dos OUTROS confirmados (a Marina vê "Carlos M., Júlia R., Pedro L."), nada de quem não vai (nem "Bianca", nem sobrenome inteiro), quem muda pra "Não vou" some da lista dos outros, e falha sem a entrega; o e2e vê a 327px "3 confirmados: Carlos M., Júlia R. e Pedro L." e, depois de Vou, "4 confirmados: você, Carlos M., Júlia R. e Pedro L." inteira na linha, e o corte em 5 nomes e "mais N"; também na demonstração do Pages, pelo Pedro) A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+-- [ ] Quem ainda não respondeu à atividade extra: na atividade aberta (Atividades extras do personal), "2 sem resposta: Diego R. e Marina S." e, ao lado de cada nome, "Lembrar no WhatsApp", que abre a conversa com o texto pronto ("Oi, Diego! Você vai na Corrida na praia, dom., 21/12 às 7h? Responda no seu link: …") — link `wa.me`, grátis, sem chave; o personal escolhe pra quem manda. Serve: tarefa 3 (a confirmação emperra em quem não diz nem sim nem não). Por quê: o acompanhamento de quem respondeu e o lembrete dos apps de grupo com RSVP (SameTeam, Mighty Networks), 15/12/2026; o lembrete automático pago continua `[!]` aqui embaixo. Pronto quando: o teste do servidor devolve na atividade os alunos sem resposta (nem Vou nem Não vou; nem a desmarcada) só com a chave do personal (403 sem ela) e falha sem a entrega; o e2e abre a corrida a 327px, vê "2 sem resposta" com os nomes e o link `wa.me` com o nome da atividade no texto, e o nome some da lista depois que o aluno toca em Vou; também na demonstração do Pages.
++- [~] Quem ainda não respondeu à atividade extra: na atividade aberta (Atividades extras do personal), "2 sem resposta: Diego R. e Marina S." e, ao lado de cada nome, "Lembrar no WhatsApp", que abre a conversa com o texto pronto ("Oi, Diego! Você vai na Corrida na praia, dom., 21/12 às 7h? Responda no seu link: …") — link `wa.me`, grátis, sem chave; o personal escolhe pra quem manda. Serve: tarefa 3 (a confirmação emperra em quem não diz nem sim nem não). Por quê: o acompanhamento de quem respondeu e o lembrete dos apps de grupo com RSVP (SameTeam, Mighty Networks), 15/12/2026; o lembrete automático pago continua `[!]` aqui embaixo. Pronto quando: o teste do servidor devolve na atividade os alunos sem resposta (nem Vou nem Não vou; nem a desmarcada) só com a chave do personal (403 sem ela) e falha sem a entrega; o e2e abre a corrida a 327px, vê "2 sem resposta" com os nomes e o link `wa.me` com o nome da atividade no texto, e o nome some da lista depois que o aluno toca em Vou; também na demonstração do Pages.
+ - [ ] Ir à atividade extra conta presença no ranking: depois do dia da atividade, o personal marca, na atividade aberta, quem foi (só quem tinha dito Vou aparece marcado de saída); cada um ganha a presença daquele dia no ranking. Serve: tarefas 2 e 3. Pronto quando: o teste do servidor guarda "foi" só com a chave do personal e só pra atividade já passada, conta no ranking uma presença por dia (quem também fez check-in naquele dia continua com uma) e falha sem a entrega; o e2e marca a 327px que o Pedro foi e vê o ranking dele subir um; também na demonstração do Pages.
+ - [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
+ 
+diff --git a/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md b/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md
+index 58daf70..4a229f9 100644
+--- a/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md
++++ b/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md
+@@ -54,3 +54,12 @@ funcionalidade pode usar.
+   para **5** no passo 1 (só passa a ser medido por teste) e para **0** no passo 2.
+ - Momentos de print que escrevem na `demo` (a aluna das telas principais): de **1** (`2b`) para **0** no passo 2.
+ - `saude.testes_servidor`: sobe **1** no passo 1 (o teste do mapa); nenhum outro muda.
++
++**Veredito (2026-12-15):** acertou — alunos da demonstração com mais de um momento de print que escreve, ou com
++momento que depende de outro: **5 → 0** (o teste "os alunos com conflito nos prints" de `test/demo.test.js` exige a
++lista vazia e cai na versão de antes); momentos que escrevem na `demo`: **1 → 0** (o `2b` passou pro Lucas);
++`saude.testes_servidor` subiu 1 no passo 1 (o teste do mapa) e 1 no passo 2 (o estado de cada aluno de print), sem
++nenhum teste perdido. Nenhum defeito voltou na área: a rodada seguinte (quem não respondeu à atividade extra) pôs um
++print novo (`7c-atividade-sem-resposta`, que só abre a corrida) sem tocar no mapa, e o teste do mapa aceitou porque o
++botão dele já está em `BOTOES_DOS_PRINTS.so_mostram`. O passo 3 (a armadilha 1 do `CLAUDE.md` apontar pro mapa) não
++virou item do backlog e não era parte do número; fica como está.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 17c4eb9..b3d3701 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,21 +7,22 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 4 |
+-| propostas | 4 |
++| rodadas | 5 |
++| propostas | 5 |
+ | nada a propor | 0 |
+-| acertou | 3 |
++| acertou | 4 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+-| rodadas de entrega gastas | 3 |
++| rodadas de entrega gastas | 5 |
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+ | [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
+ | [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | 1,0 s, com `# fail 1` e o nome do teste | acertou (prometeu menos de 10 s) |
+ | [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | 387 · 60 (nenhum perdido; 466 · 63 com os testes de produto de depois) | acertou (prometeu 800 ou menos no passo 1 e menos de 600 no fim, com os testes iguais) |
+-| [Um mapa dos alunos da demonstração, um aluno por momento que escreve](2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) | alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro | 5 | — | a julgar |
++| [Um mapa dos alunos da demonstração, um aluno por momento que escreve](2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) | alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro | 5 | 0 (e 1 → 0 momento na `demo`) | acertou (prometeu 0 no passo 2) |
++| [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | — | a julgar |
+ 
+ ## Designer
+ 
+diff --git a/lib/atividades.js b/lib/atividades.js
+index 3ee724e..b2e0cf6 100644
+--- a/lib/atividades.js
++++ b/lib/atividades.js
+@@ -2,6 +2,7 @@
+ // As atividades extras do lado do personal: marcar uma (título, local, dia e hora, descrição) e ver quem vai,
+ // quem disse que não vai e quantos ainda não responderam. O aluno vê e responde em lib/turma.js.
+ const { agoraTexto, diaMais, hoje } = require("./datas");
++const { nomeCurto } = require("./nomes");
+ 
+ const TITULO_MAX = 60, LOCAL_MAX = 100, DESCRICAO_MAX = 500, DIAS_A_FRENTE = 365;
+ 
+@@ -78,13 +79,15 @@ function desmarcar(db, id, agora) {
+ // o que mudou desde o que a turma confirmou: null quando nada mudou
+ const mudou = (a) => (a.quando_antes || a.local_antes ? { quando: !!a.quando_antes, local: !!a.local_antes } : null);
+ 
+-// as próximas atividades, com o nome inteiro de quem vai e de quem não vai (só o personal vê isso)
++// as próximas atividades, com o nome inteiro de quem vai e de quem não vai, e quem ainda não respondeu (nem Vou nem
++// Não vou), com o primeiro nome e a inicial — pra o personal lembrar no WhatsApp (só o personal vê isso)
+ function listar(db, agora) {
+-  const total = db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n;
+   const nomes = db.prepare("SELECT a.nome FROM confirmacoes c JOIN alunos a ON a.id = c.aluno_id WHERE c.atividade_id = ? AND c.vai = ? ORDER BY a.nome COLLATE NOCASE");
++  const calados = db.prepare("SELECT a.nome FROM alunos a WHERE NOT EXISTS (SELECT 1 FROM confirmacoes c WHERE c.atividade_id = ? AND c.aluno_id = a.id) ORDER BY a.nome COLLATE NOCASE, a.id");
+   const atividades = db.prepare("SELECT id, titulo, local, quando, descricao, quando_antes, local_antes FROM atividades WHERE quando >= ? AND desmarcada = 0 ORDER BY quando, id").all(agoraTexto(agora)).map(({ quando_antes, local_antes, ...a }) => {
+     const vao = nomes.all(a.id, 1).map((l) => l.nome), naoVao = nomes.all(a.id, 0).map((l) => l.nome);
+-    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: Math.max(0, total - vao.length - naoVao.length) };
++    const semResposta = calados.all(a.id).map((l) => nomeCurto(l.nome));
++    return { ...a, mudou: mudou({ quando_antes, local_antes }), vao, nao_vao: naoVao, sem_resposta: semResposta.length, sem_resposta_nomes: semResposta };
+   });
+   return { atividades };
+ }
+diff --git a/lib/turma.js b/lib/turma.js
+index 280f57e..f124a0e 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -7,11 +7,8 @@ const Cargas = require("./cargas");
+ 
+ const DIAS_DO_RANKING = 30;
+ 
+-// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): a turma se vê, mas não por inteiro.
+-function nomeCurto(nome) {
+-  const partes = String(nome).trim().split(/\s+/);
+-  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
+-}
++// No ranking aparece só o primeiro nome e a inicial do sobrenome ("Marina S."): lib/nomes.js.
++const { nomeCurto } = require("./nomes");
+ 
+ const alunoPorChave = (db, chave) => db.prepare("SELECT id, nome FROM alunos WHERE chave_hash = ?").get(hashDaChave(chave || ""));
+ 
+diff --git a/loop.config.json b/loop.config.json
+index cecc774..97e13fd 100644
+--- a/loop.config.json
++++ b/loop.config.json
+@@ -609,6 +609,26 @@
+             "esperar": "#form-correcao"
+           }
+         ]
++      },
++      {
++        "arquivo": "7c-atividade-sem-resposta.jpg",
++        "nome": "Atividades extras do personal — quem ainda não respondeu, com o lembrete no WhatsApp",
++        "aparelho": "celular",
++        "momento_de": "Atividades extras do personal",
++        "passos": [
++          {
++            "ir": "/personal/atividades#k=personal-demo"
++          },
++          {
++            "esperar": "#conteudo:not([hidden])"
++          },
++          {
++            "tocar": "[data-abrir-atividade]"
++          },
++          {
++            "rolar_ate": "[data-sem-resposta] h4"
++          }
++        ]
+       }
+     ],
+     "fuso_horas": -3
+diff --git a/public/atividades.js b/public/atividades.js
+index c8717f8..2259b25 100644
+--- a/public/atividades.js
++++ b/public/atividades.js
+@@ -44,6 +44,17 @@ function cartaoMexida() {
+   </section>`;
+ }
+ 
++// quem ainda não respondeu (nem Vou nem Não vou): os nomes e, em cada um, o lembrete pronto no WhatsApp
++const juntar = (l) => (l.length > 1 ? `${l.slice(0, -1).join(", ")} e ${l[l.length - 1]}` : l.join(""));
++function semResposta(a) {
++  const l = a.sem_resposta_nomes || [];
++  if (!l.length) return `<p class="suave" data-sem-resposta>Todos já responderam.</p>`;
++  return `<div class="pilha" data-sem-resposta>
++    <h4>${plural(l.length, "sem resposta", "sem resposta")}: ${esc(juntar(l))}</h4>
++    <ul class="lembrar">${l.map((n) => `<li><a class="botao secundario largo" data-nome="${esc(n)}" href="${esc(zapDoLembrete(n, a))}" target="_blank" rel="noopener">Lembrar ${esc(n)} no WhatsApp</a></li>`).join("")}</ul>
++  </div>`;
++}
++
+ const avisados = (n) => (n === 0 ? "Ninguém tinha confirmado." : n === 1 ? "A pessoa que confirmou vê o aviso na tela dela." : `As ${n} pessoas que confirmaram veem o aviso na tela delas.`);
+ 
+ // o formulário de correção, dentro do cartão: só o que muda (dia, hora, local), já com o de agora
+@@ -81,6 +92,7 @@ function cartaoAtividade(a) {
+       <p class="resumo"><strong>${plural(a.vao.length, "vai", "vão")}</strong> · ${plural(a.nao_vao.length, "não vai", "não vão")} · ${plural(a.sem_resposta, "sem resposta", "sem resposta")}</p>
+       <div class="pilha"><h4>${icone("check")} Confirmaram</h4>${nomes(a.vao, "Ninguém confirmou ainda.")}</div>
+       <div class="pilha"><h4>Disseram que não vão</h4>${nomes(a.nao_vao, "Ninguém disse que não vai.")}</div>
++      ${semResposta(a)}
+       ${!aberto ? "" : corrigindo === a.id ? formCorrecao(a) : `<div class="acoes-atividade">
+         <button class="botao secundario" type="button" data-corrigir-atividade="${a.id}" aria-label="Corrigir dia, hora ou local de ${esc(a.titulo)}">${icone("lapis")} Corrigir</button>
+         <button class="botao secundario" type="button" data-desmarcar="${a.id}" aria-label="Desmarcar ${esc(a.titulo)}">Desmarcar</button>
+diff --git a/public/comum.js b/public/comum.js
+index 6fc14b1..94c00ac 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -255,3 +255,6 @@ document.addEventListener("click", async (ev) => {
+ 
+ // a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
+ const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
++// o lembrete pra quem ainda não respondeu à atividade extra: a conversa do WhatsApp com o texto pronto (o personal
++// escolhe o contato). O link do aluno não vai junto: o banco guarda só o hash da chave, e o aluno já tem o dele.
++const zapDoLembrete = (nome, a) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Você vai na ${a.titulo}, ${quandoBonito(a.quando)}? Responda no seu link do Treino em Dia: é só tocar em Vou ou Não vou.`);
+diff --git a/public/estilo.css b/public/estilo.css
+index 2a5e0bd..714c2c7 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -125,6 +125,8 @@ textarea.campo { min-height: 96px; resize: vertical; }
+ .lista-atividades h3, .lista-atividades .descricao, .lista-atividades .linha { overflow-wrap: anywhere; min-width: 0; }
+ .lista-atividades h4 { display: flex; align-items: center; gap: 4px; font-size: 14px; margin: 0; }
+ .lista-atividades h4 .icone { width: 16px; height: 16px; color: var(--ok); }
++.lembrar { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
++.lembrar .botao { padding: 8px 6px; font-size: 14px; overflow-wrap: anywhere; }
+ .quem { margin: 0; padding-left: 20px; display: grid; gap: 4px; overflow-wrap: anywhere; }
+ .resumo { font-size: 14px; }
+ .par.dia-hora { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+diff --git a/test/atividades.test.js b/test/atividades.test.js
+index dbc1dff..0e77118 100644
+--- a/test/atividades.test.js
++++ b/test/atividades.test.js
+@@ -221,3 +221,36 @@ test("banco de antes da correção de atividades ganha as colunas novas ao abrir
+   db.close();
+   assert.doesNotThrow(() => abrir(arq).close(), "abrir de novo não tenta acrescentar de novo");
+ });
++
++test("atividades do personal: quem ainda não respondeu (nem Vou nem Não vou), com o primeiro nome e a inicial, só com a chave do personal", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const p = extras(s, "personal-demo");
++  const corridaDe = async () => (await p.listar()).corpo.atividades.find((a) => a.titulo === "Corrida na praia");
++  // a corrida da demonstração: Pedro, Júlia e Carlos vão, Bianca não vai; os outros 7 da turma de 11 não responderam
++  let corrida = await corridaDe();
++  assert.deepEqual(corrida.sem_resposta_nomes, ["Camila T.", "Diego R.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Marina S.", "Rodrigo P."], "em ordem de nome, nada de quem respondeu");
++  assert.equal(corrida.sem_resposta, 7, "a conta é a da lista");
++  // quem responde sai da lista, com Vou ou com Não vou; trocar a resposta não devolve ninguém pra ela
++  const responder = (chave, vai) => fetch(`${s.base}/api/aluno/${chave}/atividades/${corrida.id}/presenca`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ vai }) });
++  await responder("diego-demo", true);
++  await responder("demo", false);
++  await responder("demo", true);
++  corrida = await corridaDe();
++  assert.deepEqual(corrida.sem_resposta_nomes, ["Camila T.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Rodrigo P."]);
++  assert.equal(corrida.sem_resposta, 5);
++  // o aluno cadastrado depois de marcada a atividade também não respondeu
++  await fetch(`${s.base}/api/personal/alunos`, { method: "POST", headers: { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" }, body: JSON.stringify({ nome: "Ana Maria de Lima" }) });
++  assert.deepEqual((await corridaDe()).sem_resposta_nomes.slice(0, 2), ["Ana L.", "Camila T."]);
++  // a desmarcada (o pedal) não aparece com ninguém pra lembrar
++  assert.ok(!(await p.listar()).corpo.atividades.some((a) => a.titulo === "Pedal na orla"), "a desmarcada não aparece");
++  // sem a chave do personal (ou com a do aluno): 403, sem vazar um nome
++  for (const chave of [undefined, "errada", "demo"]) {
++    const r = await extras(s, chave).listar();
++    assert.equal(r.status, 403, `chave ${chave}`);
++    assert.doesNotMatch(JSON.stringify(r.corpo), /Camila|Fernanda|Gustavo/, `chave ${chave}`);
++  }
++  // e a tela da aluna não ganha a lista: quem não respondeu é coisa do personal
++  const daAluna = (await doAluno(s, "pedro-demo")).find((a) => a.titulo === "Corrida na praia");
++  assert.ok(!("sem_resposta_nomes" in daAluna) && !/Camila|Fernanda|Gustavo/.test(JSON.stringify(daAluna)), "a aluna não vê quem não respondeu");
++  await s.fechar();
++});
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 103dd7c..a87621b 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -143,6 +143,10 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await p.waitForSelector("#conteudo:not([hidden])");
+     // a lista é compacta: Corrigir só aparece ao abrir a atividade
+     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-abrir-atividade]").tap();
++    // quem ainda não respondeu à corrida, com o lembrete pronto no WhatsApp (o Diego nunca responde na demonstração)
++    const semResp = p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).locator("[data-sem-resposta]");
++    const zapDiego = decodeURIComponent(((await semResp.getByRole("link", { name: "Lembrar Diego R. no WhatsApp" }).getAttribute("href").catch(() => "")) || "").split("?text=")[1] || "");
++    conferir(`demonstração estática: a corrida diz quem não respondeu, com o lembrete no WhatsApp ("${zapDiego}")`, /^\d+ sem resposta: .*Diego R\./.test(await semResp.locator("h4").innerText().catch(() => "")) && zapDiego.startsWith("Oi, Diego! Você vai na Corrida na praia, "));
+     await p.locator("[data-atividade-personal]", { hasText: "Corrida na praia" }).getByRole("button", { name: /^Corrigir/ }).tap();
+     await p.fill("#cor-hora", "09:00");
+     // apoio de teste (o arredondamento): a correção aberta no cartão, como o dono vê no Pages, também passa na régua
+diff --git a/test/e2e.js b/test/e2e.js
+index c975d6b..6f4298b 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -10,6 +10,7 @@ const { conferirDemoEstatica } = require("./demo-estatica");
+ const { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai } = require("./e2e-atividades");
+ const { conferirComoFoiOTreino } = require("./e2e-como-foi");
+ const { conferirAtualizado } = require("./e2e-atualizado");
++const { conferirSemRespostaNaCorrida, conferirSemRespostaNaTrilha } = require("./e2e-sem-resposta");
+ 
+ const LARGURA = 327;
+ let falhas = 0;
+@@ -507,6 +508,7 @@ async function ilustracao(p, sel, tela) {
+     const textoCorrida = await corridaP.innerText();
+     conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 8 sem resposta"));
+     conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
++    await conferirSemRespostaNaCorrida(r, conferir, LARGURA);
+     await regua(r, "atividades do personal");
+     await r.tap("#marcar");
+     conferir("atividades: sem título, diz o que fazer", (await texto(r, "#erro-atividade")) === "Escreva o título da atividade (ex.: Corrida na praia).");
+@@ -529,6 +531,7 @@ async function ilustracao(p, sel, tela) {
+     await abrirTrilha();
+     conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 13 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
+     conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
++    await conferirSemRespostaNaTrilha(r, conferir, "antes de responder", 13, true);
+     await regua(r, "atividades depois de marcar");
+     await r.goto(link);
+     await r.waitForSelector("#conteudo:not([hidden])");
+@@ -541,6 +544,7 @@ async function ilustracao(p, sel, tela) {
+     await r.waitForSelector("#conteudo:not([hidden])");
+     await abrirTrilha();
+     conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 12 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
++    await conferirSemRespostaNaTrilha(r, conferir, "depois do Vou da Rafaela", 12, false);
+     // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
+     await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
+     await r.waitForSelector("#form-correcao");
+diff --git a/docs/decisoes/2026-12-15-2200-arquitetura-e2e-em-pedacos.md b/docs/decisoes/2026-12-15-2200-arquitetura-e2e-em-pedacos.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-15-2200-arquitetura-e2e-em-pedacos.md
+@@ -0,0 +1,55 @@
++# Proposta de arquitetura: o e2e em pedaços, um arquivo por área
++
++**Papel:** Arquiteto, como apoio da rodada `dev` de "quem ainda não respondeu à atividade extra" (2026-12-15). É a
++única proposta desta rodada.
++
++## O sinal, com números
++
++**Arquivo no limite, e a mesma saída repetida.** O teto do `test/e2e.js` é 800 linhas (o pedido de cada rodada:
++"conferências novas vão num arquivo à parte"), e a régua do projeto pros arquivos medidos é 600
++(`config.saude.limite_linhas`). Hoje:
++
++| arquivo | linhas | conferências (`conferir(`) |
++|---|---|---|
++| `test/e2e.js` | **784** (731 há seis rodadas) | 168 |
++| `test/e2e-atividades.js` | 62 | 9 |
++| `test/e2e-como-foi.js` | 91 | 12 |
++| `test/e2e-atualizado.js` | 112 | 12 |
++| `test/e2e-sem-resposta.js` | 54 | 5 |
++
++Quatro rodadas seguidas abriram um arquivo novo pra não passar de 800, e todas pela mesma porta: `e2e.js` chama uma
++função `conferirX(p, conferir, LARGURA, …)` passando o `conferir` e a `LARGURA` à mão, porque o `conferir`, a `regua`
++e o `texto` moram dentro do `e2e.js` (linhas 14–107). Cada funcionalidade nova ainda põe de 3 a 5 linhas no
++`e2e.js` (esta rodada: 780 → 784); faltam 16. O pedaço maior que é de uma área só é o das atividades extras do
++personal (passos 13 a 16, linhas 490–657: **168 linhas**), e a numeração dos passos já se repete (dois "11", dois
++"12", dois "14") — sinal de que ninguém lê o arquivo de cima a baixo.
++
++## As opções
++
++1. **Continuar abrindo um arquivo por funcionalidade** (o de hoje): não custa nada agora, mas o `e2e.js` chega a 800
++   em 4 rodadas e cada arquivo novo repete o "receba o `conferir` e a `LARGURA`".
++2. **Os ajudantes num arquivo e as áreas em arquivos** (como foi com `test/servidor.test.js` → `ajuda.js` +
++   `plano.test.js`, `personal.test.js`, `atividades.test.js`, que acertou): `test/e2e-ajuda.js` com `conferir`,
++   `regua`, `texto`, `ilustracao` e `algumLaranja` (e a conta das falhas), e o caminho das atividades extras do
++   personal (13 a 16) numa função em `test/e2e-atividades.js`, que já é das atividades. O `e2e.js` fica com a ordem
++   do caminho e o servidor.
++3. **Vários e2e independentes, cada um com seu servidor**: mais isolado, mas o caminho de hoje depende da ordem (a
++   Rafaela cadastrada no 8 confirma a trilha no 13) e o tempo do `loop verificar` sobe a cada servidor novo.
++
++**Recomendada: a 2.** É a mesma forma que já acertou no teste do servidor, e não muda nenhuma conferência de lugar no
++caminho (a ordem fica a mesma), só de arquivo.
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** `test/e2e-ajuda.js` com `conferir` (e as falhas), `regua`, `texto`, `ilustracao` e
++   `algumLaranja`; os arquivos `e2e-*.js` passam a importar o `conferir` dali em vez de recebê-lo; e os passos 13 a 16
++   (as atividades extras do personal) vão pra uma função em `test/e2e-atividades.js`, chamada no mesmo ponto do
++   caminho. Nenhuma conferência muda (só de lugar).
++2. (se precisar depois) o mesmo com o painel do personal e o plano (passos 8 a 12).
++
++## O número que vai mudar
++
++- Linhas do `test/e2e.js`: de **784** para **600 ou menos** no passo 1 (a régua do projeto).
++- Linhas `ok —` do `npm run e2e`: **819** antes e depois (nenhuma conferência perdida nem nova), e `conferir(` em
++  `test/` (o `saude.conferencias_navegador`) igual.
++- Nenhum arquivo `test/e2e*.js` acima de 600 linhas.
+diff --git a/lib/nomes.js b/lib/nomes.js
+new file
+--- /dev/null
++++ b/lib/nomes.js
+@@ -0,0 +1,9 @@
++"use strict";
++// No ranking, na lista de quem vai e na de quem não respondeu aparece só o primeiro nome e a inicial do sobrenome
++// ("Marina S."): a turma se vê, mas não por inteiro.
++function nomeCurto(nome) {
++  const partes = String(nome).trim().split(/\s+/);
++  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1][0].toUpperCase()}.` : partes[0];
++}
++
++module.exports = { nomeCurto };
+diff --git a/test/e2e-sem-resposta.js b/test/e2e-sem-resposta.js
+new file
+--- /dev/null
++++ b/test/e2e-sem-resposta.js
+@@ -0,0 +1,45 @@
++"use strict";
++// As conferências do e2e (test/e2e.js) de quem ainda não respondeu à atividade extra, nas Atividades extras do
++// personal: "N sem resposta: …" com o primeiro nome e a inicial, e em cada nome o "Lembrar … no WhatsApp" — um link
++// wa.me com o texto pronto (o nome da pessoa, o da atividade e o dia), sem número (o personal escolhe o contato).
++// Mora fora do e2e.js pra ele não passar de 800 linhas; quem chama passa a página já aberta, com a atividade aberta.
++
++// o bloco de quem não respondeu dentro da atividade aberta: o título, os nomes, os links e as medidas a 327px
++async function semResposta(r, titulo) {
++  return r.locator("[data-atividade-personal]", { hasText: titulo }).evaluate((card) => {
++    const bloco = card.querySelector("[data-sem-resposta]");
++    if (!bloco) return null;
++    const c = card.getBoundingClientRect();
++    const linhas = [...bloco.querySelectorAll(".lembrar li")].map((li) => {
++      const a = li.querySelector("a"), b = a?.getBoundingClientRect(), l = li.getBoundingClientRect();
++      return { nome: a?.dataset.nome ?? "", botao: a?.textContent.trim() ?? "", href: a?.getAttribute("href") ?? "",
++        alto: b?.height ?? 0, inteiro: !!a && a.scrollWidth <= a.clientWidth + 1, dentro: !!b && b.left >= c.left && b.right <= c.right + 0.5 && l.right <= c.right + 0.5 };
++    });
++    return { titulo: bloco.querySelector("h4")?.textContent.trim() ?? bloco.textContent.trim(), linhas, rolaDeLado: document.documentElement.scrollWidth > innerWidth };
++  });
++}
++
++// o texto da mensagem do wa.me, já decodificado (e se o link é o do WhatsApp sem número)
++const mensagem = (href) => (/^https:\/\/wa\.me\/\?text=/.test(href) ? decodeURIComponent(href.split("?text=")[1]) : "");
++
++// a corrida na praia, aberta: 8 sem resposta (a turma de 11, a Rafaela e o Tiago cadastrados; a Marina disse Vou e a
++// Bianca não vai), cada um com o lembrete; o do Diego leva o nome dele, o da corrida e o dia
++async function conferirSemRespostaNaCorrida(r, conferir, largura) {
++  const info = await semResposta(r, "Corrida na praia");
++  const esperados = ["Camila T.", "Diego R.", "Fernanda C.", "Gustavo M.", "Lucas F.", "Rafaela C.", "Rodrigo P.", "Tiago N."];
++  conferir(`sem resposta: a corrida aberta diz "8 sem resposta" com os nomes, sem quem respondeu ("${info?.titulo}")`, !!info && info.titulo === `8 sem resposta: ${esperados.slice(0, -1).join(", ")} e ${esperados.at(-1)}` && !/Marina|Bianca|Pedro|Júlia|Carlos/.test(info.titulo));
++  conferir(`sem resposta: cada nome tem o seu "Lembrar … no WhatsApp", na ordem (${info?.linhas.map((l) => l.nome).join(", ")})`, !!info && info.linhas.map((l) => l.nome).join("|") === esperados.join("|") && info.linhas.every((l) => l.botao === `Lembrar ${l.nome} no WhatsApp`));
++  const diego = info?.linhas.find((l) => l.nome === "Diego R.");
++  const texto = mensagem(diego?.href ?? "");
++  conferir(`sem resposta: o lembrete do Diego abre o WhatsApp com o texto pronto ("${texto}")`, /^Oi, Diego! Você vai na Corrida na praia, sáb\., \d\d\/\d\d às 6h30\? Responda no seu link do Treino em Dia/.test(texto));
++  conferir(`sem resposta: a ${largura}px cada lembrete cabe inteiro no cartão (os nomes da demonstração numa linha só; o longo quebra, não corta), com 48px, e nada rola de lado`, !!info && info.linhas.every((l) => l.dentro && l.alto >= 48 && l.alto < 60 && l.inteiro) && !info.rolaDeLado);
++}
++
++// a trilha que o personal acabou de marcar: antes, a Rafaela está entre os sem resposta; depois do Vou dela, sai
++async function conferirSemRespostaNaTrilha(r, conferir, momento, n, comRafaela) {
++  const info = await semResposta(r, "Trilha do Morro");
++  const nomes = info?.linhas.map((l) => l.nome) ?? [];
++  conferir(`sem resposta: ${momento}, a trilha diz "${n} sem resposta" e a Rafaela ${comRafaela ? "está na" : "saiu da"} lista ("${info?.titulo.slice(0, 40)}…")`, !!info && info.titulo.startsWith(`${n} sem resposta: `) && nomes.length === n && nomes.includes("Rafaela C.") === comRafaela && info.titulo.includes("Rafaela C.") === comRafaela);
++}
++
++module.exports = { conferirSemRespostaNaCorrida, conferirSemRespostaNaTrilha };
