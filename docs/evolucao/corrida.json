@@ -789,6 +789,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/ranking/",
    "tokens": 198514,
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:38:33.306Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "Desafio do mês, pedaço 2: o Painel do personal mostra o desafio",
+   "rodada": 18
   }
  ],
  "anteriores": [
@@ -818,5 +826,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:38:28.745Z"
+ "atualizado": "2026-12-15T10:38:33.306Z"
 }
