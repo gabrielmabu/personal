@@ -1,8 +1,9 @@
 "use strict";
 // As conferências do e2e (test/e2e.js) do "Como foi o treino?": logo depois de "Treinei hoje", a aluna toca em Leve,
 // Na medida ou Pesado demais (pode pular), e o personal vê no Painel, na linha dela, "achou pesado demais hoje".
-// Mora fora do e2e.js pra ele não passar de 800 linhas. Roda no fim do e2e: a Júlia (que desfez a presença no passo
-// 6a) marca de novo aqui, e nenhuma conferência depois desta lê a linha dela.
+// Roda no fim do e2e: a Júlia (que desfez a presença no passo 6a) marca de novo aqui, e nenhuma conferência depois
+// desta lê a linha dela. O `conferir` e a régua vêm de test/e2e-ajuda.js.
+const { LARGURA, celular, conferir, regua } = require("./e2e-ajuda");
 
 // os três botões da escala: o que cada um diz, se está apertado, se cabe inteiro e a altura do toque
 const escala = (p) => p.evaluate(() => [...document.querySelectorAll("[data-esforco]")].map((b) => {
@@ -24,14 +25,14 @@ async function abrirPainel(p, base) {
   await p.waitForSelector("#conteudo:not([hidden])");
 }
 
-async function conferirComoFoiOTreino({ browser, celular, base, conferir, regua, largura }) {
+async function conferirComoFoiOTreino({ browser, base }) {
   const ctx = await browser.newContext(celular);
   const p = await ctx.newPage();
   try {
     // a demonstração: o Pedro achou o treino de ontem pesado demais, e o Painel diz isso na linha dele
     await abrirPainel(p, base);
     const pedro = await linhaDoPainel(p, "Pedro Lima");
-    conferir(`como foi: no Painel, a linha do Pedro diz "achou pesado demais ontem", inteira a ${largura}px ("${pedro.pesado}")`, pedro.pesado === "achou pesado demais ontem" && pedro.inteira && pedro.alto === pedro.altoMenor);
+    conferir(`como foi: no Painel, a linha do Pedro diz "achou pesado demais ontem", inteira a ${LARGURA}px ("${pedro.pesado}")`, pedro.pesado === "achou pesado demais ontem" && pedro.inteira && pedro.alto === pedro.altoMenor);
 
     // a Júlia marca presença: logo embaixo, a pergunta e as três respostas, nenhuma apertada (pular é não tocar)
     await p.goto(base + "/a/julia-demo");
@@ -40,7 +41,7 @@ async function conferirComoFoiOTreino({ browser, celular, base, conferir, regua,
     await p.waitForSelector("#presenca.feito [data-esforco]");
     const antes = await escala(p);
     conferir("como foi: depois de \"Treinei hoje\", a pergunta e as três respostas aparecem, nenhuma escolhida", (await p.locator("#titulo-como-foi strong").innerText()) === "Como foi o treino?" && antes.map((b) => b.texto).join("|") === "Leve|Na medida|Pesado demais" && antes.every((b) => !b.apertado));
-    conferir(`como foi: as três respostas cabem a ${largura}px, inteiras e com 48px ou mais pro dedo (${JSON.stringify(antes.map((b) => [b.texto, Math.round(b.alto), b.inteiro]))})`, antes.every((b) => b.dentro && b.inteiro && b.alto >= 48));
+    conferir(`como foi: as três respostas cabem a ${LARGURA}px, inteiras e com 48px ou mais pro dedo (${JSON.stringify(antes.map((b) => [b.texto, Math.round(b.alto), b.inteiro]))})`, antes.every((b) => b.dentro && b.inteiro && b.alto >= 48));
     await regua(p, "plano com \"Como foi o treino?\"");
 
     // a aluna toca em "Pesado demais": fica apertado, diz que guardou, e o foco fica no botão tocado
@@ -56,7 +57,7 @@ async function conferirComoFoiOTreino({ browser, celular, base, conferir, regua,
     // o personal abre o Painel: a linha da Júlia diz "achou pesado demais hoje", numa linha da altura das outras
     await abrirPainel(p, base);
     const julia = await linhaDoPainel(p, "Júlia Rocha");
-    conferir(`como foi: no Painel, a linha da Júlia diz "achou pesado demais hoje", inteira a ${largura}px ("${julia.pesado}")`, julia.pesado === "achou pesado demais hoje" && julia.inteira && !julia.rolaDeLado);
+    conferir(`como foi: no Painel, a linha da Júlia diz "achou pesado demais hoje", inteira a ${LARGURA}px ("${julia.pesado}")`, julia.pesado === "achou pesado demais hoje" && julia.inteira && !julia.rolaDeLado);
     conferir("como foi: a linha de quem achou pesado tem a altura de uma linha comum, e quem sumiu continua no alto", julia.alto === julia.altoMenor && julia.primeiro);
     await regua(p, "painel com quem achou pesado demais");
 

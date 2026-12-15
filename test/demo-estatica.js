@@ -1,13 +1,15 @@
 "use strict";
 // A demonstração estática (npm run demo), como o GitHub Pages serve: só arquivos, sob /personal/, sem servidor do app
 // e sem a API. Um servidor de arquivos simples faz o que o Pages faz (pasta sem barra → 301 com barra, o que não
-// existe → o 404.html da raiz do site, com 404). Chamado pelo test/e2e.js, que passa o navegador e as conferências.
+// existe → o 404.html da raiz do site, com 404). Chamado pelo test/e2e.js, que passa o navegador;
+// o `conferir` e a régua vêm de test/e2e-ajuda.js.
 const fs = require("node:fs");
 const http = require("node:http");
 const os = require("node:os");
 const path = require("node:path");
 const { construir } = require("../demo/construir");
 const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
@@ -31,7 +33,7 @@ function servirComoOPages(site) {
   return new Promise((ok) => srv.listen(0, "127.0.0.1", () => ok({ base: `http://127.0.0.1:${srv.address().port}`, parar: () => srv.close() })));
 }
 
-async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao }) {
+async function conferirDemoEstatica({ browser }) {
   const site = fs.mkdtempSync(path.join(os.tmpdir(), "demo-estatica-"));
   construir(path.join(site, "app"));
   const srv = await servirComoOPages(site);
@@ -176,7 +178,7 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
     await regua(p, "demonstração estática: editor corrigindo um exercício");
 
     // 7. "Atualizado agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
-    await conferirAtualizadoNaDemo({ p, ctx, app, conferir });
+    await conferirAtualizadoNaDemo({ p, ctx, app });
   } finally {
     await ctx.close();
     srv.parar();

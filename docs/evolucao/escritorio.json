@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T04:30:30.743Z",
+  "atualizado": "2026-12-15T04:38:18.416Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 31,
+      "rodadas": 32,
       "pastas": [
+        "2026-12-15-0137-dev",
         "2026-12-15-0130-dev",
         "2026-12-14-2147-dev",
         "2026-12-14-2140-dev",
@@ -54,9 +55,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp",
-        "data": "2026-12-15T04:30:10.158Z",
-        "pasta": "2026-12-15-0130-dev",
+        "titulo": "O e2e em pedaços: os ajudantes num arquivo, o painel e as atividades extras em arquivos próprios",
+        "data": "2026-12-15T04:37:56.228Z",
+        "pasta": "2026-12-15-0137-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -197,8 +198,9 @@
     {
       "papel": "Designer",
       "faz": "De 6 em 6 horas: critica as telas contra uma régua de fora (guia público, tokens ou Figma) e é julgado.",
-      "rodadas": 7,
+      "rodadas": 8,
       "pastas": [
+        "2026-12-15-0137-dev",
         "2026-12-14-2127-dev",
         "2026-12-14-2051-dev",
         "2026-12-14-1649-dev",
@@ -208,9 +210,9 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "Um mapa dos alunos da demonstração: quem grava em cada aluno, conferido por teste",
-        "data": "2026-12-15T00:27:34.604Z",
-        "pasta": "2026-12-14-2127-dev",
+        "titulo": "O e2e em pedaços: os ajudantes num arquivo, o painel e as atividades extras em arquivos próprios",
+        "data": "2026-12-15T04:37:56.228Z",
+        "pasta": "2026-12-15-0137-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

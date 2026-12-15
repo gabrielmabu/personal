@@ -2,8 +2,9 @@
 // As conferências do e2e (test/e2e.js e test/demo-estatica.js) da tela que muda sozinha: no Plano de treinos e no
 // Ranking, a linha "Atualizado agora" no rodapé do cartão do alto, refeita a cada minuto e ao voltar ao foco; sem
 // conexão, o aviso com frase inteira; e, na demonstração do Pages (sem servidor), nunca o aviso falso.
-// Mora fora do e2e.js pra ele não passar de 800 linhas. Roda no fim do e2e, no Pedro (livre em lib/demo.js →
-// QUEM_ESCREVE): marca e desfaz a presença dele, e nenhuma conferência depois desta lê a linha dele.
+// Roda no fim do e2e, no Pedro (livre em lib/demo.js → QUEM_ESCREVE): marca e desfaz a presença dele, e nenhuma
+// conferência depois desta lê a linha dele. O `conferir` e a régua vêm de test/e2e-ajuda.js.
+const { LARGURA, celular, conferir, regua } = require("./e2e-ajuda");
 const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.";
 
 // a linha no cartão do alto: o texto, se é o último do cartão (o rodapé), se cabe inteira e se é o aviso
@@ -22,7 +23,7 @@ async function abrir(p, url) {
   await p.waitForSelector("#conteudo:not([hidden]) #atualizado");
 }
 
-async function conferirAtualizado({ browser, celular, base, conferir, regua, largura }) {
+async function conferirAtualizado({ browser, base }) {
   const ctx = await browser.newContext(celular);
   const p = await ctx.newPage();
   try {
@@ -30,7 +31,7 @@ async function conferirAtualizado({ browser, celular, base, conferir, regua, lar
     for (const [tela, url, cartao] of [["plano", "/a/pedro-demo", PLANO], ["ranking", "/a/pedro-demo/ranking", RANKING]]) {
       await abrir(p, base + url);
       const l = await linha(p, cartao);
-      conferir(`atualizado: no ${tela}, "Atualizado agora" no rodapé do cartão do alto, inteira a ${largura}px (${JSON.stringify(l)})`, l.texto === "Atualizado agora" && l.rodape && l.dentro && l.inteira && !l.aviso && l.so);
+      conferir(`atualizado: no ${tela}, "Atualizado agora" no rodapé do cartão do alto, inteira a ${LARGURA}px (${JSON.stringify(l)})`, l.texto === "Atualizado agora" && l.rodape && l.dentro && l.inteira && !l.aviso && l.so);
       await regua(p, `${tela} com "Atualizado agora"`);
     }
 
@@ -44,7 +45,7 @@ async function conferirAtualizado({ browser, celular, base, conferir, regua, lar
       await ctx.setOffline(true);
       await p.waitForSelector("#atualizado[data-sem-conexao]");
       const l = await linha(p, cartao);
-      conferir(`atualizado: no ${tela} sem conexão, o aviso com frase inteira no rodapé do cartão, a ${largura}px ("${l.texto}")`, l.texto === SEM_CONEXAO && l.aviso && l.rodape && l.dentro && l.so);
+      conferir(`atualizado: no ${tela} sem conexão, o aviso com frase inteira no rodapé do cartão, a ${LARGURA}px ("${l.texto}")`, l.texto === SEM_CONEXAO && l.aviso && l.rodape && l.dentro && l.so);
       await regua(p, `${tela} sem conexão`);
       // o minuto passa sem rede: a API não responde e o aviso continua (não volta a dizer "agora")
       await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
@@ -95,7 +96,7 @@ async function conferirAtualizado({ browser, celular, base, conferir, regua, lar
 
 // Na demonstração do Pages não há servidor: a API mora no navegador e funciona sem internet. Sem rede, a linha segue
 // "Atualizado agora" e o aviso de "sem conexão" nunca aparece (seria falso). Chamado pelo test/demo-estatica.js.
-async function conferirAtualizadoNaDemo({ p, ctx, app, conferir }) {
+async function conferirAtualizadoNaDemo({ p, ctx, app }) {
   for (const [tela, url, cartao] of [["plano", "/a/demo/", PLANO], ["ranking", "/a/demo/ranking/", RANKING]]) {
     await abrir(p, app + url);
     const l = await linha(p, cartao);

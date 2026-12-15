@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 01:37 — Dev + Designer: O e2e em pedaços: os ajudantes num arquivo, o painel e as atividades extras em arquivos próprios
+
+Commit `e4676a3 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O test/e2e.js estava com 784 linhas, a 16 do teto de 800, e cada arquivo e2e-*.js recebia o conferir e a largura à mão
+- Produto: nada muda na tela; a rodada é de arquitetura (proposta 2026-12-15-2200), o número é das linhas e das 819 conferências
+
+**Implementado**
+
+- test/e2e-ajuda.js com LARGURA, celular, conferir e a conta das falhas, regua, texto, algumLaranja, ilustracao e diaDaqui, importados por todos os e2e-*.js e pelo demo-estatica.js
+- passos 13 a 16 (atividades extras do personal e avisos da demonstração) em test/e2e-atividades.js; passos 8 a 12 (painel e editor do plano) em test/e2e-painel.js (passo 2 da proposta)
+- test/e2e.js 784 → 376 linhas; npm run e2e 819 ok antes e depois, as mesmas e na mesma ordem; conferir( em test/ 238 → 238
+- QUEM_ESCREVE em lib/demo.js aponta pros arquivos novos
+
+**Pra ver no app:** https://github.com/gabrielmabu/personal/tree/main/test → test/e2e.js (376 linhas, a ordem do caminho), test/e2e-ajuda.js, test/e2e-painel.js e test/e2e-atividades.js; o app publicado (https://gabrielmabu.github.io/personal/app/) não muda
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2799 linhas · maior arquivo public/plano.js (283) · 68 testes do servidor · 238 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +507 −456 em 11 arquivo(s) ([o que mudou](2026-12-15-0137-dev/mudancas.diff))
+
+<img src="2026-12-15-0137-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0137-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 01:30 — Dev + Arquiteto: Quem ainda não respondeu à atividade extra, com o lembrete no WhatsApp
 
 Commit `4bafd46 (a rodada sobe no commit seguinte)`
