@@ -257,6 +257,16 @@
    "tipo": "passo",
    "texto": "Designer: olhando os prints e as tarefas do dono pra avaliação de produto (sem proposta)",
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:25:45.675Z",
+   "tipo": "fim_rodada",
+   "texto": "Instalar na tela inicial + juiz cego: 9 não atendem (os lembretes em linha cumpriram em parte)",
+   "commit": "e8ac009",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
+   "tokens": 477538,
+   "rodada": 6
   }
  ],
  "anteriores": [
@@ -286,5 +296,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:21:08.380Z"
+ "atualizado": "2026-12-15T05:25:45.675Z"
 }
