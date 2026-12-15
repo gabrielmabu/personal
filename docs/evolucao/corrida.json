@@ -717,6 +717,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal#k=personal-demo",
    "tokens": 117844,
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:26:07.042Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "Desafio do mês da turma (primeiro pedaço)",
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -746,5 +754,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:25:50.246Z"
+ "atualizado": "2026-12-15T10:26:07.042Z"
 }
