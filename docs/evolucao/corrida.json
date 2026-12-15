@@ -635,6 +635,16 @@
    "tipo": "passo",
    "texto": "Passo 3: loop verificar, registrar, portão, demo, diário e commit",
    "rodada": 15
+  },
+  {
+   "hora": "2026-12-15T00:03:57.570Z",
+   "tipo": "fim_rodada",
+   "texto": "Um ícone por tipo de atividade e ilustração na confirmação",
+   "commit": "948810f",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
+   "tokens": 149767,
+   "rodada": 15
   }
  ],
  "anteriores": [
@@ -655,5 +665,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:01:17.365Z"
+ "atualizado": "2026-12-15T00:03:57.570Z"
 }
