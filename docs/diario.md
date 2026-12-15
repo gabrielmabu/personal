@@ -2,6 +2,38 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 21:25 — Quem vai na atividade extra: o primeiro nome e a inicial, pra turma
+
+- **O que entrou:** o primeiro item aberto (Prioridade alta vazia → o primeiro da média).
+  - Na tela da aluna, cada atividade extra diz quem da turma vai, não só quantos: **"3 confirmados: Carlos M., Júlia
+    R. e Pedro L."**; depois de tocar em Vou, **"4 confirmados: você, Carlos M., Júlia R. e Pedro L."**. O primeiro nome
+    e a inicial (o mesmo `nomeCurto` do ranking), em ordem de nome, "você" na frente; numa turma grande, até 5 nomes e
+    "e mais N". Quem disse que não vai não aparece em lugar nenhum (nem nome, nem conta).
+  - Sem rota nova: a rota do aluno (`GET /api/aluno/:chave/atividades`, que só abre com a chave de um aluno da turma)
+    passa a devolver `quem_vai` (os outros confirmados; a própria aluna é o "Você confirmou"); a desmarcada continua só
+    com o aviso. A demonstração do Pages usa a mesma função de `lib/`, então já mostra.
+  - Dados de demonstração sem mudança: a corrida já tinha Pedro, Júlia e Carlos confirmados e a Bianca no "não vou".
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → desça até "Atividades extras": a corrida na praia
+  diz "3 confirmados: Carlos M., Júlia R. e Pedro L."; toque em **Vou** e vira "4 confirmados: você, Carlos M., …".
+- **Apoio (arquiteto):** julgou o **teste do servidor em pedaços**: **acertou** (`test/servidor.test.js` 1010 → 768 no
+  passo 1 e → 387 no fim, prometido 800 e menos de 600; nenhum teste perdido em nenhum passo). Placar atualizado
+  (acertou 3 de 4). Proposta nova: **um mapa dos alunos da demonstração**
+  (`docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`): 5 alunos da demonstração têm mais
+  de um momento de print que escreve ou momento que depende de outro — e o `2b-plano-vou-corrida` escreve na Marina,
+  a aluna das telas principais (a armadilha 1 já quebrada, achada nesta rodada). Número: 5 → 0 no passo 2. O passo 1
+  entrou no topo da Prioridade alta com `(arquitetura)`. O e2e perto de 800 linhas ficou como candidato: as
+  conferências novas já vão em arquivo à parte (`e2e.js` 775 → 777).
+- **Testes:** o do servidor (em `test/servidor.test.js`, área do aluno) e as conferências do e2e (em
+  `test/e2e-atividades.js`, a 327px, e uma na demonstração estática pelo Pedro) falham sem a entrega — conferido ao
+  contrário com `git stash push -- lib/turma.js public/aluno.js` (servidor: `# fail 1`; e2e: 3 conferências caíram).
+- **Portão:** `PASSA — 2026-12-14-2122-dev: nada piorou em relação a 2026-12-14-2114-dev` (testes do servidor
+  62 → 63, conferências no navegador 216 → 220; acessibilidade, contraste, toque, textos cortados, rolagem lateral,
+  rotas sem teste e arquivos acima de 600 linhas em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# tests 63`, `# fail 0`), `VERDE — npm run e2e`
+  (`tudo certo`), `tudo verde`. Commit da entrega: `a68b15d`; o registro, o backlog, o diário, o placar, a proposta e
+  os atritos no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:40 — "Como foi o treino?" depois do check-in, e quem achou pesado demais no Painel
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta.

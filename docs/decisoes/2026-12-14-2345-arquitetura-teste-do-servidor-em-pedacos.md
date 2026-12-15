@@ -50,3 +50,11 @@ proposta anterior contornou com `--test-force-exit`) está copiado em `subirComB
 - Linhas do maior arquivo de teste do servidor (`test/servidor.test.js`): de **1010** para **800 ou menos** no passo 1,
   e **abaixo de 600** (o limite da `config.saude`) no fim dos 3 passos.
 - `saude.testes_servidor` fica em **56** (nenhum teste some na mudança: é a guarda).
+
+**Veredito (2026-12-15):** acertou — `test/servidor.test.js` foi de **1010** para **768** linhas no passo 1 (prometido:
+800 ou menos) e para **387** no fim dos 3 passos (prometido: abaixo de 600); hoje, com o teste de "quem vai" desta
+rodada, tem 466, e nenhum `.test.js` de `test/` passa de 271 fora ele. `saude.testes_servidor` não perdeu nenhum teste
+em nenhum passo (56 → 56 no passo 1, 60 → 60 nos passos 2 e 3; os de mais vieram de itens de produto entre os passos,
+e hoje são 63). Nenhum defeito voltou na área, e a rodada de "Como foi o treino?" e esta escreveram o teste do critério
+no arquivo da área (`servidor.test.js` = aluno) sem passar do teto. Ficou de fora (não era promessa): a `saude` do
+loop continua sem medir `test/` (atrito já registrado), então o número só se confere com `wc -l`.

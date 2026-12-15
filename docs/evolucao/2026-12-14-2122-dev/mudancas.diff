@@ -1,0 +1,129 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 94cb47d..d57c9d1 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,6 +9,7 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
++- [ ] (arquitetura) Um mapa dos alunos da demonstração, passo 1: `QUEM_ESCREVE` em `lib/demo.js` (cada aluno da demonstração → os momentos de `config.app.telas` e os testes do navegador que escrevem nele, ou "livre") e um teste em `test/demo.test.js` que lê `config.app.telas` e lista os alunos com mais de um momento que escreve, com momento que depende de outro, ou momento na `demo`. Serve: todas as tarefas (toda funcionalidade nova com print que escreve precisa de um aluno livre — armadilha 1). Pronto quando: o teste acusa os 5 conflitos de hoje (Marina/`2b`, Carlos/`2a`+`2f`, Diego/`2e`+`6a`, Bianca/`3a`+`6e`, aluno 7/`5a`→`6d`) como lista exata e cai se um momento novo escrever num aluno fora do mapa (conferido ao contrário), nenhum print muda e `loop verificar` verde (proposta `docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md`).
+ - [x] (2026-12-15, `948810f`; o e2e confere a 327px, em `test/e2e-atividades.js`, a trilha com a montanha e a corrida na praia com as ondas (desenhos diferentes) no personal e na aluna, o aulão com a árvore, relógio e pessoas em toda linha, e a ilustração da confirmação com texto alternativo vazio; as 6 conferências falham sem a entrega; o 11 → 9 do juiz cego se confere na próxima rodada de designer) (design) Um ícone por tipo de atividade, e ilustração na confirmação: nas Atividades extras, ícone escolhido pelo título (praia/corrida → ondas, trilha → montanha, parque/aulão → árvore, o resto → calendário), do mesmo conjunto de traço; ícones pequenos de relógio e de pessoas antes do dia/hora e dos confirmados; na confirmação "… marcada", a ilustração do tema. Serve: tarefa 3. Pronto quando: o e2e confere a 327px que a trilha e a corrida na praia têm ícones diferentes e que a confirmação tem uma imagem com texto alternativo vazio, e o juiz cego cai de 11 para 9 (proposta `docs/decisoes/2026-12-14-2400-design-icone-por-tipo-de-atividade.md`).
+ - [x] (2026-12-14, `a41a429`; os 10 testes das atividades do personal em `test/atividades.test.js` e os ajudantes em `test/ajuda.js`, `test/servidor.test.js` 1010 → 768 linhas, testes do servidor 56 → 56, e as linhas dos três arquivos juntas são as de antes mais só os cabeçalhos — nenhuma asserção mexida) (arquitetura) O teste do servidor em pedaços, passo 1: os testes das atividades do personal (hoje as linhas 795–1010 de `test/servidor.test.js`) vão pra `test/atividades.test.js`, com `subir`, `comChave` e `subirComBase` num `test/ajuda.js` só. Pronto quando: `saude.testes_servidor` continua 56, `test/servidor.test.js` cai de 1010 para 800 linhas ou menos, `loop verificar` verde e nenhuma asserção muda (só de lugar) (proposta `docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md`).
+ - [x] (2026-12-14, `f8ae684`; o teste do servidor devolve só os dias da própria aluna no mês corrente, no fuso do Brasil (22h de 30/11 ainda é novembro), com a letra e o total, e falha sem a entrega; o e2e marca presença a 327px e vê hoje com o B e o total de 5 → 6; também na demonstração do Pages. O teste achou que tirar um treino do plano apagava a letra do histórico: a presença agora guarda a letra, com teste) "Meus treinos do mês" na tela da aluna: os dias do mês em que ela marcou presença, cada um com a letra do treino feito (A, B, C), e quantos foram no mês ("7 treinos em dezembro") — o histórico que já está no banco (presença com o treino) e hoje não aparece em lugar nenhum. Serve: tarefas 1 e 2. Por quê: "perdi o acesso ao histórico de treinos" e "o aluno manter o histórico independentemente do professor" são reclamações de 2026 contra app do ramo (Reclame Aqui, MFIT Personal, jul/2026). Pronto quando: o teste do servidor devolve só os dias do próprio aluno no mês corrente (no fuso do Brasil), com a letra do treino e o total, e falha sem a entrega; o e2e marca presença a 327px e vê o dia de hoje com a letra do treino e o total que subiu um; também na demonstração do Pages.
+@@ -38,7 +39,7 @@ enquanto a visão do dono não vier.
+ ## Prioridade média
+ 
+ - [x] (2026-12-14, `690a791`; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+-- [ ] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
++- [~] A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+ - [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
+ - [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
+ 
+diff --git a/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md b/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md
+index f25e8f2..60effb4 100644
+--- a/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md
++++ b/docs/decisoes/2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md
+@@ -50,3 +50,11 @@ proposta anterior contornou com `--test-force-exit`) está copiado em `subirComB
+ - Linhas do maior arquivo de teste do servidor (`test/servidor.test.js`): de **1010** para **800 ou menos** no passo 1,
+   e **abaixo de 600** (o limite da `config.saude`) no fim dos 3 passos.
+ - `saude.testes_servidor` fica em **56** (nenhum teste some na mudança: é a guarda).
++
++**Veredito (2026-12-15):** acertou — `test/servidor.test.js` foi de **1010** para **768** linhas no passo 1 (prometido:
++800 ou menos) e para **387** no fim dos 3 passos (prometido: abaixo de 600); hoje, com o teste de "quem vai" desta
++rodada, tem 466, e nenhum `.test.js` de `test/` passa de 271 fora ele. `saude.testes_servidor` não perdeu nenhum teste
++em nenhum passo (56 → 56 no passo 1, 60 → 60 nos passos 2 e 3; os de mais vieram de itens de produto entre os passos,
++e hoje são 63). Nenhum defeito voltou na área, e a rodada de "Como foi o treino?" e esta escreveram o teste do critério
++no arquivo da área (`servidor.test.js` = aluno) sem passar do teto. Ficou de fora (não era promessa): a `saude` do
++loop continua sem medir `test/` (atrito já registrado), então o número só se confere com `wc -l`.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 0581779..750884d 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,20 +7,21 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 3 |
+-| propostas | 3 |
++| rodadas | 4 |
++| propostas | 4 |
+ | nada a propor | 0 |
+-| acertou | 2 |
++| acertou | 3 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+-| rodadas de entrega gastas | 1 |
++| rodadas de entrega gastas | 3 |
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+ | [A chave do personal num lugar só](2026-12-14-1132-arquitetura-chave-do-personal.md) | cópias da leitura da chave fora do `comum.js` · `saude.linhas_total` | 3 · 1467 | 0 · 1461 | acertou (prometeu 0 · 1461 ou menos) |
+ | [O `npm test` que termina quando um teste cai](2026-12-14-1600-arquitetura-npm-test-que-termina.md) | segundos do `npm test` com um teste vermelho | não termina (morto em 60 s e em 200 s) | 1,0 s, com `# fail 1` e o nome do teste | acertou (prometeu menos de 10 s) |
+-| [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | — | a julgar |
++| [O teste do servidor em pedaços, um arquivo por área](2026-12-14-2345-arquitetura-teste-do-servidor-em-pedacos.md) | linhas do `test/servidor.test.js` · `saude.testes_servidor` | 1010 · 56 | 387 · 60 (nenhum perdido; 466 · 63 com os testes de produto de depois) | acertou (prometeu 800 ou menos no passo 1 e menos de 600 no fim, com os testes iguais) |
++| [Um mapa dos alunos da demonstração, um aluno por momento que escreve](2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) | alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro | 5 | — | a julgar |
+ 
+ ## Designer
+ 
+diff --git a/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md b/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md
+@@ -0,0 +1,56 @@
++# Proposta de arquitetura: um mapa dos alunos da demonstração, um aluno por momento que escreve
++
++**Papel:** Arquiteto, como apoio da rodada `dev` de "quem vai na atividade extra" (2026-12-15). É a única proposta
++desta rodada.
++
++## O sinal, com números
++
++**Armadilha repetida.** A armadilha 1 do `CLAUDE.md` diz: os prints de `config.app.telas` rodam todos num servidor
++só, em ordem, e "momento que escreve usa um aluno próprio da demonstração, nunca a `demo`". Duas rodadas seguidas
++registraram atrito por falta de um mapa de quem está livre (a de "Como foi o treino?" leu o e2e, a demonstração
++estática, os testes e todos os momentos pra achar o Pedro). Lendo os 22 itens de `config.app.telas` hoje:
++
++| aluno da demonstração | momentos que escrevem nele | o problema |
++|---|---|---|
++| Marina (`demo`, aluno 1) | `2b-plano-vou-corrida` ("Vou" na corrida) | escreve na aluna das telas principais: depois dele, `2c` (Pedro), `5-personal` e `7-atividades` contam a Marina na corrida — a armadilha 1 já quebrada |
++| Carlos (`carlos-demo`) | `2a-plano-treinei`, `2f-plano-como-foi` | o `2f` só funciona depois do `2a` (precisa da presença de hoje) |
++| Diego (`diego-demo`, aluno 6) | `2e-plano-carga-anotada`, `6a-plano-salvo` | dois momentos no mesmo aluno |
++| Bianca (`bianca-demo`, aluno 5) | `3a-ranking-checkin`, `6e-link-novo` | o `6e` troca a chave dela: um momento depois dele com `/a/bianca-demo` cai em silêncio |
++| aluno 7 (a Rafaela) | `6d-copiar-plano` | só existe depois do `5a-personal-cadastrou` |
++
++**5 alunos** com mais de um momento que escreve, ou com momento que depende de outro. Nenhum teste acusa: tirar ou
++mover o `2a` ou o `5a` quebra o print seguinte pelo prazo do `esperar`, e nada diz qual aluno a próxima
++funcionalidade pode usar.
++
++## As opções
++
++1. **Deixar como está**, com a armadilha no `CLAUDE.md`. Cada rodada nova relê tudo, e a `2b` já mostra que a regra
++   escrita não segura.
++2. **Um mapa em `lib/demo.js` e um teste que confere o mapa contra `config.app.telas`**: cada aluno da demonstração
++   diz quem escreve nele (momento de print ou "ninguém — livre"); `test/demo.test.js` lê os momentos que escrevem
++   (os que têm `tocar`/`preencher` num botão que grava) e acusa momento fora do mapa, dois momentos no mesmo aluno, ou
++   momento na `demo`. O momento que precisa de estado (presença de hoje) ganha um aluno semeado já com ele.
++3. **Um passo de preparo por momento na captura** (`loop/captura.js`). É mudar o motor, que não é deste projeto:
++   fica como atrito.
++
++**Recomendada: a 2.**
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** O mapa em `lib/demo.js` (`QUEM_ESCREVE`: aluno → momentos e testes do navegador que escrevem nele)
++   e o teste em `test/demo.test.js` que lê `config.app.telas` e lista os alunos com conflito. Neste passo o teste
++   guarda a lista de hoje, exata (os 5 de cima), pra nenhum conflito novo entrar calado; nenhum print muda.
++2. **(arquitetura)** Alunos da demonstração a mais, um por momento que escreve, semeados no estado de que o momento
++   precisa (ex.: um já com a presença de hoje pro `2f`; um cadastrado pro `6d`), e os momentos `2b`, `2f`, `6a`/`2e`,
++   `6e` e `6d` passam pra eles. As conferências que contam a turma ("Seus alunos (6)", o ranking) mudam junto com os
++   dados semeados, cada uma com o número novo escrito — nenhuma afrouxada (de "6" pra "≥ 6", por exemplo, não vale).
++   O teste do passo 1 passa a exigir a lista vazia.
++3. **(arquitetura)** A armadilha 1 do `CLAUDE.md` passa a apontar pro mapa ("use um aluno marcado livre no
++   `QUEM_ESCREVE`"), e o papel `dev` do projeto não precisa mais ler os momentos um a um.
++
++## O número que vai mudar
++
++- Alunos da demonstração com mais de um momento de print que escreve, ou com momento que depende de outro: de **5**
++  para **5** no passo 1 (só passa a ser medido por teste) e para **0** no passo 2.
++- Momentos de print que escrevem na `demo` (a aluna das telas principais): de **1** (`2b`) para **0** no passo 2.
++- `saude.testes_servidor`: sobe **1** no passo 1 (o teste do mapa); nenhum outro muda.

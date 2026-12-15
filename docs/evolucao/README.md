@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:22 — Dev + Arquiteto: Quem vai na atividade extra: o primeiro nome e a inicial, pra turma
+
+Commit `a68b15d (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- A aluna via só "3 confirmados" na corrida na praia, sem saber quem da turma vai
+- Arquiteto: o teste do servidor em pedaços acertou (1010 → 387 linhas, nenhum teste perdido); proposta nova: um mapa dos alunos da demonstração, porque 5 alunos têm mais de um momento de print que escreve ou momento que depende de outro (a 2b escreve na Marina, das telas principais)
+
+**Implementado**
+
+- A rota do aluno devolve quem_vai (os outros confirmados, "Pedro L."), nunca quem não vai; a tela diz "3 confirmados: Carlos M., Júlia R. e Pedro L.", com você primeiro e até 5 nomes
+- Teste do servidor e conferências do e2e a 327px e na demonstração estática, que falham sem a entrega
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → desça até Atividades extras: a corrida na praia diz quem vai; toque em Vou e vira "4 confirmados: você, Carlos M., Júlia R. e Pedro L."
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2643 linhas · maior arquivo public/plano.js (283) · 63 testes do servidor · 220 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +72 −6 em 4 arquivo(s) ([o que mudou](2026-12-14-2122-dev/mudancas.diff))
+
+<img src="2026-12-14-2122-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-2122-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-2122-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-2122-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2122-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 21:14 — Dev + Teste: "Como foi o treino?" depois do check-in, e quem achou pesado demais no Painel
 
 Commit `70f787c (a rodada sobe no commit seguinte)`
