@@ -749,6 +749,30 @@
    "apoio": "arquiteto",
    "item": "A atividade extra mostra o primeiro nome de quem vai",
    "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:16:21.202Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio os papéis e rodo loop verificar pra ver se a main está verde",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:16:52.710Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a atividade extra mostra o primeiro nome e a inicial de quem vai, pra aluna da turma",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:21:02.696Z",
+   "tipo": "passo",
+   "texto": "Arquiteto: julgo o teste do servidor em pedaços e escrevo a proposta do mapa dos alunos da demonstração",
+   "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:21:38.138Z",
+   "tipo": "passo",
+   "texto": "Passo 3: loop verificar, registrar, portão, demo, diário e commit",
+   "rodada": 18
   }
  ],
  "anteriores": [
@@ -769,5 +793,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:16:02.563Z"
+ "atualizado": "2026-12-15T00:21:38.138Z"
 }
