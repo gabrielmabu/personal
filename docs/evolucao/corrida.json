@@ -783,6 +783,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 167725,
    "rodada": 18
+  },
+  {
+   "hora": "2026-12-15T00:24:07.201Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "(arquitetura) Um mapa dos alunos da demonstração, passo 1",
+   "rodada": 19
   }
  ],
  "anteriores": [
@@ -803,5 +811,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:24:02.081Z"
+ "atualizado": "2026-12-15T00:24:07.201Z"
 }
