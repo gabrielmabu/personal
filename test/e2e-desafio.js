@@ -71,4 +71,19 @@ async function conferirDesafioNoPainel(p, tela, marcaramHoje) {
   conferir(`${tela}: o desafio fica no resumo do alto, logo abaixo de quantos alunos e antes da lista`, r.noResumo);
 }
 
-module.exports = { conferirDesafio, conferirDesafioNoPainel, esperadoDaDemo };
+// No Plano de treinos, depois do check-in (backlog: "Desafio do mês, pedaço 4"): a frase inteira com a soma que já
+// inclui a presença de hoje, dentro do cartão da presença, a 327px.
+async function conferirDesafioNoPlano(p, tela, chave, marcaramHoje) {
+  const e = esperadoDaDemo(chave, marcaramHoje);
+  const nome = new Date(hoje() + "T12:00:00Z").toLocaleString("pt-BR", { month: "long", timeZone: "UTC" });
+  const esperada = `Sua presença de hoje levou a turma a ${e.presencas} de ${e.meta} no desafio de ${nome}.`;
+  const r = await p.evaluate(() => {
+    const el = document.getElementById("desafio-hoje"), c = el?.getBoundingClientRect(), cartao = document.getElementById("presenca")?.getBoundingClientRect();
+    return { frase: el?.textContent.trim(), inteira: !!el && el.scrollWidth <= el.clientWidth + 1 && c.left >= 0 && c.right <= innerWidth,
+      noCartao: !!c && !!cartao && c.top >= cartao.top && c.bottom <= cartao.bottom, largura: document.documentElement.scrollWidth };
+  });
+  conferir(`${tela}: depois do check-in, o cartão diz "${esperada}" (na tela: "${r.frase}")`, r.frase === esperada);
+  conferir(`${tela}: a frase do desafio cabe inteira a ${LARGURA}px, dentro do cartão da presença, sem rolar de lado (largura ${r.largura})`, r.inteira && r.noCartao && r.largura <= LARGURA);
+}
+
+module.exports = { conferirDesafio, conferirDesafioNoPainel, conferirDesafioNoPlano, esperadoDaDemo };

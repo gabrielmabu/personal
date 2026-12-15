@@ -7,9 +7,9 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 14 |
+| rodadas | 15 |
 | propostas | 8 |
-| nada a propor | 6 |
+| nada a propor | 7 |
 | acertou | 8 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |

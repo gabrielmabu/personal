@@ -219,3 +219,23 @@ test("meta do mês: a escolhida vale só no mês dela, no fuso do Brasil; o mês
   assert.deepEqual(s.db.prepare("SELECT mes, presencas FROM metas ORDER BY mes").all().map((m) => ({ ...m })), [{ mes: "2026-03", presencas: 150 }, { mes: "2026-04", presencas: 40 }]);
   await s.fechar();
 });
+
+// "Desafio do mês, pedaço 4": no Plano de treinos, depois do check-in, a aluna vê quanto a presença dela ajudou. Vem
+// no plano (GET /api/aluno/:chave, campo desafio_hoje), só com a presença de hoje marcada, com a soma que já inclui ela.
+test("desafio do mês no Plano: depois do check-in, a frase diz a que soma a presença de hoje levou a turma", async (t) => {
+  const plano = (s, chave) => fetch(`${s.base}/api/aluno/${chave}`).then((r) => r.json());
+  const s = await subirComBase({ db: turmaPequena(), demo: false, agora: () => Date.parse("2026-03-25T15:00:00Z") });
+  t.after(() => s.fechar());
+  // sem presença hoje, nada da frase
+  assert.equal((await plano(s, "beto")).desafio_hoje, null);
+  const antes = (await desafio(s, "beto")).presencas;
+  await checkin(s, "beto");
+  const d = (await plano(s, "beto")).desafio_hoje;
+  assert.deepEqual([d.presencas, d.meta], [antes + 1, 16]);
+  assert.equal(d.frase, `Sua presença de hoje levou a turma a ${antes + 1} de 16 no desafio de março.`);
+  // a soma é a mesma do ranking
+  assert.equal(d.presencas, (await desafio(s, "beto")).presencas);
+  // desfeita a presença, a frase sai
+  await fetch(`${s.base}/api/aluno/beto/checkin/desfazer`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+  assert.equal((await plano(s, "beto")).desafio_hoje, null);
+});

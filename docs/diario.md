@@ -2,6 +2,22 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 13:11 — Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma; arquiteto: o vigia e o legacy-scan
+
+- **O que entrou:** no cartão verde da presença, depois de "Treinei hoje", a frase "Sua presença de hoje levou a turma
+  a 34 de 88 no desafio de dezembro." no lugar de "Ela já conta no ranking da turma." (que volta se não houver desafio).
+  A soma já inclui a presença de hoje e é a mesma do ranking; desfeita a presença, a frase sai.
+- **Como:** `plano()` em `lib/turma.js` devolve `desafio_hoje` (só com a presença de hoje) pela mesma `somaDoDesafio`;
+  `public/aluno.js` mostra a frase. Servidor e demonstração estática usam as mesmas funções.
+- **Guia web:** `accessibility` (Modern Web Guidance, passo novo do papel dev). Ela pede uma região viva central por
+  página; o `<main>` já é ela, então a frase entra como texto, sem outra `role="status"`.
+- **Apoio (arquiteto, chamado pelo vigia):** as 2 corridas caídas fizeram 20 e 21 rodadas (~5 mi de tokens cada) antes
+  de o teto ser contado pelo diário da corrida; hoje `ciclo.max_rodadas_por_corrida` é 3 e o `loop proxima` conta.
+  `legacy-scan` da guia web em `public/` e `demo/` (18 arquivos): 0 achados (cobre ~20% da guia). Nada a propor.
+- **Pra ver:** `/a/demo` → "Treinei hoje" → a frase no cartão verde.
+- **Prova:** `node loop/cli.js verificar` → `tudo verde` (npm test `# fail 0`, e2e `tudo certo`, com a frase conferida
+  a 327px no servidor e no Pages); portão PASSA (testes do servidor 98 → 99, conferências 328 → 330).
+
 ## 2026-12-15 11:31 — Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel; teste: a virada do mês e a meta inválida
 
 - **O que entrou:** no Painel do personal, depois da lista, o cartão "Desafio de dezembro" diz "Meta de dezembro: 88

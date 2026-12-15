@@ -14,7 +14,7 @@ const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require(".
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
-const { conferirDesafio, conferirDesafioNoPainel } = require("./e2e-desafio");
+const { conferirDesafio, conferirDesafioNoPainel, conferirDesafioNoPlano } = require("./e2e-desafio");
 const { conferirMudarAMeta } = require("./e2e-meta");
 
 const PREFIXO = "/personal";
@@ -84,6 +84,7 @@ async function conferirDemoEstatica({ browser }) {
     conferir("demonstração estática: \"Não treinei hoje, desfazer\" tira a presença de hoje", (await p.locator("#presenca.feito").count()) === 0 && (await p.locator("#treinei").count()) === 1);
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
+    await conferirDesafioNoPlano(p, "demonstração estática: plano", "demo", ["demo"]);
     // a carga usada, sem servidor: o supino mostra a última (14 kg cada); a Marina anota 16 kg cada hoje
     conferir("demonstração estática: o supino mostra a última carga que a Marina usou", (await texto('[data-exercicio="0"] [data-ultima]')).startsWith("Você usou 14 kg cada em "));
     await p.tap('[data-exercicio="0"] [data-anotar]');

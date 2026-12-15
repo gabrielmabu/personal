@@ -30,7 +30,7 @@ function cartaoPresenca() {
     return `<section class="cartao feito" id="presenca" aria-label="Presença de hoje">
       ${ilustracao("checkin", "pequena")}
       <p class="etiqueta">${icone("check")} Presença de hoje marcada${qual}</p>
-      <p>Ela já conta no ranking da turma.</p>
+      <p id="desafio-hoje">${dados.desafio_hoje ? esc(dados.desafio_hoje.frase) : "Ela já conta no ranking da turma."}</p>
       <a class="link" href="/a/${encodeURIComponent(chave)}/ranking">Ver minha posição ${icone("seta")}</a>
       ${blocoComoFoi()}
       <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>

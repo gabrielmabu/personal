@@ -250,7 +250,15 @@ function plano(db, aluno, agora) {
     sugerido = checkinHoje ? ck.letra : treinos[(i + 1) % treinos.length].letra;
   }
   const esforcoHoje = checkinHoje ? db.prepare("SELECT esforco FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, dia)?.esforco ?? null : null;
-  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, esforco_hoje: esforcoHoje, sugerido, treinos, mes: doMes(db, aluno, dia) };
+  return { aluno: { nome: aluno.nome, primeiro_nome: aluno.nome.split(/\s+/)[0] }, hoje: dia, checkin_hoje: checkinHoje, esforco_hoje: esforcoHoje, sugerido, treinos, mes: doMes(db, aluno, dia),
+    desafio_hoje: checkinHoje ? desafioHoje(db, dia) : null };
+}
+
+// Depois do check-in, no Plano: a que soma a presença de hoje levou a turma no desafio do mês (a soma já inclui ela,
+// e é a mesma do ranking). Só com a presença de hoje marcada: sem ela, o plano vem sem a frase.
+function desafioHoje(db, dia) {
+  const { presencas, meta, mes } = somaDoDesafio(db, dia).total;
+  return { presencas, meta, frase: `Sua presença de hoje levou a turma a ${presencas} de ${meta} no desafio de ${mes}.` };
 }
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];

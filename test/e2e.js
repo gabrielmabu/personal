@@ -16,7 +16,7 @@ const { conferirQuemFoi } = require("./e2e-quem-foi");
 const { conferirInstalarNoServidor } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
-const { conferirDesafio } = require("./e2e-desafio");
+const { conferirDesafio, conferirDesafioNoPlano } = require("./e2e-desafio");
 const { conferirMudarAMeta } = require("./e2e-meta");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
@@ -130,6 +130,8 @@ async function subir() {
     conferir("meu mês: o leitor de tela ouve o dia de hoje por extenso", (await texto(p, "#meu-mes .so-leitor li:last-child").catch(() => "")).endsWith("(hoje): Treino B"));
     await regua(p, "plano com os treinos do mês");
     await ilustracao(p, "#presenca", "plano depois do check-in");
+    // quanto a presença de hoje ajudou a turma no desafio do mês (test/e2e-desafio.js)
+    await conferirDesafioNoPlano(p, "plano", "demo", ["demo"]);
 
     // 4. confirmar a corrida na praia
     const corrida = p.locator("[data-atividade]", { hasText: "Corrida na praia" });

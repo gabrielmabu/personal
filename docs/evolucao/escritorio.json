@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T14:31:17.845Z",
+  "atualizado": "2026-12-15T16:11:43.329Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 50,
+      "rodadas": 51,
       "pastas": [
+        "2026-12-15-1311-dev",
         "2026-12-15-1130-dev",
         "2026-12-15-0752-dev",
         "2026-12-15-0742-dev",
@@ -73,9 +74,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel",
-        "data": "2026-12-15T14:30:50.057Z",
-        "pasta": "2026-12-15-1130-dev",
+        "titulo": "Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma",
+        "data": "2026-12-15T16:11:15.889Z",
+        "pasta": "2026-12-15-1311-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -135,8 +136,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 14,
+      "rodadas": 15,
       "pastas": [
+        "2026-12-15-1311-dev",
         "2026-12-15-0752-dev",
         "2026-12-15-0736-dev",
         "2026-12-15-0716-dev",
@@ -153,15 +155,15 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Um botão cheio só ao corrigir o nome: o teste do formulário aberto e os prints de página inteira",
-        "data": "2026-12-15T10:52:50.891Z",
-        "pasta": "2026-12-15-0752-dev",
+        "titulo": "Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma",
+        "data": "2026-12-15T16:11:15.889Z",
+        "pasta": "2026-12-15-1311-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 14,
+        "rodadas": 15,
         "propostas": 8,
-        "nada_a_propor": 6,
+        "nada_a_propor": 7,
         "acertou": 8,
         "em_parte": 0,
         "nao_mexeu": 0,

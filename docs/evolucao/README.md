@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 13:11 — Dev + Arquiteto: Desafio do mês, pedaço 4: depois do check-in, o Plano diz a que soma a presença de hoje levou a turma
+
+Commit `987321c (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Arquiteto: o vigia acusou 2 corridas caídas — as duas fizeram 20 e 21 rodadas (~5 mi de tokens cada) num motor antes do teto contado pelo diário; hoje o teto de 3 está na config e o motor conta, nada a propor
+- Arquiteto: guia web legacy-scan em public/ e demo/ (18 arquivos): 0 achados (cobre ~20% da guia)
+
+**Implementado**
+
+- No cartão da presença, depois de Treinei hoje: Sua presença de hoje levou a turma a 34 de 88 no desafio de dezembro.
+- Guia web: accessibility (a frase entra no main, que já é a região viva; nenhuma região nova)
+
+**Pra ver no app:** /a/demo → Treinei hoje → a frase no cartão verde
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3288 linhas · maior arquivo public/plano.js (366) · 99 testes do servidor · 330 conferências no navegador · 23 rotas (0 sem teste aparente)
+
+**Código:** +54 −8 em 8 arquivo(s) ([o que mudou](2026-12-15-1311-dev/mudancas.diff))
+
+<img src="2026-12-15-1311-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-15-1311-dev/2f-plano-como-foi.jpg" width="160" alt="Plano de treinos — depois de responder Como foi o treino?"> <img src="2026-12-15-1311-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-1311-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 11:30 — Dev + Teste: Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel
 
 Commit `70d72eb (a rodada sobe no commit seguinte)`
