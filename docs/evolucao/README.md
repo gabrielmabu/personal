@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 06:37 — Dev + Arquiteto: No Plano de treinos, o status de hoje é o título
+
+Commit `8c86ec6 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego reprova o Plano de treinos em toda medida por 'a informação principal é a maior coisa da tela': a maior era 'Oi, Marina'
+- Arquiteto: a tabela de rotas só acertou (21 → 0 rotas e 6 → 0 frases escritas duas vezes); o /plano/copiar ainda aceita 64kb no servidor e 10kb na demonstração (1 rota de 21 responde diferente) — proposta nova
+
+**Implementado**
+
+- O título grande do alto do Plano vira o status de hoje ('Hoje é dia do Treino B', ou 'Treino de hoje feito' depois da presença) e 'Oi, Marina' desce pra uma linha pequena acima
+- o e2e confere a 327px que o título tem a maior fonte da tela (28px contra 22px) e a saudação é menor (16px)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo → o título do alto é 'Hoje é dia do Treino B', com 'Oi, Marina' pequeno em cima; toque em 'Treinei hoje' e ele vira 'Treino de hoje feito'
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3052 linhas · maior arquivo public/plano.js (321) · 84 testes do servidor · 279 conferências no navegador · 21 rotas (0 sem teste aparente)
+
+**Código:** +89 −17 em 9 arquivo(s) ([o que mudou](2026-12-15-0637-dev/mudancas.diff))
+
+<img src="2026-12-15-0637-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-15-0637-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-15-0637-dev/2f-plano-como-foi.jpg" width="160" alt="Plano de treinos — depois de responder Como foi o treino?"> <img src="2026-12-15-0637-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-15-0637-dev/2e-plano-carga-anotada.jpg" width="160" alt="Plano de treinos — depois de anotar a carga de hoje"> <img src="2026-12-15-0637-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-15-0637-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-15-0637-dev/2g-plano-sem-rede.jpg" width="160" alt="Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0637-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0637-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 06:18 — Dev + Designer: Uma tabela de rotas só, pro servidor e pra demonstração
 
 Commit `7fa3426 (a rodada sobe no commit seguinte)`

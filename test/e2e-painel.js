@@ -65,7 +65,7 @@ async function conferirPainelEPlano(browser, base) {
   await regua(r, "painel depois de cadastrar");
   await r.goto(link);
   await r.waitForSelector("#conteudo:not([hidden])");
-  conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
+  conferir("o link novo abre a tela da aluna nova", (await texto(r, "#saudacao")) === "Oi, Rafaela");
   conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
   conferir("meu mês: a aluna nova, sem nenhuma presença, lê uma frase inteira e nenhum dia treinado", /^Nenhum treino em \S+ ainda\. Quando você marcar presença, o dia aparece aqui com a letra do treino\.$/.test(await texto(r, "#total-mes")) && (await r.locator("#meu-mes li.treinou").count()) === 0 && (await r.locator("#meu-mes .so-leitor").count()) === 0);
   await regua(r, "aluna nova");

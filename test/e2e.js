@@ -46,8 +46,16 @@ async function subir() {
 
     // 2. o plano de treinos: o treino do dia já vem escolhido, e dá pra trocar
     await p.waitForSelector("#conteudo:not([hidden])");
-    conferir("plano: cumprimenta a aluna pelo nome", (await texto(p, "h1")) === "Oi, Marina");
-    conferir("plano: diz qual é o treino de hoje", (await texto(p, "#conteudo")).includes("Hoje é dia do Treino B"));
+    conferir("plano: cumprimenta a aluna pelo nome, numa linha acima do título", (await texto(p, "#saudacao")) === "Oi, Marina");
+    conferir("plano: o título é o status de hoje, o treino do dia", (await texto(p, "h1")) === "Hoje é dia do Treino B");
+    // a informação principal é a maior coisa da tela (a 327px): o status de hoje tem a maior fonte, e a saudação é menor
+    const fontes = await p.evaluate(() => {
+      const px = (el) => parseFloat(getComputedStyle(el).fontSize);
+      const visiveis = [...document.querySelectorAll("body *")].filter((el) => el.offsetParent !== null && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+      const h1 = document.querySelector("h1");
+      return { h1: px(h1), saudacao: px(document.getElementById("saudacao")), maior: Math.max(...visiveis.filter((el) => el !== h1).map(px)), largura: innerWidth };
+    });
+    conferir(`plano: a 327px, o status de hoje tem a maior fonte da tela (${fontes.h1}px; a maior fora dele, ${fontes.maior}px) e a saudação é menor (${fontes.saudacao}px)`, fontes.largura === 327 && fontes.h1 > fontes.maior && fontes.saudacao < fontes.h1);
     conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
     await regua(p, "plano de treinos");
     conferir("plano: os números dos exercícios são cinza, não laranja", !(await algumLaranja(p, ".exercicios .num")));
@@ -111,6 +119,7 @@ async function subir() {
     await p.tap("#treinei");
     await p.waitForSelector("#presenca.feito");
     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
+    conferir("plano: depois do toque, o título do alto diz que o treino de hoje está feito", (await texto(p, "h1")) === "Treino de hoje feito" && (await texto(p, "#saudacao")) === "Oi, Marina");
     const depoisDoMes = await totalDoMes();
     conferir(`meu mês: depois do check-in, hoje aparece com a letra B e o total sobe um (${antesDoMes.n} → ${depoisDoMes.n})`, (await hojeNoMes.locator(".letra").innerText()) === "B" && depoisDoMes.n === antesDoMes.n + 1 && depoisDoMes.mes === antesDoMes.mes);
     conferir("meu mês: o leitor de tela ouve o dia de hoje por extenso", (await texto(p, "#meu-mes .so-leitor li:last-child").catch(() => "")).endsWith("(hoje): Treino B"));
@@ -285,7 +294,7 @@ async function subir() {
     conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
     await g.tap("#abrir-link-novo");
     await g.waitForSelector("#conteudo:not([hidden])");
-    conferir("link novo: abre a tela do Lucas", (await texto(g, "h1")) === "Oi, Lucas" && g.url() === linkNovo);
+    conferir("link novo: abre a tela do Lucas", (await texto(g, "#saudacao")) === "Oi, Lucas" && g.url() === linkNovo);
     await g.goto(linkVelho);
     await g.waitForSelector("#conteudo:not([hidden])");
     conferir("link novo: o link antigo não abre mais e diz o que fazer", (await texto(g, "#conteudo")).includes("Peça ao seu personal o link de novo."));

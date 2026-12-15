@@ -7,10 +7,10 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 9 |
-| propostas | 7 |
+| rodadas | 10 |
+| propostas | 8 |
 | nada a propor | 2 |
-| acertou | 6 |
+| acertou | 7 |
 | cumpriu em parte | 0 |
 | não mexeu | 0 |
 | piorou | 0 |
@@ -26,7 +26,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | 376 · 819 (e 821 com as 2 conferências desta rodada; maior `test/e2e*.js`: 376) | acertou (prometeu 600 ou menos · 819) |
 | (rodada 2026-12-15-0210-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/atividades.js` com 318, 0 rotas sem teste em 20, 74 testes do servidor); a oscilação do juiz cego (11 → 4 → 11) é leitura do juiz e momentos novos de print entrando no pacote, não código | — | — | — | nada a propor |
 | [A turma de agora num lugar só](2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md) | lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`) | 9 | 0 (e 0 depois de "Tirar da turma", que não mexeu em nenhuma leitura) | acertou (prometeu 0) |
-| [Uma tabela de rotas só](2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md) | rotas da API declaradas em `server.js` e em `demo/api.js` · frases de erro da borda nos dois | 21 · 6 | — | (a julgar) |
+| [Uma tabela de rotas só](2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md) | rotas da API declaradas em `server.js` e em `demo/api.js` · frases de erro da borda nos dois | 21 · 6 | 0 · 0 (`server.js` 100 → 53 linhas; `saude.rotas_api` 21, 0 sem teste) | acertou (prometeu 0 · 0) |
+| [O teto do corpo igual nos dois](2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md) | rotas com teto do corpo diferente no servidor e na demonstração | 1 (`/plano/copiar`: 64kb · 10kb) | — | (a julgar) |
 
 ## Designer
 

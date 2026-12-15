@@ -164,13 +164,22 @@ function blocoAtividades() {
   </section>`;
 }
 
-function desenhar() {
+// o alto da tela: o status de hoje é o título (a maior letra da tela); a saudação é uma linha pequena acima dele
+function topoDeHoje() {
   const t = dados.treinos.find((x) => x.letra === dados.sugerido);
+  const [titulo, linha] = dados.checkin_hoje ? ["Treino de hoje feito", "Bom descanso!"]
+    : t ? [`Hoje é dia do Treino ${esc(t.letra)}`, `${esc(t.nome)}.`]
+    : ["Bom treino!", ""];
+  return `<div class="topo-hoje">
+      <p class="saudacao" id="saudacao">Oi, ${esc(dados.aluno.primeiro_nome)}</p>
+      <h1>${titulo}</h1>
+      ${linha ? `<p class="suave">${linha}</p>` : ""}
+    </div>`;
+}
+
+function desenhar() {
   document.getElementById("conteudo").innerHTML = `
-    <div>
-      <h1>Oi, ${esc(dados.aluno.primeiro_nome)}</h1>
-      <p class="suave">${dados.checkin_hoje ? "Treino de hoje feito. Bom descanso!" : t ? `Hoje é dia do Treino ${esc(t.letra)}: ${esc(t.nome)}.` : "Bom treino!"}</p>
-    </div>
+    ${topoDeHoje()}
     ${cartaoPresenca()}
     ${blocoTreino()}
     ${blocoMes()}

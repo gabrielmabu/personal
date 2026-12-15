@@ -18,6 +18,7 @@ h3 { font-size: 16px; }
 h1, h2 { overflow-wrap: anywhere; }
 main > div { min-width: 0; overflow-wrap: anywhere; }
 .suave { color: var(--suave); font-size: 14px; }
+.saudacao { font-size: 16px; font-weight: 600; color: var(--suave); overflow-wrap: anywhere; }
 .icone { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .topo { background: var(--marca); color: #fff; }

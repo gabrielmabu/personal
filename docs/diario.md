@@ -2,6 +2,42 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 09:45 — No Plano de treinos, o status de hoje é o título
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design
+  `docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`). No alto do Plano de treinos, o título grande
+  (`h1`, 28px) agora é o status de hoje: **"Hoje é dia do Treino B"** (com o nome do treino embaixo, "Peito, costas e
+  ombros."), **"Treino de hoje feito"** (com "Bom descanso!") depois de marcar a presença, ou "Bom treino!" sem plano.
+  **"Oi, Marina"** desceu pra uma linha pequena (16px, cinza) acima do título (`topoDeHoje()` em `public/aluno.js`,
+  `.saudacao` em `public/estilo.css`). Depois da presença o título é "Treino de hoje feito" e não "Presença de hoje
+  marcada", como o item sugeria: o cartão logo abaixo já diz "Presença de hoje marcada (Treino B)" e o título
+  repetiria a mesma frase.
+- **Testes:** o e2e (`test/e2e.js`) confere a 327px que o status tem a maior fonte da tela (28px; a maior fora dele,
+  22px, a marca do topo) e que a saudação é menor (16px), e que depois de "Treinei hoje" o título vira "Treino de hoje
+  feito" com a saudação em cima (277 → 279 conferências). **Troca de texto esperado, não afrouxamento:** os 5 testes
+  que conferiam `h1 === "Oi, <nome>"` (`test/e2e.js` Marina e Lucas, `test/e2e-painel.js` Rafaela,
+  `test/demo-estatica.js` Marina, Rafaela e Júlia) passam a conferir o mesmo texto exato no `#saudacao`, e o da Marina
+  confere também o `h1` exato "Hoje é dia do Treino B" (antes só "contém" no `#conteudo`). Conferido ao contrário:
+  com `public/aluno.js` e `public/estilo.css` de antes, o `npm run e2e` cai (`FALHOU`).
+- **Apoio (arquiteto):** julgou "uma tabela de rotas só" — **acertou**: rotas declaradas em `server.js` e em
+  `demo/api.js` 21 → 0, frases de erro da borda escritas nos dois 6 → 0 (cada uma só em `lib/rotas.js`), `server.js`
+  100 → 53 linhas, `saude.rotas_api` 21 e 0 sem teste; nenhum defeito na área. **Proposta nova:** o teto do corpo
+  igual nos dois (`docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md`) — medido nesta
+  rodada, um corpo de 20kb no `POST …/plano/copiar` dá **200 no servidor e 413 na demonstração** (o `app.use` do teto
+  de 64kb do `/plano` casa o começo do caminho); rotas com teto diferente nos dois **1 → 0**. Virou o item
+  `(arquitetura)` logo abaixo deste na Prioridade alta. Placar: arquiteto 10 rodadas, 8 propostas, 7 acertos.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo → o título do alto é "Hoje é dia do Treino B", com
+  "Oi, Marina" pequeno em cima; toque em "Treinei hoje" e ele vira "Treino de hoje feito".
+- **Portão:** `PASSA — 2026-12-15-0637-dev: nada piorou em relação a 2026-12-15-0618-dev` (acessibilidade, contraste,
+  toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de 600 linhas em 0; testes do servidor 84;
+  conferências no navegador 277 → 279; rotas 21).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`), `tudo verde`.
+  Uma das execuções do `verificar` deu `1 conferência(s) falharam` sem dizer qual; as 9 seguintes (`verificar` e
+  `npm run e2e`) deram verde — virou atrito do loop. `npm run demo` refeito (`docs/app`, 36 páginas). Medido em 327px
+  (prints `2-plano` e `2a-plano-treinei`). Commit desta entrada.
+- **Atritos novos do loop:** 2 (o `verificar` vermelho que não diz qual conferência caiu; o item de design cujo título
+  repete o cartão de baixo).
+
 ## 2026-12-15 09:30 — Uma tabela de rotas só + décima medida do juiz cego
 
 - **O que entrou:** `lib/rotas.js` guarda as 21 rotas da API, quem pode chamar cada uma e as 6 frases de erro; o

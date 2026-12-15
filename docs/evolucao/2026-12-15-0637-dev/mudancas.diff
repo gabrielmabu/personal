@@ -1,0 +1,234 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 139bf19..3457ae1 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -9,7 +9,8 @@ enquanto a visão do dono não vier.
+ 
+ ## Prioridade alta
+ 
+-- [ ] (design) No Plano de treinos, o status de hoje é o título: o título grande do cartão do alto vira "Hoje é dia de Treino B" (ou "Presença de hoje marcada") e "Oi, Marina" desce pra uma linha pequena acima. Serve: tarefa 1. Pronto quando: o e2e confere a 327px que o status tem a maior fonte da tela e a saudação é menor, e o juiz cego cai de 9 para 8 (proposta `docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`).
++- [~] (design) No Plano de treinos, o status de hoje é o título: o título grande do cartão do alto vira "Hoje é dia de Treino B" (ou "Presença de hoje marcada") e "Oi, Marina" desce pra uma linha pequena acima. Serve: tarefa 1. Pronto quando: o e2e confere a 327px que o status tem a maior fonte da tela e a saudação é menor, e o juiz cego cai de 9 para 8 (proposta `docs/decisoes/2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md`).
++- [ ] (arquitetura) O teto do corpo de cada rota igual no servidor e na demonstração (proposta `docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md`): no `server.js`, o teto próprio de uma rota (5º campo da `ROTAS`) vale só pra ela, não pra quem começa com o caminho dela — hoje o `POST …/plano/copiar` aceita 64kb no servidor e 10kb na demonstração. Serve: a demonstração do Pages igual ao app por construção. Pronto quando: um teste em `test/demo.test.js` manda a cada rota `POST` da tabela um corpo logo acima e logo abaixo do teto dela e confere o mesmo código e a mesma frase no servidor e na demonstração (cai com o servidor de hoje: 200 contra 413 no `/plano/copiar`); rotas com teto diferente nos dois 1 → 0; `saude.rotas_api` continua 21; nenhuma tela muda.
+ - [x] (2026-12-15, commit desta entrada; `alunos.saiu_em` e a visão `turma` em `lib/banco.js`, banco antigo ganha ao abrir (conferido no `node:sqlite` e no sql.js da aba, aberto duas vezes); `test/turma.test.js` tira 3 alunos direto no banco e eles somem do Painel, do ranking e do recorde, de quem vai, de "sem resposta" e do "Quem foi?", e o link, o plano por id, o link novo e o "copiar de" dão 404 com a frase; leituras de `alunos` em `lib/` 9 → 0; o apoio de teste achou e consertou 4 contas que contavam quem saiu (issue #6); testes do servidor 77 → 82; nenhum print mudou) (arquitetura) "A turma de agora" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo ganha ao abrir) e a visão `turma` (`SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL`); os 9 lugares de `lib/` que leem `alunos` direto (`atividades.js` 87, 88, 102, 124; `turma.js` 13, 110, 140; `personal.js` 48; `plano.js` 10) passam a ler `turma`. Serve: tarefas 2 e 4 (prepara "Tirar da turma" e "Corrigir o nome"). Por quê: com `foreign_keys = ON`, apagar aluno com presença dá "FOREIGN KEY constraint failed", e filtrar lugar por lugar deixa o próximo esquecer. Pronto quando: um teste do servidor põe `saiu_em` num aluno e ele some do Painel, do ranking, de "sem resposta" e do "Quem foi?", e o link e o plano por id dele não abrem; um teste conta 0 leituras diretas de `alunos` em `lib/` (fora `banco.js` e `demo.js`), eram 9; nenhum print muda; `loop verificar` verde (proposta `docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`).
+ - [x] (2026-12-15, commit desta entrada; `fraseAtualizado` e `SEM_CONEXAO` em `public/comum.js`; o e2e (`test/e2e-atualizado.js`, `test/e2e-sem-rede.js` e a demonstração do Pages) confere os textos novos a 327px e no aparelho do print, e 20 conferências caem sem a entrega; o 9 → 7 do juiz cego se confere na próxima rodada de designer) (design) A linha de atualização diz que a tela se atualiza sozinha: no Plano de treinos e no Ranking, "Atualiza sozinha · agora" (ou "· há 2 min"); sem conexão, "Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar." Serve: tarefas 1 e 2. Pronto quando: o e2e confere os dois textos a 327px, e o juiz cego cai de 9 para 7 (proposta `docs/decisoes/2026-12-15-0540-design-diz-que-atualiza-sozinha.md`).
+ - [x] (2026-12-15, commit desta entrada; a rota `POST /api/personal/alunos/:id/sair` (`tirarDaTurma` em `lib/personal.js`: preenche `saiu_em` com o dia de hoje no Brasil, nada se apaga), também em `demo/api.js`; no plano do aluno, o cartão "<nome> parou de treinar?" com "Tirar da turma", a pergunta antes e o aviso "<nome> saiu da turma" com "Voltar ao painel"; as presenças antigas somem do ranking pela visão `turma`, sem filtro novo (o ranking lendo `alunos` derruba o teste novo); `test/turma.test.js` tira o Pedro só com a chave do personal (403 sem ela, 404 de novo), ele some do Painel (11 → 10) e do ranking com os outros nas mesmas presenças, e o aluno, as presenças e o plano ficam no banco; `test/demo.test.js` confere a demonstração igual ao servidor; o e2e (`test/e2e-tirar.js`) faz a 327px no Pedro, livre dos prints em `QUEM_ESCREVE`, no fim do servidor e da demonstração do Pages; nenhum print novo, pra não mudar a turma das telas seguintes) Tirar da turma o aluno que saiu: na tela do plano do aluno, "Tirar da turma" (com pergunta antes, frase inteira) tira o aluno do Painel, do ranking e das atividades, e o link dele para de abrir; as presenças antigas dele somem do ranking. Serve: tarefas 2 e 4. Por quê: hoje o aluno que saiu fica pra sempre no ranking (`lib/turma.js`), e a turma de personal muda todo mês. Pronto quando: teste do servidor tira só com a chave do personal e o aluno some do ranking e do painel; o e2e faz a 327px num aluno livre do `QUEM_ESCREVE`.
+diff --git a/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md b/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md
+index ef2053a..cfd05e9 100644
+--- a/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md
++++ b/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md
+@@ -48,3 +48,10 @@ outro) até alguém pôr o pedido certo no teste de paridade.
+ Rotas da API declaradas em dois lugares (`server.js` e `demo/api.js`): **21 → 0**; frases de erro da borda escritas
+ nos dois: **6 → 0**. `saude.rotas_api` continua **21** e `saude.rotas_sem_teste_aparente` continua **0**; o
+ `server.js` cai de 100 linhas pra 60 ou menos.
++
++**Veredito (2026-12-15):** acertou — rotas da API declaradas em `server.js` e em `demo/api.js`: 21 → 0 (o `server.js`
++monta a `ROTAS` de `lib/rotas.js` num laço; `demo/api.js` só casa o caminho e lê o corpo); frases de erro da borda
++escritas nos dois: 6 → 0 (cada uma das 6 só em `lib/rotas.js`, conferido com `grep`); `saude.rotas_api` 21 e
++`rotas_sem_teste_aparente` 0 na rodada `2026-12-15-0618-dev`; `server.js` 100 → 53 linhas (prometia 60 ou menos).
++Nenhum defeito voltou na área. O que sobrou de diferente entre os dois é o teto do corpo do `/plano/copiar` (64kb no
++servidor, 10kb na demonstração), que já existia antes — virou a proposta seguinte.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index bc5d039..8b23bb1 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,10 +7,10 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 9 |
+-| propostas | 7 |
++| rodadas | 10 |
++| propostas | 8 |
+ | nada a propor | 2 |
+-| acertou | 6 |
++| acertou | 7 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+@@ -26,7 +26,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ | [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | 376 · 819 (e 821 com as 2 conferências desta rodada; maior `test/e2e*.js`: 376) | acertou (prometeu 600 ou menos · 819) |
+ | (rodada 2026-12-15-0210-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/atividades.js` com 318, 0 rotas sem teste em 20, 74 testes do servidor); a oscilação do juiz cego (11 → 4 → 11) é leitura do juiz e momentos novos de print entrando no pacote, não código | — | — | — | nada a propor |
+ | [A turma de agora num lugar só](2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md) | lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`) | 9 | 0 (e 0 depois de "Tirar da turma", que não mexeu em nenhuma leitura) | acertou (prometeu 0) |
+-| [Uma tabela de rotas só](2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md) | rotas da API declaradas em `server.js` e em `demo/api.js` · frases de erro da borda nos dois | 21 · 6 | — | (a julgar) |
++| [Uma tabela de rotas só](2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md) | rotas da API declaradas em `server.js` e em `demo/api.js` · frases de erro da borda nos dois | 21 · 6 | 0 · 0 (`server.js` 100 → 53 linhas; `saude.rotas_api` 21, 0 sem teste) | acertou (prometeu 0 · 0) |
++| [O teto do corpo igual nos dois](2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md) | rotas com teto do corpo diferente no servidor e na demonstração | 1 (`/plano/copiar`: 64kb · 10kb) | — | (a julgar) |
+ 
+ ## Designer
+ 
+diff --git a/public/aluno.js b/public/aluno.js
+index b884c05..a5a996f 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -164,13 +164,22 @@ function blocoAtividades() {
+   </section>`;
+ }
+ 
+-function desenhar() {
++// o alto da tela: o status de hoje é o título (a maior letra da tela); a saudação é uma linha pequena acima dele
++function topoDeHoje() {
+   const t = dados.treinos.find((x) => x.letra === dados.sugerido);
++  const [titulo, linha] = dados.checkin_hoje ? ["Treino de hoje feito", "Bom descanso!"]
++    : t ? [`Hoje é dia do Treino ${esc(t.letra)}`, `${esc(t.nome)}.`]
++    : ["Bom treino!", ""];
++  return `<div class="topo-hoje">
++      <p class="saudacao" id="saudacao">Oi, ${esc(dados.aluno.primeiro_nome)}</p>
++      <h1>${titulo}</h1>
++      ${linha ? `<p class="suave">${linha}</p>` : ""}
++    </div>`;
++}
++
++function desenhar() {
+   document.getElementById("conteudo").innerHTML = `
+-    <div>
+-      <h1>Oi, ${esc(dados.aluno.primeiro_nome)}</h1>
+-      <p class="suave">${dados.checkin_hoje ? "Treino de hoje feito. Bom descanso!" : t ? `Hoje é dia do Treino ${esc(t.letra)}: ${esc(t.nome)}.` : "Bom treino!"}</p>
+-    </div>
++    ${topoDeHoje()}
+     ${cartaoPresenca()}
+     ${blocoTreino()}
+     ${blocoMes()}
+diff --git a/public/estilo.css b/public/estilo.css
+index f0ce2c8..e415299 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -18,6 +18,7 @@ h3 { font-size: 16px; }
+ h1, h2 { overflow-wrap: anywhere; }
+ main > div { min-width: 0; overflow-wrap: anywhere; }
+ .suave { color: var(--suave); font-size: 14px; }
++.saudacao { font-size: 16px; font-weight: 600; color: var(--suave); overflow-wrap: anywhere; }
+ .icone { width: 24px; height: 24px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+ 
+ .topo { background: var(--marca); color: #fff; }
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 6ca3769..b5201cd 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -65,7 +65,7 @@ async function conferirDemoEstatica({ browser }) {
+     await conferirInstalavel(p, app + "/", "demonstração estática: instalar (aluna)");
+ 
+     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
+-    conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
++    conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("#saudacao")) === "Oi, Marina" && (await texto("h1")) === "Hoje é dia do Treino B");
+     const noMes = async () => Number(((await texto("#total-mes")).match(/^(\d+) treinos? em /) || [0, 0])[1]);
+     const antesNoMes = await noMes();
+     conferir("demonstração estática: \"Meus treinos do mês\" mostra os dias da Marina com a letra do treino", antesNoMes >= 1 && (await p.locator("#meu-mes li.treinou .letra").count()) === antesNoMes);
+@@ -122,7 +122,7 @@ async function conferirDemoEstatica({ browser }) {
+     await regua(p, "demonstração estática: painel depois de cadastrar");
+     await p.goto(link);
+     await p.waitForSelector("#conteudo:not([hidden])");
+-    conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("h1")) === "Oi, Rafaela" && p.url() === link);
++    conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("#saudacao")) === "Oi, Rafaela" && p.url() === link);
+ 
+     // 4a. "Gerar link novo" sem servidor: no plano da Júlia, o link novo mora dentro do site e abre; o antigo não
+     await p.goto(app + "/personal/aluno/3#k=personal-demo");
+@@ -135,7 +135,7 @@ async function conferirDemoEstatica({ browser }) {
+     await regua(p, "demonstração estática: plano da Júlia depois do link novo");
+     await p.goto(linkJulia);
+     await p.waitForSelector("#conteudo:not([hidden])");
+-    conferir("demonstração estática: o link novo abre a Júlia", (await texto("h1")) === "Oi, Júlia" && p.url() === linkJulia);
++    conferir("demonstração estática: o link novo abre a Júlia", (await texto("#saudacao")) === "Oi, Júlia" && p.url() === linkJulia);
+     await p.goto(app + "/a/julia-demo/");
+     await p.waitForSelector("#conteudo:not([hidden])");
+     conferir("demonstração estática: o link antigo da Júlia não abre mais", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
+diff --git a/test/e2e-painel.js b/test/e2e-painel.js
+index a69a99b..2835002 100644
+--- a/test/e2e-painel.js
++++ b/test/e2e-painel.js
+@@ -65,7 +65,7 @@ async function conferirPainelEPlano(browser, base) {
+   await regua(r, "painel depois de cadastrar");
+   await r.goto(link);
+   await r.waitForSelector("#conteudo:not([hidden])");
+-  conferir("o link novo abre a tela da aluna nova", (await texto(r, "h1")) === "Oi, Rafaela");
++  conferir("o link novo abre a tela da aluna nova", (await texto(r, "#saudacao")) === "Oi, Rafaela");
+   conferir("a aluna nova vê que o plano ainda está vazio", (await texto(r, "#conteudo")).includes("Seu plano ainda está vazio"));
+   conferir("meu mês: a aluna nova, sem nenhuma presença, lê uma frase inteira e nenhum dia treinado", /^Nenhum treino em \S+ ainda\. Quando você marcar presença, o dia aparece aqui com a letra do treino\.$/.test(await texto(r, "#total-mes")) && (await r.locator("#meu-mes li.treinou").count()) === 0 && (await r.locator("#meu-mes .so-leitor").count()) === 0);
+   await regua(r, "aluna nova");
+diff --git a/test/e2e.js b/test/e2e.js
+index da09fbf..96e9d03 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -46,8 +46,16 @@ async function subir() {
+ 
+     // 2. o plano de treinos: o treino do dia já vem escolhido, e dá pra trocar
+     await p.waitForSelector("#conteudo:not([hidden])");
+-    conferir("plano: cumprimenta a aluna pelo nome", (await texto(p, "h1")) === "Oi, Marina");
+-    conferir("plano: diz qual é o treino de hoje", (await texto(p, "#conteudo")).includes("Hoje é dia do Treino B"));
++    conferir("plano: cumprimenta a aluna pelo nome, numa linha acima do título", (await texto(p, "#saudacao")) === "Oi, Marina");
++    conferir("plano: o título é o status de hoje, o treino do dia", (await texto(p, "h1")) === "Hoje é dia do Treino B");
++    // a informação principal é a maior coisa da tela (a 327px): o status de hoje tem a maior fonte, e a saudação é menor
++    const fontes = await p.evaluate(() => {
++      const px = (el) => parseFloat(getComputedStyle(el).fontSize);
++      const visiveis = [...document.querySelectorAll("body *")].filter((el) => el.offsetParent !== null && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
++      const h1 = document.querySelector("h1");
++      return { h1: px(h1), saudacao: px(document.getElementById("saudacao")), maior: Math.max(...visiveis.filter((el) => el !== h1).map(px)), largura: innerWidth };
++    });
++    conferir(`plano: a 327px, o status de hoje tem a maior fonte da tela (${fontes.h1}px; a maior fora dele, ${fontes.maior}px) e a saudação é menor (${fontes.saudacao}px)`, fontes.largura === 327 && fontes.h1 > fontes.maior && fontes.saudacao < fontes.h1);
+     conferir("plano: o Treino B vem escolhido", (await p.getAttribute('[data-letra="B"]', "aria-pressed")) === "true");
+     await regua(p, "plano de treinos");
+     conferir("plano: os números dos exercícios são cinza, não laranja", !(await algumLaranja(p, ".exercicios .num")));
+@@ -111,6 +119,7 @@ async function subir() {
+     await p.tap("#treinei");
+     await p.waitForSelector("#presenca.feito");
+     conferir("plano: depois do toque, a presença aparece marcada com o treino", (await texto(p, "#presenca")).includes("Presença de hoje marcada (Treino B)"));
++    conferir("plano: depois do toque, o título do alto diz que o treino de hoje está feito", (await texto(p, "h1")) === "Treino de hoje feito" && (await texto(p, "#saudacao")) === "Oi, Marina");
+     const depoisDoMes = await totalDoMes();
+     conferir(`meu mês: depois do check-in, hoje aparece com a letra B e o total sobe um (${antesDoMes.n} → ${depoisDoMes.n})`, (await hojeNoMes.locator(".letra").innerText()) === "B" && depoisDoMes.n === antesDoMes.n + 1 && depoisDoMes.mes === antesDoMes.mes);
+     conferir("meu mês: o leitor de tela ouve o dia de hoje por extenso", (await texto(p, "#meu-mes .so-leitor li:last-child").catch(() => "")).endsWith("(hoje): Treino B"));
+@@ -285,7 +294,7 @@ async function subir() {
+     conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
+     await g.tap("#abrir-link-novo");
+     await g.waitForSelector("#conteudo:not([hidden])");
+-    conferir("link novo: abre a tela do Lucas", (await texto(g, "h1")) === "Oi, Lucas" && g.url() === linkNovo);
++    conferir("link novo: abre a tela do Lucas", (await texto(g, "#saudacao")) === "Oi, Lucas" && g.url() === linkNovo);
+     await g.goto(linkVelho);
+     await g.waitForSelector("#conteudo:not([hidden])");
+     conferir("link novo: o link antigo não abre mais e diz o que fazer", (await texto(g, "#conteudo")).includes("Peça ao seu personal o link de novo."));
+diff --git a/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md b/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md
+@@ -0,0 +1,44 @@
++# Proposta de arquitetura: o teto do corpo de cada rota igual no servidor e na demonstração
++
++**Papel:** Arquiteto (apoio da rodada do status de hoje no Plano de treinos). Uma proposta só.
++
++## O problema, com números
++
++A tabela `ROTAS` (`lib/rotas.js`) diz o teto do corpo de cada rota (5º campo; sem ele, `TETO_PADRAO` = 10kb). A
++demonstração do Pages (`demo/api.js`) aplica o teto **da rota casada**. O `server.js` aplica o teto com
++`app.use(caminho, express.json({ limit: teto }))` — e o `app.use` casa **o começo** do caminho: o teto de 64kb de
++`POST /api/personal/alunos/:id/plano` vale também pra `POST /api/personal/alunos/:id/plano/copiar`.
++
++Medido nesta rodada, com um corpo de 20kb (`{ "de": 1, … }`), a chave do personal e a turma de exemplo:
++
++| pedido | servidor | demonstração |
++|---|---|---|
++| `POST /api/personal/alunos/2/plano/copiar` | **200** (copia) | **413** "O que foi enviado é grande demais…" |
++| `POST /api/personal/alunos/2/link-novo` | 413 | 413 |
++
++Rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente: **1** de 21. A tabela foi feita pra os
++dois responderem igual por construção; este é o lugar que ainda responde diferente, e o teste de paridade
++(`test/demo.test.js`) não pega porque nenhum pedido dele passa dos 10kb fora do `/plano`. A próxima rota que morar
++debaixo de `/plano/…` (ou de qualquer rota com teto próprio) herda o teto sem ninguém ver.
++
++## As opções
++
++1. **Deixar**: a diferença não aparece pra ninguém (o "Copiar" manda `{ de }`, poucos bytes). Mas é exatamente o tipo
++   de desvio que a tabela única prometeu acabar.
++2. **Recomendada — o teto da rota só na rota**: no `server.js`, `app[método](caminho, express.json({ limit: teto }))`
++   (rota exata, antes do `express.json` padrão) no lugar do `app.use(caminho, …)`. O `/plano/copiar` passa a 10kb nos
++   dois. Nenhuma tela muda (o app nunca manda mais que poucos bytes pro copiar).
++3. **O contrário — a demonstração imita o prefixo do Express**: copia um comportamento acidental pra dentro da
++   demonstração; não.
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** No `server.js`, o teto próprio de uma rota vale só pra ela (rota exata, não prefixo). Um teste em
++   `test/demo.test.js` manda, pra cada rota `POST` da tabela, um corpo de 1 byte acima do teto dela (e um abaixo) ao
++   servidor e à demonstração, e confere o mesmo código e a mesma frase nos dois — com o servidor de hoje, o
++   `/plano/copiar` derruba o teste (200 contra 413).
++
++## O número que vai mudar
++
++Rotas em que o servidor e a demonstração aceitam corpos de tamanho diferente: **1 → 0** (das 21). `saude.rotas_api`
++continua **21**, `saude.rotas_sem_teste_aparente` **0**, `saude.testes_servidor` sobe 1.

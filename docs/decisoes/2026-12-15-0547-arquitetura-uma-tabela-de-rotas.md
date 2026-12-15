@@ -48,3 +48,10 @@ outro) até alguém pôr o pedido certo no teste de paridade.
 Rotas da API declaradas em dois lugares (`server.js` e `demo/api.js`): **21 → 0**; frases de erro da borda escritas
 nos dois: **6 → 0**. `saude.rotas_api` continua **21** e `saude.rotas_sem_teste_aparente` continua **0**; o
 `server.js` cai de 100 linhas pra 60 ou menos.
+
+**Veredito (2026-12-15):** acertou — rotas da API declaradas em `server.js` e em `demo/api.js`: 21 → 0 (o `server.js`
+monta a `ROTAS` de `lib/rotas.js` num laço; `demo/api.js` só casa o caminho e lê o corpo); frases de erro da borda
+escritas nos dois: 6 → 0 (cada uma das 6 só em `lib/rotas.js`, conferido com `grep`); `saude.rotas_api` 21 e
+`rotas_sem_teste_aparente` 0 na rodada `2026-12-15-0618-dev`; `server.js` 100 → 53 linhas (prometia 60 ou menos).
+Nenhum defeito voltou na área. O que sobrou de diferente entre os dois é o teto do corpo do `/plano/copiar` (64kb no
+servidor, 10kb na demonstração), que já existia antes — virou a proposta seguinte.

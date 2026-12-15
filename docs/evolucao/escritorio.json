@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T09:23:31.701Z",
+  "atualizado": "2026-12-15T09:37:29.641Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 40,
+      "rodadas": 41,
       "pastas": [
+        "2026-12-15-0637-dev",
         "2026-12-15-0618-dev",
         "2026-12-15-0248-dev",
         "2026-12-15-0237-dev",
@@ -63,9 +64,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Uma tabela de rotas só, pro servidor e pra demonstração",
-        "data": "2026-12-15T09:18:29.301Z",
-        "pasta": "2026-12-15-0618-dev",
+        "titulo": "No Plano de treinos, o status de hoje é o título",
+        "data": "2026-12-15T09:37:06.730Z",
+        "pasta": "2026-12-15-0637-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -122,8 +123,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 9,
+      "rodadas": 10,
       "pastas": [
+        "2026-12-15-0637-dev",
         "2026-12-15-0248-dev",
         "2026-12-15-0228-dev",
         "2026-12-15-0210-dev",
@@ -135,16 +137,16 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Tirar da turma o aluno que saiu",
-        "data": "2026-12-15T05:48:25.712Z",
-        "pasta": "2026-12-15-0248-dev",
+        "titulo": "No Plano de treinos, o status de hoje é o título",
+        "data": "2026-12-15T09:37:06.730Z",
+        "pasta": "2026-12-15-0637-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 9,
-        "propostas": 7,
+        "rodadas": 10,
+        "propostas": 8,
         "nada_a_propor": 2,
-        "acertou": 6,
+        "acertou": 7,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
@@ -250,14 +252,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 9,
-        "propostas": 9,
+        "rodadas": 10,
+        "propostas": 10,
         "nada_a_propor": 0,
         "acertou": 4,
-        "em_parte": 2,
+        "em_parte": 3,
         "nao_mexeu": 0,
         "piorou": 2,
-        "entregas_gastas": 8
+        "entregas_gastas": 9
       }
     }
   ]

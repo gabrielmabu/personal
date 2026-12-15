@@ -437,6 +437,24 @@
    "tipo": "passo",
    "texto": "Passo 1: sanidade — loop verificar na main antes de mexer",
    "rodada": 11
+  },
+  {
+   "hora": "2026-12-15T09:26:13.989Z",
+   "tipo": "passo",
+   "texto": "Passo 2: no Plano de treinos, o status de hoje vira o título e Oi, Marina desce",
+   "rodada": 11
+  },
+  {
+   "hora": "2026-12-15T09:30:07.998Z",
+   "tipo": "passo",
+   "texto": "Apoio do arquiteto: julgar a tabela de rotas só e ver o limite do /plano/copiar",
+   "rodada": 11
+  },
+  {
+   "hora": "2026-12-15T09:31:06.256Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar os prints e passar pelo portão",
+   "rodada": 11
   }
  ],
  "anteriores": [
@@ -466,5 +484,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:25:35.073Z"
+ "atualizado": "2026-12-15T09:31:06.256Z"
 }

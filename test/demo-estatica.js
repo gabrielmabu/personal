@@ -65,7 +65,7 @@ async function conferirDemoEstatica({ browser }) {
     await conferirInstalavel(p, app + "/", "demonstração estática: instalar (aluna)");
 
     // 2. tarefa 1 sem servidor: o plano de treinos e a presença marcada, pelas funções de lib/ no navegador
-    conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("h1")) === "Oi, Marina" && (await texto("#conteudo")).includes("Hoje é dia do Treino B"));
+    conferir("demonstração estática: o plano cumprimenta a Marina e diz o treino de hoje", (await texto("#saudacao")) === "Oi, Marina" && (await texto("h1")) === "Hoje é dia do Treino B");
     const noMes = async () => Number(((await texto("#total-mes")).match(/^(\d+) treinos? em /) || [0, 0])[1]);
     const antesNoMes = await noMes();
     conferir("demonstração estática: \"Meus treinos do mês\" mostra os dias da Marina com a letra do treino", antesNoMes >= 1 && (await p.locator("#meu-mes li.treinou .letra").count()) === antesNoMes);
@@ -122,7 +122,7 @@ async function conferirDemoEstatica({ browser }) {
     await regua(p, "demonstração estática: painel depois de cadastrar");
     await p.goto(link);
     await p.waitForSelector("#conteudo:not([hidden])");
-    conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("h1")) === "Oi, Rafaela" && p.url() === link);
+    conferir("demonstração estática: o link novo abre a aluna nova, com o endereço dela", (await texto("#saudacao")) === "Oi, Rafaela" && p.url() === link);
 
     // 4a. "Gerar link novo" sem servidor: no plano da Júlia, o link novo mora dentro do site e abre; o antigo não
     await p.goto(app + "/personal/aluno/3#k=personal-demo");
@@ -135,7 +135,7 @@ async function conferirDemoEstatica({ browser }) {
     await regua(p, "demonstração estática: plano da Júlia depois do link novo");
     await p.goto(linkJulia);
     await p.waitForSelector("#conteudo:not([hidden])");
-    conferir("demonstração estática: o link novo abre a Júlia", (await texto("h1")) === "Oi, Júlia" && p.url() === linkJulia);
+    conferir("demonstração estática: o link novo abre a Júlia", (await texto("#saudacao")) === "Oi, Júlia" && p.url() === linkJulia);
     await p.goto(app + "/a/julia-demo/");
     await p.waitForSelector("#conteudo:not([hidden])");
     conferir("demonstração estática: o link antigo da Júlia não abre mais", (await texto("#conteudo")).includes("Peça ao seu personal o link de novo."));
