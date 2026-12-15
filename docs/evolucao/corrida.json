@@ -377,6 +377,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-15T05:49:54.159Z",
+   "tipo": "fim_rodada",
+   "texto": "Tirar da turma o aluno que saiu; arquiteto: a turma num lugar só acertou, propõe uma tabela de rotas só",
+   "commit": "b5fdd79",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/2/#k=personal-demo",
+   "tokens": 217035,
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -406,5 +416,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:47:47.029Z"
+ "atualizado": "2026-12-15T05:49:54.159Z"
 }
