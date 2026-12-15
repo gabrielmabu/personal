@@ -833,6 +833,24 @@
    "tipo": "passo",
    "texto": "Passo 1: sanidade (loop verificar) e leitura do item atualizado agora",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T00:34:54.572Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a linha Atualizado agora e o aviso sem conexão no Plano e no Ranking, com e2e à parte",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T00:38:55.393Z",
+   "tipo": "passo",
+   "texto": "Apoio de produto: revisar o backlog contra as três tarefas do dono",
+   "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T00:39:15.256Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -853,5 +871,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:33:38.046Z"
+ "atualizado": "2026-12-15T00:39:15.256Z"
 }

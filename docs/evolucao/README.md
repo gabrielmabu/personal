@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-14 21:40 — Dev + Produto: "Atualizado agora" e o aviso sem conexão no Plano e no Ranking
+
+Commit `cbc894a (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego: "a tela diz que se atualiza sozinha e o que acontece se a conexão cair" não atendia no Plano de treinos nem no Ranking (2 dos 4)
+- Produto: as três tarefas do dono estão servidas — tarefa 1 (plano, carga, mês, como foi) e tarefa 2 (ranking, sequência, recorde, desfazer, agora atualizado) bem servidas; a tarefa 3 (atividades extras) tem confirmar, quem vai e o aviso de mudança, mas emperra em quem não responde: a ideia "quem ainda não respondeu + Lembrar no WhatsApp" (wa.me, grátis) subiu pra Prioridade média, à frente; "ir à atividade conta presença" ganhou Pronto quando conferível
+
+**Implementado**
+
+- Linha "Atualizado agora" ("há 2 min") no rodapé do cartão do alto do Plano e do Ranking; a tela se refaz sozinha a cada minuto e ao voltar ao foco, sem redesenhar com a carga aberta nem quando nada mudou (main é aria-live)
+- Sem conexão: "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar."; na demonstração do Pages (sem servidor) nunca aparece
+- test/e2e-atualizado.js: 327px nas duas telas, rede cortada, rede de volta, foco, o minuto com o relógio adiantado, a carga aberta, e a demonstração sem aviso falso; caem sem a entrega
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ → veja "Atualizado agora" no rodapé do cartão da presença; toque em Ranking: a mesma linha no cartão da sua posição
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2757 linhas · maior arquivo public/plano.js (283) · 66 testes do servidor · 232 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +202 −10 em 8 arquivo(s) ([o que mudou](2026-12-14-2140-dev/mudancas.diff))
+
+<img src="2026-12-14-2140-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-14-2140-dev/2a-plano-treinei.jpg" width="160" alt="Plano de treinos — depois de tocar em Treinei hoje"> <img src="2026-12-14-2140-dev/2f-plano-como-foi.jpg" width="160" alt="Plano de treinos — depois de responder Como foi o treino?"> <img src="2026-12-14-2140-dev/2d-plano-desfeito.jpg" width="160" alt="Plano de treinos — depois de tocar em Não treinei hoje, desfazer"> <img src="2026-12-14-2140-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-14-2140-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-14-2140-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-14-2140-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-14-2140-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-14-2140-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-14 21:27 — Dev + Designer: Um mapa dos alunos da demonstração: quem grava em cada aluno, conferido por teste
 
 Commit `435976a (a rodada sobe no commit seguinte)`

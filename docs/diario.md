@@ -2,6 +2,36 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 00:45 — "Atualizado agora" e o aviso sem conexão no Plano e no Ranking
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta `docs/decisoes/2026-12-15-0040-design-atualizado-agora.md`).
+  - No Plano de treinos (cartão da presença) e no Ranking (cartão da sua posição), uma linha pequena no rodapé:
+    **"Atualizado agora"** ("Atualizado há 2 min", "há 1 h"). A tela se refaz sozinha a cada minuto e quando a aba
+    volta ao foco — marcar presença noutra aba aparece no ranking sem recarregar.
+  - Sem redesenhar por cima da aluna: com a carga aberta pra anotar (ou um campo em foco) a tela espera e só a linha
+    envelhece; e só redesenha quando os dados mudaram (o `<main>` é `aria-live`, redesenhar igual leria a tela toda).
+  - Sem conexão, a linha vira o aviso: **"Sem conexão. O que você marcar agora não vai ser salvo — tente de novo
+    quando a internet voltar."**; a rede volta e a linha volta a "Atualizado agora".
+  - Na demonstração do Pages não há servidor (a API mora no navegador e funciona sem internet): lá a linha segue
+    "Atualizado agora" e o aviso nunca aparece — seria falso.
+  - Tudo num lugar só: `telaViva` em `public/comum.js`, usado por `aluno.js` e `ranking.js`. Sem rota nova.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ → "Atualizado agora" no rodapé do cartão da
+  presença; toque em **Ranking**: a mesma linha no cartão da sua posição.
+- **Testes:** `test/e2e-atualizado.js` (o `e2e.js` está em 780 linhas), no Pedro, que estava livre (entrou em
+  `QUEM_ESCREVE`, só no navegador; nenhum print novo): a 327px nas duas telas, rede cortada e de volta, foco, o
+  minuto com o relógio da página adiantado, a carga aberta, e a demonstração estática sem aviso falso. Conferido ao
+  contrário com `git stash push -- public/`: o e2e cai.
+- **Apoio (produto):** as três tarefas do dono estão servidas. Tarefa 1 (plano, carga, mês, "como foi") e tarefa 2
+  (ranking, sequência, recorde, desfazer, e agora a atualização) bem servidas; a tarefa 3 (atividades extras) tem
+  confirmar, quem vai e o aviso de mudança, mas emperra em quem não responde. A ideia **"quem ainda não respondeu" +
+  "Lembrar no WhatsApp"** (`wa.me`, grátis) subiu pra Prioridade média, na frente, com Serve e Pronto quando; "ir à
+  atividade conta presença" ganhou um Pronto quando conferível (só atividade passada, uma presença por dia).
+- **Portão:** `PASSA — 2026-12-14-2140-dev: nada piorou em relação a 2026-12-14-2127-dev` (conferências no navegador
+  220 → 232; acessibilidade, contraste, toque, textos cortados, rolagem lateral, rotas sem teste em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# fail 0`), `VERDE — npm run e2e` (`tudo certo`),
+  `tudo verde`. Commit da entrega: `cf20822`; o registro, o backlog, o diário e os atritos no commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 00:40 — Mapa dos alunos da demonstração, passo 1 + sétima medida do juiz cego
 
 - **O que entrou:** `QUEM_ESCREVE` em `lib/demo.js`, o mapa de cada aluno da demonstração para os momentos de print e

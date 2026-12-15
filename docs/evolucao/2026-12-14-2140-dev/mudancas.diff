@@ -1,0 +1,334 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 78108b1..51e60db 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -42,7 +42,8 @@ enquanto a visão do dono não vier.
+ 
+ - [x] (2026-12-14, `690a791`; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+ - [x] (2026-12-15, `a68b15d`; o teste do servidor devolve na rota do aluno `quem_vai` com o primeiro nome e a inicial dos OUTROS confirmados (a Marina vê "Carlos M., Júlia R., Pedro L."), nada de quem não vai (nem "Bianca", nem sobrenome inteiro), quem muda pra "Não vou" some da lista dos outros, e falha sem a entrega; o e2e vê a 327px "3 confirmados: Carlos M., Júlia R. e Pedro L." e, depois de Vou, "4 confirmados: você, Carlos M., Júlia R. e Pedro L." inteira na linha, e o corte em 5 nomes e "mais N"; também na demonstração do Pages, pelo Pedro) A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+-- [ ] Ir à atividade extra conta presença no ranking (o personal marca quem foi). Serve: tarefas 2 e 3. Pronto quando: teste do servidor conta a presença no dia da atividade, uma por dia; e2e vê o ranking subir.
++- [ ] Quem ainda não respondeu à atividade extra: na atividade aberta (Atividades extras do personal), "2 sem resposta: Diego R. e Marina S." e, ao lado de cada nome, "Lembrar no WhatsApp", que abre a conversa com o texto pronto ("Oi, Diego! Você vai na Corrida na praia, dom., 21/12 às 7h? Responda no seu link: …") — link `wa.me`, grátis, sem chave; o personal escolhe pra quem manda. Serve: tarefa 3 (a confirmação emperra em quem não diz nem sim nem não). Por quê: o acompanhamento de quem respondeu e o lembrete dos apps de grupo com RSVP (SameTeam, Mighty Networks), 15/12/2026; o lembrete automático pago continua `[!]` aqui embaixo. Pronto quando: o teste do servidor devolve na atividade os alunos sem resposta (nem Vou nem Não vou; nem a desmarcada) só com a chave do personal (403 sem ela) e falha sem a entrega; o e2e abre a corrida a 327px, vê "2 sem resposta" com os nomes e o link `wa.me` com o nome da atividade no texto, e o nome some da lista depois que o aluno toca em Vou; também na demonstração do Pages.
++- [ ] Ir à atividade extra conta presença no ranking: depois do dia da atividade, o personal marca, na atividade aberta, quem foi (só quem tinha dito Vou aparece marcado de saída); cada um ganha a presença daquele dia no ranking. Serve: tarefas 2 e 3. Pronto quando: o teste do servidor guarda "foi" só com a chave do personal e só pra atividade já passada, conta no ranking uma presença por dia (quem também fez check-in naquele dia continua com uma) e falha sem a entrega; o e2e marca a 327px que o Pedro foi e vê o ranking dele subir um; também na demonstração do Pages.
+ - [!] Lembrete no celular do aluno na véspera da corrida e no dia do treino — precisa de serviço de fora (push com chave, WhatsApp Business ou SMS pago). Hoje o personal manda o link no grupo dele.
+ 
+ ## Prioridade baixa
+@@ -52,4 +53,3 @@ enquanto a visão do dono não vier.
+ ## Ideias pra pesquisar (a rotina de produto preenche)
+ 
+ - Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual. Serve: tarefa 2 (quem está no fim do ranking também ajuda a turma). Deu certo se: o teste do servidor soma as presenças do mês no fuso do Brasil e o e2e vê "a turma já fez 143 de 200" no ranking a 327px. Fonte: desafios da turma inteira (coach-led e client-led) no plano de 2026 do Trainerize (blog do Trainerize).
+-- Lembrar quem ainda não respondeu à atividade extra: na atividade aberta, o personal vê "3 sem resposta" com os nomes e um botão "Lembrar no WhatsApp" que abre a conversa com o texto pronto (link `wa.me`, grátis, sem chave; o personal escolhe pra quem manda). Serve: tarefa 3 (confirmação de presença: o problema é quem não diz nem sim nem não). Deu certo se: o teste do servidor devolve os nomes sem resposta só com a chave do personal e o e2e vê o link do WhatsApp com o nome da atividade no texto a 327px. Fonte: o acompanhamento de quem respondeu e o lembrete automático dos apps de grupo (SameTeam, Mighty Networks, eventos com RSVP), 15/12/2026; o lembrete automático pago continua `[!]` na média.
+diff --git a/lib/demo.js b/lib/demo.js
+index 0bb0765..395285e 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -53,7 +53,7 @@ const QUEM_ESCREVE = {
+     prints: ["2b-plano-vou-corrida"],
+     navegador: ["test/e2e.js: carga, presença, Vou na corrida", "test/demo-estatica.js: presença, desfazer, carga, Vou"],
+   },
+-  "pedro-demo": { prints: [], navegador: [] },
++  "pedro-demo": { prints: [], navegador: ["test/e2e-atualizado.js: presença e desfazer (no fim do e2e)"] },
+   "julia-demo": {
+     prints: ["2d-plano-desfeito"],
+     navegador: ["test/e2e.js: presença e desfazer", "test/e2e-como-foi.js: presença e \"Pesado demais\"", "test/demo-estatica.js: link novo"],
+diff --git a/public/aluno.js b/public/aluno.js
+index be7cf30..b170e54 100644
+--- a/public/aluno.js
++++ b/public/aluno.js
+@@ -35,12 +35,14 @@ function cartaoPresenca() {
+       ${blocoComoFoi()}
+       <button class="botao secundario largo" id="desfazer" type="button">Não treinei hoje, desfazer</button>
+       ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
++      ${viva.linha()}
+     </section>`;
+   }
+   return `<section class="cartao destaque" id="presenca" aria-label="Presença de hoje">
+     ${desfeita ? `<p id="desfeita" role="status">Presença de hoje desfeita: ela saiu do ranking.</p>` : `<p>Você ainda não marcou presença hoje.</p>`}
+     <button class="botao largo${anotando != null ? " secundario" : ""}" id="treinei" type="button">${icone("check")} Treinei hoje${t ? ` — Treino ${esc(t.letra)}` : ""}</button>
+     ${erroPresenca ? `<p class="aviso" role="alert">${esc(erroPresenca)}</p>` : ""}
++    ${viva.linha()}
+   </section>`;
+ }
+ 
+@@ -234,9 +236,18 @@ document.addEventListener("submit", async (ev) => {
+   (document.getElementById(anotando == null ? "carga-anotada" : "carga"))?.focus();
+ });
+ 
+-montarTopo("treinos");
+-abrirTela(async () => {
+-  [dados, atividades] = await Promise.all([api(base), api(`${base}/atividades`)]);
+-  escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
+-  desenhar();
++// a tela se refaz sozinha (a cada minuto e ao voltar ao foco) e diz quando, no rodapé do cartão da presença; com a
++// carga aberta pra anotar, espera (comum.js, telaViva)
++const viva = telaViva({
++  buscar: () => Promise.all([api(base), api(`${base}/atividades`)]),
++  mostrar: ([d, a]) => {
++    const primeira = !dados;
++    dados = d; atividades = a;
++    if (primeira) escolhido = (dados.checkin_hoje && dados.checkin_hoje.treino) || dados.sugerido;
++    desenhar();
++  },
++  ocupada: () => anotando != null,
+ });
++
++montarTopo("treinos");
++abrirTela(viva.abrir);
+diff --git a/public/comum.js b/public/comum.js
+index 47634b0..6fc14b1 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -119,13 +119,71 @@ async function api(url, corpo, cabecalhos = {}) {
+   try {
+     r = await fetch(url, corpo === undefined ? { headers: cabecalhos } : { method: "POST", headers: { "Content-Type": "application/json", ...cabecalhos }, body: JSON.stringify(corpo) });
+   } catch {
+-    throw new Error("Sem conexão agora. Confira a internet e tente de novo.");
++    // a rede não respondeu: a tela viva (telaViva) usa a marca pra trocar "Atualizado" pelo aviso sem conexão
++    throw Object.assign(new Error("Sem conexão agora. Confira a internet e tente de novo."), { semConexao: true });
+   }
+   const j = await r.json().catch(() => ({}));
+   if (!r.ok) throw new Error(j.erro || "Algo deu errado. Tente de novo em instantes.");
+   return j;
+ }
+ 
++// A TELA QUE MUDA SOZINHA (o Plano e o Ranking da aluna): refaz os dados a cada minuto e quando a aba volta a ficar
++// visível ou ganha o foco, e diz no rodapé do cartão do alto quando foi a última vez ("Atualizado agora", "Atualizado
++// há 2 min"). Sem conexão (o navegador avisou, ou a API não respondeu), a linha vira o aviso, com frase inteira.
++// - buscar(): a chamada à API da tela; mostrar(valor): guarda nos dados da tela e desenha.
++// - Só redesenha quando os dados mudaram (o <main> é aria-live: redesenhar igual leria a tela toda de novo) e nunca
++//   com um campo aberto (a aluna anotando a carga): aí só a linha envelhece ("há 3 min"), que é a verdade.
++// - Na demonstração do Pages não há servidor: a API mora no próprio navegador (demo/navegador.js) e funciona sem
++//   internet, então lá a linha nunca diz "sem conexão" — seria um aviso falso.
++const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.";
++function fraseAtualizado(desde, agora = Date.now()) {
++  const min = Math.floor((agora - desde) / 60e3);
++  if (min < 1) return "Atualizado agora";
++  if (min < 60) return `Atualizado há ${min} min`;
++  return `Atualizado há ${Math.floor(min / 60)} h`;
++}
++function telaViva({ buscar, mostrar, ocupada = () => false }) {
++  const naDemo = !!window.DEMO_ROTA;
++  let desde = Date.now(), semConexao = !naDemo && navigator.onLine === false, ultimo = null, indo = false;
++  const linha = () => semConexao
++    ? `<p class="aviso" id="atualizado" data-sem-conexao role="alert">${esc(SEM_CONEXAO)}</p>`
++    : `<p class="suave atualizado" id="atualizado">${fraseAtualizado(desde)}</p>`;
++  // troca só a linha, e só se mudou (o mesmo texto não vira anúncio de novo no leitor de tela)
++  const pintar = () => {
++    const el = document.getElementById("atualizado");
++    if (el && el.outerHTML !== linha()) el.outerHTML = linha();
++  };
++  const campoAberto = () => !!document.activeElement?.matches?.("input, textarea, select");
++  async function atualizar() {
++    if (indo || document.visibilityState === "hidden" || ocupada() || campoAberto()) return pintar();
++    indo = true;
++    try {
++      const valor = await buscar(), json = JSON.stringify(valor);
++      desde = Date.now(); semConexao = false;
++      if (json !== ultimo) {
++        ultimo = json;
++        const foco = document.activeElement?.id;
++        mostrar(valor);
++        if (foco) document.getElementById(foco)?.focus();
++      }
++    } catch (e) {
++      if (e.semConexao && !naDemo) semConexao = true;
++    } finally { indo = false; }
++    pintar();
++  }
++  setInterval(atualizar, 60e3);
++  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") atualizar(); });
++  addEventListener("focus", atualizar);
++  addEventListener("online", atualizar);
++  addEventListener("offline", () => { if (!naDemo) { semConexao = true; pintar(); } });
++  return {
++    linha,
++    atualizar,
++    // a primeira carga (dentro do abrirTela): o que der errado vira a frase no lugar do conteúdo, como antes
++    abrir: async () => { const valor = await buscar(); ultimo = JSON.stringify(valor); desde = Date.now(); mostrar(valor); },
++  };
++}
++
+ const SEMANA = ["dom.", "seg.", "ter.", "qua.", "qui.", "sex.", "sáb."];
+ function quandoBonito(quando) {
+   const [dia, hora] = quando.split("T");
+diff --git a/public/ranking.js b/public/ranking.js
+index 3958dff..28b5d1f 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -30,6 +30,7 @@ function desenhar() {
+       <p><strong>${eu.presencas} ${eu.presencas === 1 ? "presença" : "presenças"}</strong> · ${esc(eu.frase)}</p>
+       ${presenca}
+       ${erro ? `<p class="aviso" role="alert">${esc(erro)}</p>` : ""}
++      ${viva.linha()}
+     </section>
+     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+       <h2 id="titulo-turma">A turma</h2>
+@@ -52,5 +53,8 @@ document.addEventListener("click", async (ev) => {
+   desenhar();
+ });
+ 
++// a tela se refaz sozinha (a cada minuto e ao voltar ao foco) e diz quando, no rodapé do cartão da minha posição
++const viva = telaViva({ buscar: () => api(`${base}/ranking`), mostrar: (x) => { r = x; desenhar(); } });
++
+ montarTopo("ranking");
+-abrirTela(async () => { r = await api(`${base}/ranking`); desenhar(); });
++abrirTela(viva.abrir);
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 16b0ce0..b78effb 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -7,6 +7,7 @@ const http = require("node:http");
+ const os = require("node:os");
+ const path = require("node:path");
+ const { construir } = require("../demo/construir");
++const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+ 
+ const PREFIXO = "/personal";
+ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml" };
+@@ -169,6 +170,9 @@ async function conferirDemoEstatica({ browser, celular, conferir, regua, ilustra
+     await regua(p, "demonstração estática: editor do plano da Marina");
+     await p.locator("[data-corrigir]").first().tap();
+     await regua(p, "demonstração estática: editor corrigindo um exercício");
++
++    // 7. "Atualizado agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
++    await conferirAtualizadoNaDemo({ p, ctx, app, conferir });
+   } finally {
+     await ctx.close();
+     srv.parar();
+diff --git a/test/e2e.js b/test/e2e.js
+index da3a818..9418d38 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -9,6 +9,7 @@ const AXE = require.resolve("axe-core/axe.min.js");
+ const { conferirDemoEstatica } = require("./demo-estatica");
+ const { conferirIconesDoPersonal, conferirIconesDaAluna, conferirQuemVai } = require("./e2e-atividades");
+ const { conferirComoFoiOTreino } = require("./e2e-como-foi");
++const { conferirAtualizado } = require("./e2e-atualizado");
+ 
+ const LARGURA = 327;
+ let falhas = 0;
+@@ -763,6 +764,8 @@ async function ilustracao(p, sel, tela) {
+ 
+     // 11a. "Como foi o treino?": a Júlia acha pesado demais e o personal vê no Painel (test/e2e-como-foi.js)
+     await conferirComoFoiOTreino({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
++    // 11b. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
++    await conferirAtualizado({ browser, celular, base: srv.base, conferir, regua, largura: LARGURA });
+ 
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser, celular, conferir, regua, ilustracao });
+diff --git a/test/e2e-atualizado.js b/test/e2e-atualizado.js
+new file
+--- /dev/null
++++ b/test/e2e-atualizado.js
+@@ -0,0 +1,112 @@
++"use strict";
++// As conferências do e2e (test/e2e.js e test/demo-estatica.js) da tela que muda sozinha: no Plano de treinos e no
++// Ranking, a linha "Atualizado agora" no rodapé do cartão do alto, refeita a cada minuto e ao voltar ao foco; sem
++// conexão, o aviso com frase inteira; e, na demonstração do Pages (sem servidor), nunca o aviso falso.
++// Mora fora do e2e.js pra ele não passar de 800 linhas. Roda no fim do e2e, no Pedro (livre em lib/demo.js →
++// QUEM_ESCREVE): marca e desfaz a presença dele, e nenhuma conferência depois desta lê a linha dele.
++const SEM_CONEXAO = "Sem conexão. O que você marcar agora não vai ser salvo — tente de novo quando a internet voltar.";
++
++// a linha no cartão do alto: o texto, se é o último do cartão (o rodapé), se cabe inteira e se é o aviso
++const linha = (p, cartao) => p.evaluate((cartao) => {
++  const c = document.querySelector(cartao), el = c?.querySelector("#atualizado");
++  if (!el) return { texto: null };
++  const r = el.getBoundingClientRect(), rc = c.getBoundingClientRect();
++  return { texto: el.textContent.trim(), rodape: c.lastElementChild === el, dentro: r.left >= rc.left && r.right <= rc.right && r.right <= innerWidth,
++    inteira: el.scrollWidth <= el.clientWidth + 1, aviso: el.matches(".aviso[role=alert]"), so: document.querySelectorAll("#atualizado").length === 1 };
++}, cartao);
++
++const PLANO = "#presenca", RANKING = "#minha-posicao";
++
++async function abrir(p, url) {
++  await p.goto(url);
++  await p.waitForSelector("#conteudo:not([hidden]) #atualizado");
++}
++
++async function conferirAtualizado({ browser, celular, base, conferir, regua, largura }) {
++  const ctx = await browser.newContext(celular);
++  const p = await ctx.newPage();
++  try {
++    // 1. as duas telas, a 327px: "Atualizado agora" no rodapé do cartão do alto, inteira
++    for (const [tela, url, cartao] of [["plano", "/a/pedro-demo", PLANO], ["ranking", "/a/pedro-demo/ranking", RANKING]]) {
++      await abrir(p, base + url);
++      const l = await linha(p, cartao);
++      conferir(`atualizado: no ${tela}, "Atualizado agora" no rodapé do cartão do alto, inteira a ${largura}px (${JSON.stringify(l)})`, l.texto === "Atualizado agora" && l.rodape && l.dentro && l.inteira && !l.aviso && l.so);
++      await regua(p, `${tela} com "Atualizado agora"`);
++    }
++
++    // 2. o tempo na frase: agora, há N min, há N h
++    const frases = await p.evaluate(() => [30e3, 125e3, 59 * 60e3, 3 * 3600e3].map((ms) => fraseAtualizado(Date.now() - ms)));
++    conferir(`atualizado: a frase conta o tempo (${frases.join(" | ")})`, frases.join("|") === "Atualizado agora|Atualizado há 2 min|Atualizado há 59 min|Atualizado há 3 h");
++
++    // 3. sem conexão: nas duas telas, a linha vira o aviso com a frase inteira; com a rede de volta, "Atualizado agora"
++    for (const [tela, url, cartao] of [["ranking", "/a/pedro-demo/ranking", RANKING], ["plano", "/a/pedro-demo", PLANO]]) {
++      await abrir(p, base + url);
++      await ctx.setOffline(true);
++      await p.waitForSelector("#atualizado[data-sem-conexao]");
++      const l = await linha(p, cartao);
++      conferir(`atualizado: no ${tela} sem conexão, o aviso com frase inteira no rodapé do cartão, a ${largura}px ("${l.texto}")`, l.texto === SEM_CONEXAO && l.aviso && l.rodape && l.dentro && l.so);
++      await regua(p, `${tela} sem conexão`);
++      // o minuto passa sem rede: a API não responde e o aviso continua (não volta a dizer "agora")
++      await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++      await p.waitForTimeout(300);
++      conferir(`atualizado: no ${tela} sem conexão, refazer não apaga o aviso`, (await linha(p, cartao)).texto === SEM_CONEXAO);
++      await ctx.setOffline(false);
++      await p.waitForSelector("#atualizado:not([data-sem-conexao])");
++      conferir(`atualizado: no ${tela}, a rede volta e a linha volta a "Atualizado agora"`, (await linha(p, cartao)).texto === "Atualizado agora");
++    }
++
++    // 4. ao voltar ao foco: o ranking do Pedro aberto, ele marca presença noutra aba, e o ranking mostra sem recarregar
++    await abrir(p, base + "/a/pedro-demo/ranking");
++    conferir("atualizado: antes, o ranking do Pedro não tem a presença de hoje", (await p.locator("#checkin").count()) === 1);
++    const outra = await ctx.newPage();
++    await abrir(outra, base + "/a/pedro-demo");
++    await outra.tap("#treinei");
++    await outra.waitForSelector("#presenca.feito");
++    await outra.close();
++    await p.bringToFront();
++    await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++    await p.waitForSelector("#marcado");
++    conferir("atualizado: ao voltar ao foco, o ranking mostra a presença marcada na outra aba, sem recarregar", (await p.locator("#marcado").innerText()) === "Presença de hoje marcada." && (await linha(p, RANKING)).texto === "Atualizado agora");
++
++    // 5. a cada minuto, sozinha (com o relógio da página adiantado): o plano do Pedro vê a presença desfeita no ranking
++    const q = await ctx.newPage();
++    await q.clock.install();
++    await abrir(q, base + "/a/pedro-demo");
++    conferir("atualizado: o plano do Pedro abre com a presença marcada", (await q.locator("#presenca.feito").count()) === 1);
++    await p.tap("#desfazer");
++    await p.waitForSelector("#checkin");
++    await q.clock.runFor(61e3);
++    await q.waitForSelector("#treinei");
++    conferir("atualizado: passado um minuto, o plano se refaz sozinho e mostra a presença desfeita, \"Atualizado agora\"", (await linha(q, PLANO)).texto === "Atualizado agora");
++
++    // 6. anotando a carga, a tela não se refaz por cima do campo: só a linha envelhece
++    await q.tap('[data-anotar="0"]');
++    await q.waitForSelector("#form-carga");
++    await q.fill("#carga", "99 kg");
++    // 3,5 min depois (a linha muda nas viradas do minuto; a volta ao foco repinta fora delas, pra conta não cair na beira)
++    await q.clock.runFor(3.5 * 60e3);
++    await q.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++    conferir(`atualizado: com a carga aberta, o campo fica como está e a linha diz o tempo ("${(await linha(q, PLANO)).texto}")`, (await q.inputValue("#carga")) === "99 kg" && (await linha(q, PLANO)).texto === "Atualizado há 3 min");
++    await q.close();
++  } finally {
++    await ctx.close();
++  }
++}
++
++// Na demonstração do Pages não há servidor: a API mora no navegador e funciona sem internet. Sem rede, a linha segue
++// "Atualizado agora" e o aviso de "sem conexão" nunca aparece (seria falso). Chamado pelo test/demo-estatica.js.
++async function conferirAtualizadoNaDemo({ p, ctx, app, conferir }) {
++  for (const [tela, url, cartao] of [["plano", "/a/demo/", PLANO], ["ranking", "/a/demo/ranking/", RANKING]]) {
++    await abrir(p, app + url);
++    const l = await linha(p, cartao);
++    conferir(`demonstração estática: no ${tela}, "Atualizado agora" no rodapé do cartão do alto`, l.texto === "Atualizado agora" && l.rodape && l.dentro);
++    await ctx.setOffline(true);
++    await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
++    await p.waitForTimeout(300);
++    const sem = await linha(p, cartao);
++    conferir(`demonstração estática: no ${tela} sem internet, nenhum aviso falso de "sem conexão" ("${sem.texto}")`, sem.texto === "Atualizado agora" && !sem.aviso && (await p.locator("[data-sem-conexao]").count()) === 0);
++    await ctx.setOffline(false);
++  }
++}
++
++module.exports = { conferirAtualizado, conferirAtualizadoNaDemo };
