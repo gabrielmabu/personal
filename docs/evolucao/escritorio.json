@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T09:37:29.641Z",
+  "atualizado": "2026-12-15T09:46:02.732Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 41,
+      "rodadas": 42,
       "pastas": [
+        "2026-12-15-0645-dev",
         "2026-12-15-0637-dev",
         "2026-12-15-0618-dev",
         "2026-12-15-0248-dev",
@@ -64,9 +65,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "No Plano de treinos, o status de hoje é o título",
-        "data": "2026-12-15T09:37:06.730Z",
-        "pasta": "2026-12-15-0637-dev",
+        "titulo": "O teto do corpo de cada rota igual no servidor e na demonstração",
+        "data": "2026-12-15T09:45:39.523Z",
+        "pasta": "2026-12-15-0645-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -74,8 +75,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 15,
+      "rodadas": 16,
       "pastas": [
+        "2026-12-15-0645-dev",
         "2026-12-15-0237-dev",
         "2026-12-15-0159-dev",
         "2026-12-14-2147-dev",
@@ -93,9 +95,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho",
-        "data": "2026-12-15T05:37:02.655Z",
-        "pasta": "2026-12-15-0237-dev",
+        "titulo": "O teto do corpo de cada rota igual no servidor e na demonstração",
+        "data": "2026-12-15T09:45:39.523Z",
+        "pasta": "2026-12-15-0645-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null

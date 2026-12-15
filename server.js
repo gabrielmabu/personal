@@ -14,8 +14,10 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   const app = express();
   app.disable("x-powered-by");
   require("./loop/painel").montar(app, { raiz: __dirname });
-  // a rota que aceita um corpo maior (o plano inteiro do aluno) diz o teto dela na tabela; o resto fica no padrão
-  for (const [, caminho, , , teto] of ROTAS) if (teto) app.use(caminho, express.json({ limit: teto }));
+  // a rota que aceita um corpo maior (o plano inteiro do aluno) diz o teto dela na tabela; o resto fica no padrão.
+  // O teto vale só pra rota exata (app.post), nunca pra quem começa com o caminho dela (app.use casaria o prefixo:
+  // o /plano/copiar herdaria os 64kb do /plano) — igual à demonstração (demo/api.js), que lê o teto da rota casada
+  for (const [metodo, caminho, , , teto] of ROTAS) if (teto) app[metodo.toLowerCase()](caminho, express.json({ limit: teto }));
   app.use(express.json({ limit: TETO_PADRAO }));
 
   const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));

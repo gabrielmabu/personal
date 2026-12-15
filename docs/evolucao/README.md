@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 06:45 — Dev + Teste: O teto do corpo de cada rota igual no servidor e na demonstração
+
+Commit `225f1c7 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- No servidor, o teto de 64kb do POST /plano valia também pro /plano/copiar (o app.use casa o começo do caminho): 10241 bytes davam 400 no servidor e 413 na demonstração
+- Teste: cada uma das 14 rotas POST, no teto exato e um byte acima, nos dois lados, com a chave certa — só o /plano/copiar diferia; o conferir do e2e imprimia o nome em várias linhas quando ele trazia texto de tela, e o loop verificar repetia só a primeira; o e2e rodou 7 vezes seguidas sem cair (1011 conferências cada), a falha intermitente não se repetiu
+
+**Implementado**
+
+- server.js: o teto próprio de uma rota vale só pra rota exata (app.post no lugar de app.use)
+- test/demo.test.js: o teto e um byte acima em cada rota POST, servidor contra demonstração (caía com o servidor de antes)
+- test/e2e-ajuda.js: o nome da conferência numa linha só; test/e2e-ajuda.test.js confere o caiu: do loop verificar com o nome inteiro e que só o ajudante conta falha
+
+**Pra ver no app:** https://github.com/gabrielmabu/personal/blob/main/server.js (o teto do corpo, linha 17)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3054 linhas · maior arquivo public/plano.js (321) · 87 testes do servidor · 279 conferências no navegador · 21 rotas (0 sem teste aparente)
+
+**Código:** +93 −3 em 4 arquivo(s) ([o que mudou](2026-12-15-0645-dev/mudancas.diff))
+
+<img src="2026-12-15-0645-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0645-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 06:37 — Dev + Arquiteto: No Plano de treinos, o status de hoje é o título
 
 Commit `8c86ec6 (a rodada sobe no commit seguinte)`

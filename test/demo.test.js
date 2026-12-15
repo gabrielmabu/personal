@@ -204,6 +204,46 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por 
   assert.ok(!servidor[fim + 5].corpo.alunos.some((a) => a.nome === "Diego Ramos") && servidor[fim + 5].corpo.alunos.length === 11, "e do painel (a Rafaela entrou no começo)");
 });
 
+// um objeto JSON com exatamente `bytes` bytes (só ASCII): {"x":"aaa…"}
+const corpoDe = (bytes) => `{"x":"${"a".repeat(bytes - 8)}"}`;
+
+test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e na demonstração (no teto e um byte acima)", async () => {
+  // cada rota POST da tabela recebe um corpo com exatamente o teto dela (aceito: nunca 413) e um com um byte a mais
+  // (413 com a frase), no servidor e na demonstração, com a chave certa — o código e a frase têm de ser os mesmos.
+  // O teto de uma rota vale só pra ela: o /plano/copiar mora debaixo do /plano (64kb), mas o dele é o padrão (10kb).
+  assert.equal(Buffer.byteLength(corpoDe(1000)), 1000);
+  const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
+  const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
+  const base = `http://127.0.0.1:${srv.address().port}`;
+  const db = abrir(":memory:");
+  semear(db, AGORA);
+  const atender = criarApi({ db, agora: () => AGORA });
+  const posts = ROTAS.filter((r) => r[0] === "POST");
+  assert.equal(posts.length, 14);
+  const vistas = [];
+  try {
+    for (const [metodo, molde, quem, , tetoDaRota] of posts) {
+      const teto = tetoDaRota || Rotas.TETO_PADRAO;
+      const caminho = molde.replace(":chave", "demo").replace(":id", molde.includes("/atividades/") ? "2" : "5");
+      const comChave = quem === "personal" || quem === "plano";
+      for (const [bytes, nome] of [[teto, "no teto"], [teto + 1, "um byte acima"]]) {
+        const corpo = corpoDe(bytes);
+        const headers = { "Content-Type": "application/json", ...(comChave ? { "X-Chave-Personal": CHAVE } : {}) };
+        const r = await fetch(base + caminho, { method: metodo, headers, body: corpo });
+        const doServidor = { status: r.status, corpo: semSorteio(await r.json()) };
+        const daDemo = atender({ metodo, caminho, corpo, chavePersonal: comChave ? CHAVE : null });
+        assert.deepEqual({ status: daDemo.status, corpo: semSorteio(daDemo.corpo) }, doServidor, `${molde}, ${nome} (${bytes} bytes): a demonstração responde igual ao servidor`);
+        if (bytes > teto) assert.deepEqual(doServidor, { status: 413, corpo: { erro: Rotas.FRASES.grande_demais } }, `${molde}: ${bytes} bytes passa do teto de ${teto}`);
+        else assert.notEqual(doServidor.status, 413, `${molde}: ${bytes} bytes cabe no teto de ${teto}`);
+        vistas.push(`${molde} ${doServidor.status}`);
+      }
+    }
+  } finally {
+    await new Promise((ok) => srv.close(ok));
+  }
+  assert.equal(vistas.length, 28, "as 14 rotas POST, duas vezes cada");
+});
+
 test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
   const SQL = await initSqlJs();
   const { DatabaseSync } = criarSqlite(SQL);

@@ -2,6 +2,40 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 09:50 — O teto do corpo de cada rota igual no servidor e na demonstração
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de arquitetura
+  `docs/decisoes/2026-12-15-0935-arquitetura-o-teto-do-corpo-igual-nos-dois.md`, o único passo dela). No `server.js`,
+  o teto próprio de uma rota (5º campo da `ROTAS` de `lib/rotas.js`) passa a valer só pra rota exata —
+  `app.post(caminho, express.json({ limit }))` no lugar do `app.use(caminho, …)`, que casava o começo do caminho e dava
+  os 64kb do `/plano` também ao `/plano/copiar`. Agora o `/plano/copiar` tem 10kb nos dois, como a demonstração do Pages
+  já tinha. Rotas com teto diferente no servidor e na demonstração: **1 → 0** (das 21). Nenhuma tela mudou (o app
+  manda poucos bytes pro "Copiar"); a demonstração do Pages não mudou (`npm run demo` refeito, 36 páginas iguais).
+- **Testes:** `test/demo.test.js` ganhou "o teto do corpo de cada rota POST é o mesmo no servidor e na demonstração":
+  cada uma das 14 rotas `POST` recebe, com a chave certa, um corpo com exatamente o teto dela (nunca 413) e um com um
+  byte a mais (413 com "O que foi enviado é grande demais. Encurte os textos e tente de novo."), no servidor de verdade
+  e na demonstração, e as respostas têm de ser iguais. Conferido ao contrário: com o `server.js` de antes cai em
+  `/api/personal/alunos/:id/plano/copiar, um byte acima (10241 bytes)` (servidor 400 "Não achei o aluno de onde
+  copiar…", demonstração 413). Testes do servidor 84 → 87.
+- **Apoio (teste):** quebrei o teto nas 14 rotas, nos dois lados — só o `/plano/copiar` diferia (o defeito do item).
+  Depois, o atrito da rodada anterior (`1 conferência(s) falharam` sem dizer qual): toda falha do e2e passa pelo
+  `conferir` de `test/e2e-ajuda.js` (ninguém mais conta falha; o caminho que estoura no meio também vira um
+  `FALHOU — o caminho rodou até o fim (…)`), e o `loop verificar` já repete essas linhas no fim como `caiu: …`. O
+  buraco achado: um nome de conferência com texto de tela dentro (que tem quebra de linha) saía em várias linhas, e o
+  `caiu:` mostrava só a primeira. O `conferir` agora junta o nome numa linha só, e `test/e2e-ajuda.test.js` roda um
+  e2e de mentira com o ajudante de verdade pelo `verificar` do loop e exige `caiu: FALHOU — <o nome inteiro>` (cortado
+  sem o conserto), e que só o ajudante conta falha e só o `e2e.js` diz quantas falharam. A falha intermitente **não se
+  repetiu**: o `npm run e2e` rodou 6 vezes seguidas, mais o `verificar` duas vezes, todas com 1011 linhas `ok —` e
+  nenhum `FALHOU`; continua sem nome (com o conserto, da próxima vez o `caiu:` sai inteiro).
+- **Pra ver:** https://github.com/gabrielmabu/personal/blob/main/server.js → a linha do teto do corpo (o `app.post`
+  com o comentário do prefixo); o teste em https://github.com/gabrielmabu/personal/blob/main/test/demo.test.js
+  ("o teto do corpo de cada rota POST").
+- **Portão:** `PASSA — 2026-12-15-0645-dev: nada piorou em relação a 2026-12-15-0637-dev` (testes do servidor 84 → 87,
+  conferências no navegador 279, rotas 21, o resto em 0).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`), `tudo verde`.
+  Medido em 327px (o e2e e os 26 prints, nenhum mudou). Commit desta entrada.
+- **Atritos novos do loop:** 2 (o `verificar` que mostra só a primeira linha de uma falha e não guarda a saída vermelha; teste do projeto que importa o motor).
+
 ## 2026-12-15 09:45 — No Plano de treinos, o status de hoje é o título
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design

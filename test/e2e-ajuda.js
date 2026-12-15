@@ -11,7 +11,9 @@ const celular = { viewport: { width: LARGURA, height: 700 }, isMobile: true, has
 
 let falhas = 0;
 function conferir(descricao, ok) {
-  console.log(`${ok ? "ok" : "FALHOU"} — ${descricao}`);
+  // uma linha só: o `loop verificar` repete no fim as linhas "FALHOU — …", e um nome com o texto da tela dentro (que
+  // tem quebra de linha) chegaria lá cortado (test/e2e-ajuda.test.js)
+  console.log(`${ok ? "ok" : "FALHOU"} — ${String(descricao).replace(/\s*[\r\n]+\s*/g, " ")}`);
   if (!ok) falhas++;
 }
 const quantasFalharam = () => falhas;

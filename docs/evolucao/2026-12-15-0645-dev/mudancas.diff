@@ -1,0 +1,134 @@
+diff --git a/server.js b/server.js
+index db186b5..bf35319 100644
+--- a/server.js
++++ b/server.js
+@@ -14,8 +14,10 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   const app = express();
+   app.disable("x-powered-by");
+   require("./loop/painel").montar(app, { raiz: __dirname });
+-  // a rota que aceita um corpo maior (o plano inteiro do aluno) diz o teto dela na tabela; o resto fica no padrão
+-  for (const [, caminho, , , teto] of ROTAS) if (teto) app.use(caminho, express.json({ limit: teto }));
++  // a rota que aceita um corpo maior (o plano inteiro do aluno) diz o teto dela na tabela; o resto fica no padrão.
++  // O teto vale só pra rota exata (app.post), nunca pra quem começa com o caminho dela (app.use casaria o prefixo:
++  // o /plano/copiar herdaria os 64kb do /plano) — igual à demonstração (demo/api.js), que lê o teto da rota casada
++  for (const [metodo, caminho, , , teto] of ROTAS) if (teto) app[metodo.toLowerCase()](caminho, express.json({ limit: teto }));
+   app.use(express.json({ limit: TETO_PADRAO }));
+ 
+   const pagina = (arquivo) => (req, res) => res.sendFile(path.join(__dirname, "public", arquivo));
+diff --git a/test/demo.test.js b/test/demo.test.js
+index f8895f8..3371f76 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -204,6 +204,46 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   assert.ok(!servidor[fim + 5].corpo.alunos.some((a) => a.nome === "Diego Ramos") && servidor[fim + 5].corpo.alunos.length === 11, "e do painel (a Rafaela entrou no começo)");
+ });
+ 
++// um objeto JSON com exatamente `bytes` bytes (só ASCII): {"x":"aaa…"}
++const corpoDe = (bytes) => `{"x":"${"a".repeat(bytes - 8)}"}`;
++
++test("demonstração: o teto do corpo de cada rota POST é o mesmo no servidor e na demonstração (no teto e um byte acima)", async () => {
++  // cada rota POST da tabela recebe um corpo com exatamente o teto dela (aceito: nunca 413) e um com um byte a mais
++  // (413 com a frase), no servidor e na demonstração, com a chave certa — o código e a frase têm de ser os mesmos.
++  // O teto de uma rota vale só pra ela: o /plano/copiar mora debaixo do /plano (64kb), mas o dele é o padrão (10kb).
++  assert.equal(Buffer.byteLength(corpoDe(1000)), 1000);
++  const app = criarApp({ db: abrir(":memory:"), demo: true, agora: () => AGORA });
++  const srv = await new Promise((ok) => { const s = app.listen(0, "127.0.0.1", () => ok(s)); });
++  const base = `http://127.0.0.1:${srv.address().port}`;
++  const db = abrir(":memory:");
++  semear(db, AGORA);
++  const atender = criarApi({ db, agora: () => AGORA });
++  const posts = ROTAS.filter((r) => r[0] === "POST");
++  assert.equal(posts.length, 14);
++  const vistas = [];
++  try {
++    for (const [metodo, molde, quem, , tetoDaRota] of posts) {
++      const teto = tetoDaRota || Rotas.TETO_PADRAO;
++      const caminho = molde.replace(":chave", "demo").replace(":id", molde.includes("/atividades/") ? "2" : "5");
++      const comChave = quem === "personal" || quem === "plano";
++      for (const [bytes, nome] of [[teto, "no teto"], [teto + 1, "um byte acima"]]) {
++        const corpo = corpoDe(bytes);
++        const headers = { "Content-Type": "application/json", ...(comChave ? { "X-Chave-Personal": CHAVE } : {}) };
++        const r = await fetch(base + caminho, { method: metodo, headers, body: corpo });
++        const doServidor = { status: r.status, corpo: semSorteio(await r.json()) };
++        const daDemo = atender({ metodo, caminho, corpo, chavePersonal: comChave ? CHAVE : null });
++        assert.deepEqual({ status: daDemo.status, corpo: semSorteio(daDemo.corpo) }, doServidor, `${molde}, ${nome} (${bytes} bytes): a demonstração responde igual ao servidor`);
++        if (bytes > teto) assert.deepEqual(doServidor, { status: 413, corpo: { erro: Rotas.FRASES.grande_demais } }, `${molde}: ${bytes} bytes passa do teto de ${teto}`);
++        else assert.notEqual(doServidor.status, 413, `${molde}: ${bytes} bytes cabe no teto de ${teto}`);
++        vistas.push(`${molde} ${doServidor.status}`);
++      }
++    }
++  } finally {
++    await new Promise((ok) => srv.close(ok));
++  }
++  assert.equal(vistas.length, 28, "as 14 rotas POST, duas vezes cada");
++});
++
+ test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
+   const SQL = await initSqlJs();
+   const { DatabaseSync } = criarSqlite(SQL);
+diff --git a/test/e2e-ajuda.js b/test/e2e-ajuda.js
+index f35134f..b23916b 100644
+--- a/test/e2e-ajuda.js
++++ b/test/e2e-ajuda.js
+@@ -11,7 +11,9 @@ const celular = { viewport: { width: LARGURA, height: 700 }, isMobile: true, has
+ 
+ let falhas = 0;
+ function conferir(descricao, ok) {
+-  console.log(`${ok ? "ok" : "FALHOU"} — ${descricao}`);
++  // uma linha só: o `loop verificar` repete no fim as linhas "FALHOU — …", e um nome com o texto da tela dentro (que
++  // tem quebra de linha) chegaria lá cortado (test/e2e-ajuda.test.js)
++  console.log(`${ok ? "ok" : "FALHOU"} — ${String(descricao).replace(/\s*[\r\n]+\s*/g, " ")}`);
+   if (!ok) falhas++;
+ }
+ const quantasFalharam = () => falhas;
+diff --git a/test/e2e-ajuda.test.js b/test/e2e-ajuda.test.js
+new file
+--- /dev/null
++++ b/test/e2e-ajuda.test.js
+@@ -0,0 +1,46 @@
++"use strict";
++// O e2e conta as falhas no `conferir` de test/e2e-ajuda.js e termina com "N conferência(s) falharam". O `loop
++// verificar` só diz QUAL caiu se a falha tiver uma linha "FALHOU — <nome>" (ele repete essas linhas no fim, como
++// "caiu: …"). Aqui: toda falha contada tem essa linha, com o nome inteiro numa linha só, e ninguém mais conta falha.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const fs = require("node:fs");
++const os = require("node:os");
++const path = require("node:path");
++const { verificar } = require("../loop/verificar");
++
++const AJUDA = path.join(__dirname, "e2e-ajuda.js");
++
++test("e2e: a conferência que falha sai com o nome inteiro no 'caiu:' do loop verificar, mesmo com quebra de linha", () => {
++  // um e2e de mentira com o ajudante de verdade: uma que passa, uma que falha com o nome em duas linhas (texto de tela
++  // tem \n) e o fim igual ao do test/e2e.js
++  const e2e = [
++    `const { conferir, quantasFalharam } = require(${JSON.stringify(AJUDA)});`,
++    `conferir("passa", true);`,
++    `conferir("painel: a linha do Diego diz\\nhá 8 dias sem treinar", false);`,
++    `if (quantasFalharam()) { console.log(quantasFalharam() + " conferência(s) falharam"); process.exit(1); }`,
++    `console.log("tudo certo");`,
++  ].join("\n");
++  const pasta = fs.mkdtempSync(path.join(os.tmpdir(), "e2e-ajuda-"));
++  fs.writeFileSync(path.join(pasta, "e2e.js"), e2e);
++  const [r] = verificar([{ comando: `node ${JSON.stringify(path.join(pasta, "e2e.js"))}`, verde: "tudo certo" }], path.join(__dirname, ".."));
++  fs.rmSync(pasta, { recursive: true, force: true });
++  assert.equal(r.verde, false);
++  assert.deepEqual(r.cairam, ["FALHOU — painel: a linha do Diego diz há 8 dias sem treinar"], "o nome da que caiu, inteiro, numa linha");
++  assert.match(r.final, /^caiu: FALHOU — painel: a linha do Diego diz há 8 dias sem treinar$/m);
++  assert.match(r.final, /1 conferência\(s\) falharam/);
++});
++
++test("e2e: só o conferir de test/e2e-ajuda.js conta falha, e só o test/e2e.js diz quantas falharam", () => {
++  const pasta = __dirname;
++  const arquivos = fs.readdirSync(pasta).filter((f) => f.endsWith(".js") && !f.endsWith(".test.js"));
++  const ler = (f) => fs.readFileSync(path.join(pasta, f), "utf8");
++  const contam = arquivos.filter((f) => /falhas\s*(\+\+|\+=|=\s*falhas)/.test(ler(f)));
++  assert.deepEqual(contam, ["e2e-ajuda.js"], "a conta das falhas mora só no ajudante");
++  const dizem = arquivos.filter((f) => ler(f).includes("conferência(s) falharam"));
++  assert.deepEqual(dizem, ["e2e.js"], "só o fim do e2e diz quantas falharam");
++  const outroConferir = arquivos.filter((f) => f !== "e2e-ajuda.js" && /(function\s+conferir\s*\(|(const|let|var)\s+conferir\s*=)/.test(ler(f)));
++  assert.deepEqual(outroConferir, [], "nenhum arquivo do e2e tem um conferir próprio (contaria sem o loop ver)");
++  // a falha que não é conferência (o caminho que estourou no meio) também vira uma linha FALHOU com o motivo
++  assert.match(ler("e2e.js"), /catch \(e\) \{\s*conferir\(`o caminho rodou até o fim \(\$\{e\.message\.split\("\\n"\)\[0\]\}\)`, false\);/);
++});

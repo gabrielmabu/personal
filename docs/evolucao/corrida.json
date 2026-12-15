@@ -473,6 +473,24 @@
    "apoio": "teste",
    "item": "(arquitetura) O teto do corpo igual nos dois",
    "rodada": 12
+  },
+  {
+   "hora": "2026-12-15T09:39:26.774Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodando loop verificar antes de mexer",
+   "rodada": 12
+  },
+  {
+   "hora": "2026-12-15T09:40:10.184Z",
+   "tipo": "passo",
+   "texto": "Passo 2: teste do teto exato e um byte acima em cada rota POST, nos dois lados, depois o conserto no server.js",
+   "rodada": 12
+  },
+  {
+   "hora": "2026-12-15T09:42:40.996Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
+   "rodada": 12
   }
  ],
  "anteriores": [
@@ -502,5 +520,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:39:07.714Z"
+ "atualizado": "2026-12-15T09:42:40.996Z"
 }
