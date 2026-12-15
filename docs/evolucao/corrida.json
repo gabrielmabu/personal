@@ -671,6 +671,24 @@
    "tipo": "passo",
    "texto": "Leio a rotina, o backlog e o diário e confiro a sanidade",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:21:28.840Z",
+   "tipo": "passo",
+   "texto": "Marco o item [~] e escrevo os testes do texto do WhatsApp antes da mudança",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:22:43.545Z",
+   "tipo": "passo",
+   "texto": "Ponho na mensagem do WhatsApp o jeito de pôr o app na tela inicial e conserto a concordância do cadastro",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:23:27.603Z",
+   "tipo": "passo",
+   "texto": "Verificar verde; registro a rodada com os prints e rodo o portão",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -700,5 +718,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:21:18.940Z"
+ "atualizado": "2026-12-15T10:23:27.603Z"
 }
