@@ -827,6 +827,12 @@
    "apoio": "produto",
    "item": "(design) \"Atualizado agora\" e o aviso sem conexão",
    "rodada": 20
+  },
+  {
+   "hora": "2026-12-15T00:33:38.046Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade (loop verificar) e leitura do item atualizado agora",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -847,5 +853,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:33:20.314Z"
+ "atualizado": "2026-12-15T00:33:38.046Z"
 }
