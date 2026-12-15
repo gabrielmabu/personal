@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:46:59.251Z",
+  "atualizado": "2026-12-15T10:47:32.804Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -184,7 +184,7 @@
         "2026-12-14-1106-dev"
       ],
       "ultima": {
-        "titulo": "5 itens não atendem, 10 não dá pra ver",
+        "titulo": "7 itens não atendem, 10 não dá pra ver",
         "data": "2026-12-15T10:46:59.174Z",
         "pasta": "2026-12-15-0742-dev",
         "print": "1-inicio.jpg"
@@ -192,7 +192,7 @@
       "historico": [
         {
           "data": "2026-12-15T10:42:51.534Z",
-          "nao_atende": 5,
+          "nao_atende": 7,
           "nao_se_ve": 10
         },
         {

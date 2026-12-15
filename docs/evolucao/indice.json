@@ -454,7 +454,7 @@
         "fontes_fora_da_escala": 0,
         "espacos_fora_da_grade": 1,
         "cores_fora_da_paleta": 0,
-        "padroes_nao_atende_juiz": 5
+        "padroes_nao_atende_juiz": 7
       },
       "padroes": {
         "Início": {
@@ -787,7 +787,7 @@
       "referencias_visuais": [],
       "juiz": {
         "cego": true,
-        "juizes": 2,
+        "juizes": 3,
         "quando": "2026-12-15T10:46:59.174Z",
         "por_tela": {
           "Início": {
@@ -915,9 +915,9 @@
             ]
           },
           "Ranking de presença": {
-            "nao_atende": 1,
+            "nao_atende": 3,
             "nao_se_ve": 1,
-            "divergentes": 2,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -946,12 +946,17 @@
               },
               {
                 "texto": "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — Laranja no botão, na aba ativa, na posição e na linha 'você'; o verde só marca progresso/sequência e sucesso; o resto é neutro. / juiz 2: false — Além do laranja, o verde é usado como destaque fora de estado: a barra de progresso do desafio e o texto '5 dias seguidos' / '3 dias seguidos' em verde.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O laranja-ferrugem marca as ações e o ativo (botão Marcar presença, aba Ranking, cartão 'você'), mas há uma segunda cor forte fora de aviso: a barra do Desafio de dezembro é verde e os '5 dias seguidos'/'3 dias seguidos' também vêm em verde, e depois do check-in o cartão inteiro vira verde; então o resto não é neutro."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
@@ -975,12 +980,17 @@
               },
               {
                 "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: true — Ilustração vetorial de pessoa comemorando no pódio, em laranjas da marca, acima da lista. / juiz 2: false — Há um pódio vetorial em laranja na lista, mas o momento de sucesso (depois do check-in) não tem ilustração nenhuma, só o cartão verde com texto.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Só há uma ilustração vetorial na cor da marca: um boneco num pódio, acima da lista. Ela fala de ranking ou competição em geral e não mostra nada do ramo, como academia, halteres ou personal. Além disso, no momento de sucesso (tela-2, 'Presença marcada!') não aparece ilustração nenhuma, só um check."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
@@ -992,7 +1002,7 @@
           "Painel do personal": {
             "nao_atende": 0,
             "nao_se_ve": 2,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
@@ -1051,12 +1061,17 @@
               },
               {
                 "texto": "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
-                "atende": "divergente",
+                "atende": true,
                 "prova": "juiz 1: true — Ícones de traço do mesmo conjunto: pessoas em cada aluno, seta ›, +, copiar e halter em 'Montar o plano de Rafaela'. / juiz 2: false — O mesmo ícone de grupo de pessoas se repete em todas as linhas de aluno, sem dizer nada diferente de cada um; fora isso só setas e o '+'.",
                 "votos": [
                   true,
                   false
-                ]
+                ],
+                "desempate": {
+                  "atende": true,
+                  "prova": "Os ícones são todos de linha, no mesmo traço: halter no cabeçalho e em 'Montar o plano', pessoas em cada aluno, setas nas linhas e em 'Abrir o link', '+' em Cadastrar aluno e o de copiar em 'Copiar link'. A tela não é só texto. Ressalvas: o ícone de cada aluno é de grupo e se repete igual em todos, o botão 'Mandar pelo WhatsApp' não tem ícone e o status 'há 8 dias sem treinar' também não."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
@@ -1215,9 +1230,11 @@
             ]
           }
         },
-        "nao_atende": 5,
+        "nao_atende": 7,
         "nao_se_ve": 10,
-        "divergentes": 3
+        "divergentes": 0,
+        "desempatados": 3,
+        "desempate_quando": "2026-12-15T10:47:32.731Z"
       }
     }
   },

@@ -2,6 +2,20 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 12:00 — Desafio do mês, pedaço 2: o Painel do personal mostra o desafio; designer: um botão cheio só
+
+- **O que entrou:** no Painel do personal, logo abaixo de "11 alunos · …", a frase "A turma fez 33 de 88 presenças em
+  dezembro." A soma é uma só (`somaDoDesafio` em `lib/turma.js`), a mesma do ranking da aluna; `GET
+  /api/personal/alunos` traz o campo `desafio` (sem rota nova; turma vazia vem sem ele). Commit `7c62f4d`.
+- **Testes:** `test/desafio.test.js` (números iguais aos do ranking, +1 depois do check-in, 403 com a frase sem a chave)
+  e `conferirDesafioNoPainel` no e2e e no Pages, a 327px; caíam sem a entrega. Testes do servidor 91 → 92; conferências
+  no navegador 312 → 315.
+- **Designer:** o juiz cego (dois juízes e um tira-teima que decidiu 3 divergências) contou 7 "não atende" (eram 6):
+  a borda única passou nas duas telas visadas, mas o cartão do desafio e o "Salvar o nome" trouxeram reprovações novas.
+  Veredito: piorou. Proposta nova: um botão cheio só ao corrigir o nome (7 → 6).
+- **Portão:** PASSA, nada piorou em relação a `2026-12-15-0736-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → a frase do desafio no alto.
+
 ## 2026-12-15 12:10 — Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta; arquiteto: nada a propor
 
 - **O backlog:** não havia mais nenhum `[ ]`, só `[!]` e a ideia "Desafio do mês com meta da turma inteira". Ela subiu
