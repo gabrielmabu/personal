@@ -79,6 +79,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
   app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de, agora())));
   // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
   app.post("/api/personal/alunos/:id/link-novo", comAlunoDoPersonal((a) => P.linkNovo(db, a)));
+  // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
+  app.post("/api/personal/alunos/:id/sair", comAlunoDoPersonal((a) => P.tirarDaTurma(db, a, agora())));
 
   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
   app.use((err, req, res, next) => {

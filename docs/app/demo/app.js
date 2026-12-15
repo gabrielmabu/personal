@@ -122,6 +122,7 @@ const ROTAS = [
   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
   ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
+  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
 ];
 
 function casar(molde, caminho) {
@@ -932,6 +933,15 @@ function linkNovo(db, aluno) {
   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
 }
 
+// "Tirar da turma" (o aluno parou de treinar com o personal): preenche alunos.saiu_em com o dia de hoje (no fuso do
+// Brasil). Nada se apaga: o aluno some de tudo que lê a visão turma (lib/banco.js) — o Painel, o ranking (com as
+// presenças antigas dele), as atividades — e o link dele para de abrir; o plano e o histórico ficam no banco.
+function tirarDaTurma(db, aluno, agora) {
+  const r = db.prepare("UPDATE alunos SET saiu_em = ? WHERE id = ? AND saiu_em IS NULL").run(hoje(agora), aluno.id);
+  if (!r.changes) return { erro: "Esse aluno já saiu da turma. Volte ao painel.", status: 404 };
+  return { tirado: true, aluno: { id: aluno.id, nome: aluno.nome } };
+}
+
 // quantos dias sem treinar contam como "sumiu" no painel ("há 8 dias sem treinar")
 const SUMIU_DIAS = 7;
 const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 86400e3);
@@ -950,7 +960,7 @@ function listarAlunos(db, agora) {
     esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
 }
 
-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
+module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
 
 }],
 "lib/demo.js": [{"./datas":"lib/datas.js","./banco":"lib/banco.js"}, function (module, exports, require) {
@@ -1023,7 +1033,8 @@ const QUEM_ESCREVE = {
   "pedro-demo": {
     prints: [],
     navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)",
-      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages"],
+      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages",
+      "test/e2e-tirar.js: o personal tira ele da turma (no fim do e2e e da demonstração estática, depois de todos os de cima)"],
   },
   "julia-demo": {
     prints: ["2d-plano-desfeito"],

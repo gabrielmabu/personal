@@ -93,6 +93,14 @@ const PEDIDOS = [
   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
   ["POST", "/api/aluno/link-errado/checkin/desfazer", "{}"],
   ["POST", "/api/aluno/demo/checkin", "{}"],
+  // "Tirar da turma" o Diego (o 6): sem a chave recusa; com ela, ele sai do painel e do ranking, o link dele não abre e
+  // tirar de novo diz que não acha (no fim, pra não mudar as respostas de cima)
+  ["POST", "/api/personal/alunos/6/sair", "{}"],
+  ["POST", "/api/personal/alunos/6/sair", "{}", true],
+  ["POST", "/api/personal/alunos/6/sair", "{}", true],
+  ["GET", "/api/aluno/diego-demo"],
+  ["GET", "/api/aluno/demo/ranking"],
+  ["GET", "/api/personal/alunos", null, true],
 ];
 
 // a chave do aluno novo é sorteada: troca por um marcador pra comparar
@@ -141,11 +149,16 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por 
   const esf = PEDIDOS.findIndex(([, c]) => c === "/api/aluno/demo/checkin/esforco");
   assert.deepEqual([servidor[esf].status, servidor[esf + 1].status, servidor[esf + 2].status], [200, 400, 409], "como foi o treino: responde, recusa fora das 3 e sem presença hoje");
   assert.deepEqual(servidor[esf + 3].corpo.alunos.filter((a) => a.esforco_ultimo_treino === "pesado").map((a) => a.nome), ["Marina Souza", "Pedro Lima"], "o painel vê quem achou pesado demais");
-  const fim = servidor.length;
+  // o fim do desfazer é onde começa o "Tirar da turma" (os pedidos dele vêm depois)
+  const fim = PEDIDOS.findIndex(([, c]) => c === "/api/personal/alunos/6/sair");
   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
   assert.equal(servidor[fim - 3].corpo.desfeita, false, "a segunda vez não tira nada");
   assert.equal(servidor[fim - 2].status, 404);
+  assert.deepEqual([servidor[fim].status, servidor[fim + 1].status, servidor[fim + 2].status, servidor[fim + 3].status], [403, 200, 404, 404], "tirar da turma: sem a chave recusa, com ela tira, a segunda vez não acha, e o link do Diego dá 404");
+  assert.deepEqual(servidor[fim + 1].corpo, { tirado: true, aluno: { id: 6, nome: "Diego Ramos" } });
+  assert.ok(!servidor[fim + 4].corpo.lista.some((l) => l.nome === "Diego R.") && servidor[fim + 4].corpo.lista.length === 11, "o Diego some do ranking (eram 12, com a Rafaela)");
+  assert.ok(!servidor[fim + 5].corpo.alunos.some((a) => a.nome === "Diego Ramos") && servidor[fim + 5].corpo.alunos.length === 11, "e do painel (a Rafaela entrou no começo)");
 });
 
 test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {

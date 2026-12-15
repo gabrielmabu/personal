@@ -2,6 +2,46 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:52 — Tirar da turma o aluno que saiu
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta. No plano do aluno (o editor do personal), no fim, o
+  cartão **"Pedro parou de treinar?"** com **"Tirar da turma"**: pergunta antes ("Tirar Pedro Lima da turma? Pedro
+  sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados."), e
+  confirmando a tela vira o aviso **"Pedro Lima saiu da turma"** com "Voltar ao painel". Por dentro, a rota
+  `POST /api/personal/alunos/:id/sair` (`tirarDaTurma` em `lib/personal.js`) só preenche `alunos.saiu_em` com o dia
+  de hoje no Brasil — nada se apaga — e também atende na demonstração do Pages (`demo/api.js`). As presenças antigas
+  somem do ranking sem filtro novo: o ranking parte da visão `turma` (rodada anterior), então quem saiu não tem linha
+  nem entra no recorde (conferido ao contrário: com o ranking lendo `alunos`, o teste novo cai).
+- **Testes:** `test/turma.test.js` (82 → 83 no servidor) tira o Pedro pela rota: sem a chave do personal (ou com a
+  errada) dá 403 e nada muda; com ela, 200, `saiu_em` = hoje, o Painel 11 → 10, o ranking sem o Pedro e com os outros
+  nas mesmas presenças, a frase da Marina sem o Pedro, o link dele 404, tirar de novo 404 com a frase, e o aluno, as
+  presenças e o plano continuam no banco; sem a rota, o teste cai. `test/demo.test.js`: a demonstração responde igual
+  ao servidor ao tirar o Diego (403 · 200 · 404 · 404, e ele some do ranking e do painel). E2e novo
+  (`test/e2e-tirar.js`, 267 → 277 conferências): a 327px, o personal abre o Pedro pelo Painel, o cartão cabe com o
+  botão de 48px, desistir da pergunta não muda nada, confirmar mostra o aviso com o foco nele, o Painel fica com um a
+  menos sem o Pedro, o ranking da Marina sem ele e com os outros iguais, e o link dele diz "Peça ao seu personal o link
+  de novo." — no servidor e na demonstração estática do Pages, no FIM de cada um (o Pedro é livre dos prints em
+  `QUEM_ESCREVE`, e o mapa ganhou a linha do `e2e-tirar.js`). **Nenhum print novo** (armadilha 1): um momento que
+  tira mudaria a turma (11 → 10) das telas seguintes; o botão aparece no `6-montar-plano` (página inteira).
+- **Apoio (arquiteto):** julgou "a turma de agora num lugar só" — **acertou**: 9 → 0 leituras diretas de `alunos` em
+  `lib/`, e continuam 0 depois desta rodada, que não mexeu em nenhuma leitura; defeito na área só o da issue #6, já
+  consertado na rodada do passo 1. **Proposta nova:** uma tabela de rotas só
+  (`docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md`) — as 21 rotas da API e 6 frases de erro da
+  borda estão escritas em `server.js` e em `demo/api.js` (esta rodada pagou: uma linha em cada); o `server.js` passa a
+  montar a `ROTAS`: **21 → 0** e **6 → 0**, com `saude.rotas_api` em 21. Virou o item `(arquitetura)` antes do
+  primeiro aberto da Prioridade alta. Placar: arquiteto 9 rodadas, 7 propostas, 6 acertos.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/aluno/2#k=personal-demo → role até o fim e toque
+  em "Tirar da turma" (confirme); depois "Voltar ao painel" (10 alunos, sem o Pedro) e
+  https://gabrielmabu.github.io/personal/app/a/demo/ranking (sem o Pedro, que estava em 1º). Na demonstração, tudo
+  volta ao começo quando a página recarrega.
+- **Portão:** `PASSA — 2026-12-15-0248-dev: nada piorou em relação a 2026-12-15-0237-dev` (acessibilidade,
+  contraste, toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de 600 linhas em 0; testes do
+  servidor 82 → 83; conferências no navegador 267 → 277; rotas 20 → 21).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`), `tudo verde`.
+  `npm run demo` refeito (`docs/app`, 36 páginas). Medido em 327px. Commit desta entrada.
+- **Atritos novos do loop:** 3 (o "aluno livre" do mapa que não existe pro e2e; onde fica o "topo da Prioridade
+  alta"; se a proposta pode mudar a `config.saude` que o portão mede).
+
 ## 2026-12-15 05:38 — A turma de agora num lugar só
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de arquitetura

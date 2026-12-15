@@ -353,6 +353,30 @@
    "apoio": "arquiteto",
    "item": "Tirar da turma o aluno que saiu",
    "rodada": 9
+  },
+  {
+   "hora": "2026-12-15T05:39:48.245Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade, rodo o verificar e leio o código da turma",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-15T05:40:56.755Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a rota de tirar da turma, o botão no plano do aluno e os testes (servidor, demonstração, e2e a 327px)",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-15T05:46:37.755Z",
+   "tipo": "passo",
+   "texto": "Apoio do arquiteto: julgo a proposta da turma de agora num lugar só e vejo se há sinal pra uma nova",
+   "rodada": 9
+  },
+  {
+   "hora": "2026-12-15T05:47:47.029Z",
+   "tipo": "passo",
+   "texto": "Passo 3: verificar, registrar, portão, demo, diário e commit",
+   "rodada": 9
   }
  ],
  "anteriores": [
@@ -382,5 +406,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:39:28.367Z"
+ "atualizado": "2026-12-15T05:47:47.029Z"
 }

@@ -51,3 +51,11 @@ aparece no print (a demonstração não tem aluno que saiu).
 
 Lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`): **9 → 0**. Os testes do servidor
 sobem (de 77 pra 78 ou mais), e nenhum print muda.
+
+**Veredito (2026-12-15):** acertou — lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e
+`demo.js`): 9 → 0 no passo 1, e continuam 0 depois de "Tirar da turma" (13 leituras da visão `turma`). O passo 2 saiu
+como a proposta disse: a rodada de "Tirar da turma" foi uma linha de SQL (`UPDATE alunos SET saiu_em`), a rota e o
+botão, sem mexer em nenhuma leitura; o ranking tira as presenças antigas de quem saiu sem filtro novo (conferido ao
+contrário: com o ranking lendo `alunos`, o teste novo cai). Defeito na área: a issue #6 (4 contagens que não liam
+aluno nenhum, e por isso a conta da proposta não via), achada e consertada na própria rodada do passo 1; nenhum
+voltou nesta.

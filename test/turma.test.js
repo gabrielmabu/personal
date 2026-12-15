@@ -108,6 +108,56 @@ test("turma: guardar \"Quem foi?\" depois que alguém saiu não apaga a ida de q
   await s.fechar();
 });
 
+test("tirar da turma: só com a chave do personal; o aluno some do Painel e do ranking (com as presenças antigas), e nada se apaga", async () => {
+  const s = await subirComBase({ agora: () => AGORA_FIXO });
+  const get = (url, h) => fetch(s.base + url, { headers: h || {} }).then(json);
+  const post = (url, h) => fetch(s.base + url, { method: "POST", headers: { "Content-Type": "application/json", ...(h || {}) }, body: "{}" }).then(json);
+  const painel = async () => (await get("/api/personal/alunos", PERSONAL)).corpo.alunos;
+  const pedro = (await painel()).find((a) => a.nome === "Pedro Lima").id;
+  // antes: o Pedro está no topo do ranking, com as presenças dos últimos 30 dias, e a Marina corre atrás dele
+  let rk = (await get("/api/aluno/demo/ranking")).corpo;
+  const doPedro = rk.lista.find((l) => l.nome === "Pedro L.");
+  assert.deepEqual([doPedro.posicao, doPedro.presencas], [1, 10]);
+  const outrosAntes = rk.lista.filter((l) => l.nome !== "Pedro L.").map((l) => [l.nome, l.presencas]);
+  const presencasAntes = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(pedro).n;
+
+  // sem a chave do personal (ou com a errada), ninguém tira ninguém
+  for (const h of [undefined, { "X-Chave-Personal": "chave-errada" }]) {
+    const r = await post(`/api/personal/alunos/${pedro}/sair`, h);
+    assert.deepEqual([r.status, r.corpo.erro], [403, "Esse link do painel não vale. Abra o link do painel que você guardou."]);
+  }
+  assert.equal((await painel()).length, 11);
+  assert.equal((await get("/api/aluno/pedro-demo")).status, 200);
+
+  // com a chave: sai, e o dia em que saiu é o de hoje no Brasil
+  const r = await post(`/api/personal/alunos/${pedro}/sair`, PERSONAL);
+  assert.deepEqual([r.status, r.corpo], [200, { tirado: true, aluno: { id: pedro, nome: "Pedro Lima" } }]);
+  assert.equal(s.db.prepare("SELECT saiu_em FROM alunos WHERE id = ?").get(pedro).saiu_em, "2026-03-10");
+
+  // o Painel (11 → 10) e o ranking: o Pedro some, as presenças antigas dele não contam pra ninguém, e quem vinha
+  // atrás sobe uma posição com as mesmas presenças
+  const lista = await painel();
+  assert.equal(lista.length, 10);
+  assert.ok(!lista.some((a) => a.nome === "Pedro Lima"));
+  rk = (await get("/api/aluno/demo/ranking")).corpo;
+  assert.equal(rk.lista.length, 10);
+  assert.ok(!rk.lista.some((l) => l.nome === "Pedro L."));
+  assert.deepEqual(rk.lista.map((l) => [l.nome, l.presencas]), outrosAntes);
+  assert.equal(rk.lista[0].posicao, 1);
+  assert.ok(!rk.eu.frase.includes("Pedro"), rk.eu.frase);
+  // o link dele não abre, e tirar de novo diz que não acha (ele já não está na turma)
+  assert.deepEqual([(await get("/api/aluno/pedro-demo/ranking")).status], [404]);
+  const de0 = await post(`/api/personal/alunos/${pedro}/sair`, PERSONAL);
+  assert.deepEqual([de0.status, de0.corpo.erro], [404, "Não achei esse aluno. Volte ao painel e escolha de novo."]);
+  // aluno que não existe: a mesma frase
+  assert.equal((await post("/api/personal/alunos/999/sair", PERSONAL)).status, 404);
+  // nada se apaga: o aluno, as presenças e o plano dele continuam no banco
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, 11);
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(pedro).n, presencasAntes);
+  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(pedro).n, 3);
+  await s.fechar();
+});
+
 test("turma: em lib/, só banco.js (e demo.js, que semeia) leem a tabela alunos; o resto lê a visão turma", () => {
   const dir = path.join(__dirname, "..", "lib");
   const leituras = [];

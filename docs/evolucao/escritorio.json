@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T05:37:25.281Z",
+  "atualizado": "2026-12-15T05:48:48.430Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 38,
+      "rodadas": 39,
       "pastas": [
+        "2026-12-15-0248-dev",
         "2026-12-15-0237-dev",
         "2026-12-15-0228-dev",
         "2026-12-15-0220-dev",
@@ -61,9 +62,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho",
-        "data": "2026-12-15T05:37:02.655Z",
-        "pasta": "2026-12-15-0237-dev",
+        "titulo": "Tirar da turma o aluno que saiu",
+        "data": "2026-12-15T05:48:25.712Z",
+        "pasta": "2026-12-15-0248-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -120,8 +121,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 8,
+      "rodadas": 9,
       "pastas": [
+        "2026-12-15-0248-dev",
         "2026-12-15-0228-dev",
         "2026-12-15-0210-dev",
         "2026-12-15-0151-dev",
@@ -132,20 +134,20 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "A linha diz que a tela se atualiza sozinha",
-        "data": "2026-12-15T05:28:34.065Z",
-        "pasta": "2026-12-15-0228-dev",
+        "titulo": "Tirar da turma o aluno que saiu",
+        "data": "2026-12-15T05:48:25.712Z",
+        "pasta": "2026-12-15-0248-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 8,
-        "propostas": 6,
+        "rodadas": 9,
+        "propostas": 7,
         "nada_a_propor": 2,
-        "acertou": 5,
+        "acertou": 6,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
-        "entregas_gastas": 6
+        "entregas_gastas": 7
       }
     },
     {

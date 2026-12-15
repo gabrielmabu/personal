@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 02:48 — Dev + Arquiteto: Tirar da turma o aluno que saiu
+
+Commit `dcfba41 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- Dev: o aluno que saiu ficava pra sempre no Painel e no ranking, com as presenças antigas
+- Arquiteto: a proposta da turma de agora num lugar só acertou (9 → 0 leituras diretas de alunos, e Tirar da turma não mexeu em nenhuma); proposta nova: uma tabela de rotas só pro servidor e pra demonstração (21 rotas e 6 frases de erro escritas duas vezes → 0)
+
+**Implementado**
+
+- No plano do aluno, o cartão 'Pedro parou de treinar?' com 'Tirar da turma': pergunta antes, e o aluno some do Painel, do ranking (com as presenças antigas) e das atividades, e o link para de abrir; nada se apaga
+- Rota POST /api/personal/alunos/:id/sair só com a chave do personal, também na demonstração do Pages; teste do servidor, de paridade e e2e a 327px
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal/aluno/2#k=personal-demo → role até o fim e toque em Tirar da turma (confirme); depois veja o Painel e o Ranking sem o Pedro
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3055 linhas · maior arquivo public/plano.js (321) · 83 testes do servidor · 277 conferências no navegador · 21 rotas (0 sem teste aparente)
+
+**Código:** +262 −10 em 14 arquivo(s) ([o que mudou](2026-12-15-0248-dev/mudancas.diff))
+
+<img src="2026-12-15-0248-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0248-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-15-0248-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 02:37 — Dev + Teste: A turma de agora num lugar só: quem sai da turma some de tudo pelo mesmo caminho
 
 Commit `cf5eed0 (a rodada sobe no commit seguinte)`

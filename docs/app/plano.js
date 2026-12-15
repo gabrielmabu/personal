@@ -13,6 +13,8 @@ let editando = null, avisoLista = "";
 let outros = [], copiarDe = "", erroCopiar = "";
 // "Gerar link novo": o link que acabou de sair (null = ainda não gerou nesta tela) e a frase do erro
 let linkGerado = null, erroLink = "";
+// "Tirar da turma": o nome de quem acabou de sair (null = está na turma) e a frase do erro
+let saiu = null, erroSair = "";
 // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
 let ultimas = {}, hoje = "";
 
@@ -120,7 +122,33 @@ function blocoLink() {
     </section>`;
 }
 
+// o aluno parou de treinar com o personal: sai do Painel, do ranking e das atividades, e o link para de abrir.
+// Nada se apaga (o servidor só marca o dia em que saiu): por isso a frase diz que o histórico fica guardado.
+function blocoSair() {
+  const nome = esc(primeiro());
+  return `<section class="cartao" id="bloco-sair" aria-labelledby="titulo-sair">
+      <h2 id="titulo-sair">${icone("pessoas")} ${nome} parou de treinar?</h2>
+      <p class="suave">Tire ${nome} da turma: sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.</p>
+      ${erroSair ? `<p class="aviso" id="erro-sair" role="alert">${esc(erroSair)}</p>` : ""}
+      <button class="botao secundario largo" id="tirar-da-turma" type="button">Tirar da turma</button>
+    </section>`;
+}
+
+// depois de tirar: a tela não edita mais (o plano é de quem saiu) e leva de volta ao painel
+function desenharSaiu() {
+  document.getElementById("conteudo").innerHTML = `
+    <section class="cartao feito" id="saiu" tabindex="-1" aria-labelledby="titulo-saiu">
+      <p class="etiqueta" id="titulo-saiu">${icone("check")} ${esc(saiu)} saiu da turma</p>
+      <p>${esc(saiu.split(" ")[0])} não aparece mais no Painel, no ranking nem nas atividades, e o link não abre mais.</p>
+      <a class="botao largo" id="voltar-painel" href="${painel.link("/personal")}">Voltar ao painel</a>
+    </section>`;
+  const alvo = document.getElementById("saiu");
+  alvo.scrollIntoView({ block: "start" });
+  alvo.focus({ preventScroll: true });
+}
+
 function desenhar() {
+  if (saiu) return desenharSaiu();
   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
   // manda) ou no meio de uma correção ("Guardar a correção" manda)
   const podeSalvar = treinos.length > 0 || sujo;
@@ -139,7 +167,8 @@ function desenhar() {
       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
     </section>
     ${treinos.length ? blocoCopiar() : ""}
-    ${blocoLink()}`;
+    ${blocoLink()}
+    ${blocoSair()}`;
 }
 
 const mudou = () => { sujo = true; salvo = ""; };
@@ -258,6 +287,15 @@ document.addEventListener("click", async (ev) => {
     const alvo = document.getElementById(erroLink ? "erro-link" : "link-gerado");
     alvo.scrollIntoView({ block: "center" });
     if (!erroLink) alvo.focus({ preventScroll: true });
+    return;
+  }
+  if (el("#tirar-da-turma")) {
+    if (!confirm(`Tirar ${aluno.nome} da turma? ${primeiro()} sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.`)) return;
+    el("#tirar-da-turma").disabled = true;
+    try { saiu = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/sair`, {})).aluno.nome; erroSair = ""; sujo = false; }
+    catch (e) { erroSair = e.message; }
+    desenhar();
+    if (erroSair) document.getElementById("erro-sair").scrollIntoView({ block: "center" });
     return;
   }
   if (el("#salvar")) {

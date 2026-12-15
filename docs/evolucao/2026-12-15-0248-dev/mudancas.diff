@@ -1,0 +1,473 @@
+diff --git a/demo/api.js b/demo/api.js
+index 0ea6449..5ca8095 100644
+--- a/demo/api.js
++++ b/demo/api.js
+@@ -36,6 +36,7 @@ const ROTAS = [
+   ["POST", "/api/personal/alunos/:id/plano", "plano", (db, c) => Plano.salvar(db, c.aluno, c.corpo, c.agora), 64 * KB],
+   ["POST", "/api/personal/alunos/:id/plano/copiar", "plano", (db, c) => Plano.copiar(db, c.aluno, (c.corpo || {}).de, c.agora)],
+   ["POST", "/api/personal/alunos/:id/link-novo", "plano", (db, c) => P.linkNovo(db, c.aluno)],
++  ["POST", "/api/personal/alunos/:id/sair", "plano", (db, c) => P.tirarDaTurma(db, c.aluno, c.agora)],
+ ];
+ 
+ function casar(molde, caminho) {
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 03e87ff..5768850 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -11,7 +11,8 @@ enquanto a visão do dono não vier.
+ 
+ - [x] (2026-12-15, commit desta entrada; `alunos.saiu_em` e a visão `turma` em `lib/banco.js`, banco antigo ganha ao abrir (conferido no `node:sqlite` e no sql.js da aba, aberto duas vezes); `test/turma.test.js` tira 3 alunos direto no banco e eles somem do Painel, do ranking e do recorde, de quem vai, de "sem resposta" e do "Quem foi?", e o link, o plano por id, o link novo e o "copiar de" dão 404 com a frase; leituras de `alunos` em `lib/` 9 → 0; o apoio de teste achou e consertou 4 contas que contavam quem saiu (issue #6); testes do servidor 77 → 82; nenhum print mudou) (arquitetura) "A turma de agora" num lugar só, antes de tirar aluno da turma: em `lib/banco.js`, a coluna `alunos.saiu_em` (banco antigo ganha ao abrir) e a visão `turma` (`SELECT id, nome, chave_hash FROM alunos WHERE saiu_em IS NULL`); os 9 lugares de `lib/` que leem `alunos` direto (`atividades.js` 87, 88, 102, 124; `turma.js` 13, 110, 140; `personal.js` 48; `plano.js` 10) passam a ler `turma`. Serve: tarefas 2 e 4 (prepara "Tirar da turma" e "Corrigir o nome"). Por quê: com `foreign_keys = ON`, apagar aluno com presença dá "FOREIGN KEY constraint failed", e filtrar lugar por lugar deixa o próximo esquecer. Pronto quando: um teste do servidor põe `saiu_em` num aluno e ele some do Painel, do ranking, de "sem resposta" e do "Quem foi?", e o link e o plano por id dele não abrem; um teste conta 0 leituras diretas de `alunos` em `lib/` (fora `banco.js` e `demo.js`), eram 9; nenhum print muda; `loop verificar` verde (proposta `docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md`).
+ - [x] (2026-12-15, commit desta entrada; `fraseAtualizado` e `SEM_CONEXAO` em `public/comum.js`; o e2e (`test/e2e-atualizado.js`, `test/e2e-sem-rede.js` e a demonstração do Pages) confere os textos novos a 327px e no aparelho do print, e 20 conferências caem sem a entrega; o 9 → 7 do juiz cego se confere na próxima rodada de designer) (design) A linha de atualização diz que a tela se atualiza sozinha: no Plano de treinos e no Ranking, "Atualiza sozinha · agora" (ou "· há 2 min"); sem conexão, "Sem conexão. O que você marcar agora não vai ser salvo. A tela volta a se atualizar sozinha quando a internet voltar." Serve: tarefas 1 e 2. Pronto quando: o e2e confere os dois textos a 327px, e o juiz cego cai de 9 para 7 (proposta `docs/decisoes/2026-12-15-0540-design-diz-que-atualiza-sozinha.md`).
+-- [ ] Tirar da turma o aluno que saiu: na tela do plano do aluno, "Tirar da turma" (com pergunta antes, frase inteira) tira o aluno do Painel, do ranking e das atividades, e o link dele para de abrir; as presenças antigas dele somem do ranking. Serve: tarefas 2 e 4. Por quê: hoje o aluno que saiu fica pra sempre no ranking (`lib/turma.js`), e a turma de personal muda todo mês. Pronto quando: teste do servidor tira só com a chave do personal e o aluno some do ranking e do painel; o e2e faz a 327px num aluno livre do `QUEM_ESCREVE`.
++- [x] (2026-12-15, commit desta entrada; a rota `POST /api/personal/alunos/:id/sair` (`tirarDaTurma` em `lib/personal.js`: preenche `saiu_em` com o dia de hoje no Brasil, nada se apaga), também em `demo/api.js`; no plano do aluno, o cartão "<nome> parou de treinar?" com "Tirar da turma", a pergunta antes e o aviso "<nome> saiu da turma" com "Voltar ao painel"; as presenças antigas somem do ranking pela visão `turma`, sem filtro novo (o ranking lendo `alunos` derruba o teste novo); `test/turma.test.js` tira o Pedro só com a chave do personal (403 sem ela, 404 de novo), ele some do Painel (11 → 10) e do ranking com os outros nas mesmas presenças, e o aluno, as presenças e o plano ficam no banco; `test/demo.test.js` confere a demonstração igual ao servidor; o e2e (`test/e2e-tirar.js`) faz a 327px no Pedro, livre dos prints em `QUEM_ESCREVE`, no fim do servidor e da demonstração do Pages; nenhum print novo, pra não mudar a turma das telas seguintes) Tirar da turma o aluno que saiu: na tela do plano do aluno, "Tirar da turma" (com pergunta antes, frase inteira) tira o aluno do Painel, do ranking e das atividades, e o link dele para de abrir; as presenças antigas dele somem do ranking. Serve: tarefas 2 e 4. Por quê: hoje o aluno que saiu fica pra sempre no ranking (`lib/turma.js`), e a turma de personal muda todo mês. Pronto quando: teste do servidor tira só com a chave do personal e o aluno some do ranking e do painel; o e2e faz a 327px num aluno livre do `QUEM_ESCREVE`.
++- [ ] (arquitetura) Uma tabela de rotas só (proposta `docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md`): o `server.js` monta as rotas da `ROTAS` de `demo/api.js`, com o teto do corpo de cada uma, e as frases de erro da borda moram uma vez; `saude.rotas` em `loop.config.json` passa a ler a tabela. Serve: toda rota nova (uma linha, não duas). Pronto quando: rotas declaradas em `server.js` e em `demo/api.js` 21 → 0 e frases de erro da borda nos dois 6 → 0; `saude.rotas_api` continua 21 e `rotas_sem_teste_aparente` 0; o teste de rotas confere que o Express responde a cada rota da tabela, sem nenhuma conferência a menos; nenhum print muda.
+ - [ ] Corrigir o nome do aluno: na tela do plano do aluno, tocar no nome deixa corrigir (o link continua o mesmo). Serve: tarefa 4. Pronto quando: teste do servidor corrige só com a chave do personal; o e2e corrige a 327px e o novo nome aparece no Painel e no ranking.
+ - [x] (2026-12-15, `7a3fccd`; a metade das pílulas: em "8 sem resposta" cada pessoa é um botão de 48px com o ícone do WhatsApp e o nome, 2 por linha, e a frase "Toque num nome pra lembrar no WhatsApp."; o nome acessível segue "Lembrar Diego R. no WhatsApp"; o e2e confere a 327px que os 8 cabem em 4 linhas de 2, todas de 48px, e cai sem a entrega (3 conferências); a demonstração do Pages também. O canto é o `--raio-toque` dos botões, não pílula redonda: a régua de um arredondamento só manda. A metade do print sem rede virou o item `[!]` logo abaixo) (design) "Lembrar no WhatsApp" em linha: em "N sem resposta", cada pessoa vira um botão-pílula de 48px com o ícone do WhatsApp e o nome ("Diego R."), em linhas de 2 que quebram sozinhas; e um momento de print novo com a rede cortada no Plano de treinos (aluno livre do `QUEM_ESCREVE`), pra o aviso de sem conexão aparecer. Serve: tarefas 1 e 3. Pronto quando: o e2e confere a 327px que os 7 cabem em no máximo 4 linhas de botões de 48px e o print novo mostra o aviso; e o juiz cego cai de 11 para 8 (proposta `docs/decisoes/2026-12-15-0450-design-lembrar-em-linha.md`).
+ - [x] (2026-12-15, commit desta entrada; os momentos `2g-plano-sem-rede` e `3b-ranking-sem-rede` no Pedro, e `test/e2e-sem-rede.js` roda os passos deles e confere o aviso inteiro dentro da tela do print, no aparelho do print e a 327px; o apoio de teste achou e consertou o aviso preso com a carga aberta e a carga digitada perdida sem rede (issue #5); o 11 → 8 do juiz cego se confere na próxima rodada de designer) (design) O print com a rede cortada no Plano de treinos (a outra metade do item acima), pra o juiz cego ver o aviso de sem conexão — o motor ganhou os passos `{ "sem_rede": true }` / `{ "com_rede": true }` na captura (gabrielmabu/loop#9; issue #4). Pronto quando: o motor ganhar o passo, um momento novo num aluno livre do `QUEM_ESCREVE` mostra o aviso.
+diff --git a/docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md b/docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md
+index 8c5249b..695ff9a 100644
+--- a/docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md
++++ b/docs/decisoes/2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md
+@@ -51,3 +51,11 @@ aparece no print (a demonstração não tem aluno que saiu).
+ 
+ Lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`): **9 → 0**. Os testes do servidor
+ sobem (de 77 pra 78 ou mais), e nenhum print muda.
++
++**Veredito (2026-12-15):** acertou — lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e
++`demo.js`): 9 → 0 no passo 1, e continuam 0 depois de "Tirar da turma" (13 leituras da visão `turma`). O passo 2 saiu
++como a proposta disse: a rodada de "Tirar da turma" foi uma linha de SQL (`UPDATE alunos SET saiu_em`), a rota e o
++botão, sem mexer em nenhuma leitura; o ranking tira as presenças antigas de quem saiu sem filtro novo (conferido ao
++contrário: com o ranking lendo `alunos`, o teste novo cai). Defeito na área: a issue #6 (4 contagens que não liam
++aluno nenhum, e por isso a conta da proposta não via), achada e consertada na própria rodada do passo 1; nenhum
++voltou nesta.
+diff --git a/docs/decisoes/placar.md b/docs/decisoes/placar.md
+index 9bda9ee..be08b20 100644
+--- a/docs/decisoes/placar.md
++++ b/docs/decisoes/placar.md
+@@ -7,14 +7,14 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ 
+ | conta | quantas |
+ |---|---|
+-| rodadas | 8 |
+-| propostas | 6 |
++| rodadas | 9 |
++| propostas | 7 |
+ | nada a propor | 2 |
+-| acertou | 5 |
++| acertou | 6 |
+ | cumpriu em parte | 0 |
+ | não mexeu | 0 |
+ | piorou | 0 |
+-| rodadas de entrega gastas | 6 |
++| rodadas de entrega gastas | 7 |
+ 
+ | proposta | número que devia mudar | antes | depois | veredito |
+ |---|---|---|---|---|
+@@ -25,7 +25,8 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
+ | (rodada 2026-12-15-0151-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/plano.js` com 283, 0 rotas sem teste); o que segura o juiz cego (o aviso sem conexão sem print) depende do motor (issue #4) | — | — | — | nada a propor |
+ | [O e2e em pedaços, um arquivo por área](2026-12-15-2200-arquitetura-e2e-em-pedacos.md) | linhas do `test/e2e.js` · linhas `ok —` do `npm run e2e` | 784 · 819 | 376 · 819 (e 821 com as 2 conferências desta rodada; maior `test/e2e*.js`: 376) | acertou (prometeu 600 ou menos · 819) |
+ | (rodada 2026-12-15-0210-dev) nada a propor: a saúde sem sinal (nenhum arquivo acima de 600, o maior `public/atividades.js` com 318, 0 rotas sem teste em 20, 74 testes do servidor); a oscilação do juiz cego (11 → 4 → 11) é leitura do juiz e momentos novos de print entrando no pacote, não código | — | — | — | nada a propor |
+-| [A turma de agora num lugar só](2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md) | lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`) | 9 | — | (a julgar) |
++| [A turma de agora num lugar só](2026-12-15-0529-arquitetura-a-turma-de-agora-num-lugar-so.md) | lugares de `lib/` que leem a tabela `alunos` direto (fora `banco.js` e `demo.js`) | 9 | 0 (e 0 depois de "Tirar da turma", que não mexeu em nenhuma leitura) | acertou (prometeu 0) |
++| [Uma tabela de rotas só](2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md) | rotas da API declaradas em `server.js` e em `demo/api.js` · frases de erro da borda nos dois | 21 · 6 | — | (a julgar) |
+ 
+ ## Designer
+ 
+diff --git a/lib/demo.js b/lib/demo.js
+index e093cf7..9162baa 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -67,7 +67,8 @@ const QUEM_ESCREVE = {
+   "pedro-demo": {
+     prints: [],
+     navegador: ["test/e2e-sem-rede.js: presença sem rede, com rede e desfazer", "test/e2e-atualizado.js: presença e desfazer (no fim do e2e)",
+-      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages"],
++      "test/e2e-quem-foi.js: o personal marca que ele foi à trilha (+1 no ranking; depois do e2e-atualizado)", "test/demo-estatica.js: o mesmo, no Pages",
++      "test/e2e-tirar.js: o personal tira ele da turma (no fim do e2e e da demonstração estática, depois de todos os de cima)"],
+   },
+   "julia-demo": {
+     prints: ["2d-plano-desfeito"],
+diff --git a/lib/personal.js b/lib/personal.js
+index 9e0fe3b..4d6a8e1 100644
+--- a/lib/personal.js
++++ b/lib/personal.js
+@@ -34,6 +34,15 @@ function linkNovo(db, aluno) {
+   return { ok: true, aluno: { id: aluno.id, nome: aluno.nome }, chave, link: `/a/${chave}` };
+ }
+ 
++// "Tirar da turma" (o aluno parou de treinar com o personal): preenche alunos.saiu_em com o dia de hoje (no fuso do
++// Brasil). Nada se apaga: o aluno some de tudo que lê a visão turma (lib/banco.js) — o Painel, o ranking (com as
++// presenças antigas dele), as atividades — e o link dele para de abrir; o plano e o histórico ficam no banco.
++function tirarDaTurma(db, aluno, agora) {
++  const r = db.prepare("UPDATE alunos SET saiu_em = ? WHERE id = ? AND saiu_em IS NULL").run(hoje(agora), aluno.id);
++  if (!r.changes) return { erro: "Esse aluno já saiu da turma. Volte ao painel.", status: 404 };
++  return { tirado: true, aluno: { id: aluno.id, nome: aluno.nome } };
++}
++
+ // quantos dias sem treinar contam como "sumiu" no painel ("há 8 dias sem treinar")
+ const SUMIU_DIAS = 7;
+ const diasEntre = (de, ate) => Math.round((Date.parse(ate + "T12:00:00Z") - Date.parse(de + "T12:00:00Z")) / 86400e3);
+@@ -52,4 +61,4 @@ function listarAlunos(db, agora) {
+     esforco_ultimo_treino: ultima ? esforco.get(a.id, ultima)?.esforco ?? null : null })) };
+ }
+ 
+-module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, listarAlunos, NOME_MAX, SUMIU_DIAS };
++module.exports = { personalPorChave, garantirPersonal, cadastrarAluno, linkNovo, tirarDaTurma, listarAlunos, NOME_MAX, SUMIU_DIAS };
+diff --git a/public/plano.js b/public/plano.js
+index 700c5c6..b1b1067 100644
+--- a/public/plano.js
++++ b/public/plano.js
+@@ -13,6 +13,8 @@ let editando = null, avisoLista = "";
+ let outros = [], copiarDe = "", erroCopiar = "";
+ // "Gerar link novo": o link que acabou de sair (null = ainda não gerou nesta tela) e a frase do erro
+ let linkGerado = null, erroLink = "";
++// "Tirar da turma": o nome de quem acabou de sair (null = está na turma) e a frase do erro
++let saiu = null, erroSair = "";
+ // a última carga que o aluno anotou em cada exercício (pelo nome, sem diferença de maiúscula nem espaço) e o dia de hoje
+ let ultimas = {}, hoje = "";
+ 
+@@ -120,7 +122,33 @@ function blocoLink() {
+     </section>`;
+ }
+ 
++// o aluno parou de treinar com o personal: sai do Painel, do ranking e das atividades, e o link para de abrir.
++// Nada se apaga (o servidor só marca o dia em que saiu): por isso a frase diz que o histórico fica guardado.
++function blocoSair() {
++  const nome = esc(primeiro());
++  return `<section class="cartao" id="bloco-sair" aria-labelledby="titulo-sair">
++      <h2 id="titulo-sair">${icone("pessoas")} ${nome} parou de treinar?</h2>
++      <p class="suave">Tire ${nome} da turma: sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.</p>
++      ${erroSair ? `<p class="aviso" id="erro-sair" role="alert">${esc(erroSair)}</p>` : ""}
++      <button class="botao secundario largo" id="tirar-da-turma" type="button">Tirar da turma</button>
++    </section>`;
++}
++
++// depois de tirar: a tela não edita mais (o plano é de quem saiu) e leva de volta ao painel
++function desenharSaiu() {
++  document.getElementById("conteudo").innerHTML = `
++    <section class="cartao feito" id="saiu" tabindex="-1" aria-labelledby="titulo-saiu">
++      <p class="etiqueta" id="titulo-saiu">${icone("check")} ${esc(saiu)} saiu da turma</p>
++      <p>${esc(saiu.split(" ")[0])} não aparece mais no Painel, no ranking nem nas atividades, e o link não abre mais.</p>
++      <a class="botao largo" id="voltar-painel" href="${painel.link("/personal")}">Voltar ao painel</a>
++    </section>`;
++  const alvo = document.getElementById("saiu");
++  alvo.scrollIntoView({ block: "start" });
++  alvo.focus({ preventScroll: true });
++}
++
+ function desenhar() {
++  if (saiu) return desenharSaiu();
+   // um só botão cheio por vez: "Salvar o plano" é a ação principal, menos quando não há o que salvar ("Criar o Treino A"
+   // manda) ou no meio de uma correção ("Guardar a correção" manda)
+   const podeSalvar = treinos.length > 0 || sujo;
+@@ -139,7 +167,8 @@ function desenhar() {
+       <p class="etiqueta" id="salvo" role="status">${salvo ? `${icone("check")} ${esc(salvo)}` : ""}</p>
+     </section>
+     ${treinos.length ? blocoCopiar() : ""}
+-    ${blocoLink()}`;
++    ${blocoLink()}
++    ${blocoSair()}`;
+ }
+ 
+ const mudou = () => { sujo = true; salvo = ""; };
+@@ -260,6 +289,15 @@ document.addEventListener("click", async (ev) => {
+     if (!erroLink) alvo.focus({ preventScroll: true });
+     return;
+   }
++  if (el("#tirar-da-turma")) {
++    if (!confirm(`Tirar ${aluno.nome} da turma? ${primeiro()} sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.`)) return;
++    el("#tirar-da-turma").disabled = true;
++    try { saiu = (await painel.api(`/api/personal/alunos/${encodeURIComponent(alunoId)}/sair`, {})).aluno.nome; erroSair = ""; sujo = false; }
++    catch (e) { erroSair = e.message; }
++    desenhar();
++    if (erroSair) document.getElementById("erro-sair").scrollIntoView({ block: "center" });
++    return;
++  }
+   if (el("#salvar")) {
+     el("#salvar").disabled = true;
+     try {
+diff --git a/server.js b/server.js
+index ca3af1c..879af66 100644
+--- a/server.js
++++ b/server.js
+@@ -79,6 +79,8 @@ function criarApp({ db = abrir(process.env.DB_PATH || path.join(__dirname, "dado
+   app.post("/api/personal/alunos/:id/plano/copiar", comAlunoDoPersonal((a, req) => Plano.copiar(db, a, (req.body || {}).de, agora())));
+   // "Gerar link novo": troca a chave do aluno (o link antigo para de abrir) e devolve o link novo pra mandar
+   app.post("/api/personal/alunos/:id/link-novo", comAlunoDoPersonal((a) => P.linkNovo(db, a)));
++  // "Tirar da turma": o aluno sai do Painel, do ranking e das atividades, e o link dele para de abrir (nada se apaga)
++  app.post("/api/personal/alunos/:id/sair", comAlunoDoPersonal((a) => P.tirarDaTurma(db, a, agora())));
+ 
+   app.use("/api", (req, res) => res.status(404).json({ erro: "Esse endereço não existe." }));
+   app.use((err, req, res, next) => {
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 3f424a4..6ca3769 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -12,6 +12,7 @@ const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+ const { celular, conferir, regua, ilustracao } = require("./e2e-ajuda");
+ const { conferirInstalavel } = require("./e2e-instalar");
++const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ 
+ const PREFIXO = "/personal";
+ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+@@ -186,6 +187,10 @@ async function conferirDemoEstatica({ browser }) {
+ 
+     // 7. "Atualiza sozinha · agora" sem servidor: sem internet, nenhum aviso falso de "sem conexão" (test/e2e-atualizado.js)
+     await conferirAtualizadoNaDemo({ p, ctx, app });
++
++    // 8. "Tirar da turma" sem servidor: o personal tira o Pedro e ele some do Painel e do ranking (test/e2e-tirar.js).
++    // No fim: grava no Pedro, que os de cima conferem
++    await tirarOPedroDaTurma(p, (c) => app + c, "demonstração estática: tirar da turma");
+   } finally {
+     await ctx.close();
+     srv.parar();
+diff --git a/test/demo.test.js b/test/demo.test.js
+index 4586449..f28afe4 100644
+--- a/test/demo.test.js
++++ b/test/demo.test.js
+@@ -93,6 +93,14 @@ const PEDIDOS = [
+   ["POST", "/api/aluno/demo/checkin/desfazer", "{}"],
+   ["POST", "/api/aluno/link-errado/checkin/desfazer", "{}"],
+   ["POST", "/api/aluno/demo/checkin", "{}"],
++  // "Tirar da turma" o Diego (o 6): sem a chave recusa; com ela, ele sai do painel e do ranking, o link dele não abre e
++  // tirar de novo diz que não acha (no fim, pra não mudar as respostas de cima)
++  ["POST", "/api/personal/alunos/6/sair", "{}"],
++  ["POST", "/api/personal/alunos/6/sair", "{}", true],
++  ["POST", "/api/personal/alunos/6/sair", "{}", true],
++  ["GET", "/api/aluno/diego-demo"],
++  ["GET", "/api/aluno/demo/ranking"],
++  ["GET", "/api/personal/alunos", null, true],
+ ];
+ 
+ // a chave do aluno novo é sorteada: troca por um marcador pra comparar
+@@ -141,11 +149,16 @@ test("demonstração: a API no navegador responde igual ao servidor, pedido por
+   const esf = PEDIDOS.findIndex(([, c]) => c === "/api/aluno/demo/checkin/esforco");
+   assert.deepEqual([servidor[esf].status, servidor[esf + 1].status, servidor[esf + 2].status], [200, 400, 409], "como foi o treino: responde, recusa fora das 3 e sem presença hoje");
+   assert.deepEqual(servidor[esf + 3].corpo.alunos.filter((a) => a.esforco_ultimo_treino === "pesado").map((a) => a.nome), ["Marina Souza", "Pedro Lima"], "o painel vê quem achou pesado demais");
+-  const fim = servidor.length;
++  // o fim do desfazer é onde começa o "Tirar da turma" (os pedidos dele vêm depois)
++  const fim = PEDIDOS.findIndex(([, c]) => c === "/api/personal/alunos/6/sair");
+   assert.equal(servidor[fim - 5].corpo.desfeita, true, "desfaz a presença de hoje");
+   assert.equal(servidor[fim - 4].corpo.eu.marcou_hoje, false);
+   assert.equal(servidor[fim - 3].corpo.desfeita, false, "a segunda vez não tira nada");
+   assert.equal(servidor[fim - 2].status, 404);
++  assert.deepEqual([servidor[fim].status, servidor[fim + 1].status, servidor[fim + 2].status, servidor[fim + 3].status], [403, 200, 404, 404], "tirar da turma: sem a chave recusa, com ela tira, a segunda vez não acha, e o link do Diego dá 404");
++  assert.deepEqual(servidor[fim + 1].corpo, { tirado: true, aluno: { id: 6, nome: "Diego Ramos" } });
++  assert.ok(!servidor[fim + 4].corpo.lista.some((l) => l.nome === "Diego R.") && servidor[fim + 4].corpo.lista.length === 11, "o Diego some do ranking (eram 12, com a Rafaela)");
++  assert.ok(!servidor[fim + 5].corpo.alunos.some((a) => a.nome === "Diego Ramos") && servidor[fim + 5].corpo.alunos.length === 11, "e do painel (a Rafaela entrou no começo)");
+ });
+ 
+ test("demonstração: o sql.js (SQLite no navegador) dá as mesmas respostas que o node:sqlite", async () => {
+diff --git a/test/e2e.js b/test/e2e.js
+index 8776d39..da09fbf 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -14,6 +14,7 @@ const { conferirAtualizado } = require("./e2e-atualizado");
+ const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
+ const { conferirQuemFoi } = require("./e2e-quem-foi");
+ const { conferirInstalarNoServidor } = require("./e2e-instalar");
++const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -372,6 +373,11 @@ async function subir() {
+     await conferirQuemFoi({ browser, base: srv.base });
+     // 11e. instalar na tela inicial: o manifesto e o ícone, lidos pelo Chromium, no link da aluna e no painel (test/e2e-instalar.js)
+     await conferirInstalarNoServidor({ browser, base: srv.base });
++    // 11f. "Tirar da turma": o personal tira o Pedro, e ele some do Painel e do ranking, e o link não abre (test/e2e-tirar.js).
++    // No fim do servidor: grava no Pedro, que os de cima conferem
++    const ctxTirar = await browser.newContext(celular);
++    await tirarOPedroDaTurma(await ctxTirar.newPage(), (c) => srv.base + c, "tirar da turma");
++    await ctxTirar.close();
+ 
+     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px
+     await conferirDemoEstatica({ browser });
+diff --git a/test/turma.test.js b/test/turma.test.js
+index 3a38e17..3b9a5bc 100644
+--- a/test/turma.test.js
++++ b/test/turma.test.js
+@@ -108,6 +108,56 @@ test("turma: guardar \"Quem foi?\" depois que alguém saiu não apaga a ida de q
+   await s.fechar();
+ });
+ 
++test("tirar da turma: só com a chave do personal; o aluno some do Painel e do ranking (com as presenças antigas), e nada se apaga", async () => {
++  const s = await subirComBase({ agora: () => AGORA_FIXO });
++  const get = (url, h) => fetch(s.base + url, { headers: h || {} }).then(json);
++  const post = (url, h) => fetch(s.base + url, { method: "POST", headers: { "Content-Type": "application/json", ...(h || {}) }, body: "{}" }).then(json);
++  const painel = async () => (await get("/api/personal/alunos", PERSONAL)).corpo.alunos;
++  const pedro = (await painel()).find((a) => a.nome === "Pedro Lima").id;
++  // antes: o Pedro está no topo do ranking, com as presenças dos últimos 30 dias, e a Marina corre atrás dele
++  let rk = (await get("/api/aluno/demo/ranking")).corpo;
++  const doPedro = rk.lista.find((l) => l.nome === "Pedro L.");
++  assert.deepEqual([doPedro.posicao, doPedro.presencas], [1, 10]);
++  const outrosAntes = rk.lista.filter((l) => l.nome !== "Pedro L.").map((l) => [l.nome, l.presencas]);
++  const presencasAntes = s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(pedro).n;
++
++  // sem a chave do personal (ou com a errada), ninguém tira ninguém
++  for (const h of [undefined, { "X-Chave-Personal": "chave-errada" }]) {
++    const r = await post(`/api/personal/alunos/${pedro}/sair`, h);
++    assert.deepEqual([r.status, r.corpo.erro], [403, "Esse link do painel não vale. Abra o link do painel que você guardou."]);
++  }
++  assert.equal((await painel()).length, 11);
++  assert.equal((await get("/api/aluno/pedro-demo")).status, 200);
++
++  // com a chave: sai, e o dia em que saiu é o de hoje no Brasil
++  const r = await post(`/api/personal/alunos/${pedro}/sair`, PERSONAL);
++  assert.deepEqual([r.status, r.corpo], [200, { tirado: true, aluno: { id: pedro, nome: "Pedro Lima" } }]);
++  assert.equal(s.db.prepare("SELECT saiu_em FROM alunos WHERE id = ?").get(pedro).saiu_em, "2026-03-10");
++
++  // o Painel (11 → 10) e o ranking: o Pedro some, as presenças antigas dele não contam pra ninguém, e quem vinha
++  // atrás sobe uma posição com as mesmas presenças
++  const lista = await painel();
++  assert.equal(lista.length, 10);
++  assert.ok(!lista.some((a) => a.nome === "Pedro Lima"));
++  rk = (await get("/api/aluno/demo/ranking")).corpo;
++  assert.equal(rk.lista.length, 10);
++  assert.ok(!rk.lista.some((l) => l.nome === "Pedro L."));
++  assert.deepEqual(rk.lista.map((l) => [l.nome, l.presencas]), outrosAntes);
++  assert.equal(rk.lista[0].posicao, 1);
++  assert.ok(!rk.eu.frase.includes("Pedro"), rk.eu.frase);
++  // o link dele não abre, e tirar de novo diz que não acha (ele já não está na turma)
++  assert.deepEqual([(await get("/api/aluno/pedro-demo/ranking")).status], [404]);
++  const de0 = await post(`/api/personal/alunos/${pedro}/sair`, PERSONAL);
++  assert.deepEqual([de0.status, de0.corpo.erro], [404, "Não achei esse aluno. Volte ao painel e escolha de novo."]);
++  // aluno que não existe: a mesma frase
++  assert.equal((await post("/api/personal/alunos/999/sair", PERSONAL)).status, 404);
++  // nada se apaga: o aluno, as presenças e o plano dele continuam no banco
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM alunos").get().n, 11);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(pedro).n, presencasAntes);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM treinos WHERE aluno_id = ?").get(pedro).n, 3);
++  await s.fechar();
++});
++
+ test("turma: em lib/, só banco.js (e demo.js, que semeia) leem a tabela alunos; o resto lê a visão turma", () => {
+   const dir = path.join(__dirname, "..", "lib");
+   const leituras = [];
+diff --git a/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md b/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md
+new file
+--- /dev/null
++++ b/docs/decisoes/2026-12-15-0547-arquitetura-uma-tabela-de-rotas.md
+@@ -0,0 +1,50 @@
++# Proposta de arquitetura: uma tabela de rotas só, pro servidor e pra demonstração do Pages
++
++**Papel:** Arquiteto, como apoio da rodada `dev` de "Tirar da turma o aluno que saiu" (2026-12-15). É a única
++proposta desta rodada.
++
++## O sinal, com números (regra duplicada)
++
++A API existe duas vezes: em `server.js` (Express) e em `demo/api.js` (a mesma API atendida no navegador, pra
++demonstração do Pages). As duas chamam as mesmas funções de `lib/`, mas o que fica em volta delas está escrito duas
++vezes:
++
++| o que | em `server.js` | em `demo/api.js` |
++|---|---|---|
++| as rotas (método, caminho, qual função, com qual argumento) | 21 linhas `app.get/post("/api…")` | 21 linhas na `ROTAS` |
++| quem pode (o link do aluno, a chave do painel, o aluno do painel pelo número) | `comAluno`, `comPersonal`, `comAlunoDoPersonal` | `quem` = `aluno`/`personal`/`plano` no `atender` |
++| o código da resposta (`201` quando a função devolve `ok`, senão `200`) | no `comPersonal` | no fim do `atender` |
++| as frases de erro da borda | 6 | as mesmas 6, copiadas |
++| o teto do corpo (`64kb` só no plano) | `app.use("/api/personal/alunos/:id/plano", …)` | o 5º campo da rota |
++
++Esta rodada pagou o preço: "Tirar da turma" é uma rota, e precisou de uma linha em cada arquivo, mais um pedido na
++lista do `test/demo.test.js` pra conferir que as duas respondem igual. O teste que compara as duas listas segura o
++esquecimento, mas não o desvio: a rota pode estar nas duas com o argumento trocado (`c.corpo` num, `req.body.x` no
++outro) até alguém pôr o pedido certo no teste de paridade.
++
++## As opções
++
++1. **Deixar como está**: o teste de paridade de rotas e o de respostas seguram o principal; cada rota nova custa 2
++   linhas e um pedido no teste.
++2. **Recomendada — o `server.js` monta as rotas da `ROTAS` de `demo/api.js`** (que passa a morar em `lib/rotas.js`,
++   ou fica onde está e o nome muda depois): pra cada `[método, caminho, quem, fazer, teto]`, um `app[método](caminho,
++   express.json({ limit: teto }), …)` que chama o mesmo `atender` com o corpo já lido. As regras de quem pode, o
++   código da resposta e as frases de erro passam a existir uma vez. A demonstração e o servidor ficam iguais por
++   construção, e o teste de paridade continua (agora conferindo a borda HTTP, não duas tabelas).
++3. **O contrário — a demonstração lê as rotas do `server.js`**: não dá; o navegador não roda o Express.
++
++## O plano, em passos pequenos
++
++1. **(arquitetura)** `server.js` deixa de declarar as rotas da API: lê a `ROTAS` e monta cada uma, com o teto do corpo
++   dela; as frases de erro da borda (link do aluno, chave do painel, aluno do painel, endereço que não existe, corpo
++   que não se entende, corpo grande demais) moram uma vez só. `loop.config.json` → `saude.rotas` passa a ler a tabela
++   (`arquivo: "demo/api.js"`, padrão `\["(?:GET|POST)", "([^"]+)"`), pra o portão continuar contando as 21 rotas e as
++   sem teste. O teste "as rotas da API no navegador são as mesmas de `server.js`" passa a conferir que o Express
++   responde a cada rota da tabela (um pedido por rota, sem a chave: 403/404 com a frase, nunca "Esse endereço não
++   existe."), sem afrouxar: nenhuma conferência sai. Nenhuma tela muda.
++
++## O número que vai mudar
++
++Rotas da API declaradas em dois lugares (`server.js` e `demo/api.js`): **21 → 0**; frases de erro da borda escritas
++nos dois: **6 → 0**. `saude.rotas_api` continua **21** e `saude.rotas_sem_teste_aparente` continua **0**; o
++`server.js` cai de 100 linhas pra 60 ou menos.
+diff --git a/test/e2e-tirar.js b/test/e2e-tirar.js
+new file
+--- /dev/null
++++ b/test/e2e-tirar.js
+@@ -0,0 +1,67 @@
++"use strict";
++// As conferências do e2e de "Tirar da turma": o personal abre o plano do Pedro pelo Painel, toca em "Tirar da turma",
++// responde a pergunta (desistindo, nada muda; confirmando, ele sai) e o Pedro some do Painel e do ranking da Marina —
++// com as presenças antigas dele —, e o link dele para de abrir. A 327px, no servidor (test/e2e.js) e na demonstração
++// do Pages (test/demo-estatica.js). Grava no Pedro (livre dos prints em lib/demo.js → QUEM_ESCREVE): roda no FIM de
++// cada um, depois de todo mundo que confere o Pedro.
++const { LARGURA, conferir, regua } = require("./e2e-ajuda");
++
++const PERGUNTA = "Tirar Pedro Lima da turma? Pedro sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.";
++
++// o ranking aberto: o nome e as presenças de cada linha ("Pedro L.: 10")
++const doRanking = (p) => p.locator(".ranking li").evaluateAll((lis) => lis.map((li) => `${li.querySelector(".nome").firstChild.textContent.trim()}: ${Number.parseInt(li.querySelector(".conta").textContent, 10)}`));
++
++// p: a página (num contexto a 327px); url(caminho): o endereço completo do caminho do app; onde: o rótulo das conferências
++async function tirarOPedroDaTurma(p, url, onde) {
++  const abrir = async (caminho) => { await p.goto(url(caminho)); await p.waitForSelector("#conteudo:not([hidden])"); };
++  await abrir("/a/demo/ranking");
++  const rankingAntes = await doRanking(p);
++  conferir(`${onde}: antes, o Pedro está no ranking da Marina`, rankingAntes.some((l) => l.startsWith("Pedro L.:")));
++
++  await abrir("/personal#k=personal-demo");
++  const quantos = async () => Number((await p.locator("#titulo-alunos").innerText()).match(/\((\d+)\)/)[1]);
++  const antes = await quantos();
++  await p.locator(".alunos li", { hasText: "Pedro Lima" }).locator("a").tap();
++  await p.waitForSelector("#tirar-da-turma");
++  const bloco = p.locator("#bloco-sair");
++  conferir(`${onde}: o plano do Pedro oferece "Tirar da turma" e diz o que acontece`, (await p.locator("#titulo-sair").innerText()).trim() === "Pedro parou de treinar?"
++    && (await bloco.innerText()).includes("sai do Painel, do ranking e das atividades, e o link para de abrir. As presenças e o plano ficam guardados.")
++    && (await p.locator("#tirar-da-turma").innerText()).trim() === "Tirar da turma");
++  // a 327px: o cartão e o botão inteiros na largura, o botão com 48px ou mais
++  const medida = await bloco.evaluate((c) => { const b = c.getBoundingClientRect(), t = c.querySelector("#tirar-da-turma").getBoundingClientRect(); return { dentro: b.left >= 0 && b.right <= innerWidth && t.left >= b.left && t.right <= b.right + 0.5, alto: t.height }; });
++  conferir(`${onde}: o cartão de tirar cabe inteiro a ${LARGURA}px, com o botão de 48px ou mais`, medida.dentro && medida.alto >= 48);
++  await regua(p, `${onde}: plano do Pedro com Tirar da turma`);
++
++  // a pergunta antes, em frase inteira; desistindo, nada muda
++  let pergunta = "";
++  p.once("dialog", (d) => { pergunta = d.message(); d.dismiss(); });
++  await p.tap("#tirar-da-turma");
++  await p.waitForTimeout(200);
++  conferir(`${onde}: pergunta antes, em frase inteira ("${pergunta}")`, pergunta === PERGUNTA);
++  conferir(`${onde}: desistindo, o Pedro continua (o plano continua aberto)`, (await p.locator("#saiu").count()) === 0 && (await p.locator("#tirar-da-turma").count()) === 1);
++
++  // confirmando: a tela diz que ele saiu, com o foco no aviso, e leva de volta ao Painel
++  p.once("dialog", (d) => d.accept());
++  await p.tap("#tirar-da-turma");
++  await p.waitForSelector("#saiu");
++  conferir(`${onde}: confirmando, a tela diz que o Pedro saiu e o que muda`, (await p.locator("#titulo-saiu").innerText()).trim() === "Pedro Lima saiu da turma"
++    && (await p.locator("#saiu").innerText()).includes("Pedro não aparece mais no Painel, no ranking nem nas atividades, e o link não abre mais."));
++  conferir(`${onde}: o aviso aparece na tela, com o foco nele`, await p.evaluate(() => { const r = document.getElementById("saiu").getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight && document.activeElement.id === "saiu"; }));
++  await regua(p, `${onde}: Pedro saiu da turma`);
++  await p.tap("#voltar-painel");
++  await p.waitForSelector("#conteudo:not([hidden])");
++  conferir(`${onde}: o Painel tem um aluno a menos (${antes} → ${await quantos()}) e não lista o Pedro`, (await quantos()) === antes - 1 && (await p.locator(".alunos li", { hasText: "Pedro Lima" }).count()) === 0);
++
++  // o ranking da Marina: o Pedro some, com as presenças antigas dele; os outros ficam com as mesmas presenças
++  await abrir("/a/demo/ranking");
++  const rankingDepois = await doRanking(p);
++  const semOPedro = rankingAntes.filter((l) => !l.startsWith("Pedro L.:"));
++  conferir(`${onde}: o Pedro some do ranking da Marina, e os outros ficam com as mesmas presenças (${rankingDepois.join(", ")})`, rankingDepois.length === rankingAntes.length - 1 && rankingDepois.join(" | ") === semOPedro.join(" | "));
++  await regua(p, `${onde}: ranking sem o Pedro`);
++
++  // o link do Pedro não abre mais, e diz o que fazer
++  await abrir("/a/pedro-demo");
++  conferir(`${onde}: o link do Pedro não abre mais e diz o que fazer`, (await p.locator("#conteudo").innerText()).includes("Peça ao seu personal o link de novo."));
++}
++
++module.exports = { tirarOPedroDaTurma };
