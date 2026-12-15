@@ -267,6 +267,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/",
    "tokens": 477538,
    "rodada": 6
+  },
+  {
+   "hora": "2026-12-15T05:25:50.039Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "(design) A linha de atualização diz que a tela se atualiza sozinha",
+   "rodada": 7
   }
  ],
  "anteriores": [
@@ -296,5 +304,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:25:45.675Z"
+ "atualizado": "2026-12-15T05:25:50.039Z"
 }
