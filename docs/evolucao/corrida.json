@@ -909,6 +909,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/aluno/1/#k=personal-demo",
    "tokens": 136309,
    "rodada": 19
+  },
+  {
+   "hora": "2026-12-15T10:58:10.433Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "Desafio do mês, pedaço 3: o personal muda a meta",
+   "rodada": 20
   }
  ],
  "anteriores": [
@@ -938,5 +946,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:56:03.239Z"
+ "atualizado": "2026-12-15T10:58:10.433Z"
 }
