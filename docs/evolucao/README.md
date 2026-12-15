@@ -3,6 +3,32 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:36 — Dev + Arquiteto: Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta
+
+Commit `2262c9b (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- o backlog sem item aberto: a ideia do desafio da turma subiu pra Prioridade alta em 5 pedaços
+- Produto: a meta é calculada, 8 presenças por aluno da turma no mês (2 treinos por semana); mudar a meta fica pro pedaço 3
+- Arquiteto: nada a propor — nenhum arquivo acima de 600 linhas, 0 rotas sem teste em 22, 91 testes do servidor; o vigia acusou corridas caídas por crédito, sinal fora do código
+
+**Implementado**
+
+- lib/turma.js soma as presenças do mês (fuso do Brasil, uma por dia, check-in e atividade em que foi, só a visão turma) e devolve o desafio no ranking
+- public/ranking.js mostra no alto de A turma a frase, a barra e a minha parte
+- test/desafio.test.js e test/e2e-desafio.js (servidor e Pages, a 327px)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/a/demo/ranking/ → role até A turma: Desafio de dezembro: a turma já fez 33 de 88 presenças.
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3166 linhas · maior arquivo public/plano.js (366) · 91 testes do servidor · 312 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +209 −3 em 9 arquivo(s) ([o que mudou](2026-12-15-0736-dev/mudancas.diff))
+
+<img src="2026-12-15-0736-dev/3-ranking.jpg" width="160" alt="Ranking de presença"> <img src="2026-12-15-0736-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-15-0736-dev/3b-ranking-sem-rede.jpg" width="160" alt="Ranking de presença — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0736-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0736-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 07:23 — Dev + Teste: O WhatsApp do link ensina a pôr o app na tela inicial
 
 Commit `b356b71 (a rodada sobe no commit seguinte)`

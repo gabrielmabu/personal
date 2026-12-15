@@ -1,0 +1,770 @@
+{
+  "diff": {
+    "mais": 209,
+    "menos": 3,
+    "arquivos": [
+      {
+        "arquivo": "docs/backlog.md",
+        "mais": 5,
+        "menos": 1
+      },
+      {
+        "arquivo": "lib/demo.js",
+        "mais": 2,
+        "menos": 0
+      },
+      {
+        "arquivo": "lib/turma.js",
+        "mais": 24,
+        "menos": 2
+      },
+      {
+        "arquivo": "public/estilo.css",
+        "mais": 5,
+        "menos": 0
+      },
+      {
+        "arquivo": "public/ranking.js",
+        "mais": 13,
+        "menos": 0
+      },
+      {
+        "arquivo": "test/demo-estatica.js",
+        "mais": 3,
+        "menos": 0
+      },
+      {
+        "arquivo": "test/e2e.js",
+        "mais": 5,
+        "menos": 0
+      },
+      {
+        "arquivo": "test/desafio.test.js",
+        "mais": 98,
+        "menos": 0
+      },
+      {
+        "arquivo": "test/e2e-desafio.js",
+        "mais": 54,
+        "menos": 0
+      }
+    ],
+    "cortado": false,
+    "tem_patch": true
+  },
+  "data": "2026-12-15T10:36:17.101Z",
+  "papel": "Dev + Arquiteto",
+  "titulo": "Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta",
+  "commit": "2262c9b (a rodada sobe no commit seguinte)",
+  "identificado": [
+    "o backlog sem item aberto: a ideia do desafio da turma subiu pra Prioridade alta em 5 pedaços",
+    "Produto: a meta é calculada, 8 presenças por aluno da turma no mês (2 treinos por semana); mudar a meta fica pro pedaço 3",
+    "Arquiteto: nada a propor — nenhum arquivo acima de 600 linhas, 0 rotas sem teste em 22, 91 testes do servidor; o vigia acusou corridas caídas por crédito, sinal fora do código"
+  ],
+  "implementado": [
+    "lib/turma.js soma as presenças do mês (fuso do Brasil, uma por dia, check-in e atividade em que foi, só a visão turma) e devolve o desafio no ranking",
+    "public/ranking.js mostra no alto de A turma a frase, a barra e a minha parte",
+    "test/desafio.test.js e test/e2e-desafio.js (servidor e Pages, a 327px)"
+  ],
+  "pra_ver": "https://gabrielmabu.github.io/personal/app/a/demo/ranking/ → role até A turma: Desafio de dezembro: a turma já fez 33 de 88 presenças.",
+  "prints": [
+    {
+      "arquivo": "1-inicio.jpg",
+      "tela": "Início",
+      "caminho": "2026-12-14-1543-dev/1-inicio.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2-plano.jpg",
+      "tela": "Plano de treinos",
+      "caminho": "2026-12-15-0723-dev/2-plano.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2a-plano-treinei.jpg",
+      "tela": "Plano de treinos — depois de tocar em Treinei hoje",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0637-dev/2a-plano-treinei.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2f-plano-como-foi.jpg",
+      "tela": "Plano de treinos — depois de responder Como foi o treino?",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0637-dev/2f-plano-como-foi.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2d-plano-desfeito.jpg",
+      "tela": "Plano de treinos — depois de tocar em Não treinei hoje, desfazer",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0716-dev/2d-plano-desfeito.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2e-plano-carga-anotada.jpg",
+      "tela": "Plano de treinos — depois de anotar a carga de hoje",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0716-dev/2e-plano-carga-anotada.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2b-plano-vou-corrida.jpg",
+      "tela": "Plano de treinos — depois de confirmar a corrida na praia",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0723-dev/2b-plano-vou-corrida.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2c-plano-avisos.jpg",
+      "tela": "Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0723-dev/2c-plano-avisos.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "2g-plano-sem-rede.jpg",
+      "tela": "Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0716-dev/2g-plano-sem-rede.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "3-ranking.jpg",
+      "tela": "Ranking de presença",
+      "caminho": "2026-12-15-0736-dev/3-ranking.jpg",
+      "mudou": true
+    },
+    {
+      "arquivo": "3a-ranking-checkin.jpg",
+      "tela": "Ranking de presença — depois do check-in",
+      "tela_base": "Ranking de presença",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0736-dev/3a-ranking-checkin.jpg",
+      "mudou": true
+    },
+    {
+      "arquivo": "3b-ranking-sem-rede.jpg",
+      "tela": "Ranking de presença — a internet caiu: o aviso de sem conexão no cartão do alto",
+      "tela_base": "Ranking de presença",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0736-dev/3b-ranking-sem-rede.jpg",
+      "mudou": true
+    },
+    {
+      "arquivo": "4-link-errado.jpg",
+      "tela": "Link de aluno errado",
+      "tela_base": "Plano de treinos",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-14-1033-montagem/4-link-errado.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "5-personal.jpg",
+      "tela": "Painel do personal",
+      "caminho": "2026-12-14-2147-dev/5-personal.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "5a-personal-cadastrou.jpg",
+      "tela": "Painel do personal — depois de cadastrar o aluno",
+      "tela_base": "Painel do personal",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0736-dev/5a-personal-cadastrou.jpg",
+      "mudou": true
+    },
+    {
+      "arquivo": "6-montar-plano.jpg",
+      "tela": "Montar o plano do aluno",
+      "caminho": "2026-12-15-0723-dev/6-montar-plano.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "6b-corrigir-exercicio.jpg",
+      "tela": "Montar o plano do aluno — corrigindo um exercício já posto",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-14-1543-dev/6b-corrigir-exercicio.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "6c-treino-sem-exercicio.jpg",
+      "tela": "Montar o plano do aluno — treino novo, ainda sem exercício",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0716-dev/6c-treino-sem-exercicio.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "6a-plano-salvo.jpg",
+      "tela": "Montar o plano do aluno — depois de pôr um exercício e salvar",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-14-2147-dev/6a-plano-salvo.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "6d-copiar-plano.jpg",
+      "tela": "Montar o plano do aluno — depois de copiar o plano de outro aluno",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-14-2147-dev/6d-copiar-plano.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "6e-link-novo.jpg",
+      "tela": "Montar o plano do aluno — depois de gerar o link novo",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "o app abriu uma janela do navegador: «Gerar um link novo pra Camila Torres? O link de agora para de abrir, e você manda o novo pra Camila.»",
+      "caminho": "2026-12-15-0736-dev/6e-link-novo.jpg",
+      "mudou": true
+    },
+    {
+      "arquivo": "6f-corrigir-nome.jpg",
+      "tela": "Montar o plano do aluno — tocando no nome pra corrigir",
+      "tela_base": "Montar o plano do aluno",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0716-dev/6f-corrigir-nome.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "7-atividades.jpg",
+      "tela": "Atividades extras do personal",
+      "caminho": "2026-12-15-0210-dev/7-atividades.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "7a-atividade-marcada.jpg",
+      "tela": "Atividades extras do personal — depois de marcar a trilha",
+      "tela_base": "Atividades extras do personal",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0210-dev/7a-atividade-marcada.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "7b-corrigir-atividade.jpg",
+      "tela": "Atividades extras do personal — corrigindo o dia, a hora ou o local",
+      "tela_base": "Atividades extras do personal",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0151-dev/7b-corrigir-atividade.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "7c-atividade-sem-resposta.jpg",
+      "tela": "Atividades extras do personal — quem ainda não respondeu, com o lembrete no WhatsApp",
+      "tela_base": "Atividades extras do personal",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0151-dev/7c-atividade-sem-resposta.jpg",
+      "mudou": false
+    },
+    {
+      "arquivo": "7d-atividade-quem-foi.jpg",
+      "tela": "Atividades extras do personal — a trilha que já aconteceu, pra marcar quem foi",
+      "tela_base": "Atividades extras do personal",
+      "momento": true,
+      "nota": "nenhuma janela do navegador apareceu",
+      "caminho": "2026-12-15-0210-dev/7d-atividade-quem-foi.jpg",
+      "mudou": false
+    }
+  ],
+  "saude": {
+    "linhas_total": 3166,
+    "maior_arquivo": "public/plano.js (366)",
+    "arquivos_acima_600": [],
+    "testes_servidor": 91,
+    "conferencias_navegador": 312,
+    "rotas_api": 22,
+    "rotas_sem_teste_aparente": 0,
+    "quais_sem_teste": []
+  },
+  "design": {
+    "referencia": {
+      "nome": "Material Design 3",
+      "alvo_toque_min": 48,
+      "grade_espaco": 4,
+      "escala_fonte": [
+        11,
+        12,
+        14,
+        16,
+        22,
+        24,
+        28,
+        32,
+        36,
+        45,
+        57
+      ],
+      "contraste_min": 4.5,
+      "fontes_consultadas": [
+        "material3"
+      ]
+    },
+    "por_tela": {
+      "Início": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 4,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 4,
+        "espacos_fora_da_grade": 0,
+        "cores_distintas": 5,
+        "cores_fora_da_paleta": 0
+      },
+      "Plano de treinos": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 5,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 6,
+        "espacos_fora_da_grade": 1,
+        "cores_distintas": 10,
+        "cores_fora_da_paleta": 0
+      },
+      "Ranking de presença": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 6,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 4,
+        "espacos_fora_da_grade": 0,
+        "cores_distintas": 9,
+        "cores_fora_da_paleta": 0
+      },
+      "Painel do personal": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 5,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 5,
+        "espacos_fora_da_grade": 0,
+        "cores_distintas": 7,
+        "cores_fora_da_paleta": 0
+      },
+      "Montar o plano do aluno": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 4,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 5,
+        "espacos_fora_da_grade": 0,
+        "cores_distintas": 8,
+        "cores_fora_da_paleta": 0
+      },
+      "Atividades extras do personal": {
+        "acessibilidade": 0,
+        "acessibilidade_graves": 0,
+        "quais_acessibilidade": [],
+        "contraste_baixo": 0,
+        "rolagem_lateral": false,
+        "alvos_pequenos": 0,
+        "quais_alvos_pequenos": [],
+        "textos_cortados": 0,
+        "tamanhos_de_fonte": 4,
+        "fontes_fora_da_escala": [],
+        "espacos_distintos": 5,
+        "espacos_fora_da_grade": 0,
+        "cores_distintas": 5,
+        "cores_fora_da_paleta": 0
+      }
+    },
+    "total": {
+      "acessibilidade": 0,
+      "acessibilidade_graves": 0,
+      "contraste_baixo": 0,
+      "alvos_pequenos": 0,
+      "textos_cortados": 0,
+      "telas_com_rolagem_lateral": 0,
+      "fontes_fora_da_escala": 0,
+      "espacos_fora_da_grade": 1,
+      "cores_fora_da_paleta": 0
+    },
+    "padroes": {
+      "Início": {
+        "nome": "Página inicial (o que é e por onde começar) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "Diz em uma frase o que é e pra quem é, no topo",
+            "NN: primeira impressão"
+          ],
+          [
+            "Uma ação principal clara pra começar, sem rolar",
+            "M3: botão de ênfase alta"
+          ],
+          [
+            "Mostra o produto funcionando (exemplo, demonstração) antes de pedir cadastro",
+            "NN: reconhecer em vez de lembrar"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      },
+      "Plano de treinos": {
+        "nome": "Acompanhar uma espera (fila, pedido, entrega) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
+            "NN: visibilidade do status"
+          ],
+          [
+            "O que acontece a seguir está dito em frase (\"faltam 3 pessoas, uns 20 minutos\"), não só um número solto",
+            "NN: correspondência com o mundo real"
+          ],
+          [
+            "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
+            "NN: visibilidade do status"
+          ],
+          [
+            "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
+            "NN: controle e liberdade; HIG: ações destrutivas"
+          ],
+          [
+            "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
+            "M3: hierarquia de ênfase"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      },
+      "Ranking de presença": {
+        "nome": "Acompanhar uma espera (fila, pedido, entrega) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
+            "NN: visibilidade do status"
+          ],
+          [
+            "O que acontece a seguir está dito em frase (\"faltam 3 pessoas, uns 20 minutos\"), não só um número solto",
+            "NN: correspondência com o mundo real"
+          ],
+          [
+            "Fica claro que a tela se atualiza sozinha, e o que acontece quando a conexão cai",
+            "NN: visibilidade do status"
+          ],
+          [
+            "Há uma saída visível e reversível (sair da fila, cancelar), longe da ação principal",
+            "NN: controle e liberdade; HIG: ações destrutivas"
+          ],
+          [
+            "A mudança de estado importante (chegou a vez) muda a tela inteira, não só um texto",
+            "M3: hierarquia de ênfase"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      },
+      "Painel do personal": {
+        "nome": "Painel de quem opera (andar a fila, atender, dar baixa) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
+            "M3: botão de ênfase alta; HIG: alcance"
+          ],
+          [
+            "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+            "M3: hierarquia de botões"
+          ],
+          [
+            "Ação que não se desfaz pede confirmação ou oferece desfazer",
+            "NN: prevenção de erro; M3: snackbar com desfazer"
+          ],
+          [
+            "O estado atual (quem está sendo atendido, quantos esperam) se lê de relance, no topo",
+            "NN: visibilidade do status"
+          ],
+          [
+            "A lista longa não empurra a ação principal pra fora da tela",
+            "M3: botão fixo / barra inferior"
+          ],
+          [
+            "Alvos de toque de pelo menos 48px e separados entre si",
+            "M3; WCAG 2.5.8"
+          ],
+          [
+            "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+            "M3: listas e densidade; NN: divulgação progressiva"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      },
+      "Montar o plano do aluno": {
+        "nome": "Formulário curto (entrar numa lista, cadastro rápido) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "Pede só o que é indispensável; o opcional diz que é opcional",
+            "GOVUK: pergunte só o necessário"
+          ],
+          [
+            "Cada campo tem rótulo visível em cima (não só o texto de exemplo dentro)",
+            "GOVUK; WCAG 3.3.2"
+          ],
+          [
+            "O teclado certo abre (número pra telefone) e o campo não fica atrás do teclado",
+            "HIG: tipos de teclado"
+          ],
+          [
+            "O erro aparece junto do campo, em frase que diz como corrigir",
+            "GOVUK: mensagens de erro; NN: ajudar a se recuperar"
+          ],
+          [
+            "Um botão principal só, com o verbo do que vai acontecer (\"Entrar na fila\")",
+            "GOVUK: botões; M3: botão de ênfase alta"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      },
+      "Atividades extras do personal": {
+        "nome": "Painel de quem opera (andar a fila, atender, dar baixa) + Acabamento visual (vale pra qualquer tela)",
+        "itens": [
+          [
+            "A ação mais frequente (chamar o próximo) é o maior botão da tela, no alcance do polegar, sem rolar",
+            "M3: botão de ênfase alta; HIG: alcance"
+          ],
+          [
+            "Cada item da lista tem UMA ação principal destacada; as outras são secundárias e menores",
+            "M3: hierarquia de botões"
+          ],
+          [
+            "Ação que não se desfaz pede confirmação ou oferece desfazer",
+            "NN: prevenção de erro; M3: snackbar com desfazer"
+          ],
+          [
+            "O estado atual (quem está sendo atendido, quantos esperam) se lê de relance, no topo",
+            "NN: visibilidade do status"
+          ],
+          [
+            "A lista longa não empurra a ação principal pra fora da tela",
+            "M3: botão fixo / barra inferior"
+          ],
+          [
+            "Alvos de toque de pelo menos 48px e separados entre si",
+            "M3; WCAG 2.5.8"
+          ],
+          [
+            "A lista é compacta: dá pra ver vários itens numa tela de celular sem rolar, e os botões grandes ficam só no item em que se está agindo agora",
+            "M3: listas e densidade; NN: divulgação progressiva"
+          ],
+          [
+            "Uma cor de destaque só, usada nas ações principais e no que está ativo; o resto é neutro",
+            "M3: cor de ênfase; HIG: cor de destaque"
+          ],
+          [
+            "Tem identidade: o nome e a cor da marca aparecem e se repetem iguais entre as telas",
+            "M3: tema; NN: consistência"
+          ],
+          [
+            "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
+            "M3: formas e elevação"
+          ],
+          [
+            "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
+            "M3: escala tipográfica"
+          ],
+          [
+            "Ícones de UM mesmo conjunto dão contexto às ações e às informações — a tela não é só texto e botão",
+            "M3: ícones; HIG: SF Symbols"
+          ],
+          [
+            "Tem ilustração vetorial no TEMA do negócio (as pessoas, as ferramentas e o lugar do ramo), na cor da marca, nos pontos de respiro (vazio, boas-vindas, sucesso) — não clipart genérico",
+            "M3: ilustração; NN: estados vazios"
+          ],
+          [
+            "Ao lado das imagens de referência, a tela parece do mesmo nível de acabamento — não um formulário genérico",
+            "comparação com as referências da rodada"
+          ]
+        ]
+      }
+    },
+    "referencias_visuais": []
+  },
+  "portao": "PASSA"
+}

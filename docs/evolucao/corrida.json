@@ -725,6 +725,60 @@
    "apoio": "arquiteto",
    "item": "Desafio do mês da turma (primeiro pedaço)",
    "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:26:32.097Z",
+   "tipo": "passo",
+   "texto": "Leio a rotina, a visão, o backlog e o diário, e rodo o verificar de sanidade",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:27:35.092Z",
+   "tipo": "passo",
+   "texto": "Sobe o Desafio do mês pra Prioridade alta, em 5 pedaços que se veem, e marca o primeiro como fazendo",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:27:55.073Z",
+   "tipo": "passo",
+   "texto": "Escreve o teste do servidor do desafio do mês (soma no fuso do Brasil, só a turma) antes do código",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:30:49.870Z",
+   "tipo": "passo",
+   "texto": "Implementa a soma do desafio do mês em lib/turma.js, dentro da resposta do ranking",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:31:24.019Z",
+   "tipo": "passo",
+   "texto": "Escreve o e2e do desafio a 327px (servidor e Pages) antes da tela",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:32:37.671Z",
+   "tipo": "passo",
+   "texto": "Desenha o desafio do mês no alto do Ranking, com a barra e as duas frases",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:35:14.074Z",
+   "tipo": "passo",
+   "texto": "Arquiteto: lê a saúde, atualiza o placar e decide a proposta",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:35:29.021Z",
+   "tipo": "passo",
+   "texto": "Fecha a rodada: verificar, registrar e portão",
+   "rodada": 17
+  },
+  {
+   "hora": "2026-12-15T10:36:48.190Z",
+   "tipo": "passo",
+   "texto": "Escreve o diário, o placar do arquiteto, o atrito e marca o item como feito",
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -754,5 +808,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:26:07.042Z"
+ "atualizado": "2026-12-15T10:36:48.190Z"
 }

@@ -1,0 +1,339 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index eb5d29b..04a4a8a 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -48,6 +48,11 @@ enquanto a visão do dono não vier.
+ - [x] (2026-12-14, `871a3f3`; o teste do servidor devolve `hoje` e `ultimas_cargas` no plano do personal só com a chave dele (403 sem ela, sem vazar a carga), cada aluno com a dele e a cópia do plano sem as cargas da origem, e falha sem a entrega; o e2e anota 34 kg como aluna e vê "Marina usou 34 kg hoje." no editor a 327px; também na demonstração do Pages) Carga, pedaço 2: no editor do plano, o personal vê ao lado da carga prescrita a última que o aluno anotou ("usou 34 kg em 14/12"), pra saber quando subir a carga. Serve: tarefa 1. Pronto quando: teste do servidor devolve a última carga de cada exercício no plano do personal (só com a chave do personal); o e2e anota como aluna e vê a carga no editor a 327px.
+ - [x] (2026-12-14, `6cc8461`; o teste do servidor troca a chave só com a chave do personal e o link antigo dá 404 (falha sem a entrega); o e2e gera o link novo a 327px, copia e abre, e o antigo diz "Peça ao seu personal o link de novo."; também na demonstração do Pages. O botão mora no plano do aluno, não na linha do Painel, que é lista compacta) Link novo pro aluno que perdeu o dele: no painel, "Gerar link novo" ao lado do nome troca a chave (o link antigo para de abrir) e mostra o novo pra copiar. Serve: tarefa 4. Por quê: o painel mostra o link uma vez só (o banco guarda só o hash), e "aluno sem autonomia pra acessar a ficha" é reclamação comum dos apps do ramo (Reclame Aqui, MFIT Personal, 2026). Pronto quando: teste do servidor troca a chave só com a chave do personal e o link antigo dá 404; o e2e gera o link novo a 327px e abre.
+ - [x] (2026-12-15, `0e33afc`; o teste do servidor aceita só as 3 respostas, uma por dia e só com a presença de hoje (responder de novo troca; desfazer a presença leva a resposta; a de ontem não muda mais), devolve a do último treino na lista do personal só com a chave dele (`esforco_ultimo_treino`), e os dois falham sem a entrega; o e2e, em `test/e2e-como-foi.js`, marca "Pesado demais" a 327px como a Júlia e vê "achou pesado demais hoje" na linha dela no Painel, numa linha só; na demonstração do Pages o Pedro "achou pesado demais ontem") "Como foi o treino?" depois do check-in: logo depois de "Treinei hoje", a aluna toca em **Leve**, **Na medida** ou **Pesado demais** (pode pular), e no Painel do personal a linha de quem marcou "Pesado demais" no último treino diz isso ("achou pesado demais ontem"). Serve: tarefas 1 e 4 (o personal ajusta a carga do plano antes de o aluno desistir; o personal online não vê o aluno sofrer na máquina). Por quê: escala curta de esforço depois do treino é o padrão dos apps de treinador (CoachRx, Freeletics) e "dizer que a carga estava pesada" é pedido no fórum de ideias do Trainerize (14/12/2026). Pronto quando: o teste do servidor aceita só as 3 respostas, uma por dia e só com presença marcada hoje (troca, não duplica), devolve a do último treino na lista do personal só com a chave dele, e falha sem a entrega; o e2e marca "Pesado demais" a 327px como a aluna e vê a frase na linha dela no Painel; a demonstração do Pages tem um aluno com "Pesado demais" pra o dono ver.
++- [~] Desafio do mês, pedaço 1: o Ranking de presença mostra no alto de "A turma", logo abaixo da minha posição, o desafio da turma inteira — "Desafio de dezembro: a turma já fez 33 de 88 presenças.", uma barra do quanto já foi e "Faltam 55 presenças. Você fez 5 delas." —, além do ranking individual. A meta é calculada: 8 presenças por aluno da turma no mês (2 treinos por semana). Serve: tarefa 2 (quem está no fim do ranking também ajuda a turma). Pronto quando: o teste do servidor soma as presenças do mês no fuso do Brasil, uma por dia por aluno (check-in e atividade extra em que foi), só de quem está na turma (a visão `turma`: quem saiu não conta, nem na soma nem na meta), e o e2e vê a frase inteira a 327px no servidor e na demonstração do Pages. (Subiu das "Ideias pra pesquisar"; fonte: desafios da turma inteira no plano de 2026 do Trainerize.)
++- [ ] Desafio do mês, pedaço 2: o Painel do personal mostra o desafio no resumo do alto ("A turma fez 33 de 88 presenças em dezembro."), pra ele puxar a turma no grupo. Serve: tarefa 2. Pronto quando: o teste do servidor devolve o desafio na lista do personal só com a chave dele (403 sem ela), com os mesmos números do ranking da aluna, e o e2e vê a frase inteira a 327px no Painel.
++- [ ] Desafio do mês, pedaço 3: o personal muda a meta do mês no Painel ("Meta de dezembro: 88 presenças", "Mudar a meta"); sem meta escolhida, vale a calculada. Serve: tarefa 2. Pronto quando: o teste do servidor guarda a meta só com a chave do personal, recusa meta vazia, zero, negativa ou acima de 9999 com a frase inteira, e a do mês seguinte volta à calculada; o e2e muda a meta a 327px e o ranking da aluna mostra a nova.
++- [ ] Desafio do mês, pedaço 4: no Plano de treinos, depois do check-in, a aluna vê quanto a presença dela ajudou ("Sua presença de hoje levou a turma a 34 de 88 no desafio de dezembro."). Serve: tarefa 2. Pronto quando: o e2e marca a presença a 327px e vê a frase inteira com a soma um a mais, no servidor e no Pages.
++- [ ] Desafio do mês, pedaço 5: meta batida — quando a soma chega na meta, o Ranking e o Painel trocam a frase por "A turma bateu a meta de dezembro: 90 de 88 presenças!", e o mês seguinte começa do zero. Serve: tarefa 2. Pronto quando: o teste do servidor marca a meta batida exatamente quando a soma alcança a meta e zera no dia 1º do mês seguinte (no fuso do Brasil); o e2e vê a frase a 327px.
+ 
+ ## Prioridade média
+ 
+@@ -66,4 +71,3 @@ enquanto a visão do dono não vier.
+ 
+ ## Ideias pra pesquisar (a rotina de produto preenche)
+ 
+-- Desafio do mês com meta da turma inteira ("a turma junta chega a 200 presenças"), além do ranking individual. Serve: tarefa 2 (quem está no fim do ranking também ajuda a turma). Deu certo se: o teste do servidor soma as presenças do mês no fuso do Brasil e o e2e vê "a turma já fez 143 de 200" no ranking a 327px. Fonte: desafios da turma inteira (coach-led e client-led) no plano de 2026 do Trainerize (blog do Trainerize).
+diff --git a/lib/demo.js b/lib/demo.js
+index 382167e..2fc1c76 100644
+--- a/lib/demo.js
++++ b/lib/demo.js
+@@ -30,6 +30,8 @@ const PLANO = [
+ // pra a Fernanda, que precisa dela —, e { semPlano: true } pra quem o personal ainda não montou o plano].
+ // Há sequência pra ver no ranking: o Pedro está com 5 dias seguidos e a Marina com 3 (4 quando marca hoje); o Carlos
+ // faltou ontem e quebrou a dele; a Júlia fez 6 seguidos há uns dez dias, o recorde da turma.
++// O desafio do mês (lib/turma.js) soma os dias destas listas que caem no mês de hoje: no meio do mês a turma está
++// por volta de um terço da meta (11 alunos × 8 = 88; no dia 15, 33 de 88), atrás do ritmo, que é o que o desafio puxa.
+ const TURMA = [
+   ["Marina Souza", "demo", [1, 2, 3, 5, 13, 17, 21]],
+   ["Pedro Lima", "pedro-demo", [1, 2, 3, 4, 5, 8, 11, 15, 20, 26]],
+diff --git a/lib/turma.js b/lib/turma.js
+index 0af8670..df78cfd 100644
+--- a/lib/turma.js
++++ b/lib/turma.js
+@@ -101,6 +101,28 @@ function sequencias(db, ate) {
+   return por;
+ }
+ 
++// O desafio do mês: a turma inteira soma as presenças do mês de hoje (no fuso do Brasil) rumo a uma meta. A meta é
++// calculada — 8 presenças por aluno da turma (2 treinos por semana, 4 semanas) —, então cresce e encolhe com a turma.
++// Conta como o ranking: uma presença por dia por aluno (check-in ou atividade extra em que foi), só de quem está na
++// turma (a visão turma: quem saiu não entra na soma nem na meta). A frase vem pronta pra tela.
++const DESAFIO_POR_ALUNO = 8;
++function desafio(db, aluno, dia) {
++  const mes = dia.slice(0, 7);
++  const linhas = db.prepare(`SELECT a.id, COUNT(d.dia) AS n FROM turma a
++    LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND substr(d.dia, 1, 7) = ? AND d.dia <= ? GROUP BY a.id`).all(mes, dia);
++  const presencas = linhas.reduce((t, l) => t + l.n, 0);
++  const minhas = linhas.find((l) => l.id === aluno.id)?.n || 0;
++  const meta = linhas.length * DESAFIO_POR_ALUNO, faltam = Math.max(0, meta - presencas);
++  const nome = MESES[Number(mes.slice(5, 7)) - 1];
++  const falta = faltam === 0 ? "A meta foi batida." : faltam === 1 ? "Falta 1 presença." : `Faltam ${faltam} presenças.`;
++  const parte = minhas === 0 ? "Você ainda não fez nenhuma: a sua próxima presença já conta." : minhas === 1 ? "Você fez uma delas." : `Você fez ${minhas} delas.`;
++  return {
++    mes: nome, ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, minhas, faltam,
++    frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`,
++    detalhe: `${falta} ${parte}`,
++  };
++}
++
+ // O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
+ // foi. Empate divide a posição (1º, 2º, 2º, 4º).
+ function ranking(db, aluno, agora) {
+@@ -129,7 +151,7 @@ function ranking(db, aluno, agora) {
+     ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
+     : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
+   const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
+-  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
++  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje }, desafio: desafio(db, aluno, ate) };
+ }
+ 
+ // As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
+@@ -162,4 +184,4 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
+   return { ok: true, vai, vao };
+ }
+ 
+-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
++module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
+diff --git a/public/estilo.css b/public/estilo.css
+index 0e83b60..6f8d01c 100644
+--- a/public/estilo.css
++++ b/public/estilo.css
+@@ -204,3 +204,8 @@ html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inse
+ .quem-foi input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ok); }
+ .quem-foi input:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
+ .quem-foi small { font-weight: 400; font-size: 12px; }
++
++/* o desafio do mês no Ranking: a barra do quanto a turma já fez (verde, o "feito"; o laranja fica nas ações) */
++.barra-desafio { height: 12px; border-radius: var(--raio-toque); background: var(--borda); overflow: hidden; }
++.barra-desafio span { display: block; height: 100%; background: var(--ok); }
++#desafio { gap: 8px; }
+diff --git a/public/ranking.js b/public/ranking.js
+index 28b5d1f..0d602a8 100644
+--- a/public/ranking.js
++++ b/public/ranking.js
+@@ -6,6 +6,18 @@ let r = null, erro = "", acabouDeMarcar = false, desfeita = false;
+ 
+ const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
+ 
++// o desafio do mês da turma inteira (as frases vêm prontas do servidor): a soma do mês e a meta, a barra do quanto já
++// foi (muda pro leitor de tela, que já ouve a frase) e a minha parte. Mora no alto de "A turma", logo abaixo da minha
++// posição: o cartão do alto continua sendo o meu (com o check-in e o aviso sem conexão inteiros na tela a 327px)
++function desafio(d) {
++  const parte = Math.min(100, d.meta ? (d.presencas / d.meta) * 100 : 0);
++  return `<section class="cartao" id="desafio" aria-label="Desafio do mês da turma">
++      <p id="desafio-frase"><strong>${esc(d.frase)}</strong></p>
++      <div class="barra-desafio" aria-hidden="true"><span style="width:${parte.toFixed(1)}%"></span></div>
++      <p class="suave" id="desafio-detalhe">${esc(d.detalhe)}</p>
++    </section>`;
++}
++
+ function desenhar() {
+   const eu = r.eu;
+   const presenca = eu.marcou_hoje
+@@ -34,6 +46,7 @@ function desenhar() {
+     </section>
+     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
+       <h2 id="titulo-turma">A turma</h2>
++      ${desafio(r.desafio)}
+       ${r.recorde ? `<p class="suave" id="recorde">${r.recorde.eu ? "O recorde da turma é seu" : "Recorde da turma"}: <strong>${r.recorde.dias} dias seguidos</strong>${r.recorde.eu ? "." : `, de ${esc(r.recorde.nome.replace(/\.?$/, "."))}`}</p>` : ""}
+       ${ilustracao("podio", "pequena")}
+       <ol class="ranking">${lista}</ol>
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 4d39278..4a904d8 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -14,6 +14,7 @@ const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require(".
+ const { conferirInstalavel } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
++const { conferirDesafio } = require("./e2e-desafio");
+ 
+ const PREFIXO = "/personal";
+ const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
+@@ -97,6 +98,8 @@ async function conferirDemoEstatica({ browser }) {
+     conferir("demonstração estática: o ranking abre em /personal/app/a/demo/ranking/", caminho() === "/personal/app/a/demo/ranking/");
+     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
+     conferir("demonstração estática: a sequência aparece (Pedro, 5 dias seguidos) e o recorde da turma", (await p.locator(".ranking li", { hasText: "Pedro L." }).locator(".seguidos").innerText()) === "5 dias seguidos" && (await texto("#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
++    // o desafio do mês, sem servidor: a soma da turma no mês, com a presença de hoje da Marina (test/e2e-desafio.js)
++    await conferirDesafio(p, "demonstração estática: ranking", "demo", ["demo"]);
+     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
+     await regua(p, "demonstração estática: ranking");
+     // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino
+diff --git a/test/e2e.js b/test/e2e.js
+index de971c3..63fcc4e 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -16,6 +16,7 @@ const { conferirQuemFoi } = require("./e2e-quem-foi");
+ const { conferirInstalarNoServidor } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
++const { conferirDesafio } = require("./e2e-desafio");
+ 
+ const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
+ 
+@@ -157,6 +158,8 @@ async function subir() {
+     conferir("sequência: a Marina marcou hoje e foi a 4 dias seguidos", (await linha("Marina S.").locator(".seguidos").innerText()) === "4 dias seguidos");
+     conferir("sequência: quem falhou (Carlos, Diego) e quem tem 1 dia só (Júlia, Bianca) fica sem a frase", (await p.locator(".ranking li .seguidos").count()) === 2);
+     conferir("sequência: o recorde da turma, com o dono dele", (await texto(p, "#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
++    // o desafio do mês da turma inteira, no alto: a presença de hoje da Marina já está na soma (test/e2e-desafio.js)
++    await conferirDesafio(p, "ranking", "demo", ["demo"]);
+     const caixa = await p.locator(".ranking li", { hasText: "Marina S." }).boundingBox();
+     conferir("sequência: a linha da Marina cabe a 327px sem rolar de lado", caixa.x >= 0 && caixa.x + caixa.width <= 327);
+     await ilustracao(p, "#conteudo", "ranking");
+@@ -173,6 +176,8 @@ async function subir() {
+     await q.waitForSelector("#marcado");
+     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
+     conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
++    // quem está no fim do ranking também ajuda a turma: a presença da Bianca soma um no desafio do mês, e na parte dela
++    await conferirDesafio(q, "ranking da Bianca depois do check-in", "bianca-demo", ["demo", "bianca-demo"]);
+     await regua(q, "ranking depois do check-in");
+     // teste (persona: a aluna que marca pelo ranking, sem escolher treino): no mês dela, hoje entra sem letra, com o visto
+     await q.goto(srv.base + "/a/bianca-demo");
+diff --git a/test/desafio.test.js b/test/desafio.test.js
+new file
+--- /dev/null
++++ b/test/desafio.test.js
+@@ -0,0 +1,98 @@
++"use strict";
++// O desafio do mês: a turma inteira soma as presenças do mês (no fuso do Brasil) rumo a uma meta — 8 presenças por
++// aluno da turma (2 treinos por semana). Vem junto do ranking da aluna (GET /api/aluno/:chave/ranking, campo desafio).
++// Conta uma presença por dia por aluno (o check-in ou a atividade extra em que o personal marcou que ele foi), e só de
++// quem está na turma (a visão turma): quem saiu não entra na soma nem na meta.
++const test = require("node:test");
++const assert = require("node:assert/strict");
++const { abrir, hashDaChave } = require("../lib/banco");
++const { subirComBase } = require("./ajuda");
++
++const desafio = (s, chave) => fetch(`${s.base}/api/aluno/${chave}/ranking`).then((r) => r.json()).then((r) => r.desafio);
++const checkin = (s, chave) => fetch(`${s.base}/api/aluno/${chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" }).then((r) => r.json());
++
++// uma turma pequena, montada à mão: Ana e Beto na turma, Caio saiu
++function turmaPequena() {
++  const db = abrir(":memory:");
++  const aluno = (nome, chave, saiu = null) => Number(db.prepare("INSERT INTO alunos (nome, chave_hash, saiu_em) VALUES (?, ?, ?)").run(nome, hashDaChave(chave), saiu).lastInsertRowid);
++  const ana = aluno("Ana Prado", "ana"), beto = aluno("Beto Reis", "beto"), caio = aluno("Caio Nunes", "caio", "2026-03-20");
++  const ck = db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (?, ?)");
++  // a Ana: uma no fim de fevereiro (não conta em março), 1º e 15 de março
++  for (const d of ["2026-02-28", "2026-03-01", "2026-03-15"]) ck.run(ana, d);
++  ck.run(beto, "2026-03-02");
++  // o Caio treinou em março, mas saiu da turma: não conta
++  for (const d of ["2026-03-03", "2026-03-04", "2026-03-05"]) ck.run(caio, d);
++  const at = db.prepare("INSERT INTO atividades (titulo, local, quando, presenca_marcada, desmarcada) VALUES (?, 'Praia', ?, 1, ?)");
++  const ida = db.prepare("INSERT INTO idas (atividade_id, aluno_id) VALUES (?, ?)");
++  // a Ana foi à corrida do dia 15 (já tinha check-in: continua uma presença no dia) e à trilha do dia 20 (+1)
++  const corrida = Number(at.run("Corrida", "2026-03-15T06:30", 0).lastInsertRowid);
++  const trilha = Number(at.run("Trilha", "2026-03-20T07:00", 0).lastInsertRowid);
++  for (const a of [corrida, trilha]) ida.run(a, ana);
++  // o Caio foi à trilha também (saiu depois): não conta
++  ida.run(trilha, caio);
++  return db;
++}
++
++test("desafio do mês: soma as presenças do mês da turma, uma por dia por aluno, com check-in e atividade extra; quem saiu não conta", async () => {
++  // 31/03/2026 às 23h30 no Brasil (02h30 de 1º/04 em UTC): ainda é março
++  let agora = Date.parse("2026-04-01T02:30:00Z");
++  const s = await subirComBase({ db: turmaPequena(), demo: false, agora: () => agora });
++  let d = await desafio(s, "ana");
++  // Ana: 01/03, 15/03 (check-in e corrida = uma) e 20/03 (trilha) = 3; Beto: 02/03 = 1; o Caio (6) não entra
++  assert.deepEqual({ mes: d.mes, ano: d.ano, presencas: d.presencas, alunos: d.alunos, por_aluno: d.por_aluno, meta: d.meta, minhas: d.minhas, faltam: d.faltam },
++    { mes: "março", ano: 2026, presencas: 4, alunos: 2, por_aluno: 8, meta: 16, minhas: 3, faltam: 12 });
++  assert.equal(d.frase, "Desafio de março: a turma já fez 4 de 16 presenças.");
++  assert.equal(d.detalhe, "Faltam 12 presenças. Você fez 3 delas.");
++  // o Beto marca presença às 23h30 do dia 31 (no fuso do Brasil): entra em março, na soma da turma e na dele
++  assert.equal((await checkin(s, "beto")).dia, "2026-03-31");
++  d = await desafio(s, "beto");
++  assert.deepEqual([d.presencas, d.minhas, d.faltam], [5, 2, 11]);
++  assert.equal(d.detalhe, "Faltam 11 presenças. Você fez 2 delas.");
++  // a Ana vê a mesma soma da turma, com a parte dela
++  d = await desafio(s, "ana");
++  assert.deepEqual([d.presencas, d.minhas], [5, 3]);
++  // o link de quem saiu não abre o desafio
++  assert.equal((await fetch(`${s.base}/api/aluno/caio/ranking`)).status, 404);
++  // meia hora depois da meia-noite do dia 1º no Brasil: abril, que começa do zero
++  agora = Date.parse("2026-04-01T03:30:00Z");
++  d = await desafio(s, "ana");
++  assert.deepEqual([d.mes, d.presencas, d.minhas, d.meta], ["abril", 0, 0, 16]);
++  assert.equal(d.frase, "Desafio de abril: a turma já fez 0 de 16 presenças.");
++  assert.equal(d.detalhe, "Faltam 16 presenças. Você ainda não fez nenhuma: a sua próxima presença já conta.");
++  await s.fechar();
++});
++
++test("desafio do mês: tirar um aluno da turma tira as presenças dele da soma e as 8 dele da meta", async () => {
++  // meio-dia de 10/03/2026 no Brasil, com a turma da demonstração (11 alunos)
++  const s = await subirComBase({ agora: () => Date.parse("2026-03-10T15:00:00Z") });
++  let d = await desafio(s, "demo");
++  // de 1º a 10/03: Marina 4, Pedro 6, Júlia 2, Carlos 4, Bianca 2, Diego 1 e os 5 alunos dos prints com 1 cada = 24
++  assert.deepEqual([d.mes, d.presencas, d.alunos, d.meta, d.minhas, d.faltam], ["março", 24, 11, 88, 4, 64]);
++  assert.equal(d.frase, "Desafio de março: a turma já fez 24 de 88 presenças.");
++  assert.equal(d.detalhe, "Faltam 64 presenças. Você fez 4 delas.");
++  // a Fernanda tem uma só: "uma delas", no singular
++  assert.equal((await desafio(s, "fernanda-demo")).detalhe, "Faltam 64 presenças. Você fez uma delas.");
++  // o Pedro sai da turma (as 6 presenças de março dele continuam no banco, mas saem da soma, e a meta perde 8)
++  const pedro = s.db.prepare("SELECT id FROM alunos WHERE nome = 'Pedro Lima'").get().id;
++  assert.equal((await fetch(`${s.base}/api/personal/alunos/${pedro}/sair`, { method: "POST", headers: { "Content-Type": "application/json", "X-Chave-Personal": "personal-demo" }, body: "{}" })).status, 200);
++  d = await desafio(s, "demo");
++  assert.deepEqual([d.presencas, d.alunos, d.meta, d.faltam], [18, 10, 80, 62]);
++  assert.equal(s.db.prepare("SELECT COUNT(*) AS n FROM checkins WHERE aluno_id = ?").get(pedro).n, 10, "nada se apaga do banco");
++  await s.fechar();
++});
++
++test("desafio do mês: falta uma, no singular; e passada a meta, a frase diz que foi batida", async () => {
++  const db = abrir(":memory:");
++  const id = Number(db.prepare("INSERT INTO alunos (nome, chave_hash) VALUES ('Ana Prado', ?)").run(hashDaChave("ana")).lastInsertRowid);
++  const ck = db.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (?, ?)");
++  for (let i = 1; i <= 7; i++) ck.run(id, `2026-03-0${i}`);
++  const s = await subirComBase({ db, demo: false, agora: () => Date.parse("2026-03-09T15:00:00Z") });
++  assert.equal((await desafio(s, "ana")).detalhe, "Falta 1 presença. Você fez 7 delas.");
++  ck.run(id, "2026-03-08");
++  ck.run(id, "2026-03-09");
++  const d = await desafio(s, "ana");
++  assert.deepEqual([d.presencas, d.meta, d.faltam], [9, 8, 0]);
++  assert.equal(d.frase, "Desafio de março: a turma já fez 9 de 8 presenças.");
++  assert.equal(d.detalhe, "A meta foi batida. Você fez 9 delas.");
++  await s.fechar();
++});
+diff --git a/test/e2e-desafio.js b/test/e2e-desafio.js
+new file
+--- /dev/null
++++ b/test/e2e-desafio.js
+@@ -0,0 +1,54 @@
++"use strict";
++// O desafio do mês no Ranking de presença (backlog: "Desafio do mês, pedaço 1"), a 327px: no alto de "A turma", logo
++// abaixo da minha posição (que continua o cartão do alto: o aviso sem conexão dele tem que caber na tela, test/e2e-sem-rede.js)
++// e antes do recorde e da lista, a frase inteira com a soma da turma no mês e a meta (8 por aluno da turma), a barra do quanto já foi e a
++// minha parte. O esperado é contado À PARTE do servidor: pelos dias da turma de demonstração (lib/demo.js) que caem no
++// mês de hoje, mais as presenças que o próprio e2e marcou hoje. Chamado pelo test/e2e.js e pelo test/demo-estatica.js.
++const { hoje, diaMais } = require("../lib/datas");
++const { TURMA } = require("../lib/demo");
++const { LARGURA, conferir } = require("./e2e-ajuda");
++
++const POR_ALUNO = 8;
++
++// marcaramHoje: as chaves de quem o e2e fez marcar presença hoje (a Fernanda já vem com a de hoje na demonstração)
++function esperadoDaDemo(chave, marcaramHoje) {
++  const dia = hoje(), mes = dia.slice(0, 7);
++  const doMes = ([, c, dias]) => dias.filter((atras) => diaMais(dia, -atras).slice(0, 7) === mes).length + (marcaramHoje.includes(c) && !dias.includes(0) ? 1 : 0);
++  const presencas = TURMA.reduce((t, a) => t + doMes(a), 0);
++  const meta = TURMA.length * POR_ALUNO;
++  const minhas = doMes(TURMA.find(([, c]) => c === chave));
++  const nome = new Date(dia + "T12:00:00Z").toLocaleString("pt-BR", { month: "long", timeZone: "UTC" });
++  const faltam = Math.max(0, meta - presencas);
++  const falta = faltam === 0 ? "A meta foi batida." : faltam === 1 ? "Falta 1 presença." : `Faltam ${faltam} presenças.`;
++  const parte = minhas === 0 ? "Você ainda não fez nenhuma: a sua próxima presença já conta." : minhas === 1 ? "Você fez uma delas." : `Você fez ${minhas} delas.`;
++  return { presencas, meta, frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`, detalhe: `${falta} ${parte}` };
++}
++
++async function conferirDesafio(p, tela, chave, marcaramHoje) {
++  const e = esperadoDaDemo(chave, marcaramHoje);
++  const r = await p.evaluate(() => {
++    const el = (id) => document.getElementById(id);
++    const inteira = (x) => !!x && x.scrollWidth <= x.clientWidth + 1 && x.getBoundingClientRect().left >= 0 && x.getBoundingClientRect().right <= innerWidth;
++    const caixa = el("desafio")?.getBoundingClientRect(), minha = el("minha-posicao")?.getBoundingClientRect();
++    const titulo = el("titulo-turma")?.getBoundingClientRect(), lista = document.querySelector(".ranking")?.getBoundingClientRect(), recorde = el("recorde")?.getBoundingClientRect();
++    const barra = document.querySelector("#desafio .barra-desafio"), cheia = barra?.firstElementChild;
++    return {
++      frase: el("desafio-frase")?.textContent.trim(), detalhe: el("desafio-detalhe")?.textContent.trim(),
++      inteiras: inteira(el("desafio-frase")) && inteira(el("desafio-detalhe")),
++      noAltoDaTurma: !!caixa && !!minha && !!titulo && !!lista && minha.bottom <= caixa.top && titulo.bottom <= caixa.top && caixa.bottom <= lista.top && (!recorde || caixa.bottom <= recorde.top),
++      nome: el("desafio")?.getAttribute("aria-label"),
++      parte: barra && cheia ? cheia.getBoundingClientRect().width / barra.getBoundingClientRect().width : -1,
++      barraMuda: barra?.getAttribute("aria-hidden") === "true",
++      naTurma: document.querySelectorAll(".ranking li").length, largura: document.documentElement.scrollWidth,
++    };
++  });
++  conferir(`${tela}: o desafio do mês diz "${e.frase}" (na tela: "${r.frase}")`, r.frase === e.frase);
++  conferir(`${tela}: o desafio diz quanto falta e a minha parte, "${e.detalhe}" (na tela: "${r.detalhe}")`, r.detalhe === e.detalhe);
++  conferir(`${tela}: as duas frases do desafio cabem inteiras a ${LARGURA}px, sem rolar de lado (largura ${r.largura})`, r.inteiras && r.largura <= LARGURA);
++  conferir(`${tela}: o desafio está no alto de "A turma", logo abaixo da minha posição e antes do recorde e da lista`, r.noAltoDaTurma);
++  conferir(`${tela}: o leitor de tela ouve "Desafio do mês da turma" (e não a barra, que a frase já diz)`, r.nome === "Desafio do mês da turma" && r.barraMuda);
++  conferir(`${tela}: a barra mostra o quanto a turma já fez (${Math.round(r.parte * 100)}%, esperado ${Math.round(Math.min(1, e.presencas / e.meta) * 100)}%)`, Math.abs(r.parte - Math.min(1, e.presencas / e.meta)) < 0.02);
++  conferir(`${tela}: a meta é 8 presenças por aluno da turma do ranking (${r.naTurma} alunos → ${e.meta})`, r.naTurma * POR_ALUNO === e.meta);
++}
++
++module.exports = { conferirDesafio, esperadoDaDemo };

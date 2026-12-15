@@ -16,6 +16,7 @@ const { conferirQuemFoi } = require("./e2e-quem-foi");
 const { conferirInstalarNoServidor } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
+const { conferirDesafio } = require("./e2e-desafio");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
@@ -157,6 +158,8 @@ async function subir() {
     conferir("sequência: a Marina marcou hoje e foi a 4 dias seguidos", (await linha("Marina S.").locator(".seguidos").innerText()) === "4 dias seguidos");
     conferir("sequência: quem falhou (Carlos, Diego) e quem tem 1 dia só (Júlia, Bianca) fica sem a frase", (await p.locator(".ranking li .seguidos").count()) === 2);
     conferir("sequência: o recorde da turma, com o dono dele", (await texto(p, "#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
+    // o desafio do mês da turma inteira, no alto: a presença de hoje da Marina já está na soma (test/e2e-desafio.js)
+    await conferirDesafio(p, "ranking", "demo", ["demo"]);
     const caixa = await p.locator(".ranking li", { hasText: "Marina S." }).boundingBox();
     conferir("sequência: a linha da Marina cabe a 327px sem rolar de lado", caixa.x >= 0 && caixa.x + caixa.width <= 327);
     await ilustracao(p, "#conteudo", "ranking");
@@ -173,6 +176,8 @@ async function subir() {
     await q.waitForSelector("#marcado");
     conferir("ranking da Bianca: depois do check-in, 5 presenças e a frase de sucesso", (await texto(q, "#minha-posicao")).includes("5 presenças") && (await texto(q, "#marcado")).includes("Presença marcada!"));
     conferir("sequência: a Bianca marcou ontem e hoje, e aparece \"2 dias seguidos\" na linha dela", (await q.locator(".ranking li.eu .seguidos").innerText()) === "2 dias seguidos");
+    // quem está no fim do ranking também ajuda a turma: a presença da Bianca soma um no desafio do mês, e na parte dela
+    await conferirDesafio(q, "ranking da Bianca depois do check-in", "bianca-demo", ["demo", "bianca-demo"]);
     await regua(q, "ranking depois do check-in");
     // teste (persona: a aluna que marca pelo ranking, sem escolher treino): no mês dela, hoje entra sem letra, com o visto
     await q.goto(srv.base + "/a/bianca-demo");

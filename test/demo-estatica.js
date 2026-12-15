@@ -14,6 +14,7 @@ const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require(".
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
+const { conferirDesafio } = require("./e2e-desafio");
 
 const PREFIXO = "/personal";
 const TIPOS = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".wasm": "application/wasm", ".json": "application/json", ".svg": "image/svg+xml", ".webmanifest": "application/manifest+json", ".png": "image/png" };
@@ -97,6 +98,8 @@ async function conferirDemoEstatica({ browser }) {
     conferir("demonstração estática: o ranking abre em /personal/app/a/demo/ranking/", caminho() === "/personal/app/a/demo/ranking/");
     conferir("demonstração estática: o ranking conta a presença de hoje (3º lugar, 8 presenças)", (await texto(".grande")) === "3º lugar" && (await texto("#minha-posicao")).includes("8 presenças"));
     conferir("demonstração estática: a sequência aparece (Pedro, 5 dias seguidos) e o recorde da turma", (await p.locator(".ranking li", { hasText: "Pedro L." }).locator(".seguidos").innerText()) === "5 dias seguidos" && (await texto("#recorde")) === "Recorde da turma: 6 dias seguidos, de Júlia R.");
+    // o desafio do mês, sem servidor: a soma da turma no mês, com a presença de hoje da Marina (test/e2e-desafio.js)
+    await conferirDesafio(p, "demonstração estática: ranking", "demo", ["demo"]);
     await ilustracao(p, "#conteudo", "demonstração estática: ranking");
     await regua(p, "demonstração estática: ranking");
     // o editor do personal, também sem servidor, mostra a carga que a Marina acabou de anotar no supino

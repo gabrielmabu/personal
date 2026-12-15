@@ -204,3 +204,8 @@ html:has(.barra-polegar) { scroll-padding-bottom: calc(88px + env(safe-area-inse
 .quem-foi input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--ok); }
 .quem-foi input:focus-visible { outline: 4px solid #fdba74; outline-offset: 2px; }
 .quem-foi small { font-weight: 400; font-size: 12px; }
+
+/* o desafio do mês no Ranking: a barra do quanto a turma já fez (verde, o "feito"; o laranja fica nas ações) */
+.barra-desafio { height: 12px; border-radius: var(--raio-toque); background: var(--borda); overflow: hidden; }
+.barra-desafio span { display: block; height: 100%; background: var(--ok); }
+#desafio { gap: 8px; }

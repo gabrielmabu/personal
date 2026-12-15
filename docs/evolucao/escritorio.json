@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:23:57.328Z",
+  "atualizado": "2026-12-15T10:36:41.303Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 46,
+      "rodadas": 47,
       "pastas": [
+        "2026-12-15-0736-dev",
         "2026-12-15-0723-dev",
         "2026-12-15-0716-dev",
         "2026-12-15-0705-dev",
@@ -69,9 +70,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "O WhatsApp do link ensina a pôr o app na tela inicial",
-        "data": "2026-12-15T10:23:32.723Z",
-        "pasta": "2026-12-15-0723-dev",
+        "titulo": "Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta",
+        "data": "2026-12-15T10:36:17.101Z",
+        "pasta": "2026-12-15-0736-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -130,8 +131,9 @@
     {
       "papel": "Arquiteto",
       "faz": "De 6 em 6 horas: mede a saúde do código, propõe uma mudança com número prometido e é julgado.",
-      "rodadas": 12,
+      "rodadas": 13,
       "pastas": [
+        "2026-12-15-0736-dev",
         "2026-12-15-0716-dev",
         "2026-12-15-0658-dev",
         "2026-12-15-0637-dev",
@@ -146,9 +148,9 @@
         "2026-12-14-1133-dev"
       ],
       "ultima": {
-        "titulo": "Uma borda só nos botões de contorno",
-        "data": "2026-12-15T10:16:16.471Z",
-        "pasta": "2026-12-15-0716-dev",
+        "titulo": "Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta",
+        "data": "2026-12-15T10:36:17.101Z",
+        "pasta": "2026-12-15-0736-dev",
         "print": "1-inicio.jpg"
       },
       "placar": {

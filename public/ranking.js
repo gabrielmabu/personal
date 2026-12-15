@@ -6,6 +6,18 @@ let r = null, erro = "", acabouDeMarcar = false, desfeita = false;
 
 const dataCurta = (d) => d.slice(8, 10) + "/" + d.slice(5, 7);
 
+// o desafio do mês da turma inteira (as frases vêm prontas do servidor): a soma do mês e a meta, a barra do quanto já
+// foi (muda pro leitor de tela, que já ouve a frase) e a minha parte. Mora no alto de "A turma", logo abaixo da minha
+// posição: o cartão do alto continua sendo o meu (com o check-in e o aviso sem conexão inteiros na tela a 327px)
+function desafio(d) {
+  const parte = Math.min(100, d.meta ? (d.presencas / d.meta) * 100 : 0);
+  return `<section class="cartao" id="desafio" aria-label="Desafio do mês da turma">
+      <p id="desafio-frase"><strong>${esc(d.frase)}</strong></p>
+      <div class="barra-desafio" aria-hidden="true"><span style="width:${parte.toFixed(1)}%"></span></div>
+      <p class="suave" id="desafio-detalhe">${esc(d.detalhe)}</p>
+    </section>`;
+}
+
 function desenhar() {
   const eu = r.eu;
   const presenca = eu.marcou_hoje
@@ -34,6 +46,7 @@ function desenhar() {
     </section>
     <section aria-labelledby="titulo-turma" style="display:grid;gap:12px">
       <h2 id="titulo-turma">A turma</h2>
+      ${desafio(r.desafio)}
       ${r.recorde ? `<p class="suave" id="recorde">${r.recorde.eu ? "O recorde da turma é seu" : "Recorde da turma"}: <strong>${r.recorde.dias} dias seguidos</strong>${r.recorde.eu ? "." : `, de ${esc(r.recorde.nome.replace(/\.?$/, "."))}`}</p>` : ""}
       ${ilustracao("podio", "pequena")}
       <ol class="ranking">${lista}</ol>

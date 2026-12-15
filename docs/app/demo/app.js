@@ -317,6 +317,28 @@ function sequencias(db, ate) {
   return por;
 }
 
+// O desafio do mês: a turma inteira soma as presenças do mês de hoje (no fuso do Brasil) rumo a uma meta. A meta é
+// calculada — 8 presenças por aluno da turma (2 treinos por semana, 4 semanas) —, então cresce e encolhe com a turma.
+// Conta como o ranking: uma presença por dia por aluno (check-in ou atividade extra em que foi), só de quem está na
+// turma (a visão turma: quem saiu não entra na soma nem na meta). A frase vem pronta pra tela.
+const DESAFIO_POR_ALUNO = 8;
+function desafio(db, aluno, dia) {
+  const mes = dia.slice(0, 7);
+  const linhas = db.prepare(`SELECT a.id, COUNT(d.dia) AS n FROM turma a
+    LEFT JOIN (${DIAS_COM_PRESENCA}) d ON d.aluno_id = a.id AND substr(d.dia, 1, 7) = ? AND d.dia <= ? GROUP BY a.id`).all(mes, dia);
+  const presencas = linhas.reduce((t, l) => t + l.n, 0);
+  const minhas = linhas.find((l) => l.id === aluno.id)?.n || 0;
+  const meta = linhas.length * DESAFIO_POR_ALUNO, faltam = Math.max(0, meta - presencas);
+  const nome = MESES[Number(mes.slice(5, 7)) - 1];
+  const falta = faltam === 0 ? "A meta foi batida." : faltam === 1 ? "Falta 1 presença." : `Faltam ${faltam} presenças.`;
+  const parte = minhas === 0 ? "Você ainda não fez nenhuma: a sua próxima presença já conta." : minhas === 1 ? "Você fez uma delas." : `Você fez ${minhas} delas.`;
+  return {
+    mes: nome, ano: Number(mes.slice(0, 4)), presencas, meta, alunos: linhas.length, por_aluno: DESAFIO_POR_ALUNO, minhas, faltam,
+    frase: `Desafio de ${nome}: a turma já fez ${presencas} de ${meta} presenças.`,
+    detalhe: `${falta} ${parte}`,
+  };
+}
+
 // O ranking: presenças nos últimos 30 dias (hoje incluído), uma por dia — o check-in ou a atividade extra em que
 // foi. Empate divide a posição (1º, 2º, 2º, 4º).
 function ranking(db, aluno, agora) {
@@ -345,7 +367,7 @@ function ranking(db, aluno, agora) {
     ? (minha.presencas ? "Você está na frente da turma. Mantenha o ritmo!" : "Ninguém marcou presença ainda. Seja o primeiro!")
     : `Faltam ${acima.presencas - minha.presencas + 1} presenças pra passar ${acima.nome}`.replace(/\.?$/, "."); // passar = ter mais: a diferença + 1, sempre 2 ou mais
   const marcouHoje = !!db.prepare("SELECT 1 FROM checkins WHERE aluno_id = ? AND dia = ?").get(aluno.id, ate);
-  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje } };
+  return { periodo: { de, ate, dias: DIAS_DO_RANKING }, lista, recorde, eu: { posicao: minha.posicao, presencas: minha.presencas, frase, marcou_hoje: marcouHoje }, desafio: desafio(db, aluno, ate) };
 }
 
 // As próximas atividades, com a resposta do aluno. Quem confirmou e o personal mudou o dia, a hora ou o local
@@ -378,7 +400,7 @@ function responderAtividade(db, aluno, atividadeId, vai, agora) {
   return { ok: true, vai, vao };
 }
 
-module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING };
+module.exports = { alunoPorChave, plano, marcarPresenca, desfazerPresenca, responderEsforco, ESFORCOS, ranking, atividades, responderAtividade, nomeCurto, DIAS_DO_RANKING, DESAFIO_POR_ALUNO };
 
 }],
 "lib/datas.js": [{}, function (module, exports, require) {
@@ -1050,6 +1072,8 @@ const PLANO = [
 // pra a Fernanda, que precisa dela —, e { semPlano: true } pra quem o personal ainda não montou o plano].
 // Há sequência pra ver no ranking: o Pedro está com 5 dias seguidos e a Marina com 3 (4 quando marca hoje); o Carlos
 // faltou ontem e quebrou a dele; a Júlia fez 6 seguidos há uns dez dias, o recorde da turma.
+// O desafio do mês (lib/turma.js) soma os dias destas listas que caem no mês de hoje: no meio do mês a turma está
+// por volta de um terço da meta (11 alunos × 8 = 88; no dia 15, 33 de 88), atrás do ritmo, que é o que o desafio puxa.
 const TURMA = [
   ["Marina Souza", "demo", [1, 2, 3, 5, 13, 17, 21]],
   ["Pedro Lima", "pedro-demo", [1, 2, 3, 4, 5, 8, 11, 15, 20, 26]],

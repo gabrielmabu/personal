@@ -2,6 +2,49 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 12:10 — Desafio do mês no Ranking: a turma soma as presenças do mês rumo à meta; arquiteto: nada a propor
+
+- **O backlog:** não havia mais nenhum `[ ]`, só `[!]` e a ideia "Desafio do mês com meta da turma inteira". Ela subiu
+  pra Prioridade alta em 5 pedaços que se veem, cada um com `Serve:` e `Pronto quando:` (1: o ranking da aluna; 2: o
+  Painel do personal; 3: o personal muda a meta; 4: o plano diz quanto a presença ajudou; 5: a meta batida comemora).
+- **O que entrou (pedaço 1):** o Ranking de presença mostra, no alto de "A turma", "Desafio de dezembro: a turma já
+  fez 33 de 88 presenças.", uma barra verde do quanto já foi e "Faltam 55 presenças. Você fez 5 delas." (na Marina; a frase
+  muda pra "Falta 1 presença.", "Você fez uma delas.", "Você ainda não fez nenhuma: a sua próxima presença já conta."
+  e "A meta foi batida."). A soma (`desafio()` em `lib/turma.js`, dentro da resposta de `GET
+  /api/aluno/:chave/ranking`, sem rota nova) conta o mês de hoje no fuso do Brasil, uma presença por dia por aluno
+  (o check-in ou a atividade extra em que o personal marcou que ele foi, o mesmo `DIAS_COM_PRESENCA` do ranking), só
+  de quem está na visão `turma`: quem saiu não entra na soma nem na meta.
+- **A meta (decisão do dev):** calculada, 8 presenças por aluno da turma no mês — 2 treinos por semana em 4 semanas,
+  o mínimo que se pede pra quem treina força. Fixa (200) não serve pra turma de 5 nem de 40; calculada, cresce e
+  encolhe com a turma e não pede nada ao personal. Mudar a meta é do personal e ficou pro pedaço 3.
+- **Onde fica (decisão do dev):** o pedido era "no alto". No alto da tela, o cartão empurrou o aviso "Sem conexão…"
+  do cartão da minha posição pra fora da tela a 327px × 700 (`FALHOU — sem rede: no print 3b-ranking-sem-rede.jpg,
+  em 327px, o aviso inteiro dentro da tela, no rodapé do cartão do alto`, 55px além); compacto (sem ícone) ainda
+  passava. O desafio foi pro alto de "A turma", logo abaixo da minha posição e antes do recorde e da lista — o cartão
+  do alto continua sendo o meu, com o check-in. Nenhum teste afrouxado.
+- **Dados da demonstração:** os dias da turma de `lib/demo.js` que caem no mês de hoje: no dia 15, 33 de 88 (11
+  alunos × 8), atrás do ritmo — é o que o desafio puxa. Nenhum momento de print novo grava no banco (o `3a`, da
+  Bianca, já gravava e agora mostra a soma com a presença dela); o `3-ranking.jpg` (página inteira) mostra o desafio.
+- **Testes (antes da mudança):** `test/desafio.test.js` — a virada do mês às 23h30 do dia 31 no Brasil (02h30 UTC
+  ainda é março; 00h30 do dia 1º é abril, do zero), check-in e atividade no mesmo dia contam uma, o Caio que saiu
+  (3 check-ins e uma ida em março) fica fora, tirar o Pedro pela rota tira 6 da soma e 8 da meta sem apagar nada,
+  singular e meta batida. Sem a entrega: `# fail 3` (`TypeError`). `test/e2e-desafio.js`, a 327px, conta o esperado
+  à parte do servidor (os dias de `lib/demo.js` no mês de hoje) e confere as duas frases exatas e inteiras, o lugar,
+  o nome pro leitor de tela, a barra e a meta = 8 × alunos da lista — no ranking da Marina, no da Bianca depois do
+  check-in (a soma sobe um) e na demonstração do Pages. Sem a tela caíram 18 conferências (`FALHOU — ranking: o
+  desafio do mês diz "Desafio de dezembro: a turma já fez 34 de 88 presenças." (na tela: "undefined")` …).
+  Testes do servidor 88 → 91; conferências no navegador 305 → 312.
+- **Apoio (arquiteto):** não havia proposta a julgar. O vigia chamou o arquiteto pelas 2 corridas caídas: é o limite
+  de uso do plano acabando no meio, não o código, e o freio (`ciclo.max_rodadas_por_corrida`) é do dono — virou
+  atrito. Nada a propor: nenhum arquivo acima de 600 linhas (o maior `public/plano.js` com 366), 0 rotas sem teste em
+  22, 91 testes do servidor. Placar: rodadas 12 → 13, nada a propor 4 → 5.
+- **Portão:** `PASSA — 2026-12-15-0736-dev: nada piorou em relação a 2026-12-15-0723-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/a/demo/ranking/ → role até "A turma": "Desafio de
+  dezembro: a turma já fez 33 de 88 presenças." Toque em "Marcar presença de hoje" e a soma sobe um. Print:
+  `docs/evolucao/2026-12-15-0736-dev/3-ranking.jpg`.
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` (`# fail 0`) · `VERDE — npm run e2e` (`ok —
+  demonstração estática: nenhum erro de script`, `tudo certo`) · `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 11:45 — O WhatsApp do link ensina a pôr o app na tela inicial
 
 - **O que entrou:** o primeiro item aberto da Prioridade média. A mensagem pronta do "Mandar pelo WhatsApp" com o
