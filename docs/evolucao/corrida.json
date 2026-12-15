@@ -395,6 +395,18 @@
    "apoio": "designer",
    "item": "(arquitetura) Uma tabela de rotas só",
    "rodada": 10
+  },
+  {
+   "hora": "2026-12-15T05:50:18.026Z",
+   "tipo": "passo",
+   "texto": "Passo 1: leio as instruções, o backlog e rodo o loop verificar pra ver se a main está verde",
+   "rodada": 10
+  },
+  {
+   "hora": "2026-12-15T05:51:44.337Z",
+   "tipo": "passo",
+   "texto": "Passo 2: a tabela de rotas passa a morar em lib/rotas.js e o server.js monta as rotas dela",
+   "rodada": 10
   }
  ],
  "anteriores": [
@@ -424,5 +436,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:49:58.242Z"
+ "atualizado": "2026-12-15T05:51:44.337Z"
 }
