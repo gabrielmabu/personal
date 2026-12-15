@@ -41,6 +41,16 @@
    "tipo": "passo",
    "texto": "Passo 3: verificar, registrar e portão",
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T04:32:25.430Z",
+   "tipo": "fim_rodada",
+   "texto": "Quem não respondeu à atividade extra, com Lembrar no WhatsApp; arquiteto: mapa da demonstração acertou, propõe o e2e em pedaços",
+   "commit": "7b0998c",
+   "portao": "PASSA",
+   "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
+   "tokens": 197585,
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -70,5 +80,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:26:35.547Z"
+ "atualizado": "2026-12-15T04:32:25.430Z"
 }
