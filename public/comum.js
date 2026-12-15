@@ -259,7 +259,7 @@ document.addEventListener("click", async (ev) => {
 });
 
 // a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
-const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
+const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}\n\nNo celular, abra o link e toque em Adicionar à tela inicial.`);
 // o lembrete pra quem ainda não respondeu à atividade extra: a conversa do WhatsApp com o texto pronto (o personal
 // escolhe o contato). O link do aluno não vai junto: o banco guarda só o hash da chave, e o aluno já tem o dele.
 const zapDoLembrete = (nome, a) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Você vai na ${a.titulo}, ${quandoBonito(a.quando)}? Responda no seu link do Treino em Dia: é só tocar em Vou ou Não vou.`);

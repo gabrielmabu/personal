@@ -117,7 +117,19 @@ async function ilustracao(p, sel, tela) {
   conferir(`${tela}: mostra a ilustração, com role="img" e um nome${info ? ` ("${info.nome}")` : " (não achei)"}`, !!info && info.role === "img" && /^Ilustração: .{10,}/.test(info.nome) && info.alto > 40);
 }
 
+// o "Mandar pelo WhatsApp" do link do aluno (no cadastro e no link novo): wa.me sem número (o personal escolhe o
+// contato), abre em outra aba, e a mensagem inteira, com o link e o jeito de pôr o app na tela inicial do celular
+const mensagemDoLink = (primeiro, link) => `Oi, ${primeiro}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}\n\nNo celular, abra o link e toque em Adicionar à tela inicial.`;
+async function zapDoLink(p, sel, primeiro, link, tela) {
+  const a = p.locator(sel).getByRole("link", { name: "Mandar pelo WhatsApp" });
+  const info = (await a.count()) === 1 && await a.evaluate((el) => ({ href: el.getAttribute("href"), alvo: el.target, rel: el.rel }));
+  const prefixo = "https://wa.me/?text=";
+  const msg = info && info.href.startsWith(prefixo) ? decodeURIComponent(info.href.slice(prefixo.length)) : "";
+  conferir(`${tela}: o WhatsApp leva a mensagem inteira, com o link e "Adicionar à tela inicial" ("${msg.replace(/\n/g, " ")}")`, msg === mensagemDoLink(primeiro, link));
+  conferir(`${tela}: o WhatsApp abre sem número, em outra aba`, !!info && info.alvo === "_blank" && info.rel.includes("noopener"));
+}
+
 // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
 const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
 
-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui };
+module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };

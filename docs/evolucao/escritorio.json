@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T10:16:40.470Z",
+  "atualizado": "2026-12-15T10:23:57.328Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 45,
+      "rodadas": 46,
       "pastas": [
+        "2026-12-15-0723-dev",
         "2026-12-15-0716-dev",
         "2026-12-15-0705-dev",
         "2026-12-15-0658-dev",
@@ -68,9 +69,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "Uma borda só nos botões de contorno",
-        "data": "2026-12-15T10:16:16.471Z",
-        "pasta": "2026-12-15-0716-dev",
+        "titulo": "O WhatsApp do link ensina a pôr o app na tela inicial",
+        "data": "2026-12-15T10:23:32.723Z",
+        "pasta": "2026-12-15-0723-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -78,8 +79,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 16,
+      "rodadas": 17,
       "pastas": [
+        "2026-12-15-0723-dev",
         "2026-12-15-0645-dev",
         "2026-12-15-0237-dev",
         "2026-12-15-0159-dev",
@@ -98,9 +100,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "O teto do corpo de cada rota igual no servidor e na demonstração",
-        "data": "2026-12-15T09:45:39.523Z",
-        "pasta": "2026-12-15-0645-dev",
+        "titulo": "O WhatsApp do link ensina a pôr o app na tela inicial",
+        "data": "2026-12-15T10:23:32.723Z",
+        "pasta": "2026-12-15-0723-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -150,9 +152,9 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 11,
+        "rodadas": 12,
         "propostas": 8,
-        "nada_a_propor": 3,
+        "nada_a_propor": 4,
         "acertou": 8,
         "em_parte": 0,
         "nao_mexeu": 0,

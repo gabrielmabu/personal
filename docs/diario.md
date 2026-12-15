@@ -2,6 +2,34 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 11:45 — O WhatsApp do link ensina a pôr o app na tela inicial
+
+- **O que entrou:** o primeiro item aberto da Prioridade média. A mensagem pronta do "Mandar pelo WhatsApp" com o
+  link do aluno (`zapDoLink` em `public/comum.js`, a mesma no cadastro do Painel e no "Gerar link novo") agora
+  termina, depois do link e de uma linha em branco, com "No celular, abra o link e toque em Adicionar à tela
+  inicial." — o aluno fica com o Treino em Dia na tela do celular em vez de caçar o link na conversa.
+- **Testes (antes da mudança):** `zapDoLink()` em `test/e2e-ajuda.js` confere a mensagem inteira decodificada do
+  `wa.me` (primeiro nome, o link e a frase nova), o `wa.me/?text=` sem número e a outra aba com `noopener`; chamado no
+  cadastro da Rafaela (`test/e2e-painel.js`), no link novo do Lucas (`test/e2e.js`) e, na demonstração do Pages, no
+  cadastro da Rafaela e no link novo da Júlia (`test/demo-estatica.js`). Antes da mudança caíram as 4 da mensagem
+  (`FALHOU — painel depois de cadastrar: o WhatsApp leva a mensagem inteira, com o link e "Adicionar à tela inicial"
+  ("Oi, Rafaela! Este é o seu link do Treino em Dia, … http://127.0.0.1:46857/a/X9AYLMi7JgTe")`, e o mesmo no link
+  novo e nas duas do Pages). Conferências no navegador 302 → 305 (pela medida do portão); testes do servidor 88.
+- **Apoio (teste):** o caminho sem teste era o próprio `wa.me` do cadastro (nenhuma conferência, nem no servidor nem
+  no Pages) e o do link novo só via se o link estava dentro (`includes`); agora os dois têm a mensagem exata. E o erro
+  de concordância que o designer viu no cartão do cadastro: "Mande este link pra Rafaela. É por ele que o aluno entra"
+  fixava o masculino com qualquer nome; virou "Mande este link pra Rafaela: é por ele que se entra no app, sem
+  senha." (`public/personal.js`), conferida em `test/e2e-painel.js` com a frase exata e inteira a 327px — caiu antes
+  do conserto (`FALHOU — painel: "Mande este link pra Rafaela. É por ele que o aluno entra, sem senha." concorda com
+  qualquer nome e cabe a 327px`).
+- **Portão:** `PASSA — 2026-12-15-0723-dev: nada piorou em relação a 2026-12-15-0716-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → escreva um nome em "Cadastrar
+  aluno", toque em "Cadastrar aluno" e depois em "Mandar pelo WhatsApp": a mensagem termina com "No
+  celular, abra o link e toque em Adicionar à tela inicial.". A frase nova do cartão está no print
+  `docs/evolucao/2026-12-15-0723-dev/5a-personal-cadastrou.jpg`.
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test` · `VERDE — npm run e2e` (… `ok — demonstração
+  estática: nenhum erro de script`, `tudo certo`) · `tudo verde`. Commit desta entrada.
+
 ## 2026-12-15 11:30 — Uma borda só nos botões de contorno; arquiteto: nada a propor
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (proposta de design

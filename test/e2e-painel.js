@@ -3,7 +3,7 @@
 // copiar e abrir o link dela; montar, corrigir e reordenar o plano dela; e copiar o plano da Marina pro Tiago.
 // Devolve a página do personal (r) e o link da Rafaela, que o caminho das atividades extras usa logo depois
 // (test/e2e-atividades.js: ela confirma a trilha). O `conferir` e a régua vêm de test/e2e-ajuda.js.
-const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao } = require("./e2e-ajuda");
+const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao, zapDoLink } = require("./e2e-ajuda");
 
 async function conferirPainelEPlano(browser, base) {
   // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
@@ -60,6 +60,10 @@ async function conferirPainelEPlano(browser, base) {
   conferir("painel: o cartão do cadastro se apresenta pela frase nova", (await r.getByRole("region", { name: "Pronto: Rafaela Costa está na turma." }).count()) === 1);
   const link = await r.inputValue("#link-novo");
   conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${base}/a/[A-Za-z0-9_-]{12}$`).test(link));
+  await zapDoLink(r, "#novo", "Rafaela", link, "painel depois de cadastrar");
+  // a frase do cartão concorda com qualquer nome: nada de "o aluno" depois de "pra Rafaela"
+  const fraseLink = await r.locator("#novo p", { hasText: "Mande este link" }).evaluate((el) => ({ t: el.textContent.trim(), inteira: el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth }));
+  conferir(`painel: "${fraseLink.t}" concorda com qualquer nome e cabe a ${LARGURA}px`, fraseLink.t === "Mande este link pra Rafaela: é por ele que se entra no app, sem senha." && fraseLink.inteira);
   await ilustracao(r, "#novo", "painel depois de cadastrar");
   conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (12)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
   const linhaRafaela = await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText();

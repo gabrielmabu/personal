@@ -1,0 +1,138 @@
+diff --git a/docs/backlog.md b/docs/backlog.md
+index 67626dc..9d5a79b 100644
+--- a/docs/backlog.md
++++ b/docs/backlog.md
+@@ -52,7 +52,7 @@ enquanto a visão do dono não vier.
+ ## Prioridade média
+ 
+ - [x] (2026-12-15, commit 540c5f8; no cartão do cadastro (`public/personal.js`) o título é "Pronto: <nome> está na turma." e dá nome ao cartão pro leitor de tela; o e2e (`test/e2e-painel.js`) e a demonstração do Pages (`test/demo-estatica.js`) conferem a frase exata, inteira a 327px, sem "cadastrado"; as 3 conferências caem sem a entrega) "Rafaela Costa cadastrado" concorda com qualquer nome: a confirmação do cadastro vira "Pronto: Rafaela Costa está na turma." (`public/personal.js`). Serve: tarefa 4. Pronto quando: o e2e confere a frase nova a 327px.
+-- [ ] A mensagem do WhatsApp com o link do aluno ensina a pôr o app na tela inicial ("No celular, abra o link e toque em Adicionar à tela inicial."). Serve: tarefa 1. Pronto quando: o e2e confere o texto do link `wa.me` do cadastro e do link novo.
++- [~] A mensagem do WhatsApp com o link do aluno ensina a pôr o app na tela inicial ("No celular, abra o link e toque em Adicionar à tela inicial."). Serve: tarefa 1. Pronto quando: o e2e confere o texto do link `wa.me` do cadastro e do link novo.
+ - [!] Pôr o Treino em Dia no ar com dados de verdade — precisa hospedar um servidor Node com o banco em arquivo e a chave `PERSONAL_CHAVE` num serviço de fora (cadastro): decisão do dono. Hoje o Pages é só demonstração (os dados ficam no navegador de cada um).
+ - [x] (2026-12-14, `690a791`; o teste do servidor conta a sequência — quebra num dia sem presença, hoje em aberto não quebra, o recorde é a mais longa de sempre — e falha sem a entrega; o e2e vê "5 dias seguidos" ao lado do Pedro, "4 dias seguidos" na Marina depois do check-in e "Recorde da turma: 6 dias seguidos, de Júlia R." a 327px; também na demonstração do Pages) Sequência no ranking: "5 dias seguidos" ao lado do nome de quem não falhou, e o recorde da turma. Serve: tarefa 2. Pronto quando: teste do servidor conta a sequência (quebra num dia sem presença, hoje ainda em aberto não quebra) e o e2e vê a frase.
+ - [x] (2026-12-15, `a68b15d`; o teste do servidor devolve na rota do aluno `quem_vai` com o primeiro nome e a inicial dos OUTROS confirmados (a Marina vê "Carlos M., Júlia R., Pedro L."), nada de quem não vai (nem "Bianca", nem sobrenome inteiro), quem muda pra "Não vou" some da lista dos outros, e falha sem a entrega; o e2e vê a 327px "3 confirmados: Carlos M., Júlia R. e Pedro L." e, depois de Vou, "4 confirmados: você, Carlos M., Júlia R. e Pedro L." inteira na linha, e o corte em 5 nomes e "mais N"; também na demonstração do Pages, pelo Pedro) A atividade extra mostra o primeiro nome de quem vai (só pra quem é da turma), não só o número. Serve: tarefa 3. Pronto quando: teste do servidor devolve primeiro nome e inicial dos confirmados e nada de quem não vai; e2e vê os nomes.
+diff --git a/public/comum.js b/public/comum.js
+index 9a9bc04..fda6804 100644
+--- a/public/comum.js
++++ b/public/comum.js
+@@ -259,7 +259,7 @@ document.addEventListener("click", async (ev) => {
+ });
+ 
+ // a mensagem pronta do WhatsApp com o link do aluno (o mesmo texto no cadastro e no link novo)
+-const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}`);
++const zapDoLink = (nome, link) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}\n\nNo celular, abra o link e toque em Adicionar à tela inicial.`);
+ // o lembrete pra quem ainda não respondeu à atividade extra: a conversa do WhatsApp com o texto pronto (o personal
+ // escolhe o contato). O link do aluno não vai junto: o banco guarda só o hash da chave, e o aluno já tem o dele.
+ const zapDoLembrete = (nome, a) => "https://wa.me/?text=" + encodeURIComponent(`Oi, ${nome.split(" ")[0]}! Você vai na ${a.titulo}, ${quandoBonito(a.quando)}? Responda no seu link do Treino em Dia: é só tocar em Vou ou Não vou.`);
+diff --git a/public/personal.js b/public/personal.js
+index 536f259..dc9a622 100644
+--- a/public/personal.js
++++ b/public/personal.js
+@@ -12,7 +12,7 @@ function cartaoNovo() {
+   return `<section class="cartao feito" id="novo" aria-labelledby="titulo-novo" tabindex="-1">
+     ${ilustracao("prancheta", "pequena")}
+     <p class="etiqueta" id="titulo-novo">${icone("check")} Pronto: ${esc(novo.aluno.nome)} está na turma.</p>
+-    <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}. É por ele que o aluno entra, sem senha.</p>
++    <p>Mande este link pra ${esc(novo.aluno.nome.split(" ")[0])}: é por ele que se entra no app, sem senha.</p>
+     <label class="suave" for="link-novo">Link do aluno</label>
+     <input class="campo" id="link-novo" readonly value="${esc(link)}">
+     <button class="botao largo" id="copiar" type="button">${icone("copiar")} Copiar link</button>
+diff --git a/test/demo-estatica.js b/test/demo-estatica.js
+index 69d97ad..4d39278 100644
+--- a/test/demo-estatica.js
++++ b/test/demo-estatica.js
+@@ -10,7 +10,7 @@ const path = require("node:path");
+ const { construir } = require("../demo/construir");
+ const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
+ const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
+-const { celular, conferir, regua, umaBorda, ilustracao } = require("./e2e-ajuda");
++const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require("./e2e-ajuda");
+ const { conferirInstalavel } = require("./e2e-instalar");
+ const { tirarOPedroDaTurma } = require("./e2e-tirar");
+ const { conferirCorrigirONome } = require("./e2e-nome");
+@@ -125,6 +125,7 @@ async function conferirDemoEstatica({ browser }) {
+     }));
+     const link = await p.inputValue("#link-novo");
+     conferir("demonstração estática: o link do aluno novo mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(link));
++    await zapDoLink(p, "#novo", "Rafaela", link, "demonstração estática: cadastro");
+     await regua(p, "demonstração estática: painel depois de cadastrar");
+     await p.goto(link);
+     await p.waitForSelector("#conteudo:not([hidden])");
+@@ -138,6 +139,7 @@ async function conferirDemoEstatica({ browser }) {
+     await p.waitForSelector("#link-gerado");
+     const linkJulia = await p.inputValue("#link-novo");
+     conferir("demonstração estática: o link novo da Júlia mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(linkJulia));
++    await zapDoLink(p, "#link-gerado", "Júlia", linkJulia, "demonstração estática: link novo da Júlia");
+     await regua(p, "demonstração estática: plano da Júlia depois do link novo");
+     await p.goto(linkJulia);
+     await p.waitForSelector("#conteudo:not([hidden])");
+diff --git a/test/e2e-ajuda.js b/test/e2e-ajuda.js
+index 69dcbae..363d22f 100644
+--- a/test/e2e-ajuda.js
++++ b/test/e2e-ajuda.js
+@@ -117,7 +117,19 @@ async function ilustracao(p, sel, tela) {
+   conferir(`${tela}: mostra a ilustração, com role="img" e um nome${info ? ` ("${info.nome}")` : " (não achei)"}`, !!info && info.role === "img" && /^Ilustração: .{10,}/.test(info.nome) && info.alto > 40);
+ }
+ 
++// o "Mandar pelo WhatsApp" do link do aluno (no cadastro e no link novo): wa.me sem número (o personal escolhe o
++// contato), abre em outra aba, e a mensagem inteira, com o link e o jeito de pôr o app na tela inicial do celular
++const mensagemDoLink = (primeiro, link) => `Oi, ${primeiro}! Este é o seu link do Treino em Dia, com o seu plano de treinos e o ranking da turma: ${link}\n\nNo celular, abra o link e toque em Adicionar à tela inicial.`;
++async function zapDoLink(p, sel, primeiro, link, tela) {
++  const a = p.locator(sel).getByRole("link", { name: "Mandar pelo WhatsApp" });
++  const info = (await a.count()) === 1 && await a.evaluate((el) => ({ href: el.getAttribute("href"), alvo: el.target, rel: el.rel }));
++  const prefixo = "https://wa.me/?text=";
++  const msg = info && info.href.startsWith(prefixo) ? decodeURIComponent(info.href.slice(prefixo.length)) : "";
++  conferir(`${tela}: o WhatsApp leva a mensagem inteira, com o link e "Adicionar à tela inicial" ("${msg.replace(/\n/g, " ")}")`, msg === mensagemDoLink(primeiro, link));
++  conferir(`${tela}: o WhatsApp abre sem número, em outra aba`, !!info && info.alvo === "_blank" && info.rel.includes("noopener"));
++}
++
+ // o dia daqui a n dias (negativo: que já passou), no formato do campo de data
+ const diaDaqui = (n) => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
+ 
+-module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui };
++module.exports = { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, diaDaqui, mensagemDoLink, zapDoLink };
+diff --git a/test/e2e-painel.js b/test/e2e-painel.js
+index a970ebf..b6eed57 100644
+--- a/test/e2e-painel.js
++++ b/test/e2e-painel.js
+@@ -3,7 +3,7 @@
+ // copiar e abrir o link dela; montar, corrigir e reordenar o plano dela; e copiar o plano da Marina pro Tiago.
+ // Devolve a página do personal (r) e o link da Rafaela, que o caminho das atividades extras usa logo depois
+ // (test/e2e-atividades.js: ela confirma a trilha). O `conferir` e a régua vêm de test/e2e-ajuda.js.
+-const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao } = require("./e2e-ajuda");
++const { LARGURA, celular, conferir, regua, umaBorda, texto, ilustracao, zapDoLink } = require("./e2e-ajuda");
+ 
+ async function conferirPainelEPlano(browser, base) {
+   // 8. o painel do personal: cadastra o aluno só com o nome, copia o link e abre o link dele
+@@ -60,6 +60,10 @@ async function conferirPainelEPlano(browser, base) {
+   conferir("painel: o cartão do cadastro se apresenta pela frase nova", (await r.getByRole("region", { name: "Pronto: Rafaela Costa está na turma." }).count()) === 1);
+   const link = await r.inputValue("#link-novo");
+   conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${base}/a/[A-Za-z0-9_-]{12}$`).test(link));
++  await zapDoLink(r, "#novo", "Rafaela", link, "painel depois de cadastrar");
++  // a frase do cartão concorda com qualquer nome: nada de "o aluno" depois de "pra Rafaela"
++  const fraseLink = await r.locator("#novo p", { hasText: "Mande este link" }).evaluate((el) => ({ t: el.textContent.trim(), inteira: el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().right <= innerWidth }));
++  conferir(`painel: "${fraseLink.t}" concorda com qualquer nome e cabe a ${LARGURA}px`, fraseLink.t === "Mande este link pra Rafaela: é por ele que se entra no app, sem senha." && fraseLink.inteira);
+   await ilustracao(r, "#novo", "painel depois de cadastrar");
+   conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (12)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
+   const linhaRafaela = await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText();
+diff --git a/test/e2e.js b/test/e2e.js
+index f5e2d48..de971c3 100644
+--- a/test/e2e.js
++++ b/test/e2e.js
+@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
+ const net = require("node:net");
+ const path = require("node:path");
+ const { chromium } = require("playwright");
+-const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
++const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, zapDoLink } = require("./e2e-ajuda");
+ const { conferirDemoEstatica } = require("./demo-estatica");
+ const { conferirQuemVai, conferirAtividadesDoPersonal, conferirAvisosDaDemonstracao } = require("./e2e-atividades");
+ const { conferirPainelEPlano } = require("./e2e-painel");
+@@ -296,6 +296,7 @@ async function subir() {
+     await g.tap("#copiar");
+     conferir("link novo: copiar põe o link novo na área de transferência", (await g.evaluate(() => navigator.clipboard.readText())) === linkNovo && (await texto(g, "#copiado")).startsWith("Link copiado"));
+     conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
++    await zapDoLink(g, "#link-gerado", "Lucas", linkNovo, "link novo");
+     await g.tap("#abrir-link-novo");
+     await g.waitForSelector("#conteudo:not([hidden])");
+     conferir("link novo: abre a tela do Lucas", (await texto(g, "#saudacao")) === "Oi, Lucas" && g.url() === linkNovo);

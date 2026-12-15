@@ -10,7 +10,7 @@ const path = require("node:path");
 const { construir } = require("../demo/construir");
 const { conferirAtualizadoNaDemo } = require("./e2e-atualizado");
 const { marcarQueOPedroFoi } = require("./e2e-quem-foi");
-const { celular, conferir, regua, umaBorda, ilustracao } = require("./e2e-ajuda");
+const { celular, conferir, regua, umaBorda, ilustracao, zapDoLink } = require("./e2e-ajuda");
 const { conferirInstalavel } = require("./e2e-instalar");
 const { tirarOPedroDaTurma } = require("./e2e-tirar");
 const { conferirCorrigirONome } = require("./e2e-nome");
@@ -125,6 +125,7 @@ async function conferirDemoEstatica({ browser }) {
     }));
     const link = await p.inputValue("#link-novo");
     conferir("demonstração estática: o link do aluno novo mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(link));
+    await zapDoLink(p, "#novo", "Rafaela", link, "demonstração estática: cadastro");
     await regua(p, "demonstração estática: painel depois de cadastrar");
     await p.goto(link);
     await p.waitForSelector("#conteudo:not([hidden])");
@@ -138,6 +139,7 @@ async function conferirDemoEstatica({ browser }) {
     await p.waitForSelector("#link-gerado");
     const linkJulia = await p.inputValue("#link-novo");
     conferir("demonstração estática: o link novo da Júlia mora dentro do site", new RegExp(`^${app}/a/[A-Za-z0-9_-]{12}$`).test(linkJulia));
+    await zapDoLink(p, "#link-gerado", "Júlia", linkJulia, "demonstração estática: link novo da Júlia");
     await regua(p, "demonstração estática: plano da Júlia depois do link novo");
     await p.goto(linkJulia);
     await p.waitForSelector("#conteudo:not([hidden])");

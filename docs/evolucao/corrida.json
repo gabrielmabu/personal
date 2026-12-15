@@ -689,6 +689,24 @@
    "tipo": "passo",
    "texto": "Verificar verde; registro a rodada com os prints e rodo o portão",
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:23:59.151Z",
+   "tipo": "passo",
+   "texto": "Rodo o portão da rodada",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:24:02.087Z",
+   "tipo": "passo",
+   "texto": "Construo a demonstração, escrevo o diário e fecho o item no backlog",
+   "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T10:24:44.628Z",
+   "tipo": "passo",
+   "texto": "Verificar de novo, commit e push pra main",
+   "rodada": 16
   }
  ],
  "anteriores": [
@@ -718,5 +736,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T10:23:27.603Z"
+ "atualizado": "2026-12-15T10:24:44.628Z"
 }

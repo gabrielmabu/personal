@@ -5,7 +5,7 @@ const { spawn } = require("node:child_process");
 const net = require("node:net");
 const path = require("node:path");
 const { chromium } = require("playwright");
-const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao } = require("./e2e-ajuda");
+const { LARGURA, celular, conferir, quantasFalharam, regua, umaBorda, texto, algumLaranja, ilustracao, zapDoLink } = require("./e2e-ajuda");
 const { conferirDemoEstatica } = require("./demo-estatica");
 const { conferirQuemVai, conferirAtividadesDoPersonal, conferirAvisosDaDemonstracao } = require("./e2e-atividades");
 const { conferirPainelEPlano } = require("./e2e-painel");
@@ -296,6 +296,7 @@ async function subir() {
     await g.tap("#copiar");
     conferir("link novo: copiar põe o link novo na área de transferência", (await g.evaluate(() => navigator.clipboard.readText())) === linkNovo && (await texto(g, "#copiado")).startsWith("Link copiado"));
     conferir("link novo: o WhatsApp leva o link novo, não o antigo", decodeURIComponent(await g.locator("#link-gerado a[href^='https://wa.me']").getAttribute("href")).includes(linkNovo));
+    await zapDoLink(g, "#link-gerado", "Lucas", linkNovo, "link novo");
     await g.tap("#abrir-link-novo");
     await g.waitForSelector("#conteudo:not([hidden])");
     conferir("link novo: abre a tela do Lucas", (await texto(g, "#saudacao")) === "Oi, Lucas" && g.url() === linkNovo);

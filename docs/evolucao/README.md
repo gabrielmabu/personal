@@ -3,6 +3,30 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 07:23 — Dev + Teste: O WhatsApp do link ensina a pôr o app na tela inicial
+
+Commit `b356b71 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- A mensagem do WhatsApp com o link do aluno (cadastro e link novo) não dizia como pôr o app na tela inicial
+- Teste: o wa.me do cadastro não tinha conferência nenhuma (nem no servidor nem no Pages) e o do link novo só via se o link estava dentro; e "Mande este link pra Rafaela. É por ele que o aluno entra" fixava o masculino
+
+**Implementado**
+
+- A mensagem termina com "No celular, abra o link e toque em Adicionar à tela inicial.", no cadastro e no link novo
+- Teste: zapDoLink() confere a mensagem inteira, o wa.me sem número e a outra aba no cadastro e no link novo, no servidor e no Pages; a frase do cadastro virou "Mande este link pra Rafaela: é por ele que se entra no app, sem senha.", conferida a 327px
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/app/personal#k=personal-demo → cadastre um nome e toque em Mandar pelo WhatsApp
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 3124 linhas · maior arquivo public/plano.js (366) · 88 testes do servidor · 305 conferências no navegador · 22 rotas (0 sem teste aparente)
+
+**Código:** +26 −7 em 7 arquivo(s) ([o que mudou](2026-12-15-0723-dev/mudancas.diff))
+
+<img src="2026-12-15-0723-dev/2-plano.jpg" width="160" alt="Plano de treinos"> <img src="2026-12-15-0723-dev/2b-plano-vou-corrida.jpg" width="160" alt="Plano de treinos — depois de confirmar a corrida na praia"> <img src="2026-12-15-0723-dev/2c-plano-avisos.jpg" width="160" alt="Plano de treinos — o aluno que confirmou vê que a atividade mudou ou foi desmarcada"> <img src="2026-12-15-0723-dev/3a-ranking-checkin.jpg" width="160" alt="Ranking de presença — depois do check-in"> <img src="2026-12-15-0723-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0723-dev/6-montar-plano.jpg" width="160" alt="Montar o plano do aluno"> <img src="2026-12-15-0723-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 07:16 — Dev + Arquiteto: Uma borda só nos botões de contorno
 
 Commit `9f550c2 (a rodada sobe no commit seguinte)`
