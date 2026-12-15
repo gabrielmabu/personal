@@ -23,6 +23,33 @@
     "excedente": false
    },
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T16:31:14.210Z",
+   "tipo": "fim_rodada",
+   "texto": "Estudo do ramo medido: cobertura 43%",
+   "commit": "6894223",
+   "portao": "PASSA",
+   "pra_ver": "docs/decisoes/2026-12-15-1430-produto-estudo-do-ramo.md",
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797366600000,
+    "excedente": false
+   },
+   "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T16:31:14.300Z",
+   "tipo": "fim",
+   "motivo": "rodada do dono: estudo do ramo (motor novo)",
+   "limite": {
+    "status": "allowed",
+    "tipo": "five_hour",
+    "volta_em": 1797366600000,
+    "excedente": false
+   },
+   "rodada": 1
   }
  ],
  "anteriores": [
@@ -68,5 +95,5 @@
   }
  ],
  "id": "2026-12-15T16:29:29.429Z",
- "atualizado": "2026-12-15T16:29:29.547Z"
+ "atualizado": "2026-12-15T16:31:14.300Z"
 }
