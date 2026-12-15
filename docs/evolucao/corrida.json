@@ -51,6 +51,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/app/personal/atividades/#k=personal-demo",
    "tokens": 197585,
    "rodada": 1
+  },
+  {
+   "hora": "2026-12-15T04:32:29.888Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "designer",
+   "item": "(arquitetura) O e2e em pedaços, passo 1",
+   "rodada": 2
   }
  ],
  "anteriores": [
@@ -80,5 +88,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:32:25.430Z"
+ "atualizado": "2026-12-15T04:32:29.888Z"
 }
