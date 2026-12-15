@@ -32,7 +32,7 @@ test("atividades do personal: marca a atividade, ela aparece pro aluno e o perso
   const nova = lista.find((a) => a.id === id);
   assert.deepEqual(nova.vao, ["Marina Souza", "Pedro Lima"], "o personal vê o nome inteiro de quem vai, em ordem");
   assert.deepEqual(nova.nao_vao, ["Bianca Alves"]);
-  assert.equal(nova.sem_resposta, 3, "6 alunos: 2 vão, 1 não vai, 3 sem resposta");
+  assert.equal(nova.sem_resposta, 8, "11 alunos: 2 vão, 1 não vai, 8 sem resposta");
   const corrida = lista.find((a) => a.titulo === "Corrida na praia");
   assert.deepEqual(corrida.vao, ["Carlos Mendes", "Júlia Rocha", "Pedro Lima"]);
   assert.deepEqual(corrida.nao_vao, ["Bianca Alves"]);

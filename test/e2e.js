@@ -317,10 +317,10 @@ async function ilustracao(p, sel, tela) {
     await r.tap("#ver-personal");
     await r.waitForSelector("#conteudo:not([hidden])");
     conferir("painel: diz que é o painel do personal", (await texto(r, "h1")) === "Painel do personal");
-    conferir("painel: lista os 6 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (6)");
+    conferir("painel: lista os 11 alunos da demonstração", (await texto(r, "#titulo-alunos")) === "Seus alunos (11)");
     // o estado no topo: a linha de resumo logo embaixo do título, antes da lista e do cadastro, com quem treinou hoje
     const treinaramHoje = (await (await fetch(srv.base + "/api/personal/alunos", { headers: { "X-Chave-Personal": "personal-demo" } })).json()).alunos.filter((a) => a.treinou_hoje).length;
-    const esperado = `6 alunos · ${treinaramHoje === 0 ? "ninguém treinou hoje ainda" : treinaramHoje === 1 ? "1 treinou hoje" : `${treinaramHoje} treinaram hoje`}`;
+    const esperado = `11 alunos · ${treinaramHoje === 0 ? "ninguém treinou hoje ainda" : treinaramHoje === 1 ? "1 treinou hoje" : `${treinaramHoje} treinaram hoje`}`;
     conferir(`painel: o resumo no topo diz "${esperado}"`, treinaramHoje >= 1 && (await texto(r, "#resumo")) === esperado);
     const topo = await r.evaluate(() => {
       const y = (sel) => document.querySelector(sel).getBoundingClientRect().top;
@@ -333,7 +333,7 @@ async function ilustracao(p, sel, tela) {
     conferir(`painel: cabem pelo menos 4 alunos sem rolar a ${LARGURA}px (cabem ${semRolar})`, semRolar >= 4 && (await r.evaluate(() => scrollY)) === 0);
     // cada aluno é uma linha só, que inteira abre o plano: nenhum botão à parte na lista
     const linhas = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => ({ links: li.querySelectorAll("a").length, botoes: li.querySelectorAll("button, .botao").length, alto: li.getBoundingClientRect().height, href: li.querySelector("a")?.getAttribute("href") || "" })));
-    conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 6 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
+    conferir("painel: cada aluno é uma linha que inteira abre o plano, sem botão à parte", linhas.length === 11 && linhas.every((l) => l.links === 1 && l.botoes === 0 && l.alto >= 48 && l.alto <= 80 && /\/personal\/aluno\/\d+#k=personal-demo$/.test(l.href)));
     conferir("painel: a linha de quem treinou hoje diz isso", (await r.locator(".alunos li", { hasText: "Marina Souza" }).innerText()).includes("treinou hoje"));
     // quem sumiu: o Diego (último treino há 8 dias na demonstração) diz isso na linha dele, inteiro a 327px, e fica no
     // alto da lista, acima de quem treinou hoje
@@ -358,7 +358,7 @@ async function ilustracao(p, sel, tela) {
     const link = await r.inputValue("#link-novo");
     conferir("painel: entrega o link inteiro do aluno", new RegExp(`^${srv.base}/a/[A-Za-z0-9_-]{12}$`).test(link));
     await ilustracao(r, "#novo", "painel depois de cadastrar");
-    conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (7)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
+    conferir("painel: a lista ganhou o aluno novo", (await texto(r, "#titulo-alunos")) === "Seus alunos (12)" && (await texto(r, ".alunos")).includes("Rafaela Costa"));
     const linhaRafaela = await r.locator(".alunos li", { hasText: "Rafaela Costa" }).innerText();
     const ordem = await r.evaluate(() => [...document.querySelectorAll(".alunos li")].map((li) => li.querySelector(".aluno-nome").firstChild.nextSibling?.textContent || ""));
     conferir("painel: a aluna nova diz que ainda não treinou e sobe pro alto, logo depois de quem sumiu", linhaRafaela.includes("ainda não treinou") && ordem[0] === "Diego Ramos" && ordem[1] === "Rafaela Costa");
@@ -505,7 +505,7 @@ async function ilustracao(p, sel, tela) {
     await corridaP.locator("[data-abrir-atividade]").tap();
     conferir("atividades: tocar na corrida abre o item, com Corrigir e Desmarcar", (await corridaP.locator("[data-abrir-atividade]").getAttribute("aria-expanded")) === "true" && (await corridaP.getByRole("button", { name: /^Corrigir/ }).count()) === 1 && (await corridaP.getByRole("button", { name: /^Desmarcar/ }).count()) === 1);
     const textoCorrida = await corridaP.innerText();
-    conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 3 sem resposta"));
+    conferir("atividades: a corrida diz quantos vão, não vão e não responderam", textoCorrida.includes("4 vão · 1 não vai · 8 sem resposta"));
     conferir("atividades: o personal vê o nome de quem vai e de quem não vai", /Confirmaram[\s\S]*Carlos Mendes[\s\S]*Marina Souza[\s\S]*Disseram que não vão[\s\S]*Bianca Alves/.test(textoCorrida));
     await regua(r, "atividades do personal");
     await r.tap("#marcar");
@@ -527,7 +527,7 @@ async function ilustracao(p, sel, tela) {
     const trilhaP = () => r.locator("[data-atividade-personal]", { hasText: "Trilha do Morro" });
     const abrirTrilha = () => trilhaP().locator("[data-abrir-atividade]").tap();
     await abrirTrilha();
-    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 8 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
+    conferir("atividades: a trilha entra na lista, ninguém respondeu ainda", (await texto(r, "#titulo-proximas")) === "Próximas atividades (3)" && (await trilhaP().innerText()).includes("0 vão · 0 não vão · 13 sem resposta") && (await texto(r, "#resumo")) === "3 próximas · 5 confirmados");
     conferir("atividades: o formulário volta limpo", (await r.inputValue("#at-titulo")) === "");
     await regua(r, "atividades depois de marcar");
     await r.goto(link);
@@ -540,7 +540,7 @@ async function ilustracao(p, sel, tela) {
     await r.goto(srv.base + "/personal/atividades#k=personal-demo");
     await r.waitForSelector("#conteudo:not([hidden])");
     await abrirTrilha();
-    conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 7 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
+    conferir("atividades: depois da aluna tocar em Vou, o personal vê o nome dela", (await trilhaP().innerText()).includes("1 vai · 0 não vão · 12 sem resposta") && (await trilhaP().locator(".quem").innerText()) === "Rafaela Costa");
     // 14. o personal corrige a hora da trilha (a aluna tinha confirmado) e ela vê a hora nova com o aviso
     await trilhaP().getByRole("button", { name: "Corrigir dia, hora ou local de Trilha do Morro" }).tap();
     await r.waitForSelector("#form-correcao");
@@ -750,7 +750,7 @@ async function ilustracao(p, sel, tela) {
     await ctx6.close();
 
     // 11. o painel do personal que ainda não tem aluno: a lista vazia ganha a prancheta e diz o que fazer
-    // (a demonstração tem 6 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
+    // (a demonstração tem 11 alunos e a lista é uma só; a resposta vazia da API vem pelo page.route)
     const ctx4 = await browser.newContext(celular);
     const v = await ctx4.newPage();
     await v.route("**/api/personal/alunos", (rota) => rota.request().method() === "GET" ? rota.fulfill({ json: { alunos: [] } }) : rota.continue());

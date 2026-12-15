@@ -192,7 +192,7 @@
         "momento_de": "Plano de treinos",
         "passos": [
           {
-            "ir": "/a/carlos-demo"
+            "ir": "/a/fernanda-demo"
           },
           {
             "esperar": "#presenca.feito [data-esforco]"
@@ -270,7 +270,7 @@
         "momento_de": "Plano de treinos",
         "passos": [
           {
-            "ir": "/a/{chave}"
+            "ir": "/a/lucas-demo"
           },
           {
             "esperar": "#conteudo:not([hidden])"
@@ -447,7 +447,7 @@
         "momento_de": "Montar o plano do aluno",
         "passos": [
           {
-            "ir": "/personal/aluno/6#k=personal-demo"
+            "ir": "/personal/aluno/9#k=personal-demo"
           },
           {
             "esperar": "#conteudo:not([hidden])"
@@ -485,7 +485,7 @@
         "momento_de": "Montar o plano do aluno",
         "passos": [
           {
-            "ir": "/personal/aluno/7#k=personal-demo"
+            "ir": "/personal/aluno/11#k=personal-demo"
           },
           {
             "esperar": "#copiar-de"
@@ -493,7 +493,7 @@
           {
             "escolher": [
               "#copiar-de",
-              5
+              8
             ]
           },
           {
@@ -511,7 +511,7 @@
         "momento_de": "Montar o plano do aluno",
         "passos": [
           {
-            "ir": "/personal/aluno/5#k=personal-demo"
+            "ir": "/personal/aluno/10#k=personal-demo"
           },
           {
             "esperar": "#gerar-link"

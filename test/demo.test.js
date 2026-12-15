@@ -40,9 +40,9 @@ const PEDIDOS = [
   ["POST", "/api/personal/alunos", JSON.stringify({ nome: "x".repeat(11000) }), true],
   ["GET", "/api/personal/alunos/1/plano", null, true],
   ["GET", "/api/personal/alunos/99/plano", null, true],
-  ["POST", "/api/personal/alunos/7/plano", JSON.stringify({ treinos: [{ nome: "Mobilidade", exercicios: [{ nome: "Alongamento", series: 2, repeticoes: "30 segundos" }] }] }), true],
-  ["POST", "/api/personal/alunos/7/plano", JSON.stringify({ treinos: [{ nome: "Mobilidade", exercicios: [{ nome: "Alongamento", series: 25, repeticoes: "10" }] }] }), true],
-  ["POST", "/api/personal/alunos/2/plano/copiar", '{"de":7}', true],
+  ["POST", "/api/personal/alunos/12/plano", JSON.stringify({ treinos: [{ nome: "Mobilidade", exercicios: [{ nome: "Alongamento", series: 2, repeticoes: "30 segundos" }] }] }), true],
+  ["POST", "/api/personal/alunos/12/plano", JSON.stringify({ treinos: [{ nome: "Mobilidade", exercicios: [{ nome: "Alongamento", series: 25, repeticoes: "10" }] }] }), true],
+  ["POST", "/api/personal/alunos/2/plano/copiar", '{"de":12}', true],
   ["GET", "/api/aluno/pedro-demo"],
   ["GET", "/api/personal/atividades", null, true],
   ["POST", "/api/personal/atividades", JSON.stringify({ titulo: "Trilha", local: "Parque", dia: "2026-12-20", hora: "07:00" }), true],
@@ -158,7 +158,7 @@ test("demonstração: o banco guardado na aba volta igual, com as chaves estrang
   semear(outro, AGORA); // já tem a turma: não semeia de novo
   const r = criarApi({ db: outro, agora: () => AGORA })({ metodo: "GET", caminho: "/api/aluno/demo/ranking" });
   assert.equal(r.corpo.eu.presencas, 8);
-  assert.equal(r.corpo.lista.length, 6);
+  assert.equal(r.corpo.lista.length, 11);
   assert.throws(() => outro.prepare("INSERT INTO checkins (aluno_id, dia) VALUES (999, '2026-12-14')").run());
 });
 
@@ -243,15 +243,9 @@ test("demonstração: o mapa QUEM_ESCREVE diz quem grava em cada aluno, igual ao
   for (const { navegador } of Object.values(QUEM_ESCREVE)) for (const n of navegador) assert.ok(fs.existsSync(path.join(__dirname, "..", n.split(":")[0])), n);
 });
 
-test("demonstração: os alunos com conflito nos prints são os 5 de hoje, nem um a mais", () => {
-  // o passo 2 da proposta (docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md) zera a lista
-  assert.deepEqual(conflitos(quemOsPrintsEscrevem(CONFIG_APP.telas)), [
-    "bianca-demo: 3a-ranking-checkin + 6e-link-novo — mais de um momento grava nele",
-    "carlos-demo: 2a-plano-treinei + 2f-plano-como-foi — mais de um momento grava nele",
-    "demo: 2b-plano-vou-corrida — grava na aluna das telas principais",
-    "diego-demo: 2e-plano-carga-anotada + 6a-plano-salvo — mais de um momento grava nele",
-    "novo:7: 5a-personal-cadastrou + 6d-copiar-plano — mais de um momento grava nele; só existe depois do 5a-personal-cadastrou",
-  ]);
+test("demonstração: nenhum aluno com conflito nos prints (um aluno por momento que grava, nenhum na `demo`)", () => {
+  // o passo 2 da proposta (docs/decisoes/2026-12-15-2120-arquitetura-mapa-dos-alunos-da-demonstracao.md): eram 5
+  assert.deepEqual(conflitos(quemOsPrintsEscrevem(CONFIG_APP.telas)), []);
 });
 
 test("demonstração: o mapa acusa o momento novo que grava num aluno livre, num aluno já usado ou com botão sem lista", () => {
@@ -260,8 +254,40 @@ test("demonstração: o mapa acusa o momento novo que grava num aluno livre, num
   assert.notDeepEqual(quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#treinei" }])), mapaDosPrints());
   // na Júlia (já tem o 2d): vira conflito
   assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/personal/aluno/3#k=personal-demo" }, { tocar: "#gerar-link" }]))).some((c) => c.startsWith("julia-demo: 2d-plano-desfeito + 9-novo")));
-  // na `demo`, pelo {chave}: entra junto do 2b
-  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/a/{chave}/ranking" }, { tocar: "#checkin" }]))).includes("demo: 2b-plano-vou-corrida + 9-novo — grava na aluna das telas principais; mais de um momento grava nele"));
+  // na `demo`, pelo {chave}: sozinho já é conflito (a aluna das telas principais)
+  assert.deepEqual(conflitos(quemOsPrintsEscrevem(com([{ ir: "/a/{chave}/ranking" }, { tocar: "#checkin" }]))), ["demo: 9-novo — grava na aluna das telas principais"]);
+  // no aluno que o 5a cadastra (o 12): só existe depois dele
+  assert.ok(conflitos(quemOsPrintsEscrevem(com([{ ir: "/personal/aluno/12#k=personal-demo" }, { tocar: "#salvar" }]))).includes("novo:12: 5a-personal-cadastrou + 9-novo — mais de um momento grava nele; só existe depois do 5a-personal-cadastrou"));
   // um botão que o mapa não conhece: cai com a frase
   assert.throws(() => quemOsPrintsEscrevem(com([{ ir: "/a/pedro-demo" }, { tocar: "#apagar-tudo" }])), /toca em #apagar-tudo, que não está em BOTOES_DOS_PRINTS/);
+});
+
+test("demonstração: cada aluno de print que grava começa no estado de que o momento dele precisa", () => {
+  const db = abrir(":memory:");
+  semear(db, AGORA);
+  const api = criarApi({ db, agora: () => AGORA });
+  const pedir = (caminho, chavePersonal = null) => api({ metodo: "GET", caminho, chavePersonal }).corpo;
+  // 2f: a Fernanda já marcou presença hoje e ainda não disse como foi
+  const fernanda = pedir("/api/aluno/fernanda-demo");
+  assert.ok(fernanda.checkin_hoje && fernanda.esforco_hoje === null, "2f: presença de hoje, sem resposta");
+  // 2b: o Lucas ainda não respondeu a corrida na praia (o Vou dele é o momento)
+  assert.equal(pedir("/api/aluno/lucas-demo/atividades").find((a) => a.titulo === "Corrida na praia").minha, null, "2b: a corrida sem resposta");
+  // 6d: o Gustavo está sem plano (o personal copia); 6a: o Rodrigo tem o plano de 3 treinos (o personal põe o 4º)
+  const lista = pedir("/api/personal/alunos", CHAVE_PERSONAL).alunos;
+  const ids = Object.fromEntries(TURMA.map(([nome, chave], i) => [chave, { id: i + 1, nome }]));
+  for (const [chave, treinos] of [["gustavo-demo", 0], ["rodrigo-demo", 3], ["camila-demo", 3], ["lucas-demo", 3], ["fernanda-demo", 3]]) {
+    const a = lista.find((l) => l.id === ids[chave].id);
+    assert.deepEqual([a.nome, a.treinos], [ids[chave].nome, treinos], chave);
+    // nenhum aluno de print some do painel ("há N dias sem treinar") nem sobe pro alto como "ainda não treinou"
+    assert.ok(a.dias_sem_treinar !== null && a.dias_sem_treinar < 7, `${chave}: treinou há ${a.dias_sem_treinar} dias`);
+  }
+  // os momentos vão pelo número do aluno no painel: o 6a no 9, o 6e no 10 e o 6d no 11 são os de cima
+  for (const [momento, chave] of [["6a-plano-salvo", "rodrigo-demo"], ["6e-link-novo", "camila-demo"], ["6d-copiar-plano", "gustavo-demo"]]) {
+    const ir = CONFIG_APP.telas.find((t) => t.arquivo === `${momento}.jpg`).passos.find((p) => p.ir).ir;
+    assert.ok(ir.startsWith(`/personal/aluno/${ids[chave].id}#`), `${momento}: ${ir}`);
+  }
+  // o 6d escolhe, na lista "Copiar de" do Gustavo (quem já tem plano, em ordem de nome, depois do "Escolha o aluno"), a Marina
+  const passo = CONFIG_APP.telas.find((t) => t.arquivo === "6d-copiar-plano.jpg").passos.find((p) => p.escolher);
+  const comPlano = lista.filter((l) => l.treinos > 0 && l.id !== ids["gustavo-demo"].id).map((l) => l.nome);
+  assert.equal(comPlano[passo.escolher[1] - 1], "Marina Souza");
 });

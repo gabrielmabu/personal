@@ -188,6 +188,8 @@ test("ranking: últimos 30 dias, empate divide a posição, só primeiro nome e 
   assert.equal(corpo.periodo.de, diaMais(hoje(), -29));
   assert.deepEqual(corpo.lista.map((l) => [l.posicao, l.nome, l.presencas]), [
     [1, "Pedro L.", 10], [2, "Júlia R.", 9], [3, "Marina S.", 7], [4, "Carlos M.", 6], [5, "Bianca A.", 4], [6, "Diego R.", 2],
+    // os alunos dos prints que gravam: uma presença cada, empatados em 7º, em ordem de nome
+    [7, "Camila T.", 1], [7, "Fernanda C.", 1], [7, "Gustavo M.", 1], [7, "Lucas F.", 1], [7, "Rodrigo P.", 1],
   ]);
   assert.ok(!JSON.stringify(corpo).includes("Souza"), "sobrenome inteiro não sai no ranking");
   assert.deepEqual(corpo.eu, { posicao: 3, presencas: 7, frase: "Faltam 3 presenças pra passar Júlia R.", marcou_hoje: false });
@@ -270,6 +272,8 @@ test("ranking: sem ninguém com 2 dias seguidos, não há recorde; a demonstraç
   const demo = (await d.pedir("/api/aluno/demo/ranking")).corpo;
   assert.deepEqual(demo.lista.map((l) => [l.nome, l.seguidos]), [
     ["Pedro L.", 5], ["Júlia R.", 1], ["Marina S.", 3], ["Carlos M.", 0], ["Bianca A.", 1], ["Diego R.", 0],
+    // a Fernanda marcou hoje (1); a presença dos outros alunos dos prints é de 2 a 5 dias atrás (quebrou)
+    ["Camila T.", 0], ["Fernanda C.", 1], ["Gustavo M.", 0], ["Lucas F.", 0], ["Rodrigo P.", 0],
   ]);
   assert.deepEqual(demo.recorde, { dias: 6, nome: "Júlia R.", eu: false });
   await d.fechar();

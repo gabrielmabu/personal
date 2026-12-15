@@ -8,12 +8,13 @@ const { subir, subirComBase, comChave } = require("./ajuda");
 
 test("painel do personal: a lista diz há quantos dias cada aluno não treina (no fuso do Brasil), só com a chave do personal", async () => {
   // 22h de 14/12 no Brasil (já é 15/12 em UTC). Na demonstração, o último treino do Diego foi há 8 dias (6/12), o da
-  // Marina ontem e o do Carlos anteontem; ninguém treinou hoje ainda
+  // Marina ontem e o do Carlos anteontem; das telas principais, ninguém treinou hoje ainda (a Fernanda, aluna do print
+  // "Como foi o treino?", já vem com a presença de hoje; os outros alunos dos prints, com uma de 2 a 5 dias atrás)
   let agora = Date.parse("2026-12-15T01:00:00Z");
   const s = await subirComBase({ agora: () => agora });
   const p = comChave(s, "personal-demo");
   const dias = async () => Object.fromEntries((await p.listar()).corpo.alunos.map((a) => [a.nome, a.dias_sem_treinar]));
-  assert.deepEqual(await dias(), { "Bianca Alves": 1, "Carlos Mendes": 2, "Diego Ramos": 8, "Júlia Rocha": 1, "Marina Souza": 1, "Pedro Lima": 1 });
+  assert.deepEqual(await dias(), { "Bianca Alves": 1, "Camila Torres": 5, "Carlos Mendes": 2, "Diego Ramos": 8, "Fernanda Castro": 0, "Gustavo Moura": 2, "Júlia Rocha": 1, "Lucas Ferreira": 4, "Marina Souza": 1, "Pedro Lima": 1, "Rodrigo Pires": 3 });
   // a presença marcada às 22h de 14/12 é de hoje: zero dias
   const r = await fetch(s.base + "/api/aluno/demo/checkin", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
   assert.equal(r.status, 200);
@@ -55,7 +56,7 @@ test("painel do personal: a lista diz como o aluno achou o último treino, só c
   const s = await subirComBase({ agora: () => agora });
   const p = comChave(s, "personal-demo");
   const esforcos = async () => Object.fromEntries((await p.listar()).corpo.alunos.map((a) => [a.nome, a.esforco_ultimo_treino]));
-  assert.deepEqual(await esforcos(), { "Bianca Alves": null, "Carlos Mendes": null, "Diego Ramos": null, "Júlia Rocha": null, "Marina Souza": null, "Pedro Lima": "pesado" });
+  assert.deepEqual(await esforcos(), { "Bianca Alves": null, "Camila Torres": null, "Carlos Mendes": null, "Diego Ramos": null, "Fernanda Castro": null, "Gustavo Moura": null, "Júlia Rocha": null, "Lucas Ferreira": null, "Marina Souza": null, "Pedro Lima": "pesado", "Rodrigo Pires": null });
   const aluno = (chave, rota, corpo) => fetch(`${s.base}/api/aluno/${chave}${rota}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
   // a Marina treina hoje e acha pesado demais: a lista dela passa a dizer isso
   await aluno("demo", "/checkin", {});
@@ -113,14 +114,14 @@ test("painel do personal: a lista diz quem treinou hoje (no fuso do Brasil), pra
   const s = await subirComBase({ agora: () => agora });
   const p = comChave(s, "personal-demo");
   const antes = (await p.listar()).corpo.alunos;
-  assert.equal(antes.length, 6);
-  assert.ok(antes.every((a) => a.treinou_hoje === false), "a demonstração deixa hoje livre: ninguém treinou ainda");
+  assert.equal(antes.length, 11);
+  assert.deepEqual(antes.filter((a) => a.treinou_hoje !== false).map((a) => a.nome), ["Fernanda Castro"], "a demonstração deixa hoje livre: só a Fernanda (a do print \"Como foi o treino?\") já treinou");
   for (const chave of ["demo", "pedro-demo"]) {
     const r = await fetch(s.base + `/api/aluno/${chave}/checkin`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
     assert.equal(r.status, 200);
   }
   const depois = (await p.listar()).corpo.alunos;
-  assert.deepEqual(depois.filter((a) => a.treinou_hoje).map((a) => a.nome).sort(), ["Marina Souza", "Pedro Lima"]);
+  assert.deepEqual(depois.filter((a) => a.treinou_hoje).map((a) => a.nome).sort(), ["Fernanda Castro", "Marina Souza", "Pedro Lima"]);
   assert.ok(depois.every((a) => typeof a.treinou_hoje === "boolean"));
   // no dia seguinte, a presença de ontem não conta como "hoje"
   agora += 86400e3;
