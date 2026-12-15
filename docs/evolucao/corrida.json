@@ -693,6 +693,14 @@
    "pra_ver": "https://github.com/gabrielmabu/personal/tree/main/test",
    "tokens": 131011,
    "rodada": 16
+  },
+  {
+   "hora": "2026-12-15T00:07:16.530Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "teste",
+   "item": "\"Como foi o treino?\" depois do check-in",
+   "rodada": 17
   }
  ],
  "anteriores": [
@@ -713,5 +721,5 @@
   }
  ],
  "id": "2026-12-14T18:16:47.564Z",
- "atualizado": "2026-12-15T00:07:12.255Z"
+ "atualizado": "2026-12-15T00:07:16.530Z"
 }
