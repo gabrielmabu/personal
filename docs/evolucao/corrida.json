@@ -431,6 +431,12 @@
    "apoio": "arquiteto",
    "item": "(design) No Plano de treinos, o status de hoje é o título",
    "rodada": 11
+  },
+  {
+   "hora": "2026-12-15T09:25:35.073Z",
+   "tipo": "passo",
+   "texto": "Passo 1: sanidade — loop verificar na main antes de mexer",
+   "rodada": 11
   }
  ],
  "anteriores": [
@@ -460,5 +466,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T09:25:16.714Z"
+ "atualizado": "2026-12-15T09:25:35.073Z"
 }
