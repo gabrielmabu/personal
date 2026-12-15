@@ -143,6 +143,36 @@
    "apoio": "teste",
    "item": "(design) O print com a rede cortada no Plano de treinos",
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T04:55:42.919Z",
+   "tipo": "passo",
+   "texto": "Leio a rotina, o backlog e a captura nova pra fazer o print sem rede",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T04:56:10.932Z",
+   "tipo": "passo",
+   "texto": "Sanidade: rodo o loop verificar antes de mexer",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T04:56:36.675Z",
+   "tipo": "passo",
+   "texto": "Dev: momentos 2g e 3b sem rede na captura e o teste no e2e que roda os passos deles",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T04:58:39.108Z",
+   "tipo": "passo",
+   "texto": "Teste: rede que cai e volta, carga aberta e toque sem rede; dois defeitos achados e consertados; rodo o verificar",
+   "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T04:59:20.978Z",
+   "tipo": "passo",
+   "texto": "Fecho: registro, portão, demonstração, diário e commit",
+   "rodada": 4
   }
  ],
  "anteriores": [
@@ -172,5 +202,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:55:23.301Z"
+ "atualizado": "2026-12-15T04:59:20.978Z"
 }

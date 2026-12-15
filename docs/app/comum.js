@@ -176,7 +176,9 @@ function telaViva({ buscar, mostrar, ocupada = () => false }) {
   setInterval(atualizar, 60e3);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") atualizar(); });
   addEventListener("focus", atualizar);
-  addEventListener("online", atualizar);
+  // a internet voltou: o aviso sai já, mesmo com a carga aberta (que adia o refazer); se a API ainda não responder,
+  // o atualizar() põe o aviso de volta
+  addEventListener("online", () => { semConexao = false; atualizar(); });
   addEventListener("offline", () => { if (!naDemo) { semConexao = true; pintar(); } });
   return {
     linha,

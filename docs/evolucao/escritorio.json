@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-15T04:52:01.808Z",
+  "atualizado": "2026-12-15T04:59:49.194Z",
   "mesas": [
     {
       "papel": "Dono",
@@ -19,8 +19,9 @@
     {
       "papel": "Dev",
       "faz": "Entrega a mudança da rodada: o pedido do dono, um defeito ou o primeiro da prioridade alta.",
-      "rodadas": 33,
+      "rodadas": 34,
       "pastas": [
+        "2026-12-15-0159-dev",
         "2026-12-15-0151-dev",
         "2026-12-15-0137-dev",
         "2026-12-15-0130-dev",
@@ -56,9 +57,9 @@
         "2026-12-14-1036-dev"
       ],
       "ultima": {
-        "titulo": "\"Lembrar no WhatsApp\" em linha: uma pílula de 48px por nome, em linhas de 2",
-        "data": "2026-12-15T04:51:41.312Z",
-        "pasta": "2026-12-15-0151-dev",
+        "titulo": "O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking",
+        "data": "2026-12-15T04:59:27.498Z",
+        "pasta": "2026-12-15-0159-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -66,8 +67,9 @@
     {
       "papel": "Teste",
       "faz": "Tenta quebrar o que a rodada mudou e abre defeito com o passo a passo.",
-      "rodadas": 13,
+      "rodadas": 14,
       "pastas": [
+        "2026-12-15-0159-dev",
         "2026-12-14-2147-dev",
         "2026-12-14-2114-dev",
         "2026-12-14-2102-dev",
@@ -83,9 +85,9 @@
         "2026-12-14-1046-dev"
       ],
       "ultima": {
-        "titulo": "Um aluno da demonstração por momento de print que grava",
-        "data": "2026-12-15T00:47:28.941Z",
-        "pasta": "2026-12-14-2147-dev",
+        "titulo": "O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking",
+        "data": "2026-12-15T04:59:27.498Z",
+        "pasta": "2026-12-15-0159-dev",
         "print": "1-inicio.jpg"
       },
       "placar": null
@@ -129,14 +131,14 @@
         "print": "1-inicio.jpg"
       },
       "placar": {
-        "rodadas": 5,
+        "rodadas": 6,
         "propostas": 5,
-        "nada_a_propor": 0,
-        "acertou": 4,
+        "nada_a_propor": 1,
+        "acertou": 5,
         "em_parte": 0,
         "nao_mexeu": 0,
         "piorou": 0,
-        "entregas_gastas": 5
+        "entregas_gastas": 6
       }
     },
     {

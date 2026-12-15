@@ -2,6 +2,40 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 05:00 — O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking
+
+- **O que entrou:** o primeiro item aberto da Prioridade alta, a metade que tinha ficado `[!]` (issue #4): o motor
+  ganhou o passo `{ "sem_rede": true }` na captura, e agora o juiz vê o aviso.
+  - Dois momentos novos em `config.app.telas`, no Pedro (livre nos prints; os dois só leem, então não entram no
+    `QUEM_ESCREVE` como print — o teste do mapa pula momento sem toque que grava): **`2g-plano-sem-rede`** (Plano de
+    treinos) e **`3b-ranking-sem-rede`** (Ranking), que abrem a tela, cortam a rede e esperam o aviso "Sem conexão. O
+    que você marcar agora não vai ser salvo — tente de novo quando a internet voltar." no rodapé do cartão do alto.
+  - `test/e2e-sem-rede.js` lê esses momentos do `loop.config.json`, roda os passos deles como a captura roda e
+    confere o aviso inteiro **dentro da tela do print** (o print não é de página inteira), no aparelho do print
+    (360×740) e a 327px, com a régua.
+- **Pra ver:** https://gabrielmabu.github.io/personal/ → a rodada mais nova (`2026-12-15-0159-dev`): os prints `2g`
+  (Plano sem rede) e `3b` (Ranking sem rede). Na demonstração do Pages o aviso não aparece de propósito (lá a API mora
+  no navegador e funciona sem internet).
+- **Apoio (teste), a 327px, no Pedro:** tentou quebrar o aviso.
+  - **Achou 2 defeitos (issue #5), consertados com teste que caía antes:** (1) a rede que volta com a carga aberta
+    deixava o aviso preso — a tela adia o refazer com o campo aberto, e só o refazer tirava o aviso; agora o evento
+    `online` tira o aviso na hora (se a API não responder, o refazer põe de volta); (2) "Guardar" a carga sem rede
+    dava a frase certa, mas o campo voltava com a última carga e o que ela escreveu sumia; agora fica o que ela
+    escreveu.
+  - **Conferiu e virou rede de segurança:** a rede que cai e volta 3 vezes seguidas termina em "Atualizado agora",
+    sem aviso preso; com a rede caindo no meio da carga, o campo fica com o valor e o foco; "Treinei hoje" sem rede
+    diz "Sem conexão agora. Confira a internet e tente de novo.", não marca e o botão volta a valer; com a rede de
+    volta, o toque grava e o erro some (e a presença é desfeita, pra o `test/e2e-atualizado.js` achar o Pedro como
+    estava; `QUEM_ESCREVE` diz isso).
+- **Portão:** `PASSA — 2026-12-15-0159-dev: nada piorou em relação a 2026-12-15-0151-dev` (conferências no navegador
+  240 → 249; acessibilidade, contraste, toque, textos cortados, rolagem lateral, rotas sem teste e arquivos acima de
+  600 linhas em 0; testes do servidor 68; 25 prints, eram 23).
+- **Prova:** `node loop/cli.js verificar` → `VERDE — npm test`, `VERDE — npm run e2e` (`tudo certo`, 858 linhas
+  `ok —`, 13 delas "sem rede"), `tudo verde`. Conferido ao contrário: sem o conserto em `public/`, caem "a rede volta
+  com a carga aberta, o aviso sai…" e "guardar a carga sem rede…"; sem os momentos no `loop.config.json`, cai "os
+  prints com a rede cortada são 2". Medido em 327px. Commit desta entrada.
+- **Atritos novos do loop:** 2.
+
 ## 2026-12-15 05:10 — "Lembrar no WhatsApp" em linha: uma pílula de 48px por nome, 2 por linha
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta (a proposta de design `2026-12-15-0450`), a metade que o

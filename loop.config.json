@@ -300,6 +300,26 @@
         ]
       },
       {
+        "arquivo": "2g-plano-sem-rede.jpg",
+        "nome": "Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto",
+        "aparelho": "celular",
+        "momento_de": "Plano de treinos",
+        "passos": [
+          {
+            "ir": "/a/pedro-demo"
+          },
+          {
+            "esperar": "#conteudo:not([hidden]) #atualizado"
+          },
+          {
+            "sem_rede": true
+          },
+          {
+            "esperar": "#atualizado[data-sem-conexao]"
+          }
+        ]
+      },
+      {
         "arquivo": "3-ranking.jpg",
         "nome": "Ranking de presença",
         "aparelho": "celular",
@@ -330,6 +350,26 @@
           },
           {
             "esperar": "#marcado"
+          }
+        ]
+      },
+      {
+        "arquivo": "3b-ranking-sem-rede.jpg",
+        "nome": "Ranking de presença — a internet caiu: o aviso de sem conexão no cartão do alto",
+        "aparelho": "celular",
+        "momento_de": "Ranking de presença",
+        "passos": [
+          {
+            "ir": "/a/pedro-demo/ranking"
+          },
+          {
+            "esperar": "#conteudo:not([hidden]) #atualizado"
+          },
+          {
+            "sem_rede": true
+          },
+          {
+            "esperar": "#atualizado[data-sem-conexao]"
           }
         ]
       },

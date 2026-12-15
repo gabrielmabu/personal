@@ -3,6 +3,31 @@
 Uma seção por rodada, a mais nova em cima: o que foi identificado, o que foi implementado e os prints
 das telas principais naquela versão. No app: `/evolucao`. Gerado por `npm run evolucao` — não edite à mão.
 
+## 2026-12-15 01:59 — Dev + Teste: O print com a rede cortada: o aviso de sem conexão no Plano e no Ranking
+
+Commit `3debdc5 (a rodada sobe no commit seguinte)`
+
+**Identificado**
+
+- O juiz cego cobra o que acontece quando a conexão cai, e nenhum print mostrava o aviso (o motor não cortava a rede; agora tem o passo sem_rede)
+- Teste: a rede que volta com a carga aberta deixava o aviso preso, e guardar a carga sem rede apagava o que a aluna escreveu (issue #5); a rede que cai e volta 3 vezes seguidas e o Treinei hoje tocado sem rede estão certos
+
+**Implementado**
+
+- Dois momentos novos em config.app.telas, no Pedro (só leem, fora do QUEM_ESCREVE): 2g-plano-sem-rede e 3b-ranking-sem-rede, que cortam a rede e esperam o aviso
+- test/e2e-sem-rede.js roda os passos desses momentos como a captura e confere o aviso inteiro dentro da tela do print, no aparelho do print e a 327px
+- Conserto: a rede que volta tira o aviso mesmo com a carga aberta, e o campo da carga não guardada fica com o que ela escreveu (os testes caíam antes)
+
+**Pra ver no app:** https://gabrielmabu.github.io/personal/ → a rodada mais nova: os prints 2g (Plano sem rede) e 3b (Ranking sem rede)
+
+**Design (régua: Material Design 3):** 0 problemas de acessibilidade (0 graves, 0 de contraste) · 0 alvos de toque pequenos · 0 textos cortados · 0 telas rolando de lado · 0 tamanhos de letra fora da escala · 1 espaços fora da grade
+
+**Saúde do código:** 2812 linhas · maior arquivo public/plano.js (283) · 68 testes do servidor · 249 conferências no navegador · 19 rotas (0 sem teste aparente)
+
+**Código:** +173 −4 em 6 arquivo(s) ([o que mudou](2026-12-15-0159-dev/mudancas.diff))
+
+<img src="2026-12-15-0159-dev/2g-plano-sem-rede.jpg" width="160" alt="Plano de treinos — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0159-dev/3b-ranking-sem-rede.jpg" width="160" alt="Ranking de presença — a internet caiu: o aviso de sem conexão no cartão do alto"> <img src="2026-12-15-0159-dev/5a-personal-cadastrou.jpg" width="160" alt="Painel do personal — depois de cadastrar o aluno"> <img src="2026-12-15-0159-dev/6e-link-novo.jpg" width="160" alt="Montar o plano do aluno — depois de gerar o link novo">
+
 ## 2026-12-15 01:51 — Dev + Arquiteto: "Lembrar no WhatsApp" em linha: uma pílula de 48px por nome, em linhas de 2
 
 Commit `650fbbe (a rodada sobe no commit seguinte)`

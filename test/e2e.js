@@ -11,6 +11,7 @@ const { conferirQuemVai, conferirAtividadesDoPersonal, conferirAvisosDaDemonstra
 const { conferirPainelEPlano } = require("./e2e-painel");
 const { conferirComoFoiOTreino } = require("./e2e-como-foi");
 const { conferirAtualizado } = require("./e2e-atualizado");
+const { conferirPrintsSemRede, conferirRedeQueCai } = require("./e2e-sem-rede");
 
 const portaLivre = () => new Promise((ok) => { const s = net.createServer().listen(0, "127.0.0.1", () => { const { port } = s.address(); s.close(() => ok(port)); }); });
 
@@ -360,7 +361,10 @@ async function subir() {
 
     // 11a. "Como foi o treino?": a Júlia acha pesado demais e o personal vê no Painel (test/e2e-como-foi.js)
     await conferirComoFoiOTreino({ browser, base: srv.base });
-    // 11b. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
+    // 11b. os prints com a rede cortada (2g e 3b) mostram o aviso, e a rede que cai e volta, no Pedro (test/e2e-sem-rede.js)
+    await conferirPrintsSemRede({ browser, base: srv.base });
+    await conferirRedeQueCai({ browser, base: srv.base });
+    // 11c. "Atualizado agora" e o aviso sem conexão no Plano e no Ranking, no Pedro (test/e2e-atualizado.js)
     await conferirAtualizado({ browser, base: srv.base });
 
     // 12. a demonstração estática do Pages (npm run demo): sem servidor do app, sob /personal/app/, a 327px

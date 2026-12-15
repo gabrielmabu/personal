@@ -227,12 +227,15 @@ document.addEventListener("submit", async (ev) => {
   if (ev.target.id !== "form-carga") return;
   ev.preventDefault();
   const i = anotando, t = dados.treinos.find((x) => x.letra === escolhido) || dados.treinos[0];
+  const valor = document.getElementById("carga").value;
   document.getElementById("guardar-carga").disabled = true;
   try {
-    await api(`${base}/carga`, { exercicio: t.exercicios[i].nome, carga: document.getElementById("carga").value });
+    await api(`${base}/carga`, { exercicio: t.exercicios[i].nome, carga: valor });
     dados = await api(base); anotando = null; anotada = i; erroCarga = "";
   } catch (e) { erroCarga = e.message; }
   desenhar();
+  // não guardou (sem rede, por exemplo): o campo volta com o que ela escreveu, não com a última carga
+  if (anotando != null && document.getElementById("carga")) document.getElementById("carga").value = valor;
   (document.getElementById(anotando == null ? "carga-anotada" : "carga"))?.focus();
 });
 
