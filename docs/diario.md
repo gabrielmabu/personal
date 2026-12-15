@@ -2,6 +2,18 @@
 
 Uma entrada por rodada, a mais nova em cima, com a prova (comando, resultado, link pra ver).
 
+## 2026-12-15 11:00 — Confirmação do cadastro concorda com qualquer nome; designer: uma borda só
+
+- **O que entrou:** o cartão do aluno novo (`public/personal.js`) diz "Pronto: Rafaela Costa está na turma." no lugar
+  de "Rafaela Costa cadastrado", e a frase dá nome ao cartão pro leitor de tela. Commit `540c5f8`.
+- **Testes:** `test/e2e-painel.js` e `test/demo-estatica.js` conferem a frase exata, inteira a 327px, sem
+  "cadastrado"; as 3 conferências caem sem a entrega. Conferências no navegador 296 → 299; testes do servidor 88.
+- **Designer:** o juiz cego (dois juízes e um tira-teima que decidiu 2 divergências) contou 6 "não atende" (eram 9):
+  a proposta "O status de hoje é o título" acertou. Proposta nova: uma borda só nos botões de contorno (6 → 4).
+- **Portão:** PASSA, nada piorou em relação a `2026-12-15-0658-dev`.
+- **Pra ver:** https://gabrielmabu.github.io/personal/app/personal/#k=personal-demo → escreva um nome e toque em
+  "Cadastrar".
+
 ## 2026-12-15 10:40 — Corrigir o nome do aluno: tocar no nome, no plano, corrige em todas as telas
 
 - **O que entrou:** o primeiro item aberto da Prioridade alta. No alto do plano do aluno (`/personal/aluno/<n>`), o nome

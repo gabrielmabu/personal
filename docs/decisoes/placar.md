@@ -34,14 +34,14 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 
 | conta | quantas |
 |---|---|
-| rodadas | 10 |
-| propostas | 10 |
+| rodadas | 11 |
+| propostas | 11 |
 | nada a propor | 0 |
-| acertou | 4 |
+| acertou | 5 |
 | cumpriu em parte | 3 |
 | não mexeu | 0 |
 | piorou | 2 |
-| rodadas de entrega gastas | 9 |
+| rodadas de entrega gastas | 10 |
 
 | proposta | número que devia mudar | antes | depois | veredito |
 |---|---|---|---|---|
@@ -54,4 +54,5 @@ O loop lê as tabelas de contagem de cada seção (o nome da linha e o número);
 | ["Atualizado agora" e o aviso sem conexão](2026-12-15-0040-design-atualizado-agora.md) | juiz: não atende | 4 | 11 | piorou (prometeu 2: o aviso sem conexão não aparece em nenhum print, e os botões de lembrar entraram na tela) |
 | ["Lembrar no WhatsApp" em linha](2026-12-15-0450-design-lembrar-em-linha.md) | juiz: não atende | 11 | 9 | cumpriu em parte (prometeu 8: a lista ficou compacta e o aviso sem rede aparece, mas "atualizado agora" não diz que se atualiza sozinha) |
 | [A linha diz que a tela se atualiza sozinha](2026-12-15-0540-design-diz-que-atualiza-sozinha.md) | juiz: não atende | 9 | 9 | cumpriu em parte (prometeu 7: os 2 itens visados passaram, o juiz reprovou cor e bordas que antes aprovava) |
-| [O status de hoje é o título](2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md) | juiz: não atende | 9 | — | a julgar |
+| [O status de hoje é o título](2026-12-15-0930-design-o-status-de-hoje-e-o-titulo.md) | juiz: não atende | 9 | 6 | acertou (prometeu 8: o status de hoje passou a ser a maior coisa do Plano de treinos) |
+| [Uma borda só nos botões de contorno](2026-12-15-1100-design-uma-borda-nos-contornos.md) | juiz: não atende | 6 | — | a julgar |

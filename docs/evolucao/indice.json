@@ -422,7 +422,7 @@
         "fontes_fora_da_escala": 0,
         "espacos_fora_da_grade": 1,
         "cores_fora_da_paleta": 0,
-        "padroes_nao_atende_juiz": 4
+        "padroes_nao_atende_juiz": 6
       },
       "padroes": {
         "Início": {
@@ -755,7 +755,7 @@
       "referencias_visuais": [],
       "juiz": {
         "cego": true,
-        "juizes": 2,
+        "juizes": 3,
         "quando": "2026-12-15T10:09:54.178Z",
         "por_tela": {
           "Início": {
@@ -816,9 +816,9 @@
             ]
           },
           "Plano de treinos": {
-            "nao_atende": 0,
+            "nao_atende": 1,
             "nao_se_ve": 1,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "A informação que a pessoa veio ver (a posição, o status) é a MAIOR coisa da tela e aparece sem rolar",
@@ -857,12 +857,17 @@
               },
               {
                 "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: false — Os seletores A/B/C têm borda cinza clara e fina, enquanto os seletores 'Leve/Na medida/Pesado demais' e os botões 'Anotar a carga de hoje'/'Vou' têm borda escura e grossa: elementos do mesmo tipo com bordas diferentes. / juiz 2: true — Os cartões de exercício e de atividade têm o mesmo arredondamento e borda clara; os botões de contorno ('Anotar a carga de hoje', 'Vou', 'Não vou') seguem o mesmo raio e altura.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "O arredondamento é quase todo igual (cartões com cantos de uns 16px, botões de uns 12px), mas a borda muda entre botões do mesmo tipo: os botões A/B/C têm borda cinza-clara fina, enquanto 'Anotar a carga de hoje', 'Vou/Não vou', 'Leve/Na medida/Pesado demais' e 'Não treinei hoje, desfazer' têm borda escura e grossa. O cartão 'Ops' da tela-9 tem sombra, e os outros cartões (treino, calendário, atividades) são planos, só com borda clara. O aviso 'Sem conexão' (tela-8) e o erro da tela-9 são caixas sem borda dentro de cartões com borda. Também o botão 'Anotar a carga de hoje' não ocupa a largura toda do cartão, e os 'Vou/Não vou' ocupam."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
@@ -1031,9 +1036,9 @@
             ]
           },
           "Montar o plano do aluno": {
-            "nao_atende": 0,
+            "nao_atende": 1,
             "nao_se_ve": 3,
-            "divergentes": 1,
+            "divergentes": 0,
             "itens": [
               {
                 "texto": "Pede só o que é indispensável; o opcional diz que é opcional",
@@ -1072,12 +1077,17 @@
               },
               {
                 "texto": "Cartões, botões e etiquetas têm o mesmo arredondamento, a mesma borda ou sombra e o mesmo espaço interno",
-                "atende": "divergente",
+                "atende": false,
                 "prova": "juiz 1: false — As abas A/B/C/+ têm borda cinza clara e fina, mas os botões 'Tirar', as setas e 'Tirar o Treino A do plano' têm borda escura e grossa; e as setas desativadas mudam pra borda clara: o estilo de borda varia entre elementos tocáveis. / juiz 2: true — Cartões de exercício, campos e botões com o mesmo raio arredondado e borda clara; botões de contorno com a mesma borda escura.",
                 "votos": [
                   false,
                   true
-                ]
+                ],
+                "desempate": {
+                  "atende": false,
+                  "prova": "Os cartões (Treino, Salvar o plano, Copiar o plano, O link, Parou de treinar) têm o mesmo canto e a mesma borda clara, e os botões contornados ('Tirar', 'Pôr no Treino A', 'Tirar o Treino A do plano', 'Copiar pra Marina', 'Gerar link novo', 'Cancelar') têm a mesma borda escura e grossa. Mas as abas A/B/C/+ são botões com borda cinza-clara fina e as setas ↑/↓ são botões quadrados com borda escura. Os campos de texto são mais arredondados (quase pílula) que os botões, então botões e campos não seguem um padrão só."
+                },
+                "decidido_por": "desempate"
               },
               {
                 "texto": "Hierarquia de texto em três níveis que se distinguem de relance (título, nome, detalhe), por peso e tamanho, não só por cor",
@@ -1179,9 +1189,11 @@
             ]
           }
         },
-        "nao_atende": 4,
+        "nao_atende": 6,
         "nao_se_ve": 10,
-        "divergentes": 2
+        "divergentes": 0,
+        "desempatados": 2,
+        "desempate_quando": "2026-12-15T10:10:26.999Z"
       }
     }
   },
