@@ -99,6 +99,14 @@
    "pra_ver": "https://github.com/gabrielmabu/personal/tree/main/test",
    "tokens": 493685,
    "rodada": 2
+  },
+  {
+   "hora": "2026-12-15T04:43:45.846Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "(design) \"Lembrar no WhatsApp\" em linha",
+   "rodada": 3
   }
  ],
  "anteriores": [
@@ -128,5 +136,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T04:43:38.489Z"
+ "atualizado": "2026-12-15T04:43:45.846Z"
 }
