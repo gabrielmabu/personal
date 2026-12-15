@@ -183,6 +183,14 @@
    "pra_ver": "https://gabrielmabu.github.io/personal/",
    "tokens": 151882,
    "rodada": 4
+  },
+  {
+   "hora": "2026-12-15T05:02:35.322Z",
+   "tipo": "rodada",
+   "entrega": "dev",
+   "apoio": "arquiteto",
+   "item": "Ir à atividade extra conta presença no ranking",
+   "rodada": 5
   }
  ],
  "anteriores": [
@@ -212,5 +220,5 @@
   }
  ],
  "id": "2026-12-15T04:18:28.725Z",
- "atualizado": "2026-12-15T05:02:30.431Z"
+ "atualizado": "2026-12-15T05:02:35.322Z"
 }
